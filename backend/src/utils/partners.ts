@@ -53,5 +53,27 @@ export function partnerTarget(partner: string, target: string): string | null {
   // Every partner may also come through a network (CJ, Awin, Travelpayouts, Stay22): <PARTNER>_DEEPLINK.
   const deeplink = process.env[p.deeplinkEnv ?? `${partner.toUpperCase()}_DEEPLINK`] || p.deeplink;
   if (deeplink && deeplink.includes('{url}')) return deeplink.replace('{url}', encodeURIComponent(url.toString()));
+  // Stays without an own programme earn through Stay22 (approved 29 Nov), which compares Booking, Expedia, Vrbo and more.
+  if (!id && STAY22_SEARCH[partner]) return stay22Url(url, partner);
   return url.toString();
+}
+
+/** RoamGem's Stay22 affiliate id (not secret: it is in every link). STAY22_AID overrides it. */
+const STAY22_AID = () => process.env.STAY22_AID || 'roamgem';
+
+/** Where each stay search keeps its place, dates and group. */
+const STAY22_SEARCH: Record<string, { place: string; checkin: string; checkout: string; adults: string }> = {
+  booking: { place: 'ss', checkin: 'checkin', checkout: 'checkout', adults: 'group_adults' },
+  vrbo: { place: 'destination', checkin: 'startDate', checkout: 'endDate', adults: 'adults' },
+};
+
+function stay22Url(url: URL, partner: string): string {
+  const keys = STAY22_SEARCH[partner];
+  const q = new URLSearchParams({ aid: STAY22_AID(), campaign: partner });
+  const get = (k: string) => url.searchParams.get(k);
+  if (get(keys.place)) q.set('address', get(keys.place)!);
+  if (get(keys.checkin)) q.set('checkin', get(keys.checkin)!);
+  if (get(keys.checkout)) q.set('checkout', get(keys.checkout)!);
+  if (get(keys.adults)) q.set('adults', get(keys.adults)!);
+  return `https://www.stay22.com/allez/roam?${q}`;
 }

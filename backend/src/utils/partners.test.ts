@@ -62,3 +62,33 @@ describe('Travelpayouts partners (Jarne, 26 Nov): every click carries the RoamGe
     expect(partnerTarget('klook', 'https://evil.example/')).toBeNull();
   });
 });
+
+describe('Stay22 (approved 29 Nov): stays earn through Stay22 while Booking and Vrbo have no own affiliate id', () => {
+  it('sends a Booking hotel search to Stay22 with the place, dates and group', () => {
+    delete process.env.BOOKING_AFFILIATE_ID;
+    const u = new URL(partnerTarget('booking', 'https://www.booking.com/searchresults.html?ss=Lyon&group_adults=3&checkin=2027-05-01&checkout=2027-05-02')!);
+    expect(u.origin + u.pathname).toBe('https://www.stay22.com/allez/roam');
+    expect(u.searchParams.get('aid')).toBe('roamgem');
+    expect(u.searchParams.get('address')).toBe('Lyon');
+    expect(u.searchParams.get('checkin')).toBe('2027-05-01');
+    expect(u.searchParams.get('checkout')).toBe('2027-05-02');
+    expect(u.searchParams.get('adults')).toBe('3');
+    expect(u.searchParams.get('campaign')).toBe('booking');
+  });
+
+  it('does the same for a Vrbo holiday-home search', () => {
+    const u = new URL(partnerTarget('vrbo', 'https://www.vrbo.com/search?destination=Annecy&adults=2&startDate=2027-06-01&endDate=2027-06-03')!);
+    expect(u.hostname).toBe('www.stay22.com');
+    expect(u.searchParams.get('address')).toBe('Annecy');
+    expect(u.searchParams.get('checkin')).toBe('2027-06-01');
+    expect(u.searchParams.get('campaign')).toBe('vrbo');
+  });
+
+  it('uses Booking directly once RoamGem has its own Booking affiliate id', () => {
+    process.env.BOOKING_AFFILIATE_ID = '123';
+    const u = new URL(partnerTarget('booking', 'https://www.booking.com/searchresults.html?ss=Lyon')!);
+    delete process.env.BOOKING_AFFILIATE_ID;
+    expect(u.hostname).toBe('www.booking.com');
+    expect(u.searchParams.get('aid')).toBe('123');
+  });
+});

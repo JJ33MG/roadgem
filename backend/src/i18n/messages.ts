@@ -412,6 +412,13 @@ export const MESSAGES: Record<string, Record<Other, string>> = {
     "es": "Has planeado 3 viajes en esta hora. Crea una cuenta gratis para planear más o inténtalo más tarde.",
     "it": "Hai pianificato 3 viaggi in quest'ora. Crea un account gratuito per pianificarne altri o riprova più tardi."
   },
+  "RoamGem is very busy today. Please try again tomorrow.": {
+    "nl": "RoamGem is vandaag erg druk. Probeer het morgen opnieuw.",
+    "fr": "RoamGem est très demandé aujourd'hui. Réessaie demain.",
+    "de": "RoamGem ist heute sehr gefragt. Versuch es morgen wieder.",
+    "es": "RoamGem está muy ocupado hoy. Inténtalo mañana.",
+    "it": "RoamGem è molto richiesto oggi. Riprova domani."
+  },
   "You planned 20 trips today. Try again tomorrow.": {
     "nl": "Je plande vandaag 20 trips. Probeer het morgen opnieuw.",
     "fr": "Tu as planifié 20 voyages aujourd'hui. Réessaie demain.",

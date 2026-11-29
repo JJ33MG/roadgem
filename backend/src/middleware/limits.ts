@@ -22,3 +22,25 @@ export function generateLimit() {
   const member = limit('gen-user', 20, 24 * HOUR, 'You planned 20 trips today. Try again tomorrow.');
   return (req: AuthRequest, res: Response, next: NextFunction) => (req.userId ? member : anonymous)(req, res, next);
 }
+
+/**
+ * Site-wide cap on planned trips per day (UTC), counted in the database so restarts and several instances agree.
+ * At €0.30–0.70 a trip, the default 150 keeps the worst day near €100. Set TRIPS_PER_DAY_MAX to change it.
+ */
+export function dailyTripCap(db: { trip: { count: (a: { where: { createdAt: { gte: Date } } }) => Promise<number> } }, max = Number(process.env.TRIPS_PER_DAY_MAX) || 150) {
+  let warned = '';
+  return async (_req: AuthRequest, res: Response, next: NextFunction) => {
+    const now = new Date();
+    const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    try {
+      if ((await db.trip.count({ where: { createdAt: { gte: day } } })) < max) return next();
+    } catch {
+      return next(); // never block planning because the count failed
+    }
+    if (warned !== day.toISOString()) {
+      warned = day.toISOString();
+      console.error(`[limits] daily trip cap of ${max} reached`);
+    }
+    res.status(503).json({ error: 'RoamGem is very busy today. Please try again tomorrow.', code: 'DAILY_CAP' });
+  };
+}

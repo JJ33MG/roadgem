@@ -21,6 +21,8 @@ import { limit } from './middleware/limits';
 
 const HOUR = 60 * 60_000;
 import path from 'path';
+import fs from 'fs';
+import { NOT_FOUND, pageMeta, renderIndex, sitemapXml } from './seo/pages';
 import { routeRouter } from './routes/route';
 import playRouter from './routes/play';
 import { errorHandler, logLine } from './middleware/errors';
@@ -91,6 +93,16 @@ app.use('/api/track', trackRouter);
 app.use('/api/feedback', feedbackRouter);
 app.use('/api/route', limit('route', 30, HOUR), routeRouter);
 
+// Sitemap for Google: the public pages and every destination page, on roamgem.com.
+app.get('/sitemap.xml', async (_req: Request, res: Response, next) => {
+  try {
+    const destinations = await prisma.destinationSeo.findMany({ select: { slug: true, updatedAt: true } });
+    res.type('application/xml').send(sitemapXml(destinations));
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Unknown API paths answer in JSON, never with the website.
 app.use('/api', (_req: Request, res: Response) => res.status(404).json({ error: 'Not found' }));
 
@@ -98,7 +110,12 @@ app.use('/api', (_req: Request, res: Response) => res.status(404).json({ error: 
 if (process.env.SERVE_FRONTEND === 'true') {
   const site = path.resolve(__dirname, '../public');
   app.use(express.static(site, { index: false, maxAge: '1h' }));
-  app.get(/^\/(?!api\/).*/, (_req: Request, res: Response) => res.sendFile(path.join(site, 'index.html')));
+  // Each page gets its own title, description and canonical; unknown addresses get a real 404 (the app still shows its page).
+  const indexHtml = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+  app.get(/^\/(?!api\/).*/, (req: Request, res: Response) => {
+    const meta = pageMeta(req.path);
+    res.status(meta ? 200 : 404).type('html').send(renderIndex(indexHtml, meta ?? NOT_FOUND));
+  });
 }
 
 // Error handling middleware (must be registered after routes)

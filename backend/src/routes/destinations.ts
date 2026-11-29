@@ -1,4 +1,5 @@
 import { langOf } from '../i18n/lang';
+import { sitemapXml } from '../seo/pages';
 import { Router, Request, Response, NextFunction } from 'express';
 import { autocompleteCities } from '../utils/google';
 import dotenv from 'dotenv';
@@ -38,35 +39,8 @@ router.get('/suggestions', async (req: Request, res: Response, next: NextFunctio
 // GET /api/destinations/sitemap — XML sitemap for all destination pages
 router.get('/sitemap', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const BASE = 'https://www.roadgem.com';
-    const destinations = await (prisma as any).destinationSeo.findMany({
-      select: { slug: true, updatedAt: true },
-    });
-
-    const staticPages = ['', '/plan', '/destinations', '/pricing'].map((path) => ({
-      loc: `${BASE}${path}`,
-      lastmod: new Date().toISOString().split('T')[0],
-      changefreq: 'weekly',
-      priority: path === '' ? '1.0' : '0.8',
-    }));
-
-    const destPages = destinations.map((d: any) => ({
-      loc: `${BASE}/destinations/${d.slug}`,
-      lastmod: new Date(d.updatedAt).toISOString().split('T')[0],
-      changefreq: 'weekly',
-      priority: '0.7',
-    }));
-
-    const allPages = [...staticPages, ...destPages];
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${allPages.map((p) => `  <url>
-    <loc>${p.loc}</loc>
-    <lastmod>${p.lastmod}</lastmod>
-    <changefreq>${p.changefreq}</changefreq>
-    <priority>${p.priority}</priority>
-  </url>`).join('\n')}
-</urlset>`;
+    const destinations = await prisma.destinationSeo.findMany({ select: { slug: true, updatedAt: true } });
+    const xml = sitemapXml(destinations);
 
     res.set('Content-Type', 'application/xml');
     res.send(xml);

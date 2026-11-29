@@ -35,10 +35,17 @@ describe('buildStats', () => {
       affiliateClicks: { last7d: 7, byPartner: { booking: 5, airbnb: 2 } },
       community: { pending: 3, approved: 8 },
       gems: { library: 1234, seedSearches: 210, seedBudget: 0 },
-      setup: { mapsStatic: 'unknown', stripe: false, partners: ['booking'], adminEmails: false },
+      setup: { mapsStatic: 'unknown', stripe: false, partners: ['booking', 'tiqets', 'klook', 'localrent', 'getrentacar', 'airalo'], adminEmails: false },
       health: { errors24h: 0, lastError: null },
     });
     expect(p.trip.count.mock.calls[1][0].where.createdAt.gte.toISOString()).toBe('2026-11-12T12:00:00.000Z');
+  });
+
+  it('reports Stripe as set up from the secret key alone (the prices are created by the app)', async () => {
+    process.env.STRIPE_SECRET_KEY = 'sk_test_x';
+    const s = await buildStats(fakePrisma() as any, new Date());
+    delete process.env.STRIPE_SECRET_KEY;
+    expect(s.setup.stripe).toBe(true);
   });
 });
 

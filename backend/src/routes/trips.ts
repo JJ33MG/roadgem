@@ -14,7 +14,7 @@ import { findNearbyPlaces } from '../utils/places';
 import { buildBookingUrl } from '../utils/affiliates';
 import { prisma } from '../utils/prisma';
 import { optionalAuth, AuthRequest } from '../middleware/auth';
-import { generateLimit, limit } from '../middleware/limits';
+import { dailyTripCap, generateLimit, limit } from '../middleware/limits';
 import { gemsFor } from '../utils/gems';
 import { placeSavedGems } from '../community/adds';
 import { routeLine, type RoadLeg } from '../utils/routeGems';
@@ -54,7 +54,7 @@ const router = Router();
 const gemLibrary = libraryDeps(prisma);
 const gemSource = (p: { lat: number; lng: number }) => candidatesAt(gemLibrary, p, 'trip').then((r) => r.cands);
 
-router.post('/generate', optionalAuth, generateLimit(), async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const parsed = parseGenerateBody(req.body);
     if (!parsed.ok) {

@@ -51,8 +51,10 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     gems: { library, seedSearches, seedBudget: Number(env.GEM_SEED_BUDGET ?? 0) || 0 },
     setup: {
       mapsStatic: mapStatus(),
-      stripe: set(env.STRIPE_SECRET_KEY) && set(env.STRIPE_PRICE_ID),
-      partners: Object.entries(PARTNERS).filter(([id, p]) => set(p.param && env[p.param.env]) || set(env[p.deeplinkEnv ?? `${id.toUpperCase()}_DEEPLINK`])).map(([id]) => id),
+      // The app creates its prices itself (routes/stripe.ts), so the secret key is all it needs.
+      stripe: set(env.STRIPE_SECRET_KEY),
+      // Built-in deeplinks (Travelpayouts) earn without any setting, so they count too.
+      partners: Object.entries(PARTNERS).filter(([id, p]) => set(p.param && env[p.param.env]) || set(env[p.deeplinkEnv ?? `${id.toUpperCase()}_DEEPLINK`]) || set(p.deeplink)).map(([id]) => id),
       adminEmails: set(env.ADMIN_EMAILS),
     },
     health: recentErrors(now.getTime()),

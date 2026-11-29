@@ -32,3 +32,17 @@ describe('limits on costly routes', () => {
     expect(((await r.json()) as { error: string }).error).toMatch(/Make a free account/);
   });
 });
+
+describe('daily cap on AI trips for the whole site (29 Nov review)', () => {
+  it('stops planning for everyone once the day\'s trips reach the cap, with a clear message', async () => {
+    const { dailyTripCap } = await import('./limits');
+    let count = 149;
+    const db = { trip: { count: async ({ where }: any) => (where.createdAt.gte instanceof Date ? count : -1) } };
+    const url = await serve(dailyTripCap(db as any, 150));
+    expect((await fetch(url)).status).toBe(200);
+    count = 150;
+    const r = await fetch(url);
+    expect(r.status).toBe(503);
+    expect(((await r.json()) as { code: string }).code).toBe('DAILY_CAP');
+  });
+});

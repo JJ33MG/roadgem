@@ -57,15 +57,14 @@ export async function searchNearby(p: LatLng, radius: number, types: string[], k
   return parsePlaces(res.data);
 }
 
-/** Places matching a text ("Brussels", "Eiffel Tower Paris"), Europe first when `europe` is set; only towns and cities with `cities`. */
-export async function searchText(query: string, key: string, opts: { europe?: boolean; max?: number; cities?: boolean } = {}): Promise<GPlace[]> {
+/** Places matching a text ("Brussels", "Eiffel Tower Paris"), Europe first when `europe` is set. */
+export async function searchText(query: string, key: string, opts: { europe?: boolean; max?: number } = {}): Promise<GPlace[]> {
   const res = await axios.post(
     `${PLACES}/places:searchText`,
     {
       textQuery: query,
       languageCode: 'en',
       pageSize: opts.max ?? 5,
-      ...(opts.cities ? { includedType: 'locality', strictTypeFiltering: true } : {}),
       ...(opts.europe ? { locationBias: { rectangle: { low: { latitude: 34, longitude: -25 }, high: { latitude: 72, longitude: 45 } } } } : {}),
     },
     { headers: headers(key, PLACE_FIELDS.map((f) => `places.${f}`).join(',')), timeout: 8000 },

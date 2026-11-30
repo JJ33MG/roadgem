@@ -1,5 +1,5 @@
 // A quick distance check before planning: locate both ends, straight line × 1.25 for the road.
-import { searchText } from '../utils/google';
+import { autocompleteCities, searchText } from '../utils/google';
 import { Router, Request, Response } from 'express';
 
 type LatLng = { lat: number; lng: number };
@@ -25,15 +25,20 @@ export async function geocode(place: string): Promise<LatLng | null> {
   // Places text search (new service) instead of the Geocoding API, which this key does not have.
   // Text search returns several matches: RoamGem plans European trips, so the first one in Europe wins.
   // The server runs in the US, so Google leans American: hint Europe, and ask again with ", Europe" if needed.
-  const search = async (query: string, cities = false): Promise<LatLng[]> =>
-    (await searchText(query, apiKey, { europe: true, max: 5, cities })).map((r) => ({ lat: r.lat, lng: r.lng }));
-  // A town or city by that name first (30 Nov: "Split" found a place called Split in Berlin); else any place (a lake, a park).
-  const city = (await search(place, true).catch((err) => {
-    console.warn(`[geocode] city search for "${place}" failed: ${err?.response?.status ?? ''} ${JSON.stringify(err?.response?.data ?? err?.message ?? '').slice(0, 300)}`);
-    return [] as LatLng[];
-  })).find(inEurope);
-  const found = city ? [city] : await search(place);
-  const loc = found.find(inEurope) ?? (await search(`${place}, Europe`)).find(inEurope) ?? found[0];
+  const search = async (query: string): Promise<LatLng[]> =>
+    (await searchText(query, apiKey, { europe: true, max: 5 })).map((r) => ({ lat: r.lat, lng: r.lng }));
+  // A bare city name first goes through Google's city autocomplete, which ranks the best-known city first
+  // (30 Nov: "Split" alone found a place called Split in Berlin, then one near Kortrijk): "Split" → "Split, Croatia".
+  let query = place;
+  if (!place.includes(',')) {
+    const best = (await autocompleteCities(place, apiKey).catch((err) => {
+      console.warn(`[geocode] city autocomplete for "${place}" failed: ${err?.response?.status ?? ''} ${String(err?.message ?? '').slice(0, 200)}`);
+      return [] as string[];
+    }))[0];
+    if (best && best.toLowerCase().startsWith(place.trim().toLowerCase())) query = best;
+  }
+  const found = await search(query);
+  const loc = found.find(inEurope) ?? (await search(`${query}, Europe`)).find(inEurope) ?? found[0];
   if (!loc) return null;
   const point = { lat: Number(loc.lat), lng: Number(loc.lng) };
   if (cache.size > 2000) cache.clear();

@@ -28,7 +28,10 @@ export async function geocode(place: string): Promise<LatLng | null> {
   const search = async (query: string, cities = false): Promise<LatLng[]> =>
     (await searchText(query, apiKey, { europe: true, max: 5, cities })).map((r) => ({ lat: r.lat, lng: r.lng }));
   // A town or city by that name first (30 Nov: "Split" found a place called Split in Berlin); else any place (a lake, a park).
-  const city = (await search(place, true).catch(() => [])).find(inEurope);
+  const city = (await search(place, true).catch((err) => {
+    console.warn(`[geocode] city search for "${place}" failed: ${err?.response?.status ?? ''} ${JSON.stringify(err?.response?.data ?? err?.message ?? '').slice(0, 300)}`);
+    return [] as LatLng[];
+  })).find(inEurope);
   const found = city ? [city] : await search(place);
   const loc = found.find(inEurope) ?? (await search(`${place}, Europe`)).find(inEurope) ?? found[0];
   if (!loc) return null;

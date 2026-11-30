@@ -129,8 +129,8 @@ app.use(errorHandler);
 const server = app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 
-  // Fill the gem library in the background when a seeding budget is set (GEM_SEED_BUDGET).
-  import('./gems/seedRun').then((m) => m.runGemSeed()).catch((err) => console.error('[gems] seed failed:', logLine(err)));
+  // Fill the gem library a little every day, within Google's free monthly usage (GEM_SEED_MONTHLY, default 600).
+  import('./gems/seedRun').then((m) => m.startGemSeed()).catch((err) => console.error('[gems] seed failed:', logLine(err)));
 
   // Community photos: the AI check publishes or rejects them; posts whose check failed are tried again.
   import('./community/autoReview').then((m) => m.startReviewSweep(prisma)).catch((err) => console.error('[community] sweep failed:', logLine(err)));

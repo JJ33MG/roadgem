@@ -34,7 +34,7 @@ describe('buildStats', () => {
       plus: 2,
       affiliateClicks: { last7d: 7, byPartner: { booking: 5, airbnb: 2 } },
       community: { pending: 3, approved: 8 },
-      gems: { library: 1234, seedSearches: 210, seedBudget: 0 },
+      gems: { library: 1234, seedSearches: 210, seedBudget: 600 },
       setup: { mapsStatic: 'unknown', stripe: false, partners: ['booking', 'tiqets', 'klook', 'localrent', 'getrentacar', 'airalo'], adminEmails: false },
       health: { errors24h: 0, lastError: null },
     });

@@ -1,3 +1,4 @@
+import { seedMonthly } from '../gems/seedRun';
 // Numbers for the AI Agency Brain (repo ai-workflow): read daily with the STATS_TOKEN header.
 import { timingSafeEqual } from 'node:crypto';
 import { Router, Request, Response, NextFunction } from 'express';
@@ -48,7 +49,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     plus,
     affiliateClicks: { last7d: clicks7, byPartner: Object.fromEntries(byPartner.map((r) => [r.partner, r._count._all])) },
     community: { pending, approved },
-    gems: { library, seedSearches, seedBudget: Number(env.GEM_SEED_BUDGET ?? 0) || 0 },
+    gems: { library, seedSearches, seedBudget: seedMonthly() },
     setup: {
       mapsStatic: mapStatus(),
       // The app creates its prices itself (routes/stripe.ts), so the secret key is all it needs.

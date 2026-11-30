@@ -17,12 +17,29 @@ describe('legal pages', () => {
     expect(document.title).toBe('Privacy | RoamGem');
   });
 
+  it('privacy names the Meta Pixel as consent-only and points to the self-service rights (30 Nov)', () => {
+    wrap(<PrivacyPage />);
+    expect(screen.getAllByText(/Meta Pixel/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/only after you say yes/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Download my data/)).toBeInTheDocument();
+  });
+
   it('terms explain estimates, partner links, Plus and the Trip pass', () => {
     wrap(<TermsPage />);
     for (const h of ['Estimates, not promises', 'Partner links', 'Plus and the Trip pass', 'Community photos and gems']) {
       expect(screen.getByRole('heading', { level: 2, name: h })).toBeInTheDocument();
     }
     expect(document.title).toBe('Terms | RoamGem');
+  });
+
+  it('terms cover the AI plan, your account, stopping Plus, gift vouchers and reporting (30 Nov)', () => {
+    wrap(<TermsPage />);
+    for (const h of ['Plans written with AI', 'Your account']) {
+      expect(screen.getByRole('heading', { level: 2, name: h })).toBeInTheDocument();
+    }
+    expect(screen.getByText(/Stop Plus/)).toBeInTheDocument();
+    expect(screen.getByText(/gift voucher/i)).toBeInTheDocument();
+    expect(screen.getByText(/Report/)).toBeInTheDocument();
   });
 
   it('the footer links to both', () => {

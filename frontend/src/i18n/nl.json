@@ -95,7 +95,7 @@
     "collect4": "Kliks op boekingslinks (welke partner, welke trip), zodat we weten welke partners reizigers helpen. Niet wat je boekt.",
     "collect5": "Communityfoto's die je post, met de plek waar je ze nam. We checken of de foto in de buurt van de gem is genomen; de foto is pas openbaar na een controle.",
     "collect6": "Technische gegevens die elke website ontvangt, zoals je IP-adres, om de dienst veilig te houden en misbruik te beperken.",
-    "collectUse": "We gebruiken dit om je trips te plannen en te bewaren, je account en betalingen te regelen, communityfoto's te tonen en RoamGem werkend en veilig te houden (overeenkomst en gerechtvaardigd belang onder de AVG).",
+    "collectUse": "We gebruiken dit om je trips te plannen en te bewaren, je account en betalingen te regelen, community-foto's te tonen en RoamGem werkend en veilig te houden (overeenkomst en gerechtvaardigd belang onder de AVG) en, alleen met jouw toestemming, om onze advertenties te meten.",
     "whoTitle": "Wie het verwerkt",
     "who1": "Railway: host RoamGem en de database (servers kunnen buiten de EU staan, onder de EU-standaardcontractbepalingen).",
     "who2": "Anthropic (Claude): schrijft het tripplan op basis van je route en instellingen. Er worden geen accountgegevens verstuurd.",
@@ -106,9 +106,14 @@
     "keepTitle": "Hoe lang we het bewaren",
     "keep": "Trips en je account blijven tot je ze verwijdert of het ons vraagt. Klikgegevens bevatten geen persoonlijke gegevens behalve je account, als je was ingelogd, en verdwijnen samen met je account. Serverlogs bewaren we maar kort, voor de veiligheid.",
     "rightsTitle": "Je rechten",
-    "rights": "Je mag je gegevens inzien, verbeteren, downloaden of laten verwijderen, bezwaar maken tegen het gebruik en je toestemming intrekken. Mail {{email}} en we antwoorden binnen een maand. Je kunt ook klagen bij je gegevensbeschermingsautoriteit.",
+    "rights": "Je mag je gegevens inzien, verbeteren, downloaden of laten verwijderen, bezwaar maken tegen het gebruik ervan en je toestemming intrekken. Mijn gegevens downloaden en Mijn account verwijderen vind je in Mijn trips, onder Je gegevens. Voor al het andere mail je {{email}}; we antwoorden binnen een maand. Je kunt ook een klacht indienen bij je toezichthouder voor gegevensbescherming.",
     "cookiesTitle": "Cookies en opslag",
-    "cookies": "RoamGem gebruikt geen advertentie- of trackingcookies. Je browser bewaart alleen wat RoamGem nodig heeft om te werken: dat je bent ingelogd, je taal, en de sleutel waarmee je een trip die je op dit toestel plande kunt wijzigen. Daarom is er geen cookiebanner. Boekingspartners kunnen hun eigen cookies plaatsen zodra je hun site bezoekt."
+    "cookies": "Je browser bewaart wat RoamGem nodig heeft om te werken: dat je ingelogd bent, je taal, de sleutel waarmee je een trip op dit toestel kunt aanpassen, en je cookiekeuze. Daarvoor is geen toestemming nodig. Marketingcookies (de Meta Pixel) worden alleen gebruikt nadat je ja zegt in de cookiemelding; nee zeggen is even makkelijk, en je kunt je keuze altijd aanpassen via Cookie-instellingen onderaan elke pagina. Onze lettertypes komen van onze eigen server, dus er gaat geen verzoek voor lettertypes naar Google. Boekingspartners kunnen hun eigen cookies plaatsen zodra je hun website bezoekt.",
+    "collect7": "Alleen als je ja zegt tegen marketingcookies: de Meta Pixel noteert welke RoamGem-pagina's je bezoekt en of je een trip plant, je aanmeldt of betaalt, zodat we zien welke van onze advertenties werken.",
+    "collect8": "Feedback en meldingen die je ons stuurt, met je e-mailadres als je dat opgeeft.",
+    "who7": "Meta Platforms Ireland: de Meta Pixel, alleen nadat je ja zegt tegen marketingcookies. Meta en RoamGem zijn samen verantwoordelijk voor het verzamelen van deze gegevens; wat Meta er daarna mee doet, valt onder het privacybeleid van Meta.",
+    "ageTitle": "Leeftijd",
+    "age": "Accounts zijn voor mensen van 16 jaar of ouder. Jongere reizigers kunnen een trip plannen zonder account, of het account van een ouder gebruiken."
   },
   "terms": {
     "title": "Voorwaarden",
@@ -122,13 +127,19 @@
     "plusTitle": "Plus en de Trip pass",
     "plus1": "Plus is een abonnement, maandelijks of jaarlijks betaald. Het loopt door tot je het stopt; je kunt het altijd stoppen en het blijft werken tot het einde van de betaalde maand of het betaalde jaar.",
     "plus2": "De Trip pass is een eenmalige betaling: alle Plus-functies, voor één trip.",
-    "plus3": "Beide starten meteen als je betaalt. Omdat de dienst meteen begint, vervalt het herroepingsrecht van 14 dagen zodra je ons vraagt te starten. Werkt er iets niet, mail ons dan en we lossen het op.",
+    "plus3": "Beide starten meteen wanneer je betaalt. Voor je betaalt, vraag je ons om meteen te starten en bevestig je dat je herroepingsrecht van 14 dagen dan vervalt, zoals de Europese wet toelaat. Werkt er iets niet, mail ons en we zetten het recht.",
     "communityTitle": "Communityfoto's en gems",
-    "community": "Je behoudt de rechten op foto's die je post. Je geeft RoamGem toestemming om ze te tonen in de app en in eigen promotie, met je ontdekkersnaam. Post alleen je eigen foto's, niets onveiligs, kwetsends of privé over anderen. We kunnen posts en voorgestelde gems die deze regels breken verwijderen.",
+    "community": "Je houdt de rechten op de foto's die je plaatst. Je geeft RoamGem toestemming ze te tonen in de app en in eigen promotie, met je ontdekkersnaam. Plaats alleen je eigen foto's, niets onveiligs, beledigends of privés over anderen. Iedereen kan een foto melden met Melden; we bekijken elke melding, verwijderen berichten en voorgestelde gems die deze regels of de wet breken, en vertellen je waarom als het om jouw bericht gaat.",
     "liabilityTitle": "Aansprakelijkheid",
     "liability": "We doen ons best om RoamGem juist en beschikbaar te houden, maar kunnen niet beloven dat het altijd foutloos is. We zijn niet aansprakelijk voor indirecte schade, of voor wat partners en plekken doen. Niets in deze voorwaarden beperkt de rechten die je als consument wettelijk hebt.",
     "changesTitle": "Wijzigingen en recht",
-    "changes": "We kunnen deze voorwaarden bijwerken; de datum bovenaan toont de laatste versie. Het recht van {{country}} is van toepassing, zonder de bescherming van het recht waar je woont weg te nemen. Vragen: {{email}}."
+    "changes": "We kunnen deze voorwaarden bijwerken; de datum bovenaan toont de laatste versie. Het recht van {{country}} is van toepassing, zonder de bescherming van het recht waar je woont weg te nemen. Vragen: {{email}}.",
+    "plus4": "Je stopt Plus zelf wanneer je wilt in Mijn trips met Plus stoppen: het blijft werken tot het einde van de betaalde maand of het betaalde jaar, en er wordt niets meer afgeschreven. Facturen en je kaart vind je onder Facturen en betaling.",
+    "plus5": "Een cadeaubon (een jaar Plus of een Trip pass) kun je binnen 14 dagen na aankoop terugsturen, zolang hij niet gebruikt is: mail ons de code en je krijgt je geld terug.",
+    "aiTitle": "Plannen geschreven met AI",
+    "ai": "Tripplannen worden geschreven door een AI-model (Claude, van Anthropic) op basis van je route en keuzes. Elke gem en slaapplek is een echte plek van Google met haar beoordeling, maar AI kan zich toch in details vergissen: controleer openingsuren, wegen en prijzen voor je vertrekt.",
+    "accountTitle": "Je account",
+    "account": "Je moet 16 jaar of ouder zijn om een account te maken. Houd je wachtwoord voor jezelf; je bent verantwoordelijk voor wat er met je account gebeurt. Je kunt je account altijd verwijderen in Mijn trips, onder Je gegevens."
   },
   "common": {
     "close": "Sluiten",

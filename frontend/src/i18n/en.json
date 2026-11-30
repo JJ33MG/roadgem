@@ -95,7 +95,7 @@
     "collect4": "Clicks on booking links (which partner, which trip), so we know which partners help travellers. Not what you book.",
     "collect5": "Community photos you post, with the place you took them. We check the photo was taken near the gem; the photo is public only after a check.",
     "collect6": "Technical data every website receives, such as your IP address, used to keep the service safe and to limit misuse.",
-    "collectUse": "We use this to plan and save your trips, run your account and payments, show community photos, and keep RoamGem working and safe (contract and legitimate interest under the GDPR).",
+    "collectUse": "We use this to plan and save your trips, run your account and payments, show community photos and keep RoamGem working and safe (contract and legitimate interest under the GDPR) and, only with your consent, to measure our ads.",
     "whoTitle": "Who processes it",
     "who1": "Railway: hosts RoamGem and its database (servers may be outside the EU, under the EU standard contractual clauses).",
     "who2": "Anthropic (Claude): writes the trip plan from your route and settings. No account details are sent.",
@@ -106,9 +106,14 @@
     "keepTitle": "How long we keep it",
     "keep": "Trips and your account stay until you delete them or ask us to. Click counts hold no personal details beyond your account, if you were signed in, and go when your account goes. Server logs are kept for a short time only, for safety.",
     "rightsTitle": "Your rights",
-    "rights": "You may see, correct, download or delete your data, object to its use, and withdraw consent. Email {{email}} and we answer within a month. You may also complain to your data protection authority.",
+    "rights": "You may see, correct, download or delete your data, object to its use, and withdraw consent. Download my data and Delete my account are in My trips, under Your data. For anything else, email {{email}} and we answer within a month. You may also complain to your data protection authority.",
     "cookiesTitle": "Cookies and storage",
-    "cookies": "RoamGem uses no advertising or tracking cookies. Your browser stores only what RoamGem needs to work: that you are signed in, your language, and the key that lets you change a trip you planned on this device. That is why there is no cookie banner. Booking partners may set their own cookies once you visit their sites."
+    "cookies": "Your browser stores what RoamGem needs to work: that you are signed in, your language, the key that lets you change a trip you planned on this device, and your cookie choice. These need no consent. Marketing cookies (the Meta Pixel) are used only after you say yes in the cookie banner; saying no is just as easy, and you can change your choice any time with Cookie settings at the bottom of every page. Our fonts come from our own server, so no font request goes to Google. Booking partners may set their own cookies once you visit their sites.",
+    "collect7": "Only if you say yes to marketing cookies: the Meta Pixel notes which RoamGem pages you visit and whether you plan a trip, sign up or pay, so we can see which of our ads work.",
+    "collect8": "Feedback and reports you send us, with your email address if you give it.",
+    "who7": "Meta Platforms Ireland: the Meta Pixel, only after you say yes to marketing cookies. Meta and RoamGem are jointly responsible for collecting this data; what Meta does with it afterwards falls under Meta's privacy policy.",
+    "ageTitle": "Age",
+    "age": "Accounts are for people aged 16 or older. Younger travellers can plan a trip without an account, or use a parent's account."
   },
   "terms": {
     "title": "Terms",
@@ -122,13 +127,19 @@
     "plusTitle": "Plus and the Trip pass",
     "plus1": "Plus is a subscription, paid monthly or yearly. It renews until you stop it; you can stop it any time and it keeps working until the end of the paid month or year.",
     "plus2": "The Trip pass is a one-off payment: every Plus feature, for one trip.",
-    "plus3": "Both start right away when you pay. Because the service starts at once, the 14-day right of withdrawal ends when you ask us to start it. If something does not work, email us and we will put it right.",
+    "plus3": "Both start right away when you pay. Before paying you ask us to start at once and confirm that your 14-day right of withdrawal then ends, as EU law allows. If something does not work, email us and we will put it right.",
     "communityTitle": "Community photos and gems",
-    "community": "You keep the rights to photos you post. You allow RoamGem to show them in the app and in its own promotion, with your explorer name. Post only your own photos, nothing unsafe, offensive or private about others. We may remove posts and suggested gems that break these rules.",
+    "community": "You keep the rights to photos you post. You allow RoamGem to show them in the app and in its own promotion, with your explorer name. Post only your own photos, nothing unsafe, offensive or private about others. Anyone can flag a photo with Report; we look at every report, remove posts and suggested gems that break these rules or the law, and tell you why when it is yours.",
     "liabilityTitle": "Liability",
     "liability": "We do our best to keep RoamGem correct and available, but cannot promise it is always error-free. We are not liable for indirect damage, or for what partners and places do. Nothing in these terms limits rights you have as a consumer by law.",
     "changesTitle": "Changes and law",
-    "changes": "We may update these terms; the date at the top shows the latest version. The law of {{country}} applies, without taking away the protection of the law where you live. Questions: {{email}}."
+    "changes": "We may update these terms; the date at the top shows the latest version. The law of {{country}} applies, without taking away the protection of the law where you live. Questions: {{email}}.",
+    "plus4": "Stop Plus yourself any time in My trips with Stop Plus: it keeps working until the end of the paid month or year, and no new payment is taken. Invoices and your card are under Invoices and payment.",
+    "plus5": "A gift voucher (a year of Plus or a Trip pass) can be returned within 14 days of buying it, as long as it has not been redeemed: email us with the code and you get your money back.",
+    "aiTitle": "Plans written with AI",
+    "ai": "Trip plans are written by an AI model (Claude, by Anthropic) from your route and choices. Every gem and place to sleep is a real place from Google with its rating, but AI can still get details wrong: check opening hours, roads and prices before you go.",
+    "accountTitle": "Your account",
+    "account": "You must be 16 or older to make an account. Keep your password to yourself; you are responsible for what is done with your account. You can delete your account any time in My trips, under Your data."
   },
   "common": {
     "close": "Close",

@@ -11,7 +11,7 @@ export const OPERATOR = {
   country: '[Country of registration]',
 };
 
-export const UPDATED = '2026-11-22';
+export const UPDATED = '2026-11-30';
 
 export function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
   usePageTitle(title);

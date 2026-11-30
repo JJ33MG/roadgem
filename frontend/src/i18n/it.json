@@ -95,7 +95,7 @@
     "collect4": "I clic sui link di prenotazione (quale partner, quale viaggio), per sapere quali partner aiutano i viaggiatori. Non cosa prenoti.",
     "collect5": "Le foto che pubblichi nella community, con il luogo dello scatto. Controlliamo che la foto sia stata scattata vicino alla gemma; è pubblica solo dopo un controllo.",
     "collect6": "Dati tecnici che ogni sito riceve, come il tuo indirizzo IP, per tenere sicuro il servizio e limitare gli abusi.",
-    "collectUse": "Lo usiamo per pianificare e salvare i tuoi viaggi, gestire account e pagamenti, mostrare le foto della community e mantenere RoamGem funzionante e sicuro (contratto e legittimo interesse ai sensi del GDPR).",
+    "collectUse": "Usiamo questi dati per pianificare e salvare i tuoi viaggi, gestire account e pagamenti, mostrare le foto della community e mantenere RoamGem funzionante e sicuro (contratto e legittimo interesse secondo il GDPR) e, solo con il tuo consenso, per misurare i nostri annunci.",
     "whoTitle": "Chi li tratta",
     "who1": "Railway: ospita RoamGem e il suo database (i server possono essere fuori dall'UE, con le clausole contrattuali tipo UE).",
     "who2": "Anthropic (Claude): scrive il piano del viaggio dal tuo percorso e dalle impostazioni. Nessun dato dell'account viene inviato.",
@@ -106,9 +106,14 @@
     "keepTitle": "Per quanto tempo li conserviamo",
     "keep": "I viaggi e il tuo account restano finché non li elimini o ce lo chiedi. I conteggi dei clic non contengono dati personali oltre al tuo account, se avevi effettuato l'accesso, e spariscono con esso. I log del server sono conservati solo per poco, per sicurezza.",
     "rightsTitle": "I tuoi diritti",
-    "rights": "Puoi vedere, correggere, scaricare o cancellare i tuoi dati, opporti al loro uso e revocare il consenso. Scrivi a {{email}} e rispondiamo entro un mese. Puoi anche presentare reclamo alla tua autorità per la protezione dei dati.",
+    "rights": "Puoi vedere, correggere, scaricare o cancellare i tuoi dati, opporti al loro uso e revocare il consenso. Scarica i miei dati ed Elimina il mio account si trovano in I miei viaggi, sotto I tuoi dati. Per tutto il resto scrivi a {{email}}; rispondiamo entro un mese. Puoi anche presentare reclamo alla tua autorità per la protezione dei dati.",
     "cookiesTitle": "Cookie e memoria",
-    "cookies": "RoamGem non usa cookie pubblicitari o di tracciamento. Il browser conserva solo ciò che serve a RoamGem per funzionare: che hai effettuato l'accesso, la tua lingua e la chiave che ti permette di modificare un viaggio pianificato su questo dispositivo. Per questo non c'è il banner dei cookie. I partner di prenotazione possono impostare i propri cookie quando visiti i loro siti."
+    "cookies": "Il tuo browser conserva ciò che serve a RoamGem per funzionare: l'accesso, la lingua, la chiave che ti permette di modificare un viaggio su questo dispositivo e la tua scelta sui cookie. Non richiedono consenso. I cookie di marketing (il Pixel di Meta) vengono usati solo dopo che hai accettato nel banner; rifiutare è altrettanto semplice e puoi cambiare scelta in qualsiasi momento da Impostazioni cookie in fondo a ogni pagina. I nostri font arrivano dal nostro server, quindi nessuna richiesta di font va a Google. I partner di prenotazione possono impostare i propri cookie quando visiti i loro siti.",
+    "collect7": "Solo se accetti i cookie di marketing: il Pixel di Meta registra quali pagine di RoamGem visiti e se pianifichi un viaggio, ti registri o paghi, così capiamo quali annunci funzionano.",
+    "collect8": "Feedback e segnalazioni che ci invii, con il tuo indirizzo email se lo indichi.",
+    "who7": "Meta Platforms Ireland: il Pixel di Meta, solo dopo che hai accettato i cookie di marketing. Meta e RoamGem sono contitolari della raccolta di questi dati; ciò che Meta ne fa in seguito è regolato dall'informativa privacy di Meta.",
+    "ageTitle": "Età",
+    "age": "Gli account sono per persone dai 16 anni in su. I viaggiatori più giovani possono pianificare un viaggio senza account o usare l'account di un genitore."
   },
   "terms": {
     "title": "Termini",
@@ -122,13 +127,19 @@
     "plusTitle": "Plus e il Trip pass",
     "plus1": "Plus è un abbonamento, mensile o annuale. Si rinnova finché non lo interrompi; puoi interromperlo quando vuoi e resta attivo fino alla fine del mese o dell'anno pagato.",
     "plus2": "Il Trip pass è un pagamento unico: tutte le funzioni Plus, per un viaggio.",
-    "plus3": "Entrambi partono subito al pagamento. Poiché il servizio inizia subito, il diritto di recesso di 14 giorni termina quando ci chiedi di avviarlo. Se qualcosa non funziona, scrivici e rimediamo.",
+    "plus3": "Entrambi partono subito al pagamento. Prima di pagare ci chiedi di iniziare subito e confermi che il tuo diritto di recesso di 14 giorni termina allora, come consente il diritto europeo. Se qualcosa non funziona, scrivici e lo sistemiamo.",
     "communityTitle": "Foto e gemme della community",
-    "community": "Mantieni i diritti sulle foto che pubblichi. Permetti a RoamGem di mostrarle nell'app e nella propria promozione, con il tuo nome da esploratore. Pubblica solo foto tue, niente di pericoloso, offensivo o privato su altri. Possiamo rimuovere post e gemme proposte che violano queste regole.",
+    "community": "Mantieni i diritti sulle foto che pubblichi. Autorizzi RoamGem a mostrarle nell'app e nella propria promozione, con il tuo nome da esploratore. Pubblica solo foto tue, niente di pericoloso, offensivo o privato su altre persone. Chiunque può segnalare una foto con Segnala; esaminiamo ogni segnalazione, rimuoviamo i post e le gemme proposte che violano queste regole o la legge e ti spieghiamo il motivo se si tratta del tuo.",
     "liabilityTitle": "Responsabilità",
     "liability": "Facciamo del nostro meglio perché RoamGem sia corretto e disponibile, ma non possiamo promettere che sia sempre senza errori. Non siamo responsabili di danni indiretti o di ciò che fanno partner e luoghi. Nulla in questi termini limita i diritti che hai per legge come consumatore.",
     "changesTitle": "Modifiche e legge applicabile",
-    "changes": "Possiamo aggiornare questi termini; la data in alto indica l'ultima versione. Si applica la legge di {{country}}, senza toglierti la tutela della legge del luogo in cui vivi. Domande: {{email}}."
+    "changes": "Possiamo aggiornare questi termini; la data in alto indica l'ultima versione. Si applica la legge di {{country}}, senza toglierti la tutela della legge del luogo in cui vivi. Domande: {{email}}.",
+    "plus4": "Interrompi Plus quando vuoi in I miei viaggi con Interrompi Plus: continua a funzionare fino alla fine del mese o dell'anno pagato e non viene addebitato altro. Fatture e carta si trovano in Fatture e pagamento.",
+    "plus5": "Un buono regalo (un anno di Plus o un Trip pass) può essere restituito entro 14 giorni dall'acquisto, purché non sia stato usato: inviaci il codice e ti rimborsiamo.",
+    "aiTitle": "Piani scritti con l'IA",
+    "ai": "I piani di viaggio sono scritti da un modello di IA (Claude, di Anthropic) a partire dal tuo percorso e dalle tue scelte. Ogni gemma e ogni alloggio è un luogo reale di Google con la sua valutazione, ma l'IA può comunque sbagliare dei dettagli: controlla orari, strade e prezzi prima di partire.",
+    "accountTitle": "Il tuo account",
+    "account": "Devi avere almeno 16 anni per creare un account. Tieni la password per te; sei responsabile di ciò che viene fatto con il tuo account. Puoi eliminare il tuo account in qualsiasi momento in I miei viaggi, sotto I tuoi dati."
   },
   "common": {
     "close": "Chiudi",

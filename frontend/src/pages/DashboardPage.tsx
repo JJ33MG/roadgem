@@ -15,6 +15,7 @@ import { formatDate, formatMoney, formatNumber } from '@/i18n/format';
 import { useTranslation } from 'react-i18next';
 import { pixelEvent } from '@/lib/pixel';
 import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
+import { AccountData } from '@/components/account/AccountData';
 
 const fadeUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.08 } } };
@@ -175,6 +176,8 @@ export function DashboardPage() {
             ))}
           </div>
         </motion.div>
+
+        <AccountData />
       </motion.div>
     </div>
   );

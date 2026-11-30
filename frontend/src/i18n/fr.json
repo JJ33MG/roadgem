@@ -794,5 +794,19 @@
     "reject": "Uniquement nécessaires",
     "accept": "Tout accepter",
     "settings": "Paramètres des cookies"
+  },
+  "account": {
+    "title": "Vos données",
+    "intro": "Téléchargez tout ce que RoamGem conserve sur vous, ou supprimez votre compte. La suppression efface définitivement vos voyages, photos et pépites enregistrées et arrête un abonnement Plus en cours.",
+    "download": "Télécharger mes données",
+    "preparing": "Préparation…",
+    "delete": "Supprimer mon compte",
+    "deleteWarn": "Action irréversible. Vos voyages, photos, pépites enregistrées et points sont effacés, et Plus s'arrête (pas de remboursement de la période en cours).",
+    "typeEmail": "Saisissez votre adresse e-mail pour confirmer",
+    "deleteForGood": "Supprimer définitivement",
+    "deleting": "Suppression…",
+    "cancel": "Annuler",
+    "failed": "Cela n'a pas fonctionné. Réessayez ou écrivez-nous.",
+    "deleted": "Votre compte est supprimé."
   }
 }

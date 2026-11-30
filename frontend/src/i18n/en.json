@@ -794,5 +794,19 @@
     "reject": "Only necessary",
     "accept": "Accept all",
     "settings": "Cookie settings"
+  },
+  "account": {
+    "title": "Your data",
+    "intro": "Download everything RoamGem keeps about you, or delete your account. Deleting removes your trips, photos and saved gems for good and stops a running Plus subscription.",
+    "download": "Download my data",
+    "preparing": "Preparing…",
+    "delete": "Delete my account",
+    "deleteWarn": "This cannot be undone. Your trips, community photos, saved gems and points are deleted, and Plus stops (no refund for the running period).",
+    "typeEmail": "Type your email address to confirm",
+    "deleteForGood": "Delete for good",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "failed": "That did not work. Try again, or email us.",
+    "deleted": "Your account is deleted."
   }
 }

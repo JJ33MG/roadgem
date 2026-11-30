@@ -794,5 +794,19 @@
     "reject": "Solo necesarias",
     "accept": "Aceptar todo",
     "settings": "Ajustes de cookies"
+  },
+  "account": {
+    "title": "Tus datos",
+    "intro": "Descarga todo lo que RoamGem guarda sobre ti o elimina tu cuenta. Eliminarla borra para siempre tus viajes, fotos y joyas guardadas y detiene una suscripción Plus activa.",
+    "download": "Descargar mis datos",
+    "preparing": "Preparando…",
+    "delete": "Eliminar mi cuenta",
+    "deleteWarn": "No se puede deshacer. Se borran tus viajes, fotos de la comunidad, joyas guardadas y puntos, y Plus se detiene (sin reembolso del periodo en curso).",
+    "typeEmail": "Escribe tu correo electrónico para confirmar",
+    "deleteForGood": "Eliminar definitivamente",
+    "deleting": "Eliminando…",
+    "cancel": "Cancelar",
+    "failed": "No ha funcionado. Inténtalo de nuevo o escríbenos.",
+    "deleted": "Tu cuenta ha sido eliminada."
   }
 }

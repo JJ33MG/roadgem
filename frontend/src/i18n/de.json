@@ -794,5 +794,19 @@
     "reject": "Nur notwendige",
     "accept": "Alle akzeptieren",
     "settings": "Cookie-Einstellungen"
+  },
+  "account": {
+    "title": "Deine Daten",
+    "intro": "Lade alles herunter, was RoamGem über dich speichert, oder lösche dein Konto. Löschen entfernt deine Reisen, Fotos und gespeicherten Gems endgültig und beendet ein laufendes Plus-Abo.",
+    "download": "Meine Daten herunterladen",
+    "preparing": "Wird vorbereitet…",
+    "delete": "Mein Konto löschen",
+    "deleteWarn": "Das lässt sich nicht rückgängig machen. Deine Reisen, Community-Fotos, gespeicherten Gems und Punkte werden gelöscht, und Plus endet (keine Erstattung für den laufenden Zeitraum).",
+    "typeEmail": "Gib zur Bestätigung deine E-Mail-Adresse ein",
+    "deleteForGood": "Endgültig löschen",
+    "deleting": "Wird gelöscht…",
+    "cancel": "Abbrechen",
+    "failed": "Das hat nicht geklappt. Versuch es erneut oder schreib uns.",
+    "deleted": "Dein Konto ist gelöscht."
   }
 }

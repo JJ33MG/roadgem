@@ -1,3 +1,6 @@
+import { deleteAccount, exportAccount } from '../utils/account';
+import { getStripe } from './stripe';
+import { tellBrain } from '../utils/brain';
 import { isLang } from '../i18n/lang';
 import { hasPlus } from '../utils/billing';
 import { acceptInvite } from '../community/invites';
@@ -116,6 +119,35 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response, next: Nex
       language: user.language,
       tripPassCredits: user.tripPassCredits,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GDPR (30 Nov): download everything we keep about you, as a JSON file.
+router.get('/me/export', requireAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const data = await exportAccount(prisma, req.userId!);
+    res.setHeader('Content-Disposition', 'attachment; filename="roamgem-my-data.json"');
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GDPR (30 Nov): delete your account yourself. The email address must be typed again, so it never happens by accident.
+router.delete('/me', requireAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.userId } });
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    const confirm = String((req.body as { confirm?: unknown } | undefined)?.confirm ?? '').trim().toLowerCase();
+    if (confirm !== user.email.toLowerCase()) return res.status(400).json({ error: 'Type your email address to confirm' });
+    const r = await deleteAccount(prisma, user.id, {
+      cancelSubscription: async (id) => { await getStripe().subscriptions.cancel(id); },
+    });
+    // A subscription Stripe would not stop must be stopped by hand: the team hears it at once.
+    if (r.subscriptionNote) void tellBrain({ kind: 'error', message: `Account deleted, but stop this Stripe subscription by hand: ${r.subscriptionNote}` });
+    res.json({ deleted: true });
   } catch (err) {
     next(err);
   }

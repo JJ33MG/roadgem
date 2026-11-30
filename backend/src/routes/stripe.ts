@@ -51,7 +51,7 @@ async function ensurePlusPrices(stripe: Stripe): Promise<{ monthly?: string; yea
 
 const router = Router();
 
-function getStripe(): Stripe {
+export function getStripe(): Stripe {
   // The preview gives everyone Plus: never take real money there (27 Nov: the live key sits on both services).
   if (previewPlusForAll()) throw new Error('STRIPE_SECRET_KEY is not configured');
   const key = process.env.STRIPE_SECRET_KEY;

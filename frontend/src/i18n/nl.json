@@ -794,5 +794,19 @@
     "reject": "Alleen noodzakelijke",
     "accept": "Alles accepteren",
     "settings": "Cookie-instellingen"
+  },
+  "account": {
+    "title": "Je gegevens",
+    "intro": "Download alles wat RoamGem over je bewaart, of verwijder je account. Verwijderen wist je trips, foto's en opgeslagen gems definitief en stopt een lopend Plus-abonnement.",
+    "download": "Mijn gegevens downloaden",
+    "preparing": "Bezig…",
+    "delete": "Mijn account verwijderen",
+    "deleteWarn": "Dit kan niet ongedaan worden. Je trips, community-foto's, opgeslagen gems en punten worden gewist, en Plus stopt (geen terugbetaling voor de lopende periode).",
+    "typeEmail": "Typ je e-mailadres om te bevestigen",
+    "deleteForGood": "Definitief verwijderen",
+    "deleting": "Bezig met verwijderen…",
+    "cancel": "Annuleren",
+    "failed": "Dat lukte niet. Probeer opnieuw of mail ons.",
+    "deleted": "Je account is verwijderd."
   }
 }

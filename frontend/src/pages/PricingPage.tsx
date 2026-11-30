@@ -9,6 +9,7 @@ import { Button, Panel } from '@/components/ui';
 import { useTranslation } from 'react-i18next';
 import { formatMoney } from '@/i18n/format';
 import { pixelEvent } from '@/lib/pixel';
+import { CheckoutConsent } from '@/components/checkout/CheckoutConsent';
 
 const FREE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `pricing.free${n}`);
 const PASS = ['pricing.pass1', 'pricing.everyGem', 'pricing.filters', 'pricing.cheapest', 'pricing.pdf', 'pricing.pass6'];
@@ -25,6 +26,7 @@ export function PricingPage() {
   const { upgrade } = useManageSubscription();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  const [agree, setAgree] = useState(false);
   const [plan, setPlan] = useState<'monthly' | 'yearly'>('monthly');
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +39,7 @@ export function PricingPage() {
     setError(null);
     try {
       pixelEvent('InitiateCheckout');
-      const res = await apiClient.post<{ url: string }>('/stripe/create-checkout-session', { plan });
+      const res = await apiClient.post<{ url: string }>('/stripe/create-checkout-session', { plan, consent: agree });
       if (res.data.url) window.location.href = res.data.url;
     } catch {
       // Stripe is not live yet: the direct upgrade keeps testing possible.
@@ -108,9 +110,12 @@ export function PricingPage() {
           {isPremium ? (
             <p className="mt-24 text-ink" style={{ fontWeight: 500 }}>{t('pricing.havePlus')}</p>
           ) : (
-            <Button variant="primary" className="mt-24 w-full" onClick={startPlus} disabled={busy}>
-              {busy ? t('pricing.startingPlus') : t('pricing.startPlus')}
-            </Button>
+            <>
+              <CheckoutConsent id="consent-plus" checked={agree} onChange={setAgree} />
+              <Button variant="primary" className="mt-16 w-full" onClick={startPlus} disabled={busy || !agree}>
+                {busy ? t('pricing.startingPlus') : t('pricing.startPlus')}
+              </Button>
+            </>
           )}
           {error && <p className="mt-12 text-error" role="alert">{error}</p>}
         </Panel>

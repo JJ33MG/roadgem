@@ -152,3 +152,15 @@ describe('plusPriceParams: Routify makes its own Plus prices in a fresh Stripe a
     expect(plusPriceParams('yearly', 'prod_1')).toMatchObject({ unit_amount: 5900, recurring: { interval: 'year' }, lookup_key: PLUS_PRICES.yearly });
   });
 });
+
+describe('withdrawal waiver at checkout (30 Nov)', () => {
+  it('records when the buyer asked for the immediate start, for Plus and the Trip pass', async () => {
+    const { checkoutParams } = await import('./billing');
+    const at = '2026-11-30T21:00:00.000Z';
+    const plus = checkoutParams({ kind: 'plus', plan: 'monthly', frontendUrl: 'https://x', email: 'a@b.c', userId: 'u1', waiverAt: at }, { monthly: 'price_m' });
+    expect(plus.metadata?.withdrawalWaiver).toBe(at);
+    expect(plus.subscription_data?.metadata?.withdrawalWaiver).toBe(at);
+    const pass = checkoutParams({ kind: 'pass', tripId: 't1', frontendUrl: 'https://x', waiverAt: at }, {});
+    expect(pass.metadata?.withdrawalWaiver).toBe(at);
+  });
+});

@@ -31,6 +31,8 @@ model User {
   language            String?
   /// Trip passes received as a gift and not yet used on a trip.
   tripPassCredits     Int       @default(0)
+  /// Plus was stopped by the traveller: it keeps working until subscriptionExpires, then Stripe ends it (30 Nov).
+  plusCancelled       Boolean   @default(false)
 
   trips         Trip[]
   communityGems CommunityGem[]

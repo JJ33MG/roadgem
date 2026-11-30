@@ -531,7 +531,10 @@
       "saved": "Guardado",
       "archived": "Archivado"
     },
-    "dates": "del {{start}} al {{end}}"
+    "dates": "del {{start}} al {{end}}",
+    "endsOn": "Plus termina el {{date}}. Hasta entonces todo sigue funcionando.",
+    "billing": "Facturas y pago",
+    "billingFailed": "No se ha abierto. Inténtalo de nuevo o escríbenos."
   },
   "invite": {
     "title": "Invita a un amigo",
@@ -808,5 +811,9 @@
     "cancel": "Cancelar",
     "failed": "No ha funcionado. Inténtalo de nuevo o escríbenos.",
     "deleted": "Tu cuenta ha sido eliminada."
+  },
+  "checkout": {
+    "consent": "Quiero que Plus o el Trip pass empiece de inmediato y sé que entonces pierdo mi derecho de desistimiento de 14 días.",
+    "terms": "Condiciones"
   }
 }

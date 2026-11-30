@@ -13,7 +13,6 @@ import { apiClient } from '@/lib/apiClient';
 import { useState } from 'react';
 import { formatDate, formatMoney, formatNumber } from '@/i18n/format';
 import { useTranslation } from 'react-i18next';
-import { pixelEvent } from '@/lib/pixel';
 import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
 import { AccountData } from '@/components/account/AccountData';
 
@@ -26,32 +25,25 @@ export function DashboardPage() {
   const [searchParams] = useSearchParams();
   const justUpgraded = searchParams.get('upgraded') === 'true';
   usePurchaseEvent(justUpgraded && searchParams.has('plan'), searchParams.get('plan') === 'yearly' ? PRICE_EUR.plusYearly : PRICE_EUR.plusMonthly);
-  const { user, refreshUser } = useAuth();
+  const { user } = useAuth();
   const { trips, isLoading, error } = useUserTrips();
   const { isPremium, subscriptionExpires } = useSubscription();
   const { downgrade, isLoading: isSubscriptionLoading } = useManageSubscription();
-  const [stripeLoading, setStripeLoading] = useState(false);
-  const [stripeError, setStripeError] = useState<string | null>(null);
-
-  async function handleUpgrade() {
-    setStripeLoading(true);
-    setStripeError(null);
+  const [portalLoading, setPortalLoading] = useState(false);
+  // Invoices, card and cancelling in Stripe's customer portal (30 Nov).
+  async function openPortal() {
+    setPortalLoading(true);
     try {
-      pixelEvent('InitiateCheckout');
-      const res = await apiClient.post<{ url: string }>('/stripe/create-checkout-session', {});
-      if (res.data.url) window.location.href = res.data.url;
+      const res = await apiClient.post<{ url: string }>('/stripe/portal', {});
+      window.location.href = res.data.url;
     } catch {
-      // Stripe not configured yet — fall back to direct upgrade
-      try {
-        await apiClient.post('/subscription/upgrade', {});
-        await refreshUser();
-      } catch {
-        setStripeError(t('dash.upgradeFailed'));
-      }
-    } finally {
-      setStripeLoading(false);
+      setStripeError(t('dash.billingFailed'));
+      setPortalLoading(false);
     }
   }
+  const [stripeError, setStripeError] = useState<string | null>(null);
+
+
 
   const totalDistance = trips.reduce((sum, t) => sum + t.totalDistance, 0);
   const totalSpent = trips.reduce((sum, t) => sum + t.totalCost, 0);
@@ -117,7 +109,7 @@ export function DashboardPage() {
                 </p>
                 {isPremium && subscriptionExpires ? (
                   <p className="mt-2 text-caption text-silver">
-                    {t('dash.renews', { date: formatDate(String(subscriptionExpires), undefined, { day: 'numeric', month: 'long', year: 'numeric' }) })}
+                    {t(user?.plusCancelled ? 'dash.endsOn' : 'dash.renews', { date: formatDate(String(subscriptionExpires), undefined, { day: 'numeric', month: 'long', year: 'numeric' }) })}
                   </p>
                 ) : (
                   <p className="mt-2 text-caption text-silver">{t('dash.freeNote')}</p>
@@ -126,13 +118,20 @@ export function DashboardPage() {
             </div>
             <div className="flex flex-col items-end gap-6">
               {isPremium ? (
-                <button onClick={downgrade} disabled={isSubscriptionLoading} className="btn-header text-body-sm">
-                  {t('dash.stopPlus')}
-                </button>
+                <div className="flex flex-wrap justify-end gap-8">
+                  {user?.hasSubscription && (
+                    <button onClick={openPortal} disabled={portalLoading} className="btn-header text-body-sm">{t('dash.billing')}</button>
+                  )}
+                  {user?.hasSubscription && !user.plusCancelled && (
+                    <button onClick={downgrade} disabled={isSubscriptionLoading} className="btn-header text-body-sm">
+                      {t('dash.stopPlus')}
+                    </button>
+                  )}
+                </div>
               ) : (
-                <button onClick={handleUpgrade} disabled={stripeLoading} className="btn-primary inline-flex items-center gap-8 text-body-sm">
-                  {stripeLoading ? t('dash.redirecting') : <><Crown size={14} /> {t('dash.getPlus', { price: formatMoney(9, undefined, { whole: true }) })} <ArrowRight size={14} /></>}
-                </button>
+                <Link to="/pricing" className="btn-primary inline-flex items-center gap-8 text-body-sm">
+                  <><Crown size={14} /> {t('dash.getPlus', { price: formatMoney(9, undefined, { whole: true }) })} <ArrowRight size={14} /></>
+                </Link>
               )}
               {stripeError && <p className="text-caption text-red-400">{stripeError}</p>}
             </div>

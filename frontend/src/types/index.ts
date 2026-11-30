@@ -45,6 +45,9 @@ export interface User {
   language?: string | null;
   /** Trip passes received as a gift, not yet used on a trip. */
   tripPassCredits?: number;
+  /** Plus was stopped: it runs until subscriptionExpires, then ends (30 Nov). */
+  plusCancelled?: boolean;
+  hasSubscription?: boolean;
 }
 
 export interface TripSearchParams {

@@ -1,3 +1,5 @@
+import { stopPlus } from '../utils/plusStop';
+import { getStripe } from './stripe';
 import { Router, Response, NextFunction } from 'express';
 import { prisma } from '../utils/prisma';
 import { requireAuth, AuthRequest } from '../middleware/auth';
@@ -45,17 +47,14 @@ router.post('/upgrade', requireAuth, async (req: AuthRequest, res: Response, nex
   }
 });
 
+// "Stop Plus" (30 Nov): Stripe ends the subscription at the end of the paid period; Plus works until then.
+// (Before, this only switched the account to free and Stripe kept charging.)
 router.post('/downgrade', requireAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const user = await prisma.user.update({
-      where: { id: req.userId },
-      data: { subscriptionTier: 'free', subscriptionExpires: null },
+    const r = await stopPlus(prisma, req.userId!, {
+      cancelAtPeriodEnd: async (id) => { await getStripe().subscriptions.update(id, { cancel_at_period_end: true }); },
     });
-
-    res.json({
-      subscriptionTier: user.subscriptionTier,
-      subscriptionExpires: user.subscriptionExpires,
-    });
+    res.json({ stopped: r.stopped, subscriptionExpires: r.until });
   } catch (err) {
     next(err);
   }

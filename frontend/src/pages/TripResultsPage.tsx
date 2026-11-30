@@ -35,6 +35,7 @@ import { countryName, formatDate, formatMoney, formatNumber } from '@/i18n/forma
 import { outsideRoamingCodes } from '@/lib/roaming';
 import { pixelEvent } from '@/lib/pixel';
 import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
+import { CheckoutConsent } from '@/components/checkout/CheckoutConsent';
 
 const town = (location?: string) => (location ?? '').split(',')[0].trim();
 /** Gem kinds and who they suit, by translation key (gemKind.*, audience.*). */
@@ -314,12 +315,13 @@ export function TripResultsPage() {
   const go = (href: string) => goLink(href, trip!.tripId);
   const roamingOut = outsideRoamingCodes(planner?.legs).map((c) => countryName(c));
 
+  const [passAgree, setPassAgree] = useState(false);
   async function buyPass() {
     setPassBusy(true);
     setPassError(null);
     try {
       pixelEvent('InitiateCheckout');
-      const res = await apiClient.post<{ url: string }>('/stripe/trip-pass', { tripId: trip!.tripId });
+      const res = await apiClient.post<{ url: string }>('/stripe/trip-pass', { tripId: trip!.tripId, consent: passAgree });
       window.location.href = res.data.url;
     } catch {
       setPassError(t('trip.passSoon'));
@@ -692,7 +694,8 @@ export function TripResultsPage() {
                   <Button variant="primary" disabled={passBusy} onClick={() => void spendGiftPass()}>{t('gift.usePass')}</Button>
                 )}
                 {giftPasses > 0 && <p className="text-[15px] text-muted">{t('gift.passesLeft', { count: giftPasses })}</p>}
-                <Button variant={giftPasses > 0 ? 'secondary' : 'primary'} disabled={passBusy} onClick={() => void buyPass()} aria-label={t('trip.passLabel', { price: formatMoney(4.99) })}>
+                <CheckoutConsent id="consent-pass" checked={passAgree} onChange={setPassAgree} />
+                <Button variant={giftPasses > 0 ? 'secondary' : 'primary'} disabled={passBusy || !passAgree} onClick={() => void buyPass()} aria-label={t('trip.passLabel', { price: formatMoney(4.99) })}>
                   {passBusy ? t('trip.openingCheckout') : t('trip.passFor', { price: formatMoney(4.99) })}
                 </Button>
                 <Link to="/pricing" className="btn-header no-underline">{t('trip.seePlus')}</Link>

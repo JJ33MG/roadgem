@@ -531,7 +531,10 @@
       "saved": "Saved",
       "archived": "Archived"
     },
-    "dates": "{{start}} to {{end}}"
+    "dates": "{{start}} to {{end}}",
+    "endsOn": "Plus ends on {{date}}. It keeps working until then.",
+    "billing": "Invoices and payment",
+    "billingFailed": "That did not open. Try again, or email us."
   },
   "invite": {
     "title": "Invite a friend",
@@ -808,5 +811,9 @@
     "cancel": "Cancel",
     "failed": "That did not work. Try again, or email us.",
     "deleted": "Your account is deleted."
+  },
+  "checkout": {
+    "consent": "I want Plus or the Trip pass to start right away, and I know that my 14-day right of withdrawal then ends.",
+    "terms": "Terms"
   }
 }

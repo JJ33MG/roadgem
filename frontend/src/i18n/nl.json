@@ -531,7 +531,10 @@
       "saved": "Bewaard",
       "archived": "Gearchiveerd"
     },
-    "dates": "{{start}} tot {{end}}"
+    "dates": "{{start}} tot {{end}}",
+    "endsOn": "Plus stopt op {{date}}. Tot dan blijft alles werken.",
+    "billing": "Facturen en betaling",
+    "billingFailed": "Dat opende niet. Probeer opnieuw of mail ons."
   },
   "invite": {
     "title": "Nodig een vriend uit",
@@ -808,5 +811,9 @@
     "cancel": "Annuleren",
     "failed": "Dat lukte niet. Probeer opnieuw of mail ons.",
     "deleted": "Je account is verwijderd."
+  },
+  "checkout": {
+    "consent": "Ik wil dat Plus of de Trip pass meteen start, en ik weet dat mijn herroepingsrecht van 14 dagen dan vervalt.",
+    "terms": "Voorwaarden"
   }
 }

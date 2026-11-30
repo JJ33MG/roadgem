@@ -24,8 +24,11 @@ export function hasPlus(user: { subscriptionTier: string; subscriptionExpires: D
 export const tripUnlocked = (planner: Record<string, unknown> | null | undefined) => planner?.pass === true;
 
 type CheckoutInput =
-  | { kind: 'plus'; plan: 'monthly' | 'yearly'; frontendUrl: string; email: string; userId: string; lang?: Lang }
-  | { kind: 'pass'; tripId: string; frontendUrl: string; email?: string; userId?: string; lang?: Lang };
+  | { kind: 'plus'; plan: 'monthly' | 'yearly'; frontendUrl: string; email: string; userId: string; lang?: Lang; waiverAt?: string }
+  | { kind: 'pass'; tripId: string; frontendUrl: string; email?: string; userId?: string; lang?: Lang; waiverAt?: string };
+
+/** When the buyer asked for the immediate start and accepted the end of the 14-day withdrawal right (kept at Stripe as proof). */
+const waiver = (at?: string): Record<string, string> => (at ? { withdrawalWaiver: at } : {});
 
 export function checkoutParams(i: CheckoutInput, prices: { monthly?: string; yearly?: string }): Stripe.Checkout.SessionCreateParams {
   if (i.kind === 'plus') {
@@ -38,8 +41,8 @@ export function checkoutParams(i: CheckoutInput, prices: { monthly?: string; yea
       line_items: [{ price, quantity: 1 }],
       success_url: `${i.frontendUrl}/dashboard?upgraded=true&plan=${i.plan === 'yearly' ? 'yearly' : 'monthly'}`,
       cancel_url: `${i.frontendUrl}/pricing`,
-      metadata: { userId: i.userId, type: 'plus' },
-      subscription_data: { metadata: { userId: i.userId } },
+      metadata: { userId: i.userId, type: 'plus', ...waiver(i.waiverAt) },
+      subscription_data: { metadata: { userId: i.userId, ...waiver(i.waiverAt) } },
     };
   }
   return {
@@ -60,7 +63,7 @@ export function checkoutParams(i: CheckoutInput, prices: { monthly?: string; yea
     ],
     success_url: `${i.frontendUrl}/trips/${i.tripId}?pass=ok`,
     cancel_url: `${i.frontendUrl}/trips/${i.tripId}`,
-    metadata: { type: 'trip_pass', tripId: i.tripId, ...(i.userId ? { userId: i.userId } : {}) },
+    metadata: { type: 'trip_pass', tripId: i.tripId, ...(i.userId ? { userId: i.userId } : {}), ...waiver(i.waiverAt) },
   };
 }
 
@@ -90,7 +93,7 @@ export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Da
       const subscription = typeof s.subscription === 'string' ? s.subscription : s.subscription?.id;
       await db.user.update({
         where: { id: meta.userId },
-        data: { subscriptionTier: 'premium', subscriptionExpires: expires, ...(subscription ? { stripeSubscriptionId: subscription } : {}) },
+        data: { subscriptionTier: 'premium', subscriptionExpires: expires, plusCancelled: false, ...(subscription ? { stripeSubscriptionId: subscription } : {}) },
       });
     }
     return;
@@ -117,8 +120,8 @@ export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Da
     await db.user.update({
       where: { id: userId },
       data: bonus > 0
-        ? { subscriptionTier: 'premium', subscriptionExpires: new Date(now.getTime() + bonus * 86_400_000), plusBonusDays: 0, stripeSubscriptionId: null }
-        : { subscriptionTier: 'free', subscriptionExpires: null, stripeSubscriptionId: null },
+        ? { subscriptionTier: 'premium', subscriptionExpires: new Date(now.getTime() + bonus * 86_400_000), plusBonusDays: 0, stripeSubscriptionId: null, plusCancelled: false }
+        : { subscriptionTier: 'free', subscriptionExpires: null, stripeSubscriptionId: null, plusCancelled: false },
     });
   }
 }

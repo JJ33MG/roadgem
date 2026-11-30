@@ -68,9 +68,10 @@ router.post('/create-checkout-session', requireAuth, async (req: AuthRequest, re
     const stripe = getStripe();
     const user = await prisma.user.findUnique({ where: { id: req.userId } });
     if (!user) return res.status(404).json({ error: 'User not found' });
+    if (req.body?.consent !== true) return res.status(400).json({ error: 'Confirm the immediate start first.' });
     const plan = req.body?.plan === 'yearly' ? 'yearly' : 'monthly';
     const session = await stripe.checkout.sessions.create(
-      checkoutParams({ kind: 'plus', plan, frontendUrl: frontendUrl(), email: user.email, userId: user.id, lang: langOf(req.headers['x-lang']) }, await prices(stripe)),
+      checkoutParams({ kind: 'plus', plan, frontendUrl: frontendUrl(), email: user.email, userId: user.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, await prices(stripe)),
     );
     res.json({ url: session.url });
   } catch (err: any) {
@@ -83,11 +84,12 @@ router.post('/create-checkout-session', requireAuth, async (req: AuthRequest, re
 router.post('/trip-pass', optionalAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const stripe = getStripe();
+    if (req.body?.consent !== true) return res.status(400).json({ error: 'Confirm the immediate start first.' });
     const trip = await prisma.trip.findUnique({ where: { id: String(req.body?.tripId ?? '') } });
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
     const user = req.userId ? await prisma.user.findUnique({ where: { id: req.userId } }) : null;
     const session = await stripe.checkout.sessions.create(
-      checkoutParams({ kind: 'pass', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']) }, configured()),
+      checkoutParams({ kind: 'pass', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()),
     );
     res.json({ url: session.url });
   } catch (err: any) {
@@ -97,6 +99,21 @@ router.post('/trip-pass', optionalAuth, async (req: AuthRequest, res: Response, 
 });
 
 // POST /api/stripe/webhook  — registered with express.raw() in server.ts
+// Invoices, card and cancelling, in Stripe's own customer portal (30 Nov). The portal is switched on once in Stripe.
+router.post('/portal', requireAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.userId } });
+    if (!user?.stripeSubscriptionId) return res.status(400).json({ error: 'No subscription' });
+    const stripe = getStripe();
+    const sub = await stripe.subscriptions.retrieve(user.stripeSubscriptionId);
+    const customer = typeof sub.customer === 'string' ? sub.customer : sub.customer.id;
+    const session = await stripe.billingPortal.sessions.create({ customer, return_url: `${process.env.FRONTEND_URL ?? 'https://roamgem.com'}/dashboard` });
+    res.json({ url: session.url });
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.post('/webhook', async (req: Request, res: Response) => {
   const sig = req.headers['stripe-signature'] as string;
   const secret = process.env.STRIPE_WEBHOOK_SECRET;

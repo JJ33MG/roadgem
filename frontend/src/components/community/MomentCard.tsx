@@ -1,6 +1,7 @@
 import { photoSrc, type FeedItem } from '@/lib/community';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
+import { ReportPhoto } from './ReportPhoto';
 
 const initial = (name: string) => (name.trim()[0] ?? '?').toUpperCase();
 const ago = (iso: string, now = Date.now()) => {
@@ -48,6 +49,7 @@ export function MomentCard({ item, onLike, onAdd }: { item: FeedItem; onLike: (i
         <span className="num">{t('cm.inTrips', { count: item.inTrips })}</span>
         <button type="button" className="cm-add" aria-label={t('cm.addTo', { gem: item.gem.name })} onClick={() => onAdd(item)}>{t('cm.addButton')}</button>
       </div>
+      {!item.team && <div className="mt-8 text-right"><ReportPhoto postId={item.id} /></div>}
     </article>
   );
 }

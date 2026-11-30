@@ -646,6 +646,8 @@ export function TripResultsPage() {
                   {saving && <p className="mt-12 text-[16px] text-muted" role="status">{t('trip.saving')}</p>}
             </DayBlock>
           </section>
+          {/* Honest about how the plan is made, and about partner links (30 Nov). */}
+          <p className="mt-24 max-w-[65ch] border-t border-rule pt-16 text-[15px] text-muted">{t(gemsOn ? 'trip.aiNote' : 'trip.aiNotePlain')} {t('trip.partnerNote')}</p>
         </div>
 
         <aside className="grid content-start gap-24">

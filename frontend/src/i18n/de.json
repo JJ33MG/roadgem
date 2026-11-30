@@ -395,7 +395,10 @@
     "seePlus": "Plus ansehen",
     "passSoon": "Zahlungen sind bald möglich. Den Trip pass gibt es noch nicht zu kaufen.",
     "staysIn": "Unterkünfte in {{town}}",
-    "noStays": "Keine Unterkünfte in der Nähe gefunden. Probier die Buchungsknöpfe für mehr Auswahl."
+    "noStays": "Keine Unterkünfte in der Nähe gefunden. Probier die Buchungsknöpfe für mehr Auswahl.",
+    "aiNote": "Dieser Plan wurde mit KI aus deiner Route und deinen Angaben erstellt. Die Gems und Unterkünfte sind echte Orte von Google mit ihren Bewertungen; prüfe Öffnungszeiten, Straßen und Preise vor der Abfahrt.",
+    "partnerNote": "Einige Links sind Partnerlinks: Wenn du darüber buchst, können wir eine Provision erhalten, ohne Mehrkosten für dich.",
+    "aiNotePlain": "Dieser Plan wurde mit KI aus deiner Route und deinen Angaben erstellt. Die Unterkünfte sind echte Orte von Google mit ihren Bewertungen; prüfe Öffnungszeiten, Straßen und Preise vor der Abfahrt."
   },
   "gemKind": {
     "experience": "Erlebnis",
@@ -815,5 +818,21 @@
   "checkout": {
     "consent": "Ich möchte, dass Plus oder der Trip-Pass sofort startet, und weiß, dass mein 14-tägiges Widerrufsrecht dann erlischt.",
     "terms": "Bedingungen"
+  },
+  "report": {
+    "open": "Melden",
+    "title": "Dieses Foto melden",
+    "why": "Was stimmt damit nicht?",
+    "illegal": "Illegale Inhalte",
+    "private": "Zeigt mich oder jemand anderen ohne Erlaubnis",
+    "hateful": "Hasserfüllt, gewalttätig oder beleidigend",
+    "copyright": "Das Foto von jemand anderem (Urheberrecht)",
+    "spam": "Spam oder Werbung",
+    "other": "Etwas anderes",
+    "note": "Möchtest du noch etwas sagen? (optional)",
+    "send": "Meldung senden",
+    "sending": "Wird gesendet…",
+    "thanks": "Danke. Das RoamGem-Team prüft jede Meldung und entfernt das Foto, wenn es gegen die Regeln verstößt.",
+    "failed": "Das hat nicht geklappt. Versuch es erneut oder schreib uns."
   }
 }

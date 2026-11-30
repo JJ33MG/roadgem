@@ -395,7 +395,10 @@
     "seePlus": "Voir Plus",
     "passSoon": "Les paiements ouvrent bientôt. Le Trip pass n'est pas encore en vente.",
     "staysIn": "Hébergements à {{town}}",
-    "noStays": "Aucun hébergement trouvé à proximité. Essaie les boutons de réservation pour plus de choix."
+    "noStays": "Aucun hébergement trouvé à proximité. Essaie les boutons de réservation pour plus de choix.",
+    "aiNote": "Ce plan est rédigé avec l'IA à partir de votre itinéraire et de vos choix. Les pépites et les hébergements sont de vrais lieux Google avec leurs notes ; vérifiez horaires, routes et prix avant de partir.",
+    "partnerNote": "Certains liens sont des liens partenaires : si vous réservez par leur biais, nous pouvons toucher une commission, sans frais supplémentaires pour vous.",
+    "aiNotePlain": "Ce plan est rédigé avec l'IA à partir de votre itinéraire et de vos choix. Les hébergements sont de vrais lieux Google avec leurs notes ; vérifiez horaires, routes et prix avant de partir."
   },
   "gemKind": {
     "experience": "Expérience",
@@ -815,5 +818,21 @@
   "checkout": {
     "consent": "Je veux que Plus ou le Trip pass démarre immédiatement et je sais que mon droit de rétractation de 14 jours prend alors fin.",
     "terms": "Conditions"
+  },
+  "report": {
+    "open": "Signaler",
+    "title": "Signaler cette photo",
+    "why": "Quel est le problème ?",
+    "illegal": "Contenu illégal",
+    "private": "Me montre, moi ou quelqu'un d'autre, sans autorisation",
+    "hateful": "Haineux, violent ou offensant",
+    "copyright": "La photo de quelqu'un d'autre (droit d'auteur)",
+    "spam": "Spam ou publicité",
+    "other": "Autre chose",
+    "note": "Quelque chose à ajouter ? (facultatif)",
+    "send": "Envoyer le signalement",
+    "sending": "Envoi…",
+    "thanks": "Merci. L'équipe RoamGem examine chaque signalement et retire la photo si elle enfreint les règles.",
+    "failed": "L'envoi a échoué. Réessayez ou écrivez-nous."
   }
 }

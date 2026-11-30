@@ -395,7 +395,10 @@
     "seePlus": "Bekijk Plus",
     "passSoon": "Betalen kan binnenkort. De Trip pass is nog niet te koop.",
     "staysIn": "Overnachtingen in {{town}}",
-    "noStays": "Geen overnachtingen in de buurt gevonden. Probeer de boekingsknoppen voor meer keuze."
+    "noStays": "Geen overnachtingen in de buurt gevonden. Probeer de boekingsknoppen voor meer keuze.",
+    "aiNote": "Dit plan is met AI geschreven op basis van je route en keuzes. De gems en slaapplekken zijn echte plekken van Google met hun beoordelingen; controleer openingsuren, wegen en prijzen voor je vertrekt.",
+    "partnerNote": "Sommige links zijn partnerlinks: als je via hen boekt, kunnen wij een commissie krijgen, zonder extra kosten voor jou.",
+    "aiNotePlain": "Dit plan is met AI geschreven op basis van je route en keuzes. De slaapplekken zijn echte plekken van Google met hun beoordelingen; controleer openingsuren, wegen en prijzen voor je vertrekt."
   },
   "gemKind": {
     "experience": "Beleving",
@@ -815,5 +818,21 @@
   "checkout": {
     "consent": "Ik wil dat Plus of de Trip pass meteen start, en ik weet dat mijn herroepingsrecht van 14 dagen dan vervalt.",
     "terms": "Voorwaarden"
+  },
+  "report": {
+    "open": "Melden",
+    "title": "Deze foto melden",
+    "why": "Wat is er mis mee?",
+    "illegal": "Illegale inhoud",
+    "private": "Toont mij of iemand anders zonder toestemming",
+    "hateful": "Haatdragend, gewelddadig of beledigend",
+    "copyright": "De foto van iemand anders (auteursrecht)",
+    "spam": "Spam of reclame",
+    "other": "Iets anders",
+    "note": "Wil je nog iets kwijt? (optioneel)",
+    "send": "Melding versturen",
+    "sending": "Versturen…",
+    "thanks": "Bedankt. Het RoamGem-team bekijkt elke melding en haalt de foto weg als ze de regels breekt.",
+    "failed": "Dat lukte niet. Probeer opnieuw of mail ons."
   }
 }

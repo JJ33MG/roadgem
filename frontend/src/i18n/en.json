@@ -395,7 +395,10 @@
     "seePlus": "See Plus",
     "passSoon": "Payments open soon. The Trip pass is not for sale yet.",
     "staysIn": "Stays in {{town}}",
-    "noStays": "No stays found nearby. Try the booking buttons for more choice."
+    "noStays": "No stays found nearby. Try the booking buttons for more choice.",
+    "aiNote": "This plan is written with AI from your route and choices. The gems and places to sleep are real places from Google with their ratings; check opening hours, roads and prices before you go.",
+    "partnerNote": "Some links are partner links: if you book through them, we may earn a commission at no extra cost to you.",
+    "aiNotePlain": "This plan is written with AI from your route and choices. The places to sleep are real places from Google with their ratings; check opening hours, roads and prices before you go."
   },
   "gemKind": {
     "experience": "Experience",
@@ -815,5 +818,21 @@
   "checkout": {
     "consent": "I want Plus or the Trip pass to start right away, and I know that my 14-day right of withdrawal then ends.",
     "terms": "Terms"
+  },
+  "report": {
+    "open": "Report",
+    "title": "Report this photo",
+    "why": "What is wrong with it?",
+    "illegal": "Illegal content",
+    "private": "Shows me or someone else without permission",
+    "hateful": "Hateful, violent or offensive",
+    "copyright": "Someone else's photo (copyright)",
+    "spam": "Spam or advertising",
+    "other": "Something else",
+    "note": "Anything we should know? (optional)",
+    "send": "Send report",
+    "sending": "Sending…",
+    "thanks": "Thank you. The RoamGem team looks at every report and takes the photo down if it breaks the rules.",
+    "failed": "That did not send. Try again, or email us."
   }
 }

@@ -1,3 +1,5 @@
+import { reportPost, type ReportReason } from '../community/report';
+import { tellBrain } from '../utils/brain';
 // The community game API under /api/community (the older gem-suggestion routes live in community.ts).
 import { Router, Response, NextFunction } from 'express';
 import { prisma } from '../utils/prisma';
@@ -98,6 +100,19 @@ router.get('/my-trips', requireAuth, wrap(async (req, res) => {
 
 router.post('/posts/:id/like', requireAuth, wrap(async (req, res) => {
   res.json(await toggleLike(prisma, req.params.id, req.userId!));
+}));
+
+// Report a photo (30 Nov, Digital Services Act): anyone, with a reason; the team hears it at once.
+router.post('/posts/:id/report', optionalAuth, wrap(async (req, res) => {
+  const reason = String(req.body?.reason ?? '') as ReportReason;
+  try {
+    res.json(await reportPost(prisma, { postId: req.params.id, reason, note: String(req.body?.note ?? ''), reporterId: req.userId ?? null, email: String(req.body?.email ?? '') },
+      (message) => tellBrain({ kind: 'feedback', type: 'report', message, page: `/community#post-${req.params.id}` })));
+  } catch (err) {
+    const msg = (err as Error).message;
+    if (/reason|not found/i.test(msg)) return res.status(400).json({ error: msg });
+    throw err;
+  }
 }));
 
 router.get('/posts/:id/photo', optionalAuth, wrap(async (req, res) => {

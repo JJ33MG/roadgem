@@ -1,6 +1,7 @@
 // What Google and link previews see for each address. The site is a single-page app, so the server writes the
 // right title, description and canonical into index.html per page, and answers unknown addresses with a 404
 // (29 Nov review: every URL returned 200 with canonical "/", so Google saw one page).
+import { COST_ROUTES, ROAD_TRIPS, findCostRoute, findRoadTrip } from './roadTrips';
 
 export const SITE = 'https://roamgem.com';
 
@@ -27,6 +28,10 @@ const ROUTES: Route[] = [
   { re: /^\/destinations\/([a-z0-9-]+)$/, title: (m) => `${titleCase(m[1])} road trip | ${BRAND}`, description: undefined, index: true },
   { re: /^\/community$/, title: () => `Moments from the road | ${BRAND} community`, description: 'Photos from travellers at the gems along Europe\'s roads. Add a gem you like to your own trip.', index: true },
   { re: /^\/community\/explorers$/, title: () => `Top explorers | ${BRAND} community`, description: 'The travellers who share the most moments at the gems of Europe.', index: true },
+  { re: /^\/road-trips$/, title: () => `Ready-made road trips in Europe | ${BRAND}`, description: 'Road trips planned day by day, with the gems at every stop and the driving costs. Open for everyone; plan one as your own trip.', index: true },
+  { re: /^\/costs$/, title: () => `What does the drive cost? Tolls, vignettes and fuel | ${BRAND}`, description: 'Tolls, vignettes and fuel for popular road trips from Brussels, Amsterdam and Cologne, by car, electric car, campervan and caravan.', index: true },
+  { re: /^\/gift$/, title: () => `Give a road trip: a RoamGem gift voucher | ${BRAND}`, description: 'Give a year of RoamGem Plus or a Trip pass: pay once, print the voucher, and the receiver plans their road trip with every gem.', index: true },
+  { re: /^\/gift\/[A-Za-z0-9-]+$/, title: () => `A RoamGem gift voucher`, index: false },
   { re: /^\/privacy$/, title: () => `Privacy | ${BRAND}`, index: true },
   { re: /^\/terms$/, title: () => `Terms | ${BRAND}`, index: true },
   { re: /^\/trips\/[A-Za-z0-9_-]+$/, title: () => `A road trip planned with ${BRAND}`, index: false },
@@ -37,6 +42,19 @@ const ROUTES: Route[] = [
 /** Meta for a path, or null when no page lives there (send a 404). */
 export function pageMeta(rawPath: string): PageMeta | null {
   const path = rawPath.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  // Trip and cost pages exist only for the slugs we wrote; anything else is a 404.
+  const trip = path.match(/^\/road-trips\/([a-z0-9-]+)$/);
+  if (trip) {
+    const t = findRoadTrip(trip[1]);
+    return t ? { title: `${t.title} | ${BRAND}`, description: t.tagline, canonical: `${SITE}${path}`, index: true } : null;
+  }
+  const cost = path.match(/^\/costs\/([a-z0-9-]+)$/);
+  if (cost) {
+    const r = findCostRoute(cost[1]);
+    return r
+      ? { title: `${r.from} to ${r.to} by car: tolls, vignettes and fuel | ${BRAND}`, description: `What the drive from ${r.from} to ${r.to} costs: tolls, vignettes and fuel by car, electric car, campervan and caravan.`, canonical: `${SITE}${path}`, index: true }
+      : null;
+  }
   for (const r of ROUTES) {
     const m = path.match(r.re);
     if (m) {
@@ -70,13 +88,15 @@ export function renderIndex(html: string, m: PageMeta): string {
   return out;
 }
 
-const PUBLIC = ['/', '/plan', '/pricing', '/destinations', '/community', '/community/explorers', '/privacy', '/terms'];
+const PUBLIC = ['/', '/plan', '/pricing', '/destinations', '/road-trips', '/costs', '/gift', '/community', '/community/explorers', '/privacy', '/terms'];
 
 export function sitemapXml(destinations: { slug: string; updatedAt: Date }[], now = new Date()): string {
   const day = (d: Date) => d.toISOString().slice(0, 10);
   const urls = [
     ...PUBLIC.map((p) => ({ loc: `${SITE}${p}`, lastmod: day(now), priority: p === '/' ? '1.0' : '0.8' })),
     ...destinations.map((d) => ({ loc: `${SITE}/destinations/${d.slug}`, lastmod: day(new Date(d.updatedAt)), priority: '0.7' })),
+    ...ROAD_TRIPS.map((t) => ({ loc: `${SITE}/road-trips/${t.slug}`, lastmod: day(now), priority: '0.8' })),
+    ...COST_ROUTES.map((r) => ({ loc: `${SITE}/costs/${r.slug}`, lastmod: day(now), priority: '0.7' })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

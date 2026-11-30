@@ -29,6 +29,8 @@ model User {
   isTeam              Boolean   @default(false)
   /// The language the traveller chose for the site and their trips (en, nl, fr, de, es, it).
   language            String?
+  /// Trip passes received as a gift and not yet used on a trip.
+  tripPassCredits     Int       @default(0)
 
   trips         Trip[]
   communityGems CommunityGem[]
@@ -413,4 +415,22 @@ model PrizeGrant {
   month     String   @id
   userId    String
   createdAt DateTime @default(now())
+}
+
+/// A gift voucher: a year of Plus or a Trip pass, bought for someone else and redeemed with its code.
+model Gift {
+  id           String    @id @default(cuid())
+  code         String    @unique
+  /// "plus_year" or "trip_pass"
+  kind         String
+  amountCents  Int
+  /// Shown on the printable voucher.
+  toName       String?
+  fromName     String?
+  message      String?
+  buyerUserId  String?
+  paidAt       DateTime?
+  redeemedAt   DateTime?
+  redeemedById String?
+  createdAt    DateTime  @default(now())
 }

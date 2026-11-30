@@ -5,6 +5,9 @@ const LINKS = [
   { to: '/plan', label: 'nav.plan' },
   { to: '/pricing', label: 'nav.pricing' },
   { to: '/community', label: 'nav.community' },
+  { to: '/road-trips', label: 'rt.title' },
+  { to: '/costs', label: 'cp.title' },
+  { to: '/gift', label: 'gift.footer' },
   { to: '/privacy', label: 'footer.privacy' },
   { to: '/terms', label: 'footer.terms' },
 ];

@@ -64,13 +64,18 @@ export function checkoutParams(i: CheckoutInput, prices: { monthly?: string; yea
   };
 }
 
-type Db = { user: Pick<PrismaClient['user'], 'update' | 'findUnique'>; trip: Pick<PrismaClient['trip'], 'findUnique' | 'update'> };
+type Db = { user: Pick<PrismaClient['user'], 'update' | 'findUnique'>; trip: Pick<PrismaClient['trip'], 'findUnique' | 'update'>; gift: Pick<PrismaClient['gift'], 'updateMany'> };
 
 /** What a Stripe event changes in RoamGem. Safe to receive twice (Stripe retries). */
 export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Date()): Promise<void> {
   if (event.type === 'checkout.session.completed') {
     const s = event.data.object as Stripe.Checkout.Session;
     const meta = s.metadata ?? {};
+    if (meta.type === 'gift' && meta.giftId) {
+      // A gift voucher: paid once, the receiver redeems it later with its code.
+      await db.gift.updateMany({ where: { id: meta.giftId, paidAt: null }, data: { paidAt: now } });
+      return;
+    }
     if (meta.type === 'trip_pass' && meta.tripId) {
       const trip = await db.trip.findUnique({ where: { id: meta.tripId } });
       if (!trip) return;

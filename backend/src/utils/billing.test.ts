@@ -53,8 +53,16 @@ describe('Stripe events', () => {
         findUnique: vi.fn(async () => ({ id: 't1', planner: JSON.stringify({ vehicle: 'car' }) })),
         update: vi.fn(async (_a: any) => ({})),
       },
+      gift: { updateMany: vi.fn(async (_a: any) => ({ count: 1 })) },
     };
   }
+  it('a paid gift voucher becomes usable (and only that)', async () => {
+    const d = db();
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'gift', giftId: 'g1' } } } } as never, now);
+    expect(d.gift.updateMany.mock.calls[0][0]).toEqual({ where: { id: 'g1', paidAt: null }, data: { paidAt: now } });
+    expect(d.user.update).not.toHaveBeenCalled();
+    expect(d.trip.update).not.toHaveBeenCalled();
+  });
   it('a paid Trip pass unlocks its trip', async () => {
     const d = db();
     await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1' } } } } as never, now);

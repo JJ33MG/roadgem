@@ -17,6 +17,7 @@ const GlobeMap = lazy(() => import('@/components/map/GlobeMap').then((m) => ({ d
 import { Button, Panel } from '@/components/ui';
 import { useAccommodations } from '@/hooks/useAccommodations';
 import { useSubscription } from '@/hooks/useSubscription';
+import { useAuth } from '@/context/AuthContext';
 import { generateTripPDF } from '@/utils/generatePDF';
 import { buildGoogleMapsRouteUrl } from '@/components/display/GlobeView';
 import { type StayType } from '@/lib/tripPlan';
@@ -114,6 +115,8 @@ export function TripResultsPage() {
   const [whoFilter, setWhoFilter] = useState<string[]>([]);
   const [picked, setPicked] = useState<Record<number, AccommodationOption>>({});
   const { isPremium: hasPlus } = useSubscription();
+  const { user, refreshUser } = useAuth();
+  const giftPasses = user?.tripPassCredits ?? 0;
   const [passBusy, setPassBusy] = useState(false);
   const [passError, setPassError] = useState<string | null>(null);
   const wide = useWide();
@@ -316,6 +319,21 @@ export function TripResultsPage() {
       window.location.href = res.data.url;
     } catch {
       setPassError(t('trip.passSoon'));
+      setPassBusy(false);
+    }
+  }
+
+  /** Spends one gift Trip pass on this trip (from a redeemed gift voucher). */
+  async function spendGiftPass() {
+    setPassBusy(true);
+    setPassError(null);
+    try {
+      await apiClient.post('/gifts/use-pass', { tripId: trip!.tripId });
+      setTrip({ ...trip!, planner: { ...trip!.planner!, pass: true } });
+      await refreshUser();
+    } catch {
+      setPassError(t('gift.failed'));
+    } finally {
       setPassBusy(false);
     }
   }
@@ -666,7 +684,11 @@ export function TripResultsPage() {
               {lockedGems > 0 && <p className="mt-6 text-ink" style={{ fontWeight: 500 }}>{t('trip.moreGems', { count: lockedGems })}</p>}
               <p className="mt-6">{t('trip.plusPitch')}</p>
               <div className="mt-16 grid gap-8">
-                <Button variant="primary" disabled={passBusy} onClick={() => void buyPass()} aria-label={t('trip.passLabel', { price: formatMoney(4.99) })}>
+                {giftPasses > 0 && trip.tripId && (
+                  <Button variant="primary" disabled={passBusy} onClick={() => void spendGiftPass()}>{t('gift.usePass')}</Button>
+                )}
+                {giftPasses > 0 && <p className="text-[15px] text-muted">{t('gift.passesLeft', { count: giftPasses })}</p>}
+                <Button variant={giftPasses > 0 ? 'secondary' : 'primary'} disabled={passBusy} onClick={() => void buyPass()} aria-label={t('trip.passLabel', { price: formatMoney(4.99) })}>
                   {passBusy ? t('trip.openingCheckout') : t('trip.passFor', { price: formatMoney(4.99) })}
                 </Button>
                 <Link to="/pricing" className="btn-header no-underline">{t('trip.seePlus')}</Link>

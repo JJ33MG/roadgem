@@ -113,7 +113,8 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response, next: Nex
       createdAt: user.createdAt,
       subscriptionTier: hasPlus(user) ? 'premium' : 'free',
       subscriptionExpires: user.subscriptionExpires,
-        language: user.language,
+      language: user.language,
+      tripPassCredits: user.tripPassCredits,
     });
   } catch (err) {
     next(err);

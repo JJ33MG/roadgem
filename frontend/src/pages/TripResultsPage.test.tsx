@@ -6,6 +6,10 @@ import { TripResultsPage } from './TripResultsPage';
 
 const sub = vi.hoisted(() => ({ isPremium: false }));
 vi.mock('@/hooks/useSubscription', () => ({ useSubscription: () => ({ isPremium: sub.isPremium }) }));
+const auth = vi.hoisted(() => ({ user: null as null | { tripPassCredits?: number }, refreshUser: vi.fn(async () => {}) }));
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
+const api = vi.hoisted(() => ({ post: vi.fn(async (..._a: unknown[]) => ({ data: { ok: true } })) }));
+vi.mock('@/lib/apiClient', async (orig) => { const m = await orig<typeof import('@/lib/apiClient')>(); return { ...m, apiClient: { ...m.apiClient, post: api.post } }; });
 vi.mock('@/components/map/GlobeMap', () => ({ GlobeMap: () => <div role="region" aria-label="Map of the route, the nights and the gems" /> }));
 const edits = vi.hoisted(() => ({ key: null as string | null, sendEdit: vi.fn() }));
 vi.mock('@/lib/tripEdits', () => ({ editKeyFor: () => edits.key, sendEdit: edits.sendEdit, retryDays: vi.fn() }));
@@ -200,6 +204,19 @@ describe('TripResultsPage', () => {
     const gemBlock = screen.getByRole('region', { name: 'Gems on the way' });
     expect(within(gemBlock).getAllByText(/^Gem \d$/).length).toBeLessThanOrEqual(3);
     expect(screen.getByText('4 more gems on this trip with Plus.')).toBeInTheDocument();
+  });
+
+  it('lets a traveller with a gift Trip pass unlock this trip with it (gift vouchers, 30 Nov)', async () => {
+    auth.user = { tripPassCredits: 1 };
+    const t = trip({ ...base, gemsPerDay: 6 });
+    t.hiddenGems = Array.from({ length: 6 }, (_, i) => ({ name: `Gem ${i}`, description: 'Nice.', address: 'Lerma', latitude: 42 + i / 100, longitude: -3.7, category: 'historic' }));
+    renderTrip(t);
+    expect(screen.getByText('Gift Trip passes left: 1')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Use my gift Trip pass on this trip' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/gifts/use-pass', { tripId: 't1' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Use my gift Trip pass on this trip' })).not.toBeInTheDocument());
+    expect(auth.refreshUser).toHaveBeenCalled();
+    auth.user = null;
   });
 
   it('follows the overnight town of each day from the plan', () => {

@@ -149,3 +149,16 @@ export function toGenerateRequest(plan: TripPlan, startDate: Date): TripSearchPa
     travellers: plan.travellers,
   };
 }
+
+/** A plan from a link (/plan?from=…&to=…&days=…&vehicle=…), used by the ready-made trips and the cost pages. */
+export function planFromQuery(search: string): TripPlan | undefined {
+  const q = new URLSearchParams(search);
+  const to = q.get('to')?.trim().slice(0, 120);
+  if (!to) return undefined;
+  let plan: TripPlan = { ...DEFAULT_PLAN, to, from: q.get('from')?.trim().slice(0, 120) ?? '' };
+  const days = Number(q.get('days'));
+  if (Number.isInteger(days) && days >= 1 && days <= 30) plan = { ...plan, days };
+  const vehicle = q.get('vehicle');
+  if (VEHICLES.includes(vehicle as Vehicle)) plan = withVehicle(plan, vehicle as Vehicle);
+  return plan;
+}

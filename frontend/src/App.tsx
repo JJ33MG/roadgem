@@ -22,6 +22,11 @@ import { PostPhotoPage } from '@/pages/community/PostPhotoPage';
 import { SuggestGemPage } from '@/pages/community/SuggestGemPage';
 import { ModeratePage } from '@/pages/community/ModeratePage';
 import { ExplorersPage } from '@/pages/community/ExplorersPage';
+import { GiftPage } from '@/pages/gift/GiftPage';
+import { GiftVoucherPage } from '@/pages/gift/GiftVoucherPage';
+import { RoadTripsPage } from '@/pages/roads/RoadTripsPage';
+import { RoadTripPage } from '@/pages/roads/RoadTripPage';
+import { CostRoutePage } from '@/pages/roads/CostRoutePage';
 
 // Pages change without a transition: Ribbon keeps motion for state, not navigation.
 function AnimatedRoutes() {
@@ -38,6 +43,12 @@ function AnimatedRoutes() {
 
           <Route path="/destinations" element={<DestinationsPage />} />
           <Route path="/destinations/:slug" element={<DestinationDetailPage />} />
+          <Route path="/road-trips" element={<RoadTripsPage list="trips" />} />
+          <Route path="/road-trips/:slug" element={<RoadTripPage />} />
+          <Route path="/costs" element={<RoadTripsPage list="costs" />} />
+          <Route path="/costs/:slug" element={<CostRoutePage />} />
+          <Route path="/gift" element={<GiftPage />} />
+          <Route path="/gift/:code" element={<GiftVoucherPage />} />
 
           <Route path="/community" element={<CommunityPage />} />
           <Route path="/community/explorers" element={<ExplorersPage />} />

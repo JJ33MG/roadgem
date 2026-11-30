@@ -31,3 +31,17 @@ describe('trip plan', () => {
     expect(QUICK_FILTERS).toEqual(['family', 'friends', 'old_towns', 'nature', 'step_free']);
   });
 });
+
+describe('a plan from a link (ready-made trips and cost pages open the planner filled in)', () => {
+  it('takes start, destination, days and vehicle from the address, and keeps the defaults for the rest', async () => {
+    const { planFromQuery, DEFAULT_PLAN, withVehicle } = await import('./tripPlan');
+    const p = planFromQuery('?from=Bergen&to=%C3%85lesund&days=7&vehicle=campervan');
+    // The vehicle brings its own distance a day and stays, as when the traveller picks it.
+    expect(p).toEqual(withVehicle({ ...DEFAULT_PLAN, from: 'Bergen', to: 'Ålesund', days: 7 }, 'campervan'));
+  });
+  it('ignores what does not fit and gives nothing without a destination', async () => {
+    const { planFromQuery, DEFAULT_PLAN } = await import('./tripPlan');
+    expect(planFromQuery('?to=Siena&days=99&vehicle=boat')).toEqual({ ...DEFAULT_PLAN, to: 'Siena' });
+    expect(planFromQuery('')).toBeUndefined();
+  });
+});

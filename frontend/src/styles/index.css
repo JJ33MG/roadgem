@@ -179,3 +179,17 @@ body { font-size: max(18px, var(--text-md)); color: var(--color-ink-2); }
 
 /* Long words (German, French) wrap inside headings instead of running off a phone screen (27 Nov). */
 h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
+
+/* Gift voucher (30 Nov): only the voucher is printed, without the site around it. */
+@media print {
+  body.voucher-print header,
+  body.voucher-print footer,
+  body.voucher-print .no-print,
+  body.voucher-print [aria-label='Feedback'] {
+    display: none !important;
+  }
+  body.voucher-print .voucher {
+    border-color: var(--color-ink);
+    break-inside: avoid;
+  }
+}

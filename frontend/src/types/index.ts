@@ -43,6 +43,8 @@ export interface User {
   subscriptionExpires: string | null;
   /** The language the traveller chose (en, nl, fr, de, es, it). */
   language?: string | null;
+  /** Trip passes received as a gift, not yet used on a trip. */
+  tripPassCredits?: number;
 }
 
 export interface TripSearchParams {

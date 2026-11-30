@@ -5,6 +5,7 @@ import { ErrorBoundary } from '@/components/utility/ErrorBoundary';
 import { ProtectedRoute } from '@/components/utility/ProtectedRoute';
 import { Header } from '@/components/nav/Header';
 import { Footer } from '@/components/nav/Footer';
+import { CookieBanner } from '@/components/consent/CookieBanner';
 import { LandingPage } from '@/pages/LandingPage';
 import { SearchFormPage } from '@/pages/SearchFormPage';
 import { TripResultsPage } from '@/pages/TripResultsPage';
@@ -79,6 +80,7 @@ function AppShell() {
       </main>
       <Footer />
       <FeedbackButton />
+      <CookieBanner />
     </div>
   );
 }

@@ -36,7 +36,7 @@ export function checkoutParams(i: CheckoutInput, prices: { monthly?: string; yea
       mode: 'subscription',
       customer_email: i.email,
       line_items: [{ price, quantity: 1 }],
-      success_url: `${i.frontendUrl}/dashboard?upgraded=true`,
+      success_url: `${i.frontendUrl}/dashboard?upgraded=true&plan=${i.plan === 'yearly' ? 'yearly' : 'monthly'}`,
       cancel_url: `${i.frontendUrl}/pricing`,
       metadata: { userId: i.userId, type: 'plus' },
       subscription_data: { metadata: { userId: i.userId } },

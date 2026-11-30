@@ -786,5 +786,13 @@
     "all": "Tutti i percorsi",
     "byCar": "in auto circa {{price}}",
     "notFound": "Non troviamo questo percorso."
+  },
+  "consent": {
+    "title": "Cookie",
+    "body": "RoamGem conserva solo ciò che serve per funzionare (accesso, lingua, il tuo viaggio). Con il tuo consenso usiamo anche il Pixel di Meta per capire quali nostri annunci portano persone su RoamGem. Puoi cambiare idea in qualsiasi momento in fondo a ogni pagina.",
+    "more": "Privacy",
+    "reject": "Solo necessari",
+    "accept": "Accetta tutti",
+    "settings": "Impostazioni cookie"
   }
 }

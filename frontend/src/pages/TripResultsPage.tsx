@@ -33,6 +33,8 @@ import { TripMapImage } from '@/components/map/TripMapImage';
 import { useTranslation } from 'react-i18next';
 import { countryName, formatDate, formatMoney, formatNumber } from '@/i18n/format';
 import { outsideRoamingCodes } from '@/lib/roaming';
+import { pixelEvent } from '@/lib/pixel';
+import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
 
 const town = (location?: string) => (location ?? '').split(',')[0].trim();
 /** Gem kinds and who they suit, by translation key (gemKind.*, audience.*). */
@@ -108,6 +110,7 @@ export function TripResultsPage() {
   const [trip, setTrip] = useState<GeneratedTrip | null>(fromState);
   const [loading, setLoading] = useState(!fromState);
   const [activeDay, setActiveDay] = useState(1);
+  usePurchaseEvent(new URLSearchParams(location.search).get('pass') === 'ok', PRICE_EUR.tripPass);
   const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [staysOpen, setStaysOpen] = useState(false);
@@ -315,6 +318,7 @@ export function TripResultsPage() {
     setPassBusy(true);
     setPassError(null);
     try {
+      pixelEvent('InitiateCheckout');
       const res = await apiClient.post<{ url: string }>('/stripe/trip-pass', { tripId: trip!.tripId });
       window.location.href = res.data.url;
     } catch {

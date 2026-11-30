@@ -786,5 +786,13 @@
     "all": "Tous les itinéraires",
     "byCar": "en voiture environ {{price}}",
     "notFound": "Nous ne trouvons pas cet itinéraire."
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "RoamGem ne conserve que ce qui est nécessaire à son fonctionnement (connexion, langue, votre voyage). Avec votre accord, nous utilisons aussi le Pixel Meta pour savoir lesquelles de nos publicités amènent des personnes sur RoamGem. Vous pouvez changer d'avis à tout moment en bas de chaque page.",
+    "more": "Confidentialité",
+    "reject": "Uniquement nécessaires",
+    "accept": "Tout accepter",
+    "settings": "Paramètres des cookies"
   }
 }

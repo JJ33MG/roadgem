@@ -6,6 +6,7 @@ import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui';
 import { LoadingSpinner } from '@/components/utility/LoadingSpinner';
+import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
 
 interface Gift { code: string; kind: 'plus_year' | 'trip_pass'; paid: boolean; redeemed?: boolean; toName?: string | null; fromName?: string | null; message?: string | null }
 const head = { fontWeight: 400, letterSpacing: '-0.035em' } as const;
@@ -21,6 +22,8 @@ export function GiftVoucherPage() {
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const kind = gift && gift !== 'missing' ? gift.kind : null;
+  usePurchaseEvent(new URLSearchParams(window.location.search).get('paid') === '1' && Boolean(kind), kind === 'plus_year' ? PRICE_EUR.giftPlusYear : PRICE_EUR.giftTripPass);
 
   useEffect(() => {
     apiClient.get<Gift>(`/gifts/${encodeURIComponent(code)}`).then((r) => setGift(r.data?.code ? r.data : 'missing')).catch(() => setGift('missing'));

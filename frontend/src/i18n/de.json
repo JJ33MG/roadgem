@@ -786,5 +786,13 @@
     "all": "Alle Routen",
     "byCar": "mit dem Auto etwa {{price}}",
     "notFound": "Wir finden diese Route nicht."
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "RoamGem speichert nur, was zum Funktionieren nötig ist (Anmeldung, Sprache, deine Reise). Mit deiner Zustimmung nutzen wir zusätzlich das Meta-Pixel, um zu sehen, welche unserer Anzeigen Menschen zu RoamGem bringen. Du kannst das jederzeit unten auf jeder Seite ändern.",
+    "more": "Datenschutz",
+    "reject": "Nur notwendige",
+    "accept": "Alle akzeptieren",
+    "settings": "Cookie-Einstellungen"
   }
 }

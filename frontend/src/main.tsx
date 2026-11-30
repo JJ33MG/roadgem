@@ -3,6 +3,11 @@ import ReactDOM from 'react-dom/client';
 import './i18n';
 import App from './App';
 import { registerSW } from 'virtual:pwa-register';
+// Fonts from our own server, not Google's (no visitor IP goes to Google for a font; 30 Nov).
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/500.css';
+import '@fontsource/figtree/400.css';
+import '@fontsource/figtree/500.css';
 import './styles/index.css';
 
 // A new version of the site takes over straight away (the page reloads once).

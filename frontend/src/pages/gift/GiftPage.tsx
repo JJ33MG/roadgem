@@ -5,6 +5,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { apiClient } from '@/lib/apiClient';
 import { Button, Panel } from '@/components/ui';
 import { formatMoney } from '@/i18n/format';
+import { pixelEvent } from '@/lib/pixel';
 
 type Kind = 'plus_year' | 'trip_pass';
 const PRICE: Record<Kind, number> = { plus_year: 59, trip_pass: 4.99 };
@@ -29,6 +30,7 @@ export function GiftPage() {
     setBusy(true);
     setError(null);
     try {
+      pixelEvent('InitiateCheckout');
       const res = await apiClient.post<{ url: string }>('/gifts/checkout', { kind, toName, fromName, message });
       window.location.href = res.data.url;
     } catch (err: unknown) {

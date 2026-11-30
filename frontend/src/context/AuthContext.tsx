@@ -4,6 +4,7 @@ import { getAuthToken, setAuthToken } from '@/lib/apiClient';
 import type { User } from '@/types';
 import { apiClient } from '@/lib/apiClient';
 import { applyAccountLanguage, currentLang, onLanguageChosen } from '@/i18n';
+import { pixelEvent } from '@/lib/pixel';
 
 interface AuthContextValue {
   user: User | null;
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await authApi.signup({ email, password, name, language: currentLang(), ...(invite ? { invite } : {}) });
     setAuthToken(res.data.token);
     setUser(res.data.user);
+    pixelEvent('CompleteRegistration');
   }
 
   function logout() {

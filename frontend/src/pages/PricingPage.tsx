@@ -8,6 +8,7 @@ import { apiClient } from '@/lib/apiClient';
 import { Button, Panel } from '@/components/ui';
 import { useTranslation } from 'react-i18next';
 import { formatMoney } from '@/i18n/format';
+import { pixelEvent } from '@/lib/pixel';
 
 const FREE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `pricing.free${n}`);
 const PASS = ['pricing.pass1', 'pricing.everyGem', 'pricing.filters', 'pricing.cheapest', 'pricing.pdf', 'pricing.pass6'];
@@ -35,6 +36,7 @@ export function PricingPage() {
     setBusy(true);
     setError(null);
     try {
+      pixelEvent('InitiateCheckout');
       const res = await apiClient.post<{ url: string }>('/stripe/create-checkout-session', { plan });
       if (res.data.url) window.location.href = res.data.url;
     } catch {

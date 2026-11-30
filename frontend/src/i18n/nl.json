@@ -786,5 +786,13 @@
     "all": "Alle routes",
     "byCar": "met de auto ongeveer {{price}}",
     "notFound": "We vinden deze route niet."
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "RoamGem bewaart alleen wat nodig is om te werken (inloggen, taal, je trip). Met jouw ja gebruiken we ook de Meta Pixel om te zien welke van onze advertenties mensen naar RoamGem brengen. Je kunt dit altijd aanpassen onderaan elke pagina.",
+    "more": "Privacy",
+    "reject": "Alleen noodzakelijke",
+    "accept": "Alles accepteren",
+    "settings": "Cookie-instellingen"
   }
 }

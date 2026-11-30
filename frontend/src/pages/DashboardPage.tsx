@@ -13,6 +13,8 @@ import { apiClient } from '@/lib/apiClient';
 import { useState } from 'react';
 import { formatDate, formatMoney, formatNumber } from '@/i18n/format';
 import { useTranslation } from 'react-i18next';
+import { pixelEvent } from '@/lib/pixel';
+import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
 
 const fadeUp = { hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0 } };
 const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.08 } } };
@@ -22,6 +24,7 @@ export function DashboardPage() {
   usePageTitle(t('nav.myTrips'));
   const [searchParams] = useSearchParams();
   const justUpgraded = searchParams.get('upgraded') === 'true';
+  usePurchaseEvent(justUpgraded && searchParams.has('plan'), searchParams.get('plan') === 'yearly' ? PRICE_EUR.plusYearly : PRICE_EUR.plusMonthly);
   const { user, refreshUser } = useAuth();
   const { trips, isLoading, error } = useUserTrips();
   const { isPremium, subscriptionExpires } = useSubscription();
@@ -33,6 +36,7 @@ export function DashboardPage() {
     setStripeLoading(true);
     setStripeError(null);
     try {
+      pixelEvent('InitiateCheckout');
       const res = await apiClient.post<{ url: string }>('/stripe/create-checkout-session', {});
       if (res.data.url) window.location.href = res.data.url;
     } catch {

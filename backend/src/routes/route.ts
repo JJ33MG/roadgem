@@ -25,9 +25,11 @@ export async function geocode(place: string): Promise<LatLng | null> {
   // Places text search (new service) instead of the Geocoding API, which this key does not have.
   // Text search returns several matches: RoamGem plans European trips, so the first one in Europe wins.
   // The server runs in the US, so Google leans American: hint Europe, and ask again with ", Europe" if needed.
-  const search = async (query: string): Promise<LatLng[]> =>
-    (await searchText(query, apiKey, { europe: true, max: 5 })).map((r) => ({ lat: r.lat, lng: r.lng }));
-  const found = await search(place);
+  const search = async (query: string, cities = false): Promise<LatLng[]> =>
+    (await searchText(query, apiKey, { europe: true, max: 5, cities })).map((r) => ({ lat: r.lat, lng: r.lng }));
+  // A town or city by that name first (30 Nov: "Split" found a place called Split in Berlin); else any place (a lake, a park).
+  const city = (await search(place, true).catch(() => [])).find(inEurope);
+  const found = city ? [city] : await search(place);
   const loc = found.find(inEurope) ?? (await search(`${place}, Europe`)).find(inEurope) ?? found[0];
   if (!loc) return null;
   const point = { lat: Number(loc.lat), lng: Number(loc.lng) };

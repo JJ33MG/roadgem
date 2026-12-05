@@ -440,6 +440,12 @@ describe('TripResultsPage booking clicks', () => {
     expect(screen.getByRole('link', { name: 'Tickets for sights in Burgos' }).getAttribute('href')).toMatch(/\/track\/go\/tiqets\?/);
   });
 
+  it('offers travel insurance from SafetyWing through the partner link', () => {
+    renderTrip(trip({ ...base }));
+    expect(screen.getByRole('heading', { name: 'Travel insurance' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Insurance from SafetyWing' }).getAttribute('href')).toMatch(/\/track\/go\/safetywing\?/);
+  });
+
   it('suggests mobile data only when the road leaves free EU roaming', () => {
     const legs = (codes: string[]) => codes.map((code) => ({ km: 300, hours: 3, countries: [{ code, km: 300 }] }));
     const { unmount } = renderTrip(trip({ ...base, legs: legs(['ES', 'FR']) }));

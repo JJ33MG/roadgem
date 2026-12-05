@@ -17,6 +17,7 @@ const PARTNERS: [RegExp, string][] = [
   [/localrent\.com/, 'localrent'],
   [/getrentacar\.com/, 'getrentacar'],
   [/airalo\.com/, 'airalo'],
+  [/safetywing\.com/, 'safetywing'],
 ];
 
 /** The affiliate partner behind a link, or null for other links. */

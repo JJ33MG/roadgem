@@ -685,6 +685,11 @@ export function TripResultsPage() {
               <a href={go('https://www.airalo.com/')} target="_blank" rel="noopener noreferrer sponsored" className="btn-header mt-16 w-full no-underline">{t('trip.esim')}</a>
             </Panel>
           )}
+          <Panel>
+            <h3 className="font-display text-[24px] text-ink" style={head}>{t('trip.insurance')}</h3>
+            <p className="mt-6">{t('trip.insuranceText')}</p>
+            <a href={go('https://safetywing.com/nomad-insurance')} target="_blank" rel="noopener noreferrer sponsored" className="btn-header mt-16 w-full no-underline">{t('trip.insuranceButton')}</a>
+          </Panel>
           {trip.tripId && <ExplorerGems tripId={trip.tripId} />}
           {gemsOn && !isPremium && (
             <Panel>

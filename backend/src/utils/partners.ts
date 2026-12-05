@@ -10,6 +10,8 @@ type Partner = {
   deeplinkEnv?: string;
   /** Or a built-in deep link with {url} (Travelpayouts); the <PARTNER>_DEEPLINK variable still wins. */
   deeplink?: string;
+  /** Fixed tracking parameters added to every link (public ids, e.g. SafetyWing's ambassador referenceID). */
+  fixed?: Record<string, string>;
 };
 
 // RoamGem's Travelpayouts account: marker (partner) and trs (project). These are in every link a visitor clicks.
@@ -34,6 +36,8 @@ export const PARTNERS: Record<string, Partner> = {
   localrent: { hosts: ['localrent.com'], deeplink: travelpayouts(87, 2043) },
   getrentacar: { hosts: ['getrentacar.com'], deeplink: travelpayouts(222, 5996) },
   airalo: { hosts: ['airalo.com'], deeplink: travelpayouts(541, 8310) },
+  // SafetyWing ambassador programme (approved 5 Dec): 10% of every referred purchase. The id is public, it is in every link.
+  safetywing: { hosts: ['safetywing.com'], fixed: { referenceID: '26651002', utm_source: '26651002', utm_medium: 'Ambassador' } },
 };
 
 const onHost = (url: URL, hosts: string[]) => url.protocol === 'https:' && hosts.some((h) => url.hostname === h || url.hostname.endsWith(`.${h}`));
@@ -50,6 +54,7 @@ export function partnerTarget(partner: string, target: string): string | null {
   if (!p || !onHost(url, p.hosts)) return null;
   const id = p.param && process.env[p.param.env];
   if (p.param && id) url.searchParams.set(p.param.name, id);
+  for (const [k, v] of Object.entries(p.fixed ?? {})) url.searchParams.set(k, v);
   // Every partner may also come through a network (CJ, Awin, Travelpayouts, Stay22): <PARTNER>_DEEPLINK.
   const deeplink = process.env[p.deeplinkEnv ?? `${partner.toUpperCase()}_DEEPLINK`] || p.deeplink;
   if (deeplink && deeplink.includes('{url}')) return deeplink.replace('{url}', encodeURIComponent(url.toString()));

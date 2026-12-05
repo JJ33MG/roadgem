@@ -29,6 +29,14 @@ describe('partner links', () => {
     delete process.env.BOOKING_DEEPLINK;
   });
 
+  it('credits SafetyWing with RoamGem\'s ambassador id (5 Dec), and only on safetywing.com', () => {
+    const out = new URL(partnerTarget('safetywing', 'https://safetywing.com/nomad-insurance')!);
+    expect(out.searchParams.get('referenceID')).toBe('26651002');
+    expect(out.searchParams.get('utm_source')).toBe('26651002');
+    expect(out.searchParams.get('utm_medium')).toBe('Ambassador');
+    expect(partnerTarget('safetywing', 'https://evil.example/safetywing.com')).toBeNull();
+  });
+
   it('credits DiscoverCars with the username as a_aid', () => {
     process.env.DISCOVERCARS_AFFILIATE_ID = 'routify';
     expect(new URL(partnerTarget('discovercars', 'https://www.discovercars.com/')!).searchParams.get('a_aid')).toBe('routify');

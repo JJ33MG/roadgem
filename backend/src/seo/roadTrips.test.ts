@@ -23,6 +23,18 @@ describe('ready-made road trips (Christmas markets, Norwegian fjords, Tuscany wi
   });
 });
 
+describe('the whole trip, nights included (Jarne, 5 Dec: a road trip price without stays is not the real price)', () => {
+  it('adds the nights at the app\'s average price: a hotel by car, a campsite by campervan', () => {
+    const xmas = roadTripView(ROAD_TRIPS[0]);
+    const nights = ROAD_TRIPS[0].stops.reduce((n, s) => n + s.nights, 0);
+    expect(xmas.stays).toEqual({ nights, kind: 'hotel', perNight: 110, total: nights * 110 });
+    expect(xmas.wholeTrip).toBeCloseTo(xmas.costs.total + nights * 110, 2);
+    const fjords = roadTripView(ROAD_TRIPS[1]); // by campervan
+    expect(fjords.stays.kind).toBe('campsite');
+    expect(fjords.stays.perNight).toBe(35);
+  });
+});
+
 describe('cost pages per popular route from Brussels, Amsterdam and Cologne', () => {
   it('has 10 routes, each from one of the three cities', () => {
     expect(COST_ROUTES).toHaveLength(10);

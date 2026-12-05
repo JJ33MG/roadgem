@@ -793,7 +793,14 @@
     "plan": "Diesen Trip für mich planen",
     "all": "Alle Roadtrips",
     "drivingFrom": "Fahrtkosten etwa {{price}}",
-    "notFound": "Wir finden diesen Roadtrip nicht."
+    "notFound": "Wir finden diesen Roadtrip nicht.",
+    "nightsCost": "Nächte: {{count}} × etwa {{price}} ({{kind}})",
+    "wholeTrip": "Ganze Reise, mit Übernachtungen",
+    "wholeFrom": "Ganze Reise etwa {{price}}, mit Übernachtungen",
+    "stayKind": {
+      "hotel": "Hotel",
+      "campsite": "Campingplatz"
+    }
   },
   "cp": {
     "title": "Was kostet die Fahrt?",

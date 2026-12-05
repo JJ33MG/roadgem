@@ -793,7 +793,14 @@
     "plan": "Plan deze trip als de mijne",
     "all": "Alle roadtrips",
     "drivingFrom": "Rijkosten ongeveer {{price}}",
-    "notFound": "We vinden deze roadtrip niet."
+    "notFound": "We vinden deze roadtrip niet.",
+    "nightsCost": "Nachten: {{count}} × ongeveer {{price}} ({{kind}})",
+    "wholeTrip": "Hele trip, nachten inbegrepen",
+    "wholeFrom": "Hele trip ongeveer {{price}}, nachten inbegrepen",
+    "stayKind": {
+      "hotel": "hotel",
+      "campsite": "camping"
+    }
   },
   "cp": {
     "title": "Wat kost de rit?",

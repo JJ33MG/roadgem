@@ -35,7 +35,7 @@ export function RoadTripsPage({ list }: { list: 'trips' | 'costs' }) {
               <h2 className="text-[21px] leading-[1.2] text-ink" style={{ fontWeight: 500 }}><Link to={`/road-trips/${x.slug}`}>{x.title}</Link></h2>
               <p className="mt-8">{x.tagline}</p>
               <p className="mt-12 text-[16px] text-muted">{t('rt.days', { count: x.days })} · {t(`vehicle.${x.vehicle}`)} · {formatNumber(x.km)} km</p>
-              <p className="mt-4 text-[16px] text-muted">{t('rt.drivingFrom', { price: formatMoney(x.total, undefined, { whole: true }) })}</p>
+              <p className="mt-4 text-[16px] text-muted">{t('rt.wholeFrom', { price: formatMoney(x.wholeTrip, undefined, { whole: true }) })}</p>
             </li>
           ))}
         </ul>

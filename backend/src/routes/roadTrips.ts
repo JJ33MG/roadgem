@@ -5,7 +5,7 @@ import { COST_ROUTES, ROAD_TRIPS, costRouteView, findCostRoute, findRoadTrip, ro
 const router = Router();
 
 router.get('/road-trips', (_req, res) => {
-  res.json({ trips: ROAD_TRIPS.map((t) => { const v = roadTripView(t); return { slug: v.slug, title: v.title, tagline: v.tagline, days: v.days, vehicle: v.vehicle, season: v.season, km: v.costs.km, total: v.costs.total }; }) });
+  res.json({ trips: ROAD_TRIPS.map((t) => { const v = roadTripView(t); return { slug: v.slug, title: v.title, tagline: v.tagline, days: v.days, vehicle: v.vehicle, season: v.season, km: v.costs.km, total: v.costs.total, wholeTrip: v.wholeTrip }; }) });
 });
 router.get('/road-trips/:slug', (req, res) => {
   const t = findRoadTrip(req.params.slug);

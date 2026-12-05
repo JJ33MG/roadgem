@@ -183,11 +183,21 @@ function sumCosts(vehicle: Vehicle, legs: LegInput[]) {
   return { fuel, tolls, vignettes, warnings, total: round(fuel + tolls + vignettes.reduce((n, v) => n + v.price, 0)) };
 }
 
-/** A trip with its driving costs for its own vehicle. */
+/** The nights at the app's own average price per kind of stay: a campsite with a campervan or caravan, else a hotel. */
+function stays(t: RoadTrip) {
+  const nights = t.stops.reduce((n, s) => n + s.nights, 0);
+  const kind = t.vehicle === 'campervan' || t.vehicle === 'caravan' ? 'campsite' : 'hotel';
+  const perNight = TABLES.overnight[kind];
+  return { nights, kind, perNight, total: round(nights * perNight) };
+}
+
+/** A trip with its driving costs for its own vehicle, its nights, and the whole-trip price (5 Dec: stays included). */
 export function roadTripView(t: RoadTrip) {
   const km = t.legs.reduce((n, l) => n + l.km, 0);
   const hours = Math.round(t.legs.reduce((n, l) => n + l.hours, 0) * 10) / 10;
-  return { ...t, costs: { km, hours, ...sumCosts(t.vehicle, t.legs), updated: TABLES.updated } };
+  const costs = { km, hours, ...sumCosts(t.vehicle, t.legs), updated: TABLES.updated };
+  const nights = stays(t);
+  return { ...t, costs, stays: nights, wholeTrip: round(costs.total + nights.total) };
 }
 
 /** A route's costs for each kind of vehicle. */

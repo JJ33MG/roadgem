@@ -5,7 +5,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { apiClient } from '@/lib/apiClient';
 import { Panel } from '@/components/ui';
 import { LoadingSpinner } from '@/components/utility/LoadingSpinner';
-import { countryName, formatDate, formatNumber } from '@/i18n/format';
+import { countryName, formatDate, formatMoney, formatNumber } from '@/i18n/format';
 import { DriveCostsTable } from './DriveCostsTable';
 import { planLink, type RoadTrip } from './roadTypes';
 
@@ -59,6 +59,18 @@ export function RoadTripPage() {
           <Panel>
             <h2 className="font-display text-[24px] text-ink" style={head}>{t('rt.costs')}</h2>
             <div className="mt-8"><DriveCostsTable c={trip.costs} /></div>
+            <table className="mt-12 w-full text-[17px]">
+              <tbody>
+                <tr className="border-t border-rule">
+                  <th scope="row" className="py-8 pr-16 text-left" style={{ fontWeight: 400 }}>{t('rt.nightsCost', { count: trip.stays.nights, kind: t(`rt.stayKind.${trip.stays.kind}`), price: formatMoney(trip.stays.perNight, undefined, { whole: true }) })}</th>
+                  <td className="num py-8 text-right text-ink">{formatMoney(trip.stays.total)}</td>
+                </tr>
+                <tr className="border-t border-rule">
+                  <th scope="row" className="py-8 pr-16 text-left" style={{ fontWeight: 500 }}>{t('rt.wholeTrip')}</th>
+                  <td className="num py-8 text-right text-ink" style={{ fontWeight: 500 }}>{formatMoney(trip.wholeTrip)}</td>
+                </tr>
+              </tbody>
+            </table>
             <p className="mt-12 text-[15px] text-muted">{t('rt.estimate', { date: formatDate(trip.costs.updated) })}</p>
             {trip.notCovered && <p className="mt-8 text-[15px] text-muted"><strong style={{ fontWeight: 500 }}>{t('rt.notCovered')}:</strong> {trip.notCovered}</p>}
           </Panel>

@@ -793,7 +793,14 @@
     "plan": "Pianifica questo viaggio per me",
     "all": "Tutti i road trip",
     "drivingFrom": "Costi di guida circa {{price}}",
-    "notFound": "Non troviamo questo road trip."
+    "notFound": "Non troviamo questo road trip.",
+    "nightsCost": "Notti: {{count}} × circa {{price}} ({{kind}})",
+    "wholeTrip": "Tutto il viaggio, notti comprese",
+    "wholeFrom": "Tutto il viaggio circa {{price}}, notti comprese",
+    "stayKind": {
+      "hotel": "hotel",
+      "campsite": "campeggio"
+    }
   },
   "cp": {
     "title": "Quanto costa il viaggio?",

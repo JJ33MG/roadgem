@@ -793,7 +793,14 @@
     "plan": "Plan this trip as my own",
     "all": "All road trips",
     "drivingFrom": "Driving costs about {{price}}",
-    "notFound": "We could not find this road trip."
+    "notFound": "We could not find this road trip.",
+    "nightsCost": "Nights: {{count}} × about {{price}} ({{kind}})",
+    "wholeTrip": "Whole trip, nights included",
+    "wholeFrom": "Whole trip about {{price}}, nights included",
+    "stayKind": {
+      "hotel": "hotel",
+      "campsite": "campsite"
+    }
   },
   "cp": {
     "title": "What does the drive cost?",

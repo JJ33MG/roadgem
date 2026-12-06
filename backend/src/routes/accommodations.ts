@@ -17,14 +17,15 @@ function estimatePrice(priceLevel: number | null, type: AccommodationType): numb
   return table[priceLevel];
 }
 
-function toOption(place: NearbyPlace, type: AccommodationType, location: string, checkin?: string, checkout?: string, adults = 2) {
+export function toOption(place: NearbyPlace, type: AccommodationType, location: string, checkin?: string, checkout?: string, adults = 2): { id: string; name: string; type: AccommodationType; rating: number; pricePerNight: number; imageUrl: string | null; address: string; latitude: number; longitude: number; affiliateUrl: string } {
   return {
     id: place.placeId,
     name: place.name,
     type,
     rating: place.rating,
     pricePerNight: estimatePrice(place.priceLevel, type),
-    imageUrl: place.photoRef ? `/api/photos/image/${encodeURIComponent(place.photoRef)}` : null,
+    // No photo in the search answer: look it up by the place (6 Dec: the nearby search often comes without one).
+    imageUrl: place.photoRef ? `/api/photos/image/${encodeURIComponent(place.photoRef)}` : `/api/photos/place/${encodeURIComponent(place.placeId)}`,
     address: place.address,
     latitude: place.latitude,
     longitude: place.longitude,

@@ -88,7 +88,9 @@ export async function findNearbyPlaces(
     // Never cache an empty answer (project rule): a refused key must not hide stays for a day.
     if (places.length) nearbyCache.set(cacheKey, { places, expires: Date.now() + CACHE_TTL_MS });
     return places;
-  } catch {
+  } catch (err) {
+    const e = err as { response?: { status?: number; data?: { error?: { message?: string; status?: string } } }; message?: string };
+    console.warn(`[places] nearby ${placeType} failed: ${e.response?.status ?? ''} ${e.response?.data?.error?.status ?? ''} ${e.response?.data?.error?.message ?? e.message ?? ''}`.trim());
     return [];
   }
 }

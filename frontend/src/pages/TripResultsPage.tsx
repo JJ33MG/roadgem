@@ -599,7 +599,16 @@ export function TripResultsPage() {
                   {tonight.length > 0 && (
                     <ul aria-label={t('trip.staysTonight')} className="mt-16 grid gap-12 p-0" style={{ listStyle: 'none' }}>
                       {tonight.map((o) => (
-                        <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-16 gap-y-4 rounded-part border border-rule bg-paper p-16">
+                        <li key={o.id} className={`grid ${o.imageUrl ? 'grid-cols-[88px_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'} items-center gap-x-16 gap-y-4 rounded-part border border-rule bg-paper p-16`}>
+                          {o.imageUrl && (
+                            <img
+                              src={`${import.meta.env.VITE_BACKEND_URL ?? ''}${o.imageUrl}`}
+                              alt={o.name}
+                              loading="lazy"
+                              className="row-span-2 h-[72px] w-[88px] rounded-part object-cover"
+                              onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+                            />
+                          )}
                           <span className="text-[18px] text-ink" style={{ fontWeight: 500 }}><span className="stay-tag">{t(STAY_TAG[o.type] ?? 'trip.stayTag.other')}</span>{o.name}</span>
                           <span className="num text-[18px] text-ink" style={{ fontWeight: 500 }}>{t('trip.aNight', { price: formatMoney(Math.round(o.pricePerNight), undefined, { whole: true }) })}</span>
                           <span className="text-[16px] text-muted">{o.rating ? t('trip.ratedGoogle', { rating: o.rating.toFixed(1) }) : t(`stay.${o.type === 'airbnb' ? 'holiday_home' : o.type === 'campsite' ? 'campsite' : 'hotel'}`)}</span>

@@ -315,6 +315,14 @@ describe('TripResultsPage', () => {
     stays.list = [];
   });
 
+  it('shows the photo of a stay tonight when Google has one', () => {
+    stays.list = [{ id: 'h1', name: 'Hotel Cardeña', type: 'hotel', rating: 4.5, pricePerNight: 110, imageUrl: '/api/photos/image/abc', address: 'Burgos', latitude: 42.3, longitude: -3.7, affiliateUrl: 'https://www.booking.com/z' }];
+    renderTrip(trip({ ...base }));
+    const img = within(screen.getByRole('list', { name: 'Stays tonight' })).getByRole('img', { name: 'Hotel Cardeña' });
+    expect(img.getAttribute('src')).toMatch(/\/api\/photos\/image\/abc$/);
+    stays.list = [];
+  });
+
   it('offers campsites on Pitchup in tonight\'s country, and a campervan to rent for a campervan trip', () => {
     const t = trip({ ...base, vehicle: 'campervan', legs: [{ km: 245, hours: 2.5, countries: [{ code: 'ES', km: 245 }] }] } as never);
     renderTrip(t);

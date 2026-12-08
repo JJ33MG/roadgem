@@ -47,6 +47,11 @@ export const TABLES = {
     AT: 'Austria: vehicles over 3.5 t pay by kilometre with a GO-Box instead of the vignette.',
     CH: 'Switzerland: vehicles over 3.5 t pay a heavy-vehicle charge instead of the vignette.',
   } as Record<string, string>,
+  /** Countries whose tolls cannot be averaged per km (8 Dec): the trip says they are not included, never €0. */
+  tollsNotIncluded: {
+    NO: 'Norway: road tolls (AutoPASS, charged to your number plate) and fjord ferries are not included in this estimate.',
+    DK: 'Denmark: the Great Belt and Øresund bridges are tolled and not included in this estimate.',
+  } as Record<string, string>,
   /** Average price for one night, by kind of stay. */
   overnight: { campsite: 35, hotel: 110, holiday_home: 95 } as Record<string, number>,
   /** Use per 100 km: litres (petrol car, diesel campervan and car with caravan) or kWh (electric). */

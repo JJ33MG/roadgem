@@ -473,7 +473,9 @@
     "NL": "Paesi Bassi: alcune città chiudono il centro ai vecchi furgoni diesel.",
     "IT": "Italia: i centri storici sono ZTL; entrarci costa una multa.",
     "AT": "Austria: i veicoli oltre 3,5 t pagano a chilometro con la GO-Box invece della vignetta.",
-    "CH": "Svizzera: i veicoli oltre 3,5 t pagano una tassa sui mezzi pesanti invece della vignetta."
+    "CH": "Svizzera: i veicoli oltre 3,5 t pagano una tassa sui mezzi pesanti invece della vignetta.",
+    "NO": "Norvegia: i pedaggi stradali (AutoPASS, addebitati tramite la targa) e i traghetti dei fiordi non sono inclusi in questa stima.",
+    "DK": "Danimarca: i ponti del Grande Belt e dell’Øresund sono a pedaggio e non sono inclusi in questa stima."
   },
   "cheaper": {
     "region": "Percorso più economico",
@@ -800,7 +802,8 @@
     "stayKind": {
       "hotel": "hotel",
       "campsite": "campeggio"
-    }
+    },
+    "tollsNotIncluded": "non incluso in {{countries}}"
   },
   "cp": {
     "title": "Quanto costa il viaggio?",

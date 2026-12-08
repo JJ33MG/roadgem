@@ -5,7 +5,7 @@ import { TABLES } from './tables';
 export type Vehicle = 'car' | 'ev' | 'campervan' | 'caravan';
 export interface LegInput { km: number; hours: number; countries: { code: string; km: number }[] }
 /** warningCountries: the country of each warning, so the app can show it in the traveller's language. */
-export interface LegCost { fuel: number; tolls: number; vignettes: { country: string; label: string; price: number }[]; warnings: string[]; warningCountries: string[]; total: number }
+export interface LegCost { fuel: number; tolls: number; tollsNotIncluded: string[]; vignettes: { country: string; label: string; price: number }[]; warnings: string[]; warningCountries: string[]; total: number }
 /** The toll-free route against the fastest: what it saves on the trip and what it costs in time. */
 export interface CheaperRoute { tollFree: true; using: boolean; saves: number; extraHours: number; extraKm: number }
 export interface TripCosts { legs: LegCost[]; overnight: number; updated: string; cheaper?: CheaperRoute | null }
@@ -21,7 +21,13 @@ export function costsForLegs({ vehicle, legs, stayTypes, tollFree = false }: { v
     const vignettes: LegCost['vignettes'] = [];
     const warnings: string[] = [];
     const warningCountries: string[] = [];
+    const tollsNotIncluded: string[] = [];
     for (const { code, km } of leg.countries) {
+      const nt = TABLES.tollsNotIncluded[code];
+      if (nt && !tollFree) {
+        tollsNotIncluded.push(code);
+        if (!warned.has(`toll-${code}`)) { warned.add(`toll-${code}`); warnings.push(nt); warningCountries.push(code); }
+      }
       const price = TABLES.fuel[code] ?? TABLES.fuel.default;
       const perKm = (TABLES.use[vehicle] / 100) * (vehicle === 'ev' ? price.kwh : vehicle === 'car' ? price.petrol : price.diesel);
       fuel += km * perKm;
@@ -39,7 +45,7 @@ export function costsForLegs({ vehicle, legs, stayTypes, tollFree = false }: { v
       }
     }
     const total = fuel + tolls + vignettes.reduce((n, v) => n + v.price, 0);
-    return { fuel: round(fuel), tolls: round(tolls), vignettes, warnings, warningCountries, total: round(total) };
+    return { fuel: round(fuel), tolls: round(tolls), tollsNotIncluded, vignettes, warnings, warningCountries, total: round(total) };
   });
   const firstStay = stayTypes.find((s) => TABLES.overnight[s] !== undefined);
   return { legs: out, overnight: firstStay ? TABLES.overnight[firstStay] : TABLES.overnight.hotel, updated: TABLES.updated };

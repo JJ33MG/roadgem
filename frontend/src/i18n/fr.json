@@ -473,7 +473,9 @@
     "NL": "Pays-Bas : certaines villes ferment leur centre aux vieux utilitaires diesel.",
     "IT": "Italie : les centres historiques sont des zones ZTL ; y entrer coûte une amende.",
     "AT": "Autriche : les véhicules de plus de 3,5 t paient au kilomètre avec une GO-Box au lieu de la vignette.",
-    "CH": "Suisse : les véhicules de plus de 3,5 t paient une redevance poids lourds au lieu de la vignette."
+    "CH": "Suisse : les véhicules de plus de 3,5 t paient une redevance poids lourds au lieu de la vignette.",
+    "NO": "Norvège : les péages routiers (AutoPASS, facturés via votre plaque) et les ferries des fjords ne sont pas inclus dans cette estimation.",
+    "DK": "Danemark : les ponts du Grand Belt et de l’Øresund sont payants et ne sont pas inclus dans cette estimation."
   },
   "cheaper": {
     "region": "Itinéraire le moins cher",
@@ -800,7 +802,8 @@
     "stayKind": {
       "hotel": "hôtel",
       "campsite": "camping"
-    }
+    },
+    "tollsNotIncluded": "non inclus en {{countries}}"
   },
   "cp": {
     "title": "Combien coûte le trajet ?",

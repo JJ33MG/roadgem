@@ -33,9 +33,19 @@ describe('costsForLegs', () => {
   });
 
   it('still prices a country it has no table for: average fuel, no tolls', () => {
-    const c = costsForLegs({ vehicle: 'car', legs: [leg([{ code: 'NO', km: 100 }])], stayTypes: ['hotel'] });
+    const c = costsForLegs({ vehicle: 'car', legs: [leg([{ code: 'RO', km: 100 }])], stayTypes: ['hotel'] });
     expect(c.legs[0].tolls).toBe(0);
     expect(c.legs[0].fuel).toBe(cents(100 * 0.065 * TABLES.fuel.default.petrol));
+    expect(c.legs[0].tollsNotIncluded).toEqual([]);
+  });
+
+  // 8 Dec: Norway's road tolls and fjord ferries (and Denmark's bridges) cannot be averaged per km; the trip must say
+  // they are not included instead of showing €0 tolls as if driving there were free.
+  it('says tolls are not included in Norway and Denmark, with a warning, instead of €0', () => {
+    const c = costsForLegs({ vehicle: 'car', legs: [leg([{ code: 'DK', km: 200 }, { code: 'NO', km: 300 }])], stayTypes: ['hotel'] });
+    expect(c.legs[0].tollsNotIncluded).toEqual(['DK', 'NO']);
+    expect(c.legs[0].warnings.join(' ')).toMatch(/ferries/);
+    expect(c.legs[0].warnings.join(' ')).toMatch(/bridges/);
   });
 
   it('charges an electric car per kWh and prices the night from the first chosen stay', () => {

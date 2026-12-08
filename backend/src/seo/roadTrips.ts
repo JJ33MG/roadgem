@@ -180,7 +180,8 @@ function sumCosts(vehicle: Vehicle, legs: LegInput[]) {
   const tolls = round(c.legs.reduce((n, l) => n + l.tolls, 0));
   const vignettes = c.legs.flatMap((l) => l.vignettes);
   const warnings = c.legs.flatMap((l) => l.warnings);
-  return { fuel, tolls, vignettes, warnings, total: round(fuel + tolls + vignettes.reduce((n, v) => n + v.price, 0)) };
+  const tollsNotIncluded = [...new Set(c.legs.flatMap((l) => l.tollsNotIncluded))];
+  return { fuel, tolls, tollsNotIncluded, vignettes, warnings, total: round(fuel + tolls + vignettes.reduce((n, v) => n + v.price, 0)) };
 }
 
 /** The nights at the app's own average price per kind of stay: a campsite with a campervan or caravan, else a hotel. */

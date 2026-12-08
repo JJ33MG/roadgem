@@ -15,7 +15,16 @@ export function DriveCostsTable({ c }: { c: DriveCosts }) {
     <table className="w-full text-[17px]">
       <tbody>
         {row(t('rt.fuel'), c.fuel)}
-        {row(t('rt.tolls'), c.tolls)}
+        {c.tollsNotIncluded?.length
+          ? (
+            <tr className="border-t border-rule">
+              <th scope="row" className="py-8 pr-16 text-left" style={{ fontWeight: 400 }}>{t('rt.tolls')}</th>
+              <td className="py-8 text-right text-ink">
+                {c.tolls > 0 ? `${formatMoney(c.tolls)} + ` : ''}{t('rt.tollsNotIncluded', { countries: c.tollsNotIncluded.map((k) => countryName(k)).join(', ') })}
+              </td>
+            </tr>
+          )
+          : row(t('rt.tolls'), c.tolls)}
         {c.vignettes.map((v) => row(`${t('rt.vignettes')}: ${countryName(v.country)}`, v.price))}
         {row(t('rt.total'), c.total, true)}
       </tbody>

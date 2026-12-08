@@ -473,7 +473,9 @@
     "NL": "Países Bajos: algunas ciudades cierran el centro a furgonetas diésel antiguas.",
     "IT": "Italia: los cascos antiguos son zonas ZTL; entrar con el coche trae multa.",
     "AT": "Austria: los vehículos de más de 3,5 t pagan por kilómetro con una GO-Box en vez de la viñeta.",
-    "CH": "Suiza: los vehículos de más de 3,5 t pagan una tasa de vehículos pesados en vez de la viñeta."
+    "CH": "Suiza: los vehículos de más de 3,5 t pagan una tasa de vehículos pesados en vez de la viñeta.",
+    "NO": "Noruega: los peajes (AutoPASS, cobrados por la matrícula) y los ferris de los fiordos no están incluidos en esta estimación.",
+    "DK": "Dinamarca: los puentes del Gran Belt y de Øresund son de peaje y no están incluidos en esta estimación."
   },
   "cheaper": {
     "region": "Ruta más barata",
@@ -800,7 +802,8 @@
     "stayKind": {
       "hotel": "hotel",
       "campsite": "camping"
-    }
+    },
+    "tollsNotIncluded": "no incluido en {{countries}}"
   },
   "cp": {
     "title": "¿Cuánto cuesta el trayecto?",

@@ -473,7 +473,9 @@
     "NL": "Netherlands: some cities close their centres to older diesel vans.",
     "IT": "Italy: old town centres are ZTL zones; driving in brings a fine.",
     "AT": "Austria: vehicles over 3.5 t pay by kilometre with a GO-Box instead of the vignette.",
-    "CH": "Switzerland: vehicles over 3.5 t pay a heavy-vehicle charge instead of the vignette."
+    "CH": "Switzerland: vehicles over 3.5 t pay a heavy-vehicle charge instead of the vignette.",
+    "NO": "Norway: road tolls (AutoPASS, charged to your number plate) and fjord ferries are not included in this estimate.",
+    "DK": "Denmark: the Great Belt and Øresund bridges are tolled and not included in this estimate."
   },
   "cheaper": {
     "region": "Cheapest route",
@@ -800,7 +802,8 @@
     "stayKind": {
       "hotel": "hotel",
       "campsite": "campsite"
-    }
+    },
+    "tollsNotIncluded": "not included in {{countries}}"
   },
   "cp": {
     "title": "What does the drive cost?",

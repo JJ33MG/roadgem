@@ -473,7 +473,9 @@
     "NL": "Nederland: sommige steden sluiten hun centrum voor oudere dieselbusjes.",
     "IT": "Italië: oude stadscentra zijn ZTL-zones; wie erin rijdt, krijgt een boete.",
     "AT": "Oostenrijk: voertuigen boven 3,5 t betalen per kilometer met een GO-Box in plaats van het vignet.",
-    "CH": "Zwitserland: voertuigen boven 3,5 t betalen een heffing voor zware voertuigen in plaats van het vignet."
+    "CH": "Zwitserland: voertuigen boven 3,5 t betalen een heffing voor zware voertuigen in plaats van het vignet.",
+    "NO": "Noorwegen: tol (AutoPASS, via je nummerplaat) en fjordveerboten zitten niet in deze schatting.",
+    "DK": "Denemarken: de Grote Belt- en Sontbrug zijn tolbruggen en zitten niet in deze schatting."
   },
   "cheaper": {
     "region": "Goedkoopste route",
@@ -800,7 +802,8 @@
     "stayKind": {
       "hotel": "hotel",
       "campsite": "camping"
-    }
+    },
+    "tollsNotIncluded": "niet inbegrepen in {{countries}}"
   },
   "cp": {
     "title": "Wat kost de rit?",

@@ -117,7 +117,11 @@ router.post('/forgot-password', async (req: Request, res: Response, next: NextFu
       const site = process.env.FRONTEND_URL || 'https://roamgem.com';
       const mail = resetEmail(lang as Parameters<typeof resetEmail>[0], user.name, resetLink(site, token));
       const sent = await sendEmail({ to: user.email, subject: mail.subject, html: mail.html, from: 'RoamGem <hello@roamgem.com>' });
-      if (!sent) return res.status(503).json({ error: 'Sending the link did not work. Please try again in a few minutes.' });
+      if (!sent) {
+        // Not sent: forget the link so the traveller can try again at once.
+        await prisma.user.update({ where: { id: user.id }, data: { resetTokenHash: null, resetTokenExpires: null } });
+        return res.status(503).json({ error: 'Sending the link did not work. Please try again in a few minutes.' });
+      }
     }
     res.json({ ok: true });
   } catch (err) {

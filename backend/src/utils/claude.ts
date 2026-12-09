@@ -4,6 +4,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import dotenv from 'dotenv';
 import { dayPrompt, parseDay, parseSkeleton, type PlannedDay, type Skeleton } from './dayByDay';
 import { experiencePrompt, parseExperiences, type Experience } from './experiences';
+import { seasonLine } from './seasonalRoads';
 
 dotenv.config();
 
@@ -20,6 +21,9 @@ export interface PlannerOptions {
   stayTypes: ('campsite' | 'hotel' | 'holiday_home')[];
   filters: string[];
   vehicle?: 'car' | 'ev' | 'campervan' | 'caravan';
+  /** The travel dates: the prompt names the season and the seasonal roads closed then (QA 9 Dec, S11). */
+  startDate?: string;
+  endDate?: string;
 }
 
 const VEHICLE_RULES: Record<NonNullable<PlannerOptions['vehicle']>, string> = {
@@ -59,6 +63,8 @@ export function plannerPrompt(p: PlannerOptions, transportType: string): string 
       : 'NO GEMS: the traveller switched gems off. Do not suggest detours, hidden gems or sightseeing stops on the road; plan only the route, the driving and the overnight stays.',
   );
   if (p.filters.length) lines.push(`TRAVELLER PREFERENCES: ${p.filters.join(', ')}.`);
+  const season = seasonLine(p.startDate, p.endDate);
+  if (season) lines.push(season);
   return lines.join('\n');
 }
 

@@ -432,6 +432,8 @@
     "notKeptTitle": "Diese Reise wird nicht in deinem Konto gespeichert",
     "notKeptBody": "Der kostenlose Plan speichert eine Reise. Kopiere den Link, um diese wiederzufinden, oder behalte sie mit einem Trip pass oder Plus.",
     "notKeptPass": "Mit einem Trip pass behalten ({{price}})",
+    "roadClosedTitle": "Saisonstraße gesperrt",
+    "roadClosed": "{{road}} ist meist nur von {{from}} bis {{to}} offen und an deinen Daten wahrscheinlich gesperrt. Prüfe den Straßenzustand vor der Fahrt: Vielleicht brauchst du eine andere Straße.",
     "priceOnSite": "Preis auf der Buchungsseite",
     "nightsAt": "Nächte mit {{price}} gerechnet ({{stay}})",
     "nightKind": {

@@ -319,6 +319,8 @@ export interface GeneratedTrip {
   viewerPlus?: boolean;
   /** Free plan, second trip: shown but not kept in the account (a Trip pass keeps it). */
   notKept?: boolean;
+  /** Seasonal roads the plan names or drives over that are usually closed on the trip dates; open months 1–12 (QA 9 Dec). */
+  roadClosures?: { id: string; name: string; open: [number, number] }[];
   costs?: TripCosts | null;
   /** Handed out once when the trip is made: lets this browser change the plan later. */
   editKey?: string;

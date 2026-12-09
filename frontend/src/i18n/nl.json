@@ -432,6 +432,8 @@
     "notKeptTitle": "Deze trip wordt niet in je account bewaard",
     "notKeptBody": "Het gratis plan bewaart één trip. Kopieer de link om deze terug te vinden, of bewaar hem met een Trip pass of Plus.",
     "notKeptPass": "Bewaar hem met een Trip pass ({{price}})",
+    "roadClosedTitle": "Seizoensweg gesloten",
+    "roadClosed": "{{road}} is meestal alleen open van {{from}} tot {{to}}, dus waarschijnlijk dicht op je data. Check de wegstatus voor vertrek: misschien heb je een andere weg nodig.",
     "priceOnSite": "Prijs op de boekingssite",
     "nightsAt": "nachten gerekend aan {{price}} ({{stay}})",
     "nightKind": {

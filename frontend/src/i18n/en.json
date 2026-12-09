@@ -432,6 +432,8 @@
     "notKeptTitle": "This trip is not kept in your account",
     "notKeptBody": "The free plan keeps one trip. Copy the link to find this one again, or keep it with a Trip pass or Plus.",
     "notKeptPass": "Keep it with a Trip pass ({{price}})",
+    "roadClosedTitle": "Seasonal road closed",
+    "roadClosed": "{{road}} is usually open only from {{from}} to {{to}}, so it is likely closed on your dates. Check the road status before you go: you may need another road.",
     "priceOnSite": "Price on the booking site",
     "nightsAt": "nights counted at {{price}} ({{stay}})",
     "nightKind": {

@@ -17,7 +17,8 @@ import { optionalAuth, AuthRequest } from '../middleware/auth';
 import { dailyTripCap, generateLimit, limit } from '../middleware/limits';
 import { gemsFor } from '../utils/gems';
 import { placeSavedGems } from '../community/adds';
-import { routeLine, type RoadLeg } from '../utils/routeGems';
+import { decodePolyline, routeLine, type RoadLeg } from '../utils/routeGems';
+import { closedRoadsOnTrip, dropClosedRoadGems, planTexts } from '../utils/seasonalRoads';
 import { findDayGems, nightIndexes } from '../utils/dayGems';
 import { commonsPhotoNear } from '../utils/commonsPhoto';
 import { costsOfPlanner, tripCostOf } from '../costs/costs';
@@ -96,7 +97,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       travelStyle || 'balanced',
       priorities || [],
       transportType || 'own_car',
-      planner,
+      { ...planner, startDate, endDate },
       lang
     );
 
@@ -122,7 +123,10 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     const [free, hiddenGems, weather] = await Promise.all([
       paysTolls ? routeLine(roadStops, { avoidTolls: true }).catch(() => null) : Promise.resolve(null),
       gemsEnabled
-        ? findDayGems({ road, stops: roadStops, nights: nightIndexes(tripData.stops || [], tripData.overnights || [], days), perDay: Math.max(1, gemsPerDay), at: gemSource, photo: (c) => commonsPhotoNear(c.lat, c.lng, c.name) }).catch(() => [])
+        ? findDayGems({ road, stops: roadStops, nights: nightIndexes(tripData.stops || [], tripData.overnights || [], days), perDay: Math.max(1, gemsPerDay), at: gemSource, photo: (c) => commonsPhotoNear(c.lat, c.lng, c.name) })
+            // No gems on a mountain road that is closed on the trip's dates (QA 9 Dec, S11).
+            .then((g) => dropClosedRoadGems(g, startDate, endDate))
+            .catch(() => [])
         : Promise.resolve([]),
       weatherP,
     ]);
@@ -180,6 +184,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       ...gemsFor<(typeof hiddenGems)[number]>(hiddenGems, isPremium),
       planner: savedPlanner,
       costs: costsOfPlanner(savedPlanner),
+      roadClosures: closedRoadsOnTrip({ startDate, endDate, texts: planTexts(tripData), points: road.points }),
       // Handed out once: the browser keeps it to change this trip later without an account.
       editKey: editKey.key,
       // Free plan, second trip: shown but not kept in the account (a Trip pass keeps it).
@@ -240,7 +245,7 @@ export async function addExperiences(tripId: string): Promise<void> {
   const fresh = await prisma.trip.findUnique({ where: { id: tripId } });
   const gems = JSON.parse(fresh?.hiddenGems || '[]') as { placeId?: string }[];
   const have = new Set(gems.map((g) => g.placeId));
-  const extra = found.flat().filter((g) => !have.has(g.placeId) && have.add(g.placeId));
+  const extra = dropClosedRoadGems(found.flat(), trip.startDate, trip.endDate).filter((g) => !have.has(g.placeId) && have.add(g.placeId));
   if (extra.length) await prisma.trip.update({ where: { id: tripId }, data: { hiddenGems: JSON.stringify([...gems, ...extra]) } });
 }
 
@@ -260,7 +265,8 @@ export async function fillDays(tripId: string): Promise<void> {
       try {
         const day = await generateTripDay({
           day: d, from, to, destination: trip.destination, travelStyle: trip.travelStyle,
-          priorities: JSON.parse(trip.priorities || '[]'), transportType: planner.transportType ?? 'own_car', planner,
+          priorities: JSON.parse(trip.priorities || '[]'), transportType: planner.transportType ?? 'own_car',
+          planner: { ...planner, startDate: trip.startDate, endDate: trip.endDate },
           // A trip stays in the language it was planned in.
           lang: isLang(planner.language) ? planner.language : 'en',
         });
@@ -340,6 +346,13 @@ async function readTrip(tripId: string, userId?: string) {
     ...gemsFor(trip.hiddenGems ? JSON.parse(trip.hiddenGems) : [], viewerIsPremium),
     planner,
     costs: costsOfPlanner(planner),
+    // A seasonal road the plan names or drives over, closed on the trip's dates (QA 9 Dec, S11).
+    roadClosures: closedRoadsOnTrip({
+      startDate: trip.startDate,
+      endDate: trip.endDate,
+      texts: planTexts({ stops: JSON.parse(trip.stops), overnights: stored.overnights, itinerary, highlights: JSON.parse(trip.highlights), tips: JSON.parse(trip.tips) }),
+      points: typeof stored.route === 'string' && stored.route ? decodePolyline(stored.route) : [],
+    }),
     yours: Boolean(trip.userId && userId && trip.userId === userId),
     /** Whoever opens this trip sees everything Plus gives (Plus, a Trip pass, or the preview). */
     viewerPlus: viewerIsPremium,

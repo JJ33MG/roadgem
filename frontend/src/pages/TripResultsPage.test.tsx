@@ -124,12 +124,15 @@ describe('TripResultsPage: gems for every day (26 Nov)', () => {
     expect(card.getByText('Friends')).toBeInTheDocument();
   });
 
-  it('shows a Wikimedia photo as it is, with its credit', () => {
+  it('shows a Wikimedia photo through our server, with its author and licence (9 Dec QA)', () => {
     const t = trip({ ...base });
-    t.hiddenGems = [{ name: 'Lerma', description: 'x', address: 'x', latitude: 42.02, longitude: -3.75, category: 'historic', day: 1, photoUrl: 'https://upload.wikimedia.org/l.jpg', photoCredit: 'Wikimedia Commons' } as never];
+    const photoAttribution = { author: 'Anna Rossi', licence: 'CC BY-SA 4.0', pageUrl: 'https://commons.wikimedia.org/wiki/File:L.jpg' };
+    t.hiddenGems = [{ name: 'Lerma', description: 'x', address: 'x', latitude: 42.02, longitude: -3.75, category: 'historic', day: 1, photoUrl: '/api/photos/commons/L.jpg', photoCredit: 'Wikimedia Commons', photoAttribution } as never];
     renderTrip(t);
-    expect(screen.getByRole('img', { name: 'Lerma' })).toHaveAttribute('src', 'https://upload.wikimedia.org/l.jpg');
-    expect(screen.getByText('Photo: Wikimedia Commons')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Lerma' }).getAttribute('src')).toMatch(/\/api\/photos\/commons\/L\.jpg$/);
+    const card = within(within(screen.getByRole('region', { name: 'Gems on the way' })).getByRole('listitem'));
+    expect(card.getByText(/Anna Rossi/)).toBeInTheDocument();
+    expect(card.getByRole('link', { name: 'CC BY-SA 4.0, Wikimedia Commons' })).toHaveAttribute('href', photoAttribution.pageUrl);
   });
 
   it('shows the gems the server gave each day, also on a day spent in one town', () => {

@@ -212,11 +212,21 @@ export interface GeneratedWeatherDay {
   condition: string;
 }
 
+/** Who took a photo: author (and their profile), licence and the photo's page (9 Dec QA). */
+export interface PhotoAttribution {
+  author?: string;
+  authorUrl?: string;
+  licence?: string;
+  pageUrl?: string;
+}
+
 export interface HiddenGem {
   /** The trip day this gem belongs to (trips planned since 26 Nov). */
   day?: number;
   /** Where the photo comes from when it is not Google's ("Wikimedia Commons"). */
   photoCredit?: string;
+  /** Author and licence of a Wikimedia Commons photo. */
+  photoAttribution?: PhotoAttribution;
   /** Who an experience suits: family, couples, friends. */
   audience?: string[];
   name: string;

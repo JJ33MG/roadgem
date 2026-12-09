@@ -93,4 +93,15 @@ describe('plannerPrompt', () => {
     expect(t).toContain('holiday homes');
     expect(t).toContain('family');
   });
+
+  // Launch QA 9 Dec (S11): a December plan routed over Rv63 and suggested Gamle Strynefjellsvegen.
+  it('tells the model the travel season and not to route over seasonal roads that are closed then', async () => {
+    const { plannerPrompt } = await import('./claude');
+    const t = plannerPrompt({ kmPerDay: 350, gemsPerDay: 3, gemsEnabled: true, stayTypes: ['hotel'], filters: [], startDate: '2026-12-12', endDate: '2026-12-18' }, 'own_car');
+    expect(t).toMatch(/winter/i);
+    expect(t).toContain('Gamle Strynefjellsvegen');
+    expect(t).toMatch(/never route over/i);
+    const noDates = plannerPrompt({ kmPerDay: 350, gemsPerDay: 3, gemsEnabled: true, stayTypes: ['hotel'], filters: [] }, 'own_car');
+    expect(noDates).not.toMatch(/TRAVEL DATES/);
+  });
 });

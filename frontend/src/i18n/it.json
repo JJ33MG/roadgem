@@ -432,6 +432,8 @@
     "notKeptTitle": "Questo viaggio non viene salvato nel tuo account",
     "notKeptBody": "Il piano gratuito salva un viaggio. Copia il link per ritrovare questo, oppure tienilo con un Trip pass o Plus.",
     "notKeptPass": "Tienilo con un Trip pass ({{price}})",
+    "roadClosedTitle": "Strada stagionale chiusa",
+    "roadClosed": "{{road}} di solito è aperta solo da {{from}} a {{to}}, quindi è probabilmente chiusa nelle tue date. Controlla lo stato della strada prima di partire: potresti aver bisogno di un'altra strada.",
     "priceOnSite": "Prezzo sul sito di prenotazione",
     "nightsAt": "notti calcolate a {{price}} ({{stay}})",
     "nightKind": {

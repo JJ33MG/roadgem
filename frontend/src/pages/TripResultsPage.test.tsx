@@ -477,4 +477,19 @@ describe('TripResultsPage booking clicks', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Day 3' }));
     expect([to().searchParams.get('checkin'), to().searchParams.get('checkout')]).toEqual(['2026-06-05', '2026-06-07']);
   });
+
+  // Launch QA 9 Dec (S11): a December trip to Geiranger used roads that are closed in winter.
+  it('warns when the route uses a seasonal road that is closed on the trip dates', () => {
+    const t = trip({ ...base });
+    t.roadClosures = [{ id: 'gamle-strynefjellsvegen', name: 'Gamle Strynefjellsvegen (Fv258)', open: [6, 9] }];
+    renderTrip(t);
+    const note = screen.getByRole('note', { name: 'Seasonal road closed' });
+    expect(note).toHaveTextContent('Gamle Strynefjellsvegen (Fv258)');
+    expect(note).toHaveTextContent(/June.*September/);
+  });
+
+  it('shows no road warning when nothing is closed', () => {
+    renderTrip(trip({ ...base }));
+    expect(screen.queryByRole('note', { name: 'Seasonal road closed' })).not.toBeInTheDocument();
+  });
 });

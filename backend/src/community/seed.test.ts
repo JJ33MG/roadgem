@@ -49,6 +49,13 @@ describe.skipIf(!url)('filling the feed with team moments', () => {
     expect(posts.map((p) => p.credit)).toEqual(['Photo: Wikimedia Commons']);
   });
 
+  it('never posts a place that is no gem (QA 9 Dec: motocross tracks, a bare "Viewpoint")', async () => {
+    await place(1, 'Italy');
+    await db.placeGem.create({ data: { placeId: 'seed-moto', name: 'Slettholen motocross', lat: 61, lng: 7, rating: 4.7, reviews: 500, address: 'Stryn, Norway', types: 'park' } });
+    await db.placeGem.create({ data: { placeId: 'seed-view', name: 'Näköalapaikka', lat: 61.2, lng: 7, rating: 4.7, reviews: 500, address: 'Stryn, Norway', types: 'tourist_attraction' } });
+    expect(await seedTeamMoments(db, { fetchPhoto: photo, pause: async () => undefined })).toEqual({ created: 1 });
+  });
+
   it('skips a gem without a usable photo and stops at the target', async () => {
     for (let i = 1; i <= 4; i++) await place(i, i % 2 ? 'Italy' : 'Austria');
     const someMissing = async (g: { placeId: string }) => (g.placeId === 'seed-1' ? null : photo());

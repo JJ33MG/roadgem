@@ -5,6 +5,7 @@ import axios from 'axios';
 import bcrypt from 'bcrypt';
 import type { PrismaClient } from '@prisma/client';
 import { commonsPhotoNear, WIKI_UA } from '../utils/commonsPhoto';
+import { embarrassingGem } from '../utils/gemFilter';
 
 type Place = { placeId: string; name: string; lat: number; lng: number; address: string; rating: number; reviews: number; types: string };
 type Photo = { bytes: Buffer; type: string; credit: string };
@@ -97,7 +98,9 @@ export async function seedTeamMoments(
   let have = await db.post.count({ where: { userId: team.id } });
   if (have >= target) return { created: 0 };
   const done = new Set((await db.post.findMany({ where: { userId: team.id }, select: { gem: { select: { placeId: true } } } })).map((p) => p.gem.placeId));
-  const places = spread(await db.placeGem.findMany({ where: { rating: { gte: 4.5 }, reviews: { gte: 200 } }, orderBy: { reviews: 'desc' }, take: 600 }));
+  // Library rows saved before the gem filter (QA 9 Dec) may still hold a motocross track or a "Viewpoint".
+  const rows = await db.placeGem.findMany({ where: { rating: { gte: 4.5 }, reviews: { gte: 200 } }, orderBy: { reviews: 'desc' }, take: 600 });
+  const places = spread(rows.filter((r) => !embarrassingGem({ name: r.name, types: r.types.split(',') })));
   let created = 0;
   for (const p of places) {
     if (have >= target) break;

@@ -43,6 +43,8 @@ const GEM_KIND: Record<string, string> = Object.fromEntries(['experience', 'food
 const AUDIENCE: Record<string, string> = Object.fromEntries(['family', 'couples', 'friends'].map((k) => [k, `audience.${k}`]));
 const STAY_TAG: Record<string, string> = Object.fromEntries(['hotel', 'campsite', 'airbnb', 'hostel'].map((k) => [k, `trip.stayTag.${k}`]));
 /** 2.6 hours as "2 h 36", under an hour as "45 min". */
+/** A month's name (1–12) in the traveller's language. */
+const monthName = (m: number) => formatDate(`2026-${String(m).padStart(2, '0')}-15`, undefined, { month: 'long' });
 const hoursLabel = (h: number) => (h < 1 ? `${Math.round(h * 60)} min` : `${Math.floor(h)} h ${String(Math.round((h % 1) * 60)).padStart(2, '0')}`);
 
 /** Booking links per stay type: Booking.com lists hotels and campsites, Vrbo the holiday homes. */
@@ -369,6 +371,12 @@ export function TripResultsPage() {
           </p>
         </Panel>
       )}
+      {trip.roadClosures?.map((r) => (
+        <Panel key={r.id} className="mb-24 p-16 text-[17px]" role="note" aria-label={t('trip.roadClosedTitle')}>
+          <p className="text-ink" style={{ fontWeight: 500 }}>{t('trip.roadClosedTitle')}</p>
+          <p className="mt-4">{t('trip.roadClosed', { road: r.name, from: monthName(r.open[0]), to: monthName(r.open[1]) })}</p>
+        </Panel>
+      ))}
       <div className="flex flex-wrap items-end justify-between gap-24">
         <div>
           <h1 className="font-display text-[40px] leading-[1.04] text-ink md:text-[60px]" style={head}>{t('trip.routeTitle', { from, to })}</h1>

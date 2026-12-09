@@ -94,7 +94,7 @@ export function PlannerPanel({ initial = DEFAULT_PLAN, routeKm, busy, onSubmit, 
       >
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_96px]">
           <CityField id={ids.from} label={t('planner.from')} value={plan.from} placeholder="Madrid" onChange={(v) => set('from', v)} />
-          <CityField id={ids.to} label={t('planner.to')} value={plan.to} placeholder="Brussels" onChange={(v) => set('to', v)} />
+          <CityField id={ids.to} label={t('planner.to')} value={plan.to} placeholder={t('planner.toPlaceholder')} onChange={(v) => set('to', v)} />
           <label htmlFor={ids.days} className={labelClass} style={{ fontWeight: 500 }}>
             {t('planner.days')}
             <input id={ids.days} className={inputClass} type="number" min={1} max={30} value={plan.days} onChange={(e) => set('days', Math.min(30, Math.max(1, Number(e.target.value) || 1)))} />

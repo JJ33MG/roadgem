@@ -1,5 +1,6 @@
 // Gems for every day of a trip (Jarne, 26 Nov): each day gets its own, from that day's road or, on a day
 // spent in one town, from around that town. A place without a photo never becomes a gem.
+import type { Attribution, CommonsPhoto } from './commonsPhoto';
 import { kmBetween, nearLine, pickGems, samplePoints, toGem, type LatLng, type PlaceCandidate, type RoadLine, type RouteGem } from './routeGems';
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(',')[0].trim();
@@ -19,7 +20,7 @@ const nearest = (line: LatLng[], p: LatLng) => line.reduce((best, q, i) => (kmBe
 /** Points around a town (the town and four about 10 km away), for a day spent there. */
 const around = (p: LatLng): LatLng[] => [p, { lat: p.lat + 0.09, lng: p.lng }, { lat: p.lat - 0.09, lng: p.lng }, { lat: p.lat, lng: p.lng + 0.13 }, { lat: p.lat, lng: p.lng - 0.13 }];
 
-type DayGem = RouteGem & { day: number; photoCredit?: string };
+type DayGem = RouteGem & { day: number; photoCredit?: string; photoAttribution?: Attribution };
 
 export async function findDayGems(o: {
   road: RoadLine;
@@ -29,12 +30,14 @@ export async function findDayGems(o: {
   perDay: number;
   at: (p: LatLng) => Promise<PlaceCandidate[]>;
   /** A photo for a place Google gave none for (Wikimedia Commons); null when there is none. */
-  photo?: (c: PlaceCandidate) => Promise<string | null>;
+  photo?: (c: PlaceCandidate) => Promise<CommonsPhoto | null>;
 }): Promise<DayGem[]> {
-  const photoOf = async (c: PlaceCandidate): Promise<{ photoUrl?: string; photoCredit?: string } | null> => {
+  const photoOf = async (c: PlaceCandidate): Promise<Partial<CommonsPhoto> | null> => {
     if (c.photoRef?.startsWith('places/')) return { photoUrl: toGem(c).photoUrl };
-    const url = (await o.photo?.(c).catch(() => null)) ?? null;
-    return url ? { photoUrl: url, photoCredit: 'Wikimedia Commons' } : null;
+    const commons = (await o.photo?.(c).catch(() => null)) ?? null;
+    if (commons) return commons;
+    // An older Google photo reference: the photo looked up again by its place (9 Dec QA: fall back to Google's).
+    return c.photoRef ? { photoUrl: toGem(c).photoUrl } : null;
   };
   const used = new Set<string>();
   const out: DayGem[] = [];

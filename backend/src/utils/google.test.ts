@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { parsePlaces, parseRoute, photoMediaUrl, routeBody } from './google';
+import { parsePlaces, parseRoute, photoAuthorOf, photoMediaUrl, routeBody } from './google';
+
+describe('photoAuthorOf: who took a Google photo (9 Dec: Google requires showing it)', () => {
+  const data = {
+    photos: [
+      { name: 'places/P/photos/a', authorAttributions: [{ displayName: 'Jan Peeters', uri: 'https://maps.google.com/maps/contrib/1', photoUri: '//x' }] },
+      { name: 'places/P/photos/b', authorAttributions: [{ displayName: 'Hôtel <b>du Lac</b>', uri: 'javascript:alert(1)' }] },
+    ],
+  };
+  it('names the author of that photo, linked to their Google profile', () => {
+    expect(photoAuthorOf(data, 'places/P/photos/a')).toEqual({ author: 'Jan Peeters', authorUrl: 'https://maps.google.com/maps/contrib/1' });
+    expect(photoAuthorOf(data)).toEqual({ author: 'Jan Peeters', authorUrl: 'https://maps.google.com/maps/contrib/1' });
+  });
+  it('keeps only plain text and https links', () => {
+    expect(photoAuthorOf(data, 'places/P/photos/b')).toEqual({ author: 'Hôtel du Lac' });
+  });
+  it('gives nothing for an unknown photo', () => {
+    expect(photoAuthorOf(data, 'places/P/photos/zzz')).toBeNull();
+    expect(photoAuthorOf({})).toBeNull();
+  });
+});
 
 // Google's new Places and Routes services (26 Nov: new Cloud projects cannot use the old ones).
 describe('parsePlaces: a Places (New) answer as RoamGem places', () => {

@@ -80,6 +80,25 @@ export async function placePhotos(id: string, key: string): Promise<string[]> {
   return names;
 }
 
+type PhotoAuthor = { author: string; authorUrl?: string };
+
+/** Who took one photo of a place (by its name; the first photo without one), from a place's `photos` field.
+ * Google requires showing this next to the photo (9 Dec QA). Plain text, and only an https link. */
+export function photoAuthorOf(data: unknown, name?: string): PhotoAuthor | null {
+  const photos = ((data ?? {}) as { photos?: { name?: string; authorAttributions?: { displayName?: string; uri?: string }[] }[] }).photos ?? [];
+  const a = (name ? photos.find((p) => p.name === name) : photos[0])?.authorAttributions?.[0];
+  const author = String(a?.displayName ?? '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (!author) return null;
+  const uri = String(a?.uri ?? '');
+  return /^https:\/\//.test(uri) ? { author, authorUrl: uri } : { author };
+}
+
+/** The author of a place's photo, asked of Google (the photos field only). */
+export async function photoAuthor(placeId: string, key: string, name?: string): Promise<PhotoAuthor | null> {
+  const res = await axios.get(`${PLACES}/places/${encodeURIComponent(placeId)}`, { headers: headers(key, 'photos'), timeout: 8000 });
+  return photoAuthorOf(res.data, name);
+}
+
 /** City suggestions while typing, Europe first. */
 /** City suggestions, named in the traveller's language ("Brussel", "Bruxelles"). */
 export async function autocompleteCities(input: string, key: string, lang = 'en'): Promise<string[]> {

@@ -1,7 +1,8 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import axios from 'axios';
 import { findPlacePhotoRefs, buildPlacePhotoUrl } from '../utils/places';
-import { photoMediaUrl, placePhotos } from '../utils/google';
+import { photoAuthor, photoMediaUrl, placePhotos } from '../utils/google';
+import { commonsCredit, commonsImage, type Attribution } from '../utils/commonsPhoto';
 import { prisma } from '../utils/prisma';
 
 const router = Router();
@@ -70,6 +71,53 @@ router.get('/place/:placeId', async (req: Request, res: Response, next: NextFunc
     if (status && status >= 400 && status < 500) return res.status(404).json({ error: 'Photo not available' });
     next(err);
   }
+});
+
+// Wikimedia Commons photos through our server at a fixed width (9 Dec QA: hotlinked originals broke and got HTTP 429).
+router.get('/commons/:file', async (req: Request, res: Response) => {
+  const photo = await commonsImage(String(req.params.file));
+  if (!photo) return res.status(404).json({ error: 'Photo not available' });
+  res.set('Content-Type', photo.type);
+  res.set('Cache-Control', 'public, max-age=604800');
+  res.send(photo.bytes);
+});
+
+const googleCredits = new Map<string, Attribution>();
+
+/** Who took a photo RoamGem serves (and its licence, for Commons); null when unknown. Google and CC BY-SA
+ * require showing it with the photo (9 Dec QA). */
+export async function photoCreditOf(src: string): Promise<Attribution | null> {
+  const m = /^\/api\/photos\/(image|place|commons)\/([^?#]+)/.exec(src);
+  if (!m) return null;
+  let value: string;
+  try {
+    value = decodeURIComponent(m[2]);
+  } catch {
+    return null;
+  }
+  if (m[1] === 'commons') return commonsCredit(value).catch(() => null);
+  const key = process.env.GOOGLE_MAPS_API_KEY;
+  // Photo names of Places (New): "places/<place id>/photos/<ref>". Older references have no author to ask for.
+  const photo = m[1] === 'image' ? /^places\/([^/]+)\/photos\/[^/]+$/.exec(value) : null;
+  const placeId = m[1] === 'place' ? value : photo?.[1];
+  if (!key || !placeId) return null;
+  const cacheKey = photo ? value : `place:${placeId}`;
+  const hit = googleCredits.get(cacheKey);
+  if (hit) return hit;
+  const found = await photoAuthor(placeId, key, photo ? value : undefined).catch(() => null);
+  // Never cache an empty answer (project rule).
+  if (found) {
+    if (googleCredits.size > 10_000) googleCredits.clear();
+    googleCredits.set(cacheKey, found);
+  }
+  return found;
+}
+
+router.get('/credit', async (req: Request, res: Response) => {
+  const credit = await photoCreditOf(String(req.query.src ?? '').slice(0, 600));
+  if (!credit) return res.status(404).json({ error: 'No credit known' });
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.json(credit);
 });
 
 export default router;

@@ -10,6 +10,7 @@ import { LoadingSpinner } from '@/components/utility/LoadingSpinner';
 // The globe engine is large: loaded only when a trip page opens.
 import { DayCosts } from '@/components/trip/DayCosts';
 import { GemProof } from '@/components/trip/GemProof';
+import { PhotoCredit } from '@/components/trip/PhotoCredit';
 import { CheaperRoute } from '@/components/trip/CheaperRoute';
 import { dayCost, euros, tripTotal } from '@/lib/costs';
 import { BlockIcon, DayBlock } from '@/components/trip/DayBlock';
@@ -525,7 +526,7 @@ export function TripResultsPage() {
                           {g.photoUrl && (
                             <img src={g.photoUrl.startsWith('http') ? g.photoUrl : `${import.meta.env.VITE_BACKEND_URL ?? ''}${g.photoUrl}`} alt={g.name} loading="lazy" width={640} height={400} className="mb-8 aspect-[16/10] w-full rounded-part object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                           )}
-                          {g.photoCredit && <span className="text-[13px] text-muted">{t('trip.photoBy', { credit: g.photoCredit })}</span>}
+                          {g.photoUrl && <PhotoCredit src={g.photoUrl} by={g.photoAttribution} source={g.photoCredit} />}
                           <span className="flex flex-wrap gap-6">
                             {GEM_KIND[g.category] && <span className="gem-chip">{t(GEM_KIND[g.category])}</span>}
                             {(g.audience ?? []).map((a) => <span key={a} className="gem-chip gem-chip-who">{AUDIENCE[a] ? t(AUDIENCE[a]) : a}</span>)}
@@ -639,6 +640,7 @@ export function TripResultsPage() {
                           <a href={go(o.affiliateUrl)} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('trip.checkPricesFor', { name: o.name })} className="justify-self-end text-[17px] text-ink">
                             {t('trip.checkPrices')}
                           </a>
+                          {o.imageUrl && <PhotoCredit src={o.imageUrl} className="col-span-full" />}
                         </li>
                       ))}
                     </ul>

@@ -43,10 +43,18 @@ describe('findDayGems', () => {
   });
 
   it('finds a photo elsewhere (Wikimedia Commons) when Google has none, and credits it', async () => {
-    const gems = await findDayGems({ road, stops, nights: [1, 1], perDay: 5, at, photo: async (c) => (c.placeId === 'nophoto' ? 'https://upload.wikimedia.org/x.jpg' : null) });
+    const commons = { photoUrl: '/api/photos/commons/x.jpg', photoCredit: 'Wikimedia Commons' as const, photoAttribution: { author: 'Anna', licence: 'CC BY 4.0', pageUrl: 'https://commons.wikimedia.org/wiki/File:X.jpg' } };
+    const gems = await findDayGems({ road, stops, nights: [1, 1], perDay: 5, at, photo: async (c) => (c.placeId === 'nophoto' ? commons : null) });
     const g = gems.find((x) => x.placeId === 'nophoto')!;
-    expect(g.photoUrl).toBe('https://upload.wikimedia.org/x.jpg');
+    expect(g.photoUrl).toBe('/api/photos/commons/x.jpg');
     expect(g.photoCredit).toBe('Wikimedia Commons');
+    expect(g.photoAttribution).toEqual(commons.photoAttribution);
+  });
+
+  it('falls back to looking up the Google photo by place when Commons has no matching photo', async () => {
+    const old = [{ ...place('legacy', 48.5, 16.45, 'oldref') }];
+    const gems = await findDayGems({ road, stops, nights: [1], perDay: 1, at: async () => old, photo: async () => null });
+    expect(gems.map((g) => g.photoUrl)).toEqual(['/api/photos/place/legacy']);
   });
 });
 

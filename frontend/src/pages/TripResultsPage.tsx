@@ -123,6 +123,7 @@ export function TripResultsPage() {
   const giftPasses = user?.tripPassCredits ?? 0;
   const [passBusy, setPassBusy] = useState(false);
   const [passError, setPassError] = useState<string | null>(null);
+  const [passAgree, setPassAgree] = useState(false);
   const wide = useWide();
   // Plus, or a Trip pass bought for this trip: every gem, the cheapest route and the PDF.
   const isPremium = hasPlus || trip?.planner?.pass === true || trip?.viewerPlus === true;
@@ -315,7 +316,6 @@ export function TripResultsPage() {
   const go = (href: string) => goLink(href, trip!.tripId);
   const roamingOut = outsideRoamingCodes(planner?.legs).map((c) => countryName(c));
 
-  const [passAgree, setPassAgree] = useState(false);
   async function buyPass() {
     setPassBusy(true);
     setPassError(null);

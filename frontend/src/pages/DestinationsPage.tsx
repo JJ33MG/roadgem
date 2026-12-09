@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MapPin, Gem, ArrowRight } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
@@ -44,8 +44,7 @@ export function DestinationsPage() {
           European road trip <span className="text-gradient-accent">destinations</span>
         </h1>
         <p className="mt-16 max-w-xl text-body text-silver">
-          Our AI agents research every destination daily: hidden gems, local tips, and the best routes.
-          Pick a destination to see what we've found.
+          Road trip ideas across Europe, with the checked gems, the nights and the costs for each route.
         </p>
       </motion.div>
 
@@ -56,12 +55,8 @@ export function DestinationsPage() {
           ))}
         </div>
       ) : destinations.length === 0 ? (
-        <div className="rounded-container border border-lead/40 p-40 text-center">
-          <p className="text-body-sm text-silver">No destinations yet. New ones arrive every day.</p>
-          <Link to="/plan" className="btn-primary mt-20 inline-flex items-center gap-8">
-            Plan a trip anyway <ArrowRight size={14} />
-          </Link>
-        </div>
+        // Nothing listed yet: the ready-made road trips instead of an empty page (QA 9 Dec).
+        <Navigate to="/road-trips" replace />
       ) : (
         <motion.div
           className="grid gap-12 sm:grid-cols-2 lg:grid-cols-3"

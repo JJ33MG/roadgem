@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -17,6 +17,7 @@ export const NAV_LINKS = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
   return (
@@ -37,7 +38,7 @@ export function Header() {
           {user ? (
             <>
               <Link to="/dashboard" className="nav-link text-[17px] no-underline">{t('nav.myTrips')}</Link>
-              <button type="button" onClick={logout} className="btn-header">{t('nav.logOut')}</button>
+              <button type="button" onClick={() => { logout(); navigate('/'); }} className="btn-header">{t('nav.logOut')}</button>
             </>
           ) : (
             <>

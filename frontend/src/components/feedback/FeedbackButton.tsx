@@ -1,3 +1,4 @@
+import { MessageSquare } from 'lucide-react';
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
@@ -44,8 +45,9 @@ export function FeedbackButton() {
 
   return (
     <>
-      <button type="button" className="feedback-fab" onClick={() => setOpen(true)}>
-        {t('feedback.button')}
+      <button type="button" className="feedback-fab" onClick={() => setOpen(true)} aria-label={t('feedback.button')}>
+        <MessageSquare size={18} aria-hidden="true" />
+        <span className="feedback-fab-text">{t('feedback.button')}</span>
       </button>
       <Modal isOpen={open} title={t('feedback.title')} onClose={close}>
         {state === 'sent' ? (

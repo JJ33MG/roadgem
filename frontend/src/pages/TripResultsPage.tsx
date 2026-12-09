@@ -375,7 +375,8 @@ export function TripResultsPage() {
           <ul className="mt-12 flex flex-wrap gap-x-24 gap-y-4 p-0 text-[18px]" style={{ listStyle: 'none' }}>
             <li>{t('trip.days', { count: trip.days })}</li>
             {trip.totalDistance > 0 && <li className="num">{formatNumber(Math.round(trip.totalDistance))} km</li>}
-            {planner && <li>{t('trip.kmADay', { km: planner.kmPerDay })}</li>}
+            {/* What the plan drives a day on average, not the setting (QA 9 Dec). */}
+            {planner && <li>{t('trip.kmADay', { km: trip.totalDistance > 0 ? Math.round(trip.totalDistance / Math.max(1, trip.days) / 10) * 10 : planner.kmPerDay })}</li>}
             {trip.costs && <li>{t('trip.total', { amount: euros(tripTotal(trip.costs, dayCount, pickedNights)) })}</li>}
             {trip.costs && trip.costs.overnight > 0 && dayCount > 1 && <li className="text-muted">{t('trip.nightsAt', { price: euros(trip.costs.overnight), stay: t(`trip.nightKind.${stayTypes[0] === 'holiday_home' ? 'holiday_home' : stayTypes[0] === 'campsite' ? 'campsite' : 'hotel'}`) })}</li>}
           </ul>

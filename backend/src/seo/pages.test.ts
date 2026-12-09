@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pageMeta, renderIndex, sitemapXml } from './pages';
+import { pageMeta, renderIndex, sitemapXml, tripMeta } from './pages';
 
 const HTML = `<html><head><title>RoamGem: plan a road trip with the gems on the way</title>
 <meta name="description" content="old" />
@@ -59,5 +59,20 @@ describe('a page for every address (29 Nov review: every URL was one page for Go
     expect(xml).toContain('<lastmod>2026-11-20</lastmod>');
     expect(xml).not.toContain('roadgem');
     expect(xml).not.toContain('/dashboard');
+  });
+
+  it('leaves the destinations page out while there are no destinations', () => {
+    expect(sitemapXml([], new Date('2026-12-09T00:00:00Z'))).not.toContain('/destinations<');
+    expect(sitemapXml([{ slug: 'lake-garda', updatedAt: new Date('2026-11-20T00:00:00Z') }])).toContain('/destinations</loc>');
+  });
+
+  it('gives a shared trip its own preview: route, days, km and the route map', () => {
+    const m = tripMeta({ id: 'abc', from: 'Brussels, Belgium', to: 'Chamonix, France', days: 4, km: 873.4 });
+    expect(m.title).toBe('Brussels to Chamonix · 4 days · 873 km | RoamGem');
+    expect(m.index).toBe(false);
+    expect(m.image).toBe('https://roamgem.com/api/trips/abc/map?w=640&h=336');
+    const html = renderIndex('<head><title>x</title><meta property="og:image" content="https://roamgem.com/og-image.jpg" /><meta name="twitter:image" content="https://roamgem.com/og-image.jpg" /></head>', m);
+    expect(html).toContain('<meta property="og:image" content="https://roamgem.com/api/trips/abc/map?w=640&amp;h=336" />');
+    expect(html).toContain('<meta name="twitter:image" content="https://roamgem.com/api/trips/abc/map?w=640&amp;h=336" />');
   });
 });

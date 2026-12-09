@@ -130,6 +130,12 @@ body { font-size: max(18px, var(--text-md)); color: var(--color-ink-2); }
 /* The feedback button, on every page (27 Nov). */
 .feedback-fab { position: fixed; right: max(var(--space-md), env(safe-area-inset-right, 0px)); bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); z-index: 40; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font-size: 15px; font-weight: 500; box-shadow: var(--shadow-panel); }
 .feedback-fab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.feedback-fab { display: inline-flex; align-items: center; gap: var(--space-xs); }
+/* Phones (QA 9 Dec): a small round icon, so it does not cover the planner options or gem addresses. */
+@media (max-width: 767px) {
+  .feedback-fab { width: 44px; height: 44px; padding: 0; justify-content: center; opacity: 0.9; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .feedback-fab-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 /* Community (27 Nov): moments near gems, posting one, explorers. */
 .cm-tabs { display: flex; gap: var(--space-xs); flex-wrap: wrap; }
 .cm-tab { min-height: 40px; padding: 0 var(--space-md); border-radius: var(--radius-pill); border: 0; background: var(--color-paper-2); color: var(--color-muted); font-size: 15px; font-weight: 500; }

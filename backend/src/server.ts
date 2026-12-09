@@ -4,6 +4,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import tripsRouter from './routes/trips';
 import authRouter from './routes/auth';
+import { cacheFor, securityHeaders } from './middleware/headers';
 import usersRouter from './routes/users';
 import subscriptionRouter from './routes/subscription';
 import photosRouter from './routes/photos';
@@ -24,7 +25,7 @@ import { limit } from './middleware/limits';
 const HOUR = 60 * 60_000;
 import path from 'path';
 import fs from 'fs';
-import { NOT_FOUND, pageMeta, renderIndex, sitemapXml } from './seo/pages';
+import { NOT_FOUND, pageMeta, renderIndex, tripMeta, sitemapXml } from './seo/pages';
 import { routeRouter } from './routes/route';
 import playRouter from './routes/play';
 import { errorHandler, logLine } from './middleware/errors';
@@ -46,6 +47,8 @@ const ALLOWED_ORIGINS = [
   'https://www.roamgem.com',
   process.env.FRONTEND_URL,
 ].filter(Boolean) as string[];
+
+app.use(securityHeaders);
 
 // Only the API is cross-origin; the site's own files must load from any address it is served on.
 app.use('/api', cors({
@@ -116,11 +119,19 @@ app.use('/api', (_req: Request, res: Response) => res.status(404).json({ error: 
 // Preview and single-service deploys: the built website is served from here (Dockerfile copies it to public/).
 if (process.env.SERVE_FRONTEND === 'true') {
   const site = path.resolve(__dirname, '../public');
-  app.use(express.static(site, { index: false, maxAge: '1h' }));
+  app.use(express.static(site, { index: false, setHeaders: (res, file) => res.setHeader('Cache-Control', cacheFor('/' + path.relative(site, file).split(path.sep).join('/'))) }));
   // Each page gets its own title, description and canonical; unknown addresses get a real 404 (the app still shows its page).
   const indexHtml = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
-  app.get(/^\/(?!api\/).*/, (req: Request, res: Response) => {
-    const meta = pageMeta(req.path);
+  app.get(/^\/(?!api\/).*/, async (req: Request, res: Response) => {
+    let meta = pageMeta(req.path);
+    // A shared trip: its own title and route map for link previews (falls back to the general one).
+    const shared = req.path.match(/^\/trips\/([A-Za-z0-9_-]+)$/);
+    if (shared) {
+      const trip = await prisma.trip
+        .findUnique({ where: { id: shared[1] }, select: { id: true, startLocation: true, destination: true, days: true, totalDistance: true } })
+        .catch(() => null);
+      if (trip) meta = tripMeta({ id: trip.id, from: trip.startLocation, to: trip.destination, days: trip.days, km: trip.totalDistance });
+    }
     res.status(meta ? 200 : 404).type('html').send(renderIndex(indexHtml, meta ?? NOT_FOUND));
   });
 }

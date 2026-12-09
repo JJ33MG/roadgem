@@ -1,4 +1,4 @@
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from 'react-i18next';
 
@@ -9,6 +9,7 @@ interface MobileMenuProps {
 
 export function MobileMenu({ links, onClose }: MobileMenuProps) {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const { t } = useTranslation();
   return (
     <div className="border-t border-rule bg-paper md:hidden">
@@ -22,7 +23,7 @@ export function MobileMenu({ links, onClose }: MobileMenuProps) {
           {user ? (
             <>
               <Link to="/dashboard" className="nav-link text-[19px] no-underline" onClick={onClose}>{t('nav.myTrips')}</Link>
-              <button type="button" className="btn-header" onClick={() => { logout(); onClose(); }}>{t('nav.logOut')}</button>
+              <button type="button" className="btn-header" onClick={() => { logout(); onClose(); navigate('/'); }}>{t('nav.logOut')}</button>
             </>
           ) : (
             <>

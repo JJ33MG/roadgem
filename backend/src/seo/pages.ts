@@ -11,6 +11,23 @@ export interface PageMeta {
   canonical: string;
   /** false: keep out of Google (accounts, private trips). */
   index: boolean;
+  /** The share image (og:image); the site's default when absent. */
+  image?: string;
+}
+
+const town = (place: string) => place.split(',')[0].trim();
+
+/** A shared trip's own preview for WhatsApp and Facebook: "Brussels to Chamonix · 4 days · 873 km" with its route map (QA 9 Dec). */
+export function tripMeta(t: { id: string; from: string; to: string; days: number; km: number }): PageMeta {
+  const route = `${town(t.from)} to ${town(t.to)}`;
+  const km = Math.round(t.km);
+  return {
+    title: `${route} · ${t.days} days${km > 0 ? ` · ${km} km` : ''} | ${BRAND}`,
+    description: `A ${t.days}-day road trip from ${town(t.from)} to ${town(t.to)}: the days, the nights, the costs and the gems on the way.`,
+    canonical: `${SITE}/trips/${t.id}`,
+    index: false,
+    image: `${SITE}/api/trips/${encodeURIComponent(t.id)}/map?w=640&h=336`,
+  };
 }
 
 const BRAND = 'RoamGem';
@@ -84,6 +101,12 @@ export function renderIndex(html: string, m: PageMeta): string {
     .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${t}" />`)
     .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${d}" />`)
     .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${c}" />`);
+  if (m.image) {
+    const img = esc(m.image);
+    out = out
+      .replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${img}" />`)
+      .replace(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${img}" />`);
+  }
   if (!m.index) out = out.replace('</head>', '<meta name="robots" content="noindex" />\n</head>');
   return out;
 }
@@ -93,7 +116,8 @@ const PUBLIC = ['/', '/plan', '/pricing', '/destinations', '/road-trips', '/cost
 export function sitemapXml(destinations: { slug: string; updatedAt: Date }[], now = new Date()): string {
   const day = (d: Date) => d.toISOString().slice(0, 10);
   const urls = [
-    ...PUBLIC.map((p) => ({ loc: `${SITE}${p}`, lastmod: day(now), priority: p === '/' ? '1.0' : '0.8' })),
+    // The destinations overview only once it lists something (QA 9 Dec: an empty page in the sitemap).
+    ...PUBLIC.filter((p) => p !== '/destinations' || destinations.length > 0).map((p) => ({ loc: `${SITE}${p}`, lastmod: day(now), priority: p === '/' ? '1.0' : '0.8' })),
     ...destinations.map((d) => ({ loc: `${SITE}/destinations/${d.slug}`, lastmod: day(new Date(d.updatedAt)), priority: '0.7' })),
     ...ROAD_TRIPS.map((t) => ({ loc: `${SITE}/road-trips/${t.slug}`, lastmod: day(now), priority: '0.8' })),
     ...COST_ROUTES.map((r) => ({ loc: `${SITE}/costs/${r.slug}`, lastmod: day(now), priority: '0.7' })),

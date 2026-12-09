@@ -19,7 +19,7 @@ import { gemsFor } from '../utils/gems';
 import { placeSavedGems } from '../community/adds';
 import { routeLine, type RoadLeg } from '../utils/routeGems';
 import { findDayGems, nightIndexes } from '../utils/dayGems';
-import { commonsPhotoNear } from '../utils/commonsPhoto';
+import { commonsPhotoNear, fixGemPhoto } from '../utils/commonsPhoto';
 import { costsOfPlanner, tripCostOf } from '../costs/costs';
 import { hasPlus, tripUnlocked } from '../utils/billing';
 import { candidatesAt, libraryDeps } from '../gems/library';
@@ -227,9 +227,9 @@ export async function addExperiences(tripId: string): Promise<void> {
         const gem = verifiedExperience(e, matches, point, days[out.length % days.length]);
         if (!gem) continue;
         if (!gem.photoUrl) {
-          const url = await commonsPhotoNear(gem.latitude, gem.longitude, gem.name);
-          if (!url) continue; // a gem always has a photo
-          Object.assign(gem, { photoUrl: url, photoCredit: 'Wikimedia Commons' });
+          const photo = await commonsPhotoNear(gem.latitude, gem.longitude, gem.name);
+          if (!photo) continue; // a gem always has a photo
+          Object.assign(gem, photo);
         }
         out.push(gem);
         if (out.length >= 3) break;
@@ -337,7 +337,8 @@ async function readTrip(tripId: string, userId?: string) {
     highlights: JSON.parse(trip.highlights),
     tips: JSON.parse(trip.tips),
     weather: JSON.parse(trip.weather),
-    ...gemsFor(trip.hiddenGems ? JSON.parse(trip.hiddenGems) : [], viewerIsPremium),
+    // Gems saved before 9 Dec hotlink Wikimedia: through our proxy, or Google's photo when the file shows another place.
+    ...gemsFor((trip.hiddenGems ? JSON.parse(trip.hiddenGems) : []).map(fixGemPhoto), viewerIsPremium),
     planner,
     costs: costsOfPlanner(planner),
     yours: Boolean(trip.userId && userId && trip.userId === userId),

@@ -1,10 +1,11 @@
 // Before the soft launch the feed is filled with moments by the RoamGem team: well-rated gems from the gem
 // library with a real photo from Wikimedia Commons and its credit. Labelled as the team; no likes, no fake people.
 import { randomBytes } from 'node:crypto';
-import axios from 'axios';
 import bcrypt from 'bcrypt';
 import type { PrismaClient } from '@prisma/client';
-import { commonsPhotoNear, WIKI_UA } from '../utils/commonsPhoto';
+import { artistOf, commonsImage, commonsPhotoNear } from '../utils/commonsPhoto';
+
+export { fileOf } from '../utils/commonsPhoto';
 
 type Place = { placeId: string; name: string; lat: number; lng: number; address: string; rating: number; reviews: number; types: string };
 type Photo = { bytes: Buffer; type: string; credit: string };
@@ -35,46 +36,22 @@ function spread<T extends { address: string }>(places: T[]): T[] {
   return out;
 }
 
-/** The file name behind an upload.wikimedia.org address (full upload or thumbnail), and its wiki. */
-export function fileOf(url: string): { wiki: 'commons' | 'en'; file: string } | null {
-  const m = /^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/(commons|en)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/.exec(url);
-  return m ? { wiki: m[1] as 'commons' | 'en', file: decodeURIComponent(m[2]) } : null;
-}
-
 type Meta = Record<string, { value?: string } | undefined>;
-const plain = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/\s+/g, ' ').trim();
 
 /** "Photo: author, licence, via Wikimedia Commons", or null when the author or licence is unknown (then the photo is not used). */
 export function creditFrom(meta: Meta): string | null {
-  const html = meta.Artist?.value ?? '';
-  // A link to the author's user page names them best; otherwise a short plain name, never a long note.
-  const linked = /<a[^>]*User:[^>]*>([^<]+)<\/a>/i.exec(html)?.[1];
-  const text = plain(linked ?? html);
-  const artist = text.length <= 60 ? text : '';
-  const licence = plain(meta.LicenseShortName?.value ?? '').slice(0, 40);
+  const artist = artistOf(meta.Artist?.value ?? '');
+  const licence = (meta.LicenseShortName?.value ?? '').replace(/<[^>]*>/g, '').trim().slice(0, 40);
   return artist && licence ? `Photo: ${artist}, ${licence}, via Wikimedia Commons` : null;
 }
 
-const UA = { 'User-Agent': WIKI_UA };
-
-async function creditOf(url: string): Promise<string | null> {
-  const f = fileOf(url);
-  if (!f) return null;
-  const api = f.wiki === 'commons' ? 'https://commons.wikimedia.org/w/api.php' : 'https://en.wikipedia.org/w/api.php';
-  const res = await axios.get(api, { params: { action: 'query', format: 'json', titles: `File:${f.file}`, prop: 'imageinfo', iiprop: 'extmetadata' }, headers: UA, timeout: 6000 }).catch(() => null);
-  const page = Object.values((res?.data?.query?.pages ?? {}) as Record<string, { imageinfo?: { extmetadata?: Meta }[] }>)[0];
-  return creditFrom(page?.imageinfo?.[0]?.extmetadata ?? {});
-}
-
 export const commonsPhoto: FetchPhoto = async (place) => {
-  const url = await commonsPhotoNear(place.lat, place.lng, place.name);
-  if (!url) return null;
-  const credit = await creditOf(url);
-  if (!credit) return null;
-  const res = await axios.get<ArrayBuffer>(url, { responseType: 'arraybuffer', timeout: 10_000, maxContentLength: 2_000_000, headers: UA }).catch(() => null);
-  const type = String(res?.headers['content-type'] ?? '').split(';')[0];
-  if (!res || !['image/jpeg', 'image/png', 'image/webp'].includes(type)) return null;
-  return { bytes: Buffer.from(res.data), type, credit };
+  const found = await commonsPhotoNear(place.lat, place.lng, place.name);
+  const by = found?.photoAttribution;
+  if (!found || !by?.author || !by.licence) return null;
+  const file = decodeURIComponent(found.photoUrl.replace('/api/photos/commons/', ''));
+  const photo = await commonsImage(file);
+  return photo ? { ...photo, credit: `Photo: ${by.author}, ${by.licence}, via Wikimedia Commons` } : null;
 };
 
 export async function seedTeamMoments(

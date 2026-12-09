@@ -428,7 +428,10 @@
     "noStays": "Aucun hébergement trouvé à proximité. Essaie les boutons de réservation pour plus de choix.",
     "aiNote": "Ce plan est rédigé avec l'IA à partir de votre itinéraire et de vos choix. Les pépites et les hébergements sont de vrais lieux Google avec leurs notes ; vérifiez horaires, routes et prix avant de partir.",
     "partnerNote": "Certains liens sont des liens partenaires : si vous réservez par leur biais, nous pouvons toucher une commission, sans frais supplémentaires pour vous.",
-    "aiNotePlain": "Ce plan est rédigé avec l'IA à partir de votre itinéraire et de vos choix. Les hébergements sont de vrais lieux Google avec leurs notes ; vérifiez horaires, routes et prix avant de partir."
+    "aiNotePlain": "Ce plan est rédigé avec l'IA à partir de votre itinéraire et de vos choix. Les hébergements sont de vrais lieux Google avec leurs notes ; vérifiez horaires, routes et prix avant de partir.",
+    "notKeptTitle": "Ce voyage n'est pas gardé dans ton compte",
+    "notKeptBody": "Le plan gratuit garde un voyage. Copie le lien pour retrouver celui-ci, ou garde-le avec un Trip pass ou Plus.",
+    "notKeptPass": "Le garder avec un Trip pass ({{price}})"
   },
   "gemKind": {
     "experience": "Expérience",

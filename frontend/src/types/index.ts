@@ -315,6 +315,8 @@ export interface GeneratedTrip {
   lockedGems?: number;
   /** The viewer sees everything Plus gives on this trip (Plus, a Trip pass, or the preview). */
   viewerPlus?: boolean;
+  /** Free plan, second trip: shown but not kept in the account (a Trip pass keeps it). */
+  notKept?: boolean;
   costs?: TripCosts | null;
   /** Handed out once when the trip is made: lets this browser change the plan later. */
   editKey?: string;

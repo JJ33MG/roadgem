@@ -67,17 +67,15 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     const planner = { kmPerDay, gemsPerDay, gemsEnabled, stayTypes, filters, vehicle, travellers };
 
     let isPremium = hasPlus(null); // true only on the preview (PREVIEW_PLUS_FOR_ALL)
+    let notKept = false;
     if (req.userId) {
       const user = await prisma.user.findUnique({ where: { id: req.userId } });
       isPremium = hasPlus(user);
       if (user && !isPremium) {
+        // The free plan keeps one trip. Further trips are still planned (as for a visitor without an
+        // account) but not kept in the account; a Trip pass or Plus keeps them (9 Dec).
         const existingTrips = await prisma.trip.count({ where: { userId: req.userId } });
-        if (existingTrips >= 1) {
-          return res.status(403).json({
-            error: 'Free plan is limited to 1 saved trip. Upgrade to premium for unlimited trips.',
-            code: 'TRIP_LIMIT_REACHED',
-          });
-        }
+        if (existingTrips >= 1) notKept = true;
       }
     }
 
@@ -135,7 +133,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
 
     const saved = await prisma.trip.create({
       data: {
-        userId: req.userId ?? null,
+        userId: notKept ? null : (req.userId ?? null),
         startLocation,
         destination,
         startDate,
@@ -186,6 +184,8 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       costs: costsOfPlanner(savedPlanner),
       // Handed out once: the browser keeps it to change this trip later without an account.
       editKey: editKey.key,
+      // Free plan, second trip: shown but not kept in the account (a Trip pass keeps it).
+      ...(notKept ? { notKept: true } : {}),
     };
 
     res.json(trip);

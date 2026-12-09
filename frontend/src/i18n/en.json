@@ -428,7 +428,10 @@
     "noStays": "No stays found nearby. Try the booking buttons for more choice.",
     "aiNote": "This plan is written with AI from your route and choices. The gems and places to sleep are real places from Google with their ratings; check opening hours, roads and prices before you go.",
     "partnerNote": "Some links are partner links: if you book through them, we may earn a commission at no extra cost to you.",
-    "aiNotePlain": "This plan is written with AI from your route and choices. The places to sleep are real places from Google with their ratings; check opening hours, roads and prices before you go."
+    "aiNotePlain": "This plan is written with AI from your route and choices. The places to sleep are real places from Google with their ratings; check opening hours, roads and prices before you go.",
+    "notKeptTitle": "This trip is not kept in your account",
+    "notKeptBody": "The free plan keeps one trip. Copy the link to find this one again, or keep it with a Trip pass or Plus.",
+    "notKeptPass": "Keep it with a Trip pass ({{price}})"
   },
   "gemKind": {
     "experience": "Experience",

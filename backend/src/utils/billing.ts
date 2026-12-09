@@ -83,7 +83,9 @@ export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Da
       const trip = await db.trip.findUnique({ where: { id: meta.tripId } });
       if (!trip) return;
       const planner = JSON.parse(trip.planner || '{}');
-      await db.trip.update({ where: { id: trip.id }, data: { planner: JSON.stringify({ ...planner, pass: true }) } });
+      // A free traveller's extra trip is not kept in their account; the pass keeps it there.
+      const keep = !trip.userId && meta.userId ? { userId: meta.userId } : {};
+      await db.trip.update({ where: { id: trip.id }, data: { planner: JSON.stringify({ ...planner, pass: true }), ...keep } });
       return;
     }
     if (s.mode === 'subscription' && meta.userId) {

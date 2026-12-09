@@ -428,7 +428,10 @@
     "noStays": "Geen overnachtingen in de buurt gevonden. Probeer de boekingsknoppen voor meer keuze.",
     "aiNote": "Dit plan is met AI geschreven op basis van je route en keuzes. De gems en slaapplekken zijn echte plekken van Google met hun beoordelingen; controleer openingsuren, wegen en prijzen voor je vertrekt.",
     "partnerNote": "Sommige links zijn partnerlinks: als je via hen boekt, kunnen wij een commissie krijgen, zonder extra kosten voor jou.",
-    "aiNotePlain": "Dit plan is met AI geschreven op basis van je route en keuzes. De slaapplekken zijn echte plekken van Google met hun beoordelingen; controleer openingsuren, wegen en prijzen voor je vertrekt."
+    "aiNotePlain": "Dit plan is met AI geschreven op basis van je route en keuzes. De slaapplekken zijn echte plekken van Google met hun beoordelingen; controleer openingsuren, wegen en prijzen voor je vertrekt.",
+    "notKeptTitle": "Deze trip wordt niet in je account bewaard",
+    "notKeptBody": "Het gratis plan bewaart één trip. Kopieer de link om deze terug te vinden, of bewaar hem met een Trip pass of Plus.",
+    "notKeptPass": "Bewaar hem met een Trip pass ({{price}})"
   },
   "gemKind": {
     "experience": "Beleving",

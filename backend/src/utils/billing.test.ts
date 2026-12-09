@@ -69,6 +69,18 @@ describe('Stripe events', () => {
     expect(JSON.parse(d.trip.update.mock.calls[0][0].data.planner)).toEqual({ vehicle: 'car', pass: true });
   });
 
+  it('a Trip pass bought by a logged-in traveller keeps a trip that was not saved in their account', async () => {
+    const d = db();
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1', userId: 'u1' } } } } as never, now);
+    expect(d.trip.update.mock.calls[0][0].data.userId).toBe('u1');
+  });
+  it('a Trip pass never moves a trip that already belongs to someone', async () => {
+    const d = db();
+    d.trip.findUnique.mockResolvedValueOnce({ id: 't1', planner: '{}', userId: 'owner' } as never);
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1', userId: 'u1' } } } } as never, now);
+    expect(d.trip.update.mock.calls[0][0].data.userId).toBeUndefined();
+  });
+
   it('a Plus payment sets Plus until the end of the paid period; a cancelled subscription ends it', async () => {
     const d = db();
     await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'subscription', metadata: { type: 'plus', userId: 'u1' } } } } as never, now);

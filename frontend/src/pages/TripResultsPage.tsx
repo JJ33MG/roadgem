@@ -356,6 +356,17 @@ export function TripResultsPage() {
 
   return (
     <div ref={contentRef} className="mx-auto max-w-[1240px] px-16 py-40 md:px-40">
+      {trip.notKept && !isPremium && (
+        <Panel className="mb-24 p-16 text-[17px]" role="status">
+          <p className="text-ink" style={{ fontWeight: 500 }}>{t('trip.notKeptTitle')}</p>
+          <p className="mt-4">{t('trip.notKeptBody')}</p>
+          <p className="mt-8">
+            {gemsOn && <a href="#trip-pass">{t('trip.notKeptPass', { price: formatMoney(4.99) })}</a>}
+            {gemsOn && ' · '}
+            <Link to="/pricing">{t('paywall.seePlans')}</Link>
+          </p>
+        </Panel>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-24">
         <div>
           <h1 className="font-display text-[40px] leading-[1.04] text-ink md:text-[60px]" style={head}>{t('trip.routeTitle', { from, to })}</h1>
@@ -701,7 +712,7 @@ export function TripResultsPage() {
           </Panel>
           {trip.tripId && <ExplorerGems tripId={trip.tripId} />}
           {gemsOn && !isPremium && (
-            <Panel>
+            <Panel id="trip-pass">
               <h3 className="font-display text-[24px] text-ink" style={head}>{t('trip.everyGemPlus')}</h3>
               {lockedGems > 0 && <p className="mt-6 text-ink" style={{ fontWeight: 500 }}>{t('trip.moreGems', { count: lockedGems })}</p>}
               <p className="mt-6">{t('trip.plusPitch')}</p>

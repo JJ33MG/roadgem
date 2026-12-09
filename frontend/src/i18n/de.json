@@ -428,7 +428,10 @@
     "noStays": "Keine Unterkünfte in der Nähe gefunden. Probier die Buchungsknöpfe für mehr Auswahl.",
     "aiNote": "Dieser Plan wurde mit KI aus deiner Route und deinen Angaben erstellt. Die Gems und Unterkünfte sind echte Orte von Google mit ihren Bewertungen; prüfe Öffnungszeiten, Straßen und Preise vor der Abfahrt.",
     "partnerNote": "Einige Links sind Partnerlinks: Wenn du darüber buchst, können wir eine Provision erhalten, ohne Mehrkosten für dich.",
-    "aiNotePlain": "Dieser Plan wurde mit KI aus deiner Route und deinen Angaben erstellt. Die Unterkünfte sind echte Orte von Google mit ihren Bewertungen; prüfe Öffnungszeiten, Straßen und Preise vor der Abfahrt."
+    "aiNotePlain": "Dieser Plan wurde mit KI aus deiner Route und deinen Angaben erstellt. Die Unterkünfte sind echte Orte von Google mit ihren Bewertungen; prüfe Öffnungszeiten, Straßen und Preise vor der Abfahrt.",
+    "notKeptTitle": "Diese Reise wird nicht in deinem Konto gespeichert",
+    "notKeptBody": "Der kostenlose Plan speichert eine Reise. Kopiere den Link, um diese wiederzufinden, oder behalte sie mit einem Trip pass oder Plus.",
+    "notKeptPass": "Mit einem Trip pass behalten ({{price}})"
   },
   "gemKind": {
     "experience": "Erlebnis",

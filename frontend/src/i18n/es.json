@@ -431,7 +431,14 @@
     "aiNotePlain": "Este plan está escrito con IA a partir de tu ruta y tus elecciones. Los alojamientos son lugares reales de Google con sus valoraciones; comprueba horarios, carreteras y precios antes de salir.",
     "notKeptTitle": "Este viaje no se guarda en tu cuenta",
     "notKeptBody": "El plan gratuito guarda un viaje. Copia el enlace para volver a encontrar este, o guárdalo con un Trip pass o Plus.",
-    "notKeptPass": "Guárdalo con un Trip pass ({{price}})"
+    "notKeptPass": "Guárdalo con un Trip pass ({{price}})",
+    "priceOnSite": "Precio en la web de reservas",
+    "nightsAt": "noches calculadas a {{price}} ({{stay}})",
+    "nightKind": {
+      "campsite": "camping",
+      "hotel": "hotel",
+      "holiday_home": "casa de vacaciones"
+    }
   },
   "gemKind": {
     "experience": "Experiencia",

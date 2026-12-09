@@ -185,7 +185,7 @@ export function TripMap({ stops, fuelStations = [], hiddenGems = [], accommodati
           <Marker
             key={`accommodation-${acc.id}`}
             position={{ lat: acc.latitude, lng: acc.longitude }}
-            title={`${acc.name} — €${acc.pricePerNight}/night`}
+            title={acc.pricePerNight != null ? `${acc.name} — €${acc.pricePerNight}/night` : acc.name}
             icon={{
               path: google.maps.SymbolPath.BACKWARD_CLOSED_ARROW,
               scale: 6,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { costsForLegs, costsOfPlanner } from './costs';
+import { tripCostOf } from './costs';
 import { TABLES } from './tables';
 
 const cents = (n: number) => Math.round(n * 100) / 100;
@@ -82,5 +83,19 @@ describe('costsOfPlanner', () => {
     const c = costsOfPlanner({ vehicle: 'campervan', stayTypes: ['campsite'], legs: [leg([{ code: 'BE', km: 100 }])] });
     expect(c?.legs).toHaveLength(1);
     expect(costsOfPlanner({ vehicle: 'spaceship', legs: [leg([{ code: 'BE', km: 100 }])] })?.legs[0].fuel).toBe(cents(100 * 0.065 * TABLES.fuel.BE.petrol));
+  });
+});
+
+describe('one trip cost everywhere', () => {
+  const legs = [{ km: 300, hours: 3, countries: ['FR'] }, { km: 200, hours: 2, countries: ['FR'] }];
+  it('is the computed costs (driving and nights), not the AI guess', () => {
+    const planner = { vehicle: 'car', stayTypes: ['campsite'], legs };
+    const c = costsOfPlanner(planner)!;
+    const driving = c.legs.reduce((n, l) => n + l.total, 0);
+    expect(tripCostOf(JSON.stringify(planner), 3, 950)).toBe(Math.round(driving + 2 * TABLES.overnight.campsite));
+  });
+  it('falls back to the stored total for trips made before costs existed', () => {
+    expect(tripCostOf('{}', 3, 950)).toBe(950);
+    expect(tripCostOf('not json', 3, 950)).toBe(950);
   });
 });

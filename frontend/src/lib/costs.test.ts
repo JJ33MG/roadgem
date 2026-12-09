@@ -25,4 +25,13 @@ describe('day costs', () => {
   it('totals the trip: every leg once and a night for each day but the last', () => {
     expect(tripTotal(costs, 3)).toBe(40 + 32.8 + 2 * 35);
   });
+
+  it('the stay the traveller picked sets the price of that night', () => {
+    expect(dayCost(costs, 2, 2, true, 89).overnight).toBe(89);
+    expect(dayCost(costs, 2, 2, true, null).overnight).toBe(35);
+  });
+
+  it('the trip total uses the picked stays and the usual night for the rest', () => {
+    expect(tripTotal(costs, 3, { 1: 89 })).toBe(40 + 32.8 + 89 + 35);
+  });
 });

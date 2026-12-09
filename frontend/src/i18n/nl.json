@@ -431,7 +431,14 @@
     "aiNotePlain": "Dit plan is met AI geschreven op basis van je route en keuzes. De slaapplekken zijn echte plekken van Google met hun beoordelingen; controleer openingsuren, wegen en prijzen voor je vertrekt.",
     "notKeptTitle": "Deze trip wordt niet in je account bewaard",
     "notKeptBody": "Het gratis plan bewaart één trip. Kopieer de link om deze terug te vinden, of bewaar hem met een Trip pass of Plus.",
-    "notKeptPass": "Bewaar hem met een Trip pass ({{price}})"
+    "notKeptPass": "Bewaar hem met een Trip pass ({{price}})",
+    "priceOnSite": "Prijs op de boekingssite",
+    "nightsAt": "nachten gerekend aan {{price}} ({{stay}})",
+    "nightKind": {
+      "campsite": "camping",
+      "hotel": "hotel",
+      "holiday_home": "vakantiehuis"
+    }
   },
   "gemKind": {
     "experience": "Beleving",

@@ -431,7 +431,14 @@
     "aiNotePlain": "Dieser Plan wurde mit KI aus deiner Route und deinen Angaben erstellt. Die Unterkünfte sind echte Orte von Google mit ihren Bewertungen; prüfe Öffnungszeiten, Straßen und Preise vor der Abfahrt.",
     "notKeptTitle": "Diese Reise wird nicht in deinem Konto gespeichert",
     "notKeptBody": "Der kostenlose Plan speichert eine Reise. Kopiere den Link, um diese wiederzufinden, oder behalte sie mit einem Trip pass oder Plus.",
-    "notKeptPass": "Mit einem Trip pass behalten ({{price}})"
+    "notKeptPass": "Mit einem Trip pass behalten ({{price}})",
+    "priceOnSite": "Preis auf der Buchungsseite",
+    "nightsAt": "Nächte mit {{price}} gerechnet ({{stay}})",
+    "nightKind": {
+      "campsite": "Campingplatz",
+      "hotel": "Hotel",
+      "holiday_home": "Ferienhaus"
+    }
   },
   "gemKind": {
     "experience": "Erlebnis",

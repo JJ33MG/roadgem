@@ -20,7 +20,7 @@ import { placeSavedGems } from '../community/adds';
 import { routeLine, type RoadLeg } from '../utils/routeGems';
 import { findDayGems, nightIndexes } from '../utils/dayGems';
 import { commonsPhotoNear } from '../utils/commonsPhoto';
-import { costsOfPlanner } from '../costs/costs';
+import { costsOfPlanner, tripCostOf } from '../costs/costs';
 import { hasPlus, tripUnlocked } from '../utils/billing';
 import { candidatesAt, libraryDeps } from '../gems/library';
 import { newEditKey } from '../utils/edits';
@@ -31,10 +31,8 @@ import { parseGenerateBody } from '../utils/tripRequest';
 const HOTEL_PRICE_BY_LEVEL = [45, 70, 110, 170, 260];
 const RESTAURANT_PRICE_LEVEL_DEFAULT = 2;
 
-function estimateHotelPrice(priceLevel: number | null): number {
-  if (priceLevel === null || priceLevel < 0 || priceLevel >= HOTEL_PRICE_BY_LEVEL.length) {
-    return HOTEL_PRICE_BY_LEVEL[2];
-  }
+function estimateHotelPrice(priceLevel: number | null): number | null {
+  if (priceLevel === null || priceLevel < 0 || priceLevel >= HOTEL_PRICE_BY_LEVEL.length) return null;
   return HOTEL_PRICE_BY_LEVEL[priceLevel];
 }
 
@@ -173,7 +171,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       days,
       stops: tripData.stops,
       itinerary: [],
-      totalCost: tripData.totalCost,
+      totalCost: tripCostOf(JSON.stringify(savedPlanner), days, tripData.totalCost ?? 0),
       totalDistance,
       highlights: tripData.highlights,
       tips: tripData.tips,
@@ -334,7 +332,7 @@ async function readTrip(tripId: string, userId?: string) {
     days: trip.days,
     stops: JSON.parse(trip.stops),
     itinerary,
-    totalCost: trip.totalCost,
+    totalCost: tripCostOf(trip.planner, trip.days, trip.totalCost),
     totalDistance: trip.totalDistance,
     highlights: JSON.parse(trip.highlights),
     tips: JSON.parse(trip.tips),

@@ -54,7 +54,7 @@ export function AccommodationCard({ accommodation, selected, onSelect }: Accommo
             <span />
           )}
           <span className="text-body-sm font-w480 text-starlight">
-            {formatMoney(Math.round(accommodation.pricePerNight), undefined, { whole: true })} <span className="text-silver">{t('stayCard.perNight')}</span>
+            {accommodation.pricePerNight != null ? <>{formatMoney(Math.round(accommodation.pricePerNight), undefined, { whole: true })} <span className="text-silver">{t('stayCard.perNight')}</span></> : <span className="text-silver">{t('trip.priceOnSite')}</span>}
           </span>
         </div>
 

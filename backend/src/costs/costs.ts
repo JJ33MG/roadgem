@@ -85,3 +85,13 @@ export function costsOfPlanner(planner: { vehicle?: unknown; stayTypes?: unknown
   }
   return { ...costs, cheaper };
 }
+
+/** The trip's cost as the trip page shows it (driving plus a night after every day but the last);
+ *  the stored total only for trips made before costs existed. One number everywhere (9 Dec). */
+export function tripCostOf(plannerJson: string | null | undefined, days: number, stored: number): number {
+  let planner: Record<string, unknown> = {};
+  try { planner = JSON.parse(plannerJson || '{}'); } catch { return stored; }
+  const c = costsOfPlanner(planner);
+  if (!c) return stored;
+  return Math.round(c.legs.reduce((n, l) => n + l.total, 0) + Math.max(0, days - 1) * c.overnight);
+}

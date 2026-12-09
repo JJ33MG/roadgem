@@ -136,7 +136,8 @@ export interface HotelOption {
   id: string;
   name: string;
   rating: number;
-  pricePerNight: number;
+  /** Rough price from Google's price level; null when Google has none. */
+  pricePerNight: number | null;
   imageUrl: string;
   affiliateUrl: string;
 }
@@ -250,7 +251,8 @@ export interface AccommodationOption {
   name: string;
   type: AccommodationType;
   rating: number;
-  pricePerNight: number;
+  /** Rough price from Google's price level; null when Google has none. */
+  pricePerNight: number | null;
   imageUrl: string | null;
   address: string;
   latitude: number;

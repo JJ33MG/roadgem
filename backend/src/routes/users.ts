@@ -1,6 +1,7 @@
 import { Router, Response, NextFunction } from 'express';
 import { prisma } from '../utils/prisma';
 import { requireAuth, AuthRequest } from '../middleware/auth';
+import { tripCostOf } from '../costs/costs';
 
 const router = Router();
 
@@ -22,7 +23,7 @@ router.get('/trips', requireAuth, async (req: AuthRequest, res: Response, next: 
         travelStyle: trip.travelStyle,
         priorities: JSON.parse(trip.priorities),
         route: null,
-        totalCost: trip.totalCost,
+        totalCost: tripCostOf(trip.planner, trip.days, trip.totalCost),
         totalDistance: trip.totalDistance,
         status: 'saved',
         createdAt: trip.createdAt.toISOString(),

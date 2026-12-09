@@ -7,12 +7,12 @@ import { useTranslation } from 'react-i18next';
 const FUELS = new Set(['car', 'ev', 'campervan', 'caravan']);
 const NIGHTS = new Set(['campsite', 'hotel', 'holiday_home']);
 
-type Props = { day: number; costs: TripCosts; fromLeg: number; toLeg: number; withNight: boolean; vehicle?: string; stay?: string };
+type Props = { day: number; costs: TripCosts; fromLeg: number; toLeg: number; withNight: boolean; vehicle?: string; stay?: string; night?: number | null };
 
 /** What one day costs: fuel or charging, tolls, vignettes, the night, and what to arrange before a border. */
-export function DayCosts({ day, costs, fromLeg, toLeg, withNight, vehicle = 'car', stay = 'hotel' }: Props) {
+export function DayCosts({ day, costs, fromLeg, toLeg, withNight, vehicle = 'car', stay = 'hotel', night }: Props) {
   const { t } = useTranslation();
-  const c = dayCost(costs, fromLeg, toLeg, withNight);
+  const c = dayCost(costs, fromLeg, toLeg, withNight, night);
   const row = (label: string, value: number) => (
     <div key={label} className="flex items-baseline justify-between gap-12 border-t border-rule py-8 first:border-t-0">
       <span>{label}</span>

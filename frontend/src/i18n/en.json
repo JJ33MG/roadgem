@@ -431,7 +431,14 @@
     "aiNotePlain": "This plan is written with AI from your route and choices. The places to sleep are real places from Google with their ratings; check opening hours, roads and prices before you go.",
     "notKeptTitle": "This trip is not kept in your account",
     "notKeptBody": "The free plan keeps one trip. Copy the link to find this one again, or keep it with a Trip pass or Plus.",
-    "notKeptPass": "Keep it with a Trip pass ({{price}})"
+    "notKeptPass": "Keep it with a Trip pass ({{price}})",
+    "priceOnSite": "Price on the booking site",
+    "nightsAt": "nights counted at {{price}} ({{stay}})",
+    "nightKind": {
+      "campsite": "campsite",
+      "hotel": "hotel",
+      "holiday_home": "holiday home"
+    }
   },
   "gemKind": {
     "experience": "Experience",

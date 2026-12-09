@@ -9,15 +9,14 @@ type AccommodationType = 'hotel' | 'hostel' | 'campsite' | 'airbnb';
 const HOTEL_PRICE_BY_LEVEL = [45, 70, 110, 170, 260];
 const CAMPSITE_PRICE_BY_LEVEL = [15, 22, 32, 45, 65];
 
-function estimatePrice(priceLevel: number | null, type: AccommodationType): number {
+/** A rough nightly price from Google's price level; null when Google gives none (never a made-up €110, 9 Dec). */
+function estimatePrice(priceLevel: number | null, type: AccommodationType): number | null {
   const table = type === 'campsite' ? CAMPSITE_PRICE_BY_LEVEL : HOTEL_PRICE_BY_LEVEL;
-  if (priceLevel === null || priceLevel < 0 || priceLevel >= table.length) {
-    return table[type === 'campsite' ? 1 : 2];
-  }
+  if (priceLevel === null || priceLevel < 0 || priceLevel >= table.length) return null;
   return table[priceLevel];
 }
 
-export function toOption(place: NearbyPlace, type: AccommodationType, location: string, checkin?: string, checkout?: string, adults = 2): { id: string; name: string; type: AccommodationType; rating: number; pricePerNight: number; imageUrl: string | null; address: string; latitude: number; longitude: number; affiliateUrl: string } {
+export function toOption(place: NearbyPlace, type: AccommodationType, location: string, checkin?: string, checkout?: string, adults = 2): { id: string; name: string; type: AccommodationType; rating: number; pricePerNight: number | null; imageUrl: string | null; address: string; latitude: number; longitude: number; affiliateUrl: string } {
   return {
     id: place.placeId,
     name: place.name,

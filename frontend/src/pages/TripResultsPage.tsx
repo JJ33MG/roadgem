@@ -313,6 +313,8 @@ export function TripResultsPage() {
     <TripMapImage tripId={trip.tripId} from={fromIdx} to={toIdx} version={mapVersion} href={mapsUrl} fallback={globe} />
   ) : globe;
 
+  // The stays the traveller picked, by night: their price replaces the usual night in the totals.
+  const pickedNights = Object.fromEntries(Object.entries(picked).map(([d, o]) => [d, o.pricePerNight]));
   const go = (href: string) => goLink(href, trip!.tripId);
   const roamingOut = outsideRoamingCodes(planner?.legs).map((c) => countryName(c));
 
@@ -374,7 +376,8 @@ export function TripResultsPage() {
             <li>{t('trip.days', { count: trip.days })}</li>
             {trip.totalDistance > 0 && <li className="num">{formatNumber(Math.round(trip.totalDistance))} km</li>}
             {planner && <li>{t('trip.kmADay', { km: planner.kmPerDay })}</li>}
-            {trip.costs && <li>{t('trip.total', { amount: euros(tripTotal(trip.costs, dayCount)) })}</li>}
+            {trip.costs && <li>{t('trip.total', { amount: euros(tripTotal(trip.costs, dayCount, pickedNights)) })}</li>}
+            {trip.costs && trip.costs.overnight > 0 && dayCount > 1 && <li className="text-muted">{t('trip.nightsAt', { price: euros(trip.costs.overnight), stay: t(`trip.nightKind.${stayTypes[0] === 'holiday_home' ? 'holiday_home' : stayTypes[0] === 'campsite' ? 'campsite' : 'hotel'}`) })}</li>}
           </ul>
         </div>
         <div className="flex flex-wrap gap-12">
@@ -601,7 +604,8 @@ export function TripResultsPage() {
                 toLeg={toIdx}
                 withNight={activeDay < dayCount}
                 vehicle={planner?.vehicle}
-                stay={stayTypes[0]}
+                stay={picked[activeDay] ? (picked[activeDay].type === 'airbnb' ? 'holiday_home' : picked[activeDay].type === 'campsite' ? 'campsite' : 'hotel') : stayTypes[0]}
+                night={picked[activeDay]?.pricePerNight}
               />
             )}
 
@@ -621,7 +625,7 @@ export function TripResultsPage() {
                             />
                           )}
                           <span className="text-[18px] text-ink" style={{ fontWeight: 500 }}><span className="stay-tag">{t(STAY_TAG[o.type] ?? 'trip.stayTag.other')}</span>{o.name}</span>
-                          <span className="num text-[18px] text-ink" style={{ fontWeight: 500 }}>{t('trip.aNight', { price: formatMoney(Math.round(o.pricePerNight), undefined, { whole: true }) })}</span>
+                          <span className="num text-[18px] text-ink" style={{ fontWeight: 500 }}>{o.pricePerNight != null ? t('trip.aNight', { price: formatMoney(Math.round(o.pricePerNight), undefined, { whole: true }) }) : <span className="text-[16px] text-muted" style={{ fontWeight: 400 }}>{t('trip.priceOnSite')}</span>}</span>
                           <span className="text-[16px] text-muted">{o.rating ? t('trip.ratedGoogle', { rating: o.rating.toFixed(1) }) : t(`stay.${o.type === 'airbnb' ? 'holiday_home' : o.type === 'campsite' ? 'campsite' : 'hotel'}`)}</span>
                           <a href={go(o.affiliateUrl)} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('trip.checkPricesFor', { name: o.name })} className="justify-self-end text-[17px] text-ink">
                             {t('trip.checkPrices')}

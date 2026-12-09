@@ -35,7 +35,7 @@ export function HotelOptionCard({ hotel, onSelect }: HotelOptionCardProps) {
           {hotel.rating.toFixed(1)}
         </div>
         <p className="mt-8 text-body-sm text-starlight">
-          &euro;{hotel.pricePerNight.toLocaleString()} <span className="text-silver">/ night</span>
+          {hotel.pricePerNight != null ? <>&euro;{hotel.pricePerNight.toLocaleString()} <span className="text-silver">/ night</span></> : null}
         </p>
         <button onClick={() => onSelect(hotel)} className="btn-header mt-12 w-full text-caption">
           Book hotel

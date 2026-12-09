@@ -80,6 +80,8 @@ app.get('/api/health', async (_req: Request, res: Response) => {
 app.use('/api/auth/signup', limit('signup', 5, HOUR, 'Too many new accounts from here. Try again in an hour.'));
 app.use('/api/auth/login', limit('login', 20, HOUR, 'Too many attempts. Try again in an hour.'));
 app.use(/^\/api\/community\/posts\/[^/]+\/report$/, limit('report', 10, HOUR, 'Too many reports from here. Try again in an hour.'));
+app.use('/api/auth/forgot-password', limit('forgot', 5, HOUR, 'Too many requests. Try again in an hour.'));
+app.use('/api/auth/reset-password', limit('reset', 10, HOUR, 'Too many requests. Try again in an hour.'));
 app.use('/api/auth', authRouter);
 app.use('/api/user', usersRouter);
 app.use('/api/trips', tripsRouter);

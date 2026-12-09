@@ -2,6 +2,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import { apiErrorText } from '@/lib/apiClient';
 import { AuthLayout } from '@/components/utility/AuthLayout';
 import { useTranslation } from 'react-i18next';
 
@@ -25,7 +26,7 @@ export function LoginPage() {
       await login(email, password);
       navigate(safeNext ?? '/dashboard');
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('auth.loginFailed'));
+      setError(apiErrorText(err, t('auth.loginFailed')));
     } finally {
       setBusy(false);
     }
@@ -34,7 +35,7 @@ export function LoginPage() {
   return (
     <AuthLayout
       title={t('auth.loginTitle')}
-      intro={t('auth.loginIntro')}
+      intro={params.get('reset') ? t('auth.resetDone') : t('auth.loginIntro')}
       fields={[
         { id: 'email', label: t('auth.email'), type: 'email', autoComplete: 'email', value: email, onChange: setEmail },
         { id: 'password', label: t('auth.password'), type: 'password', autoComplete: 'current-password', value: password, onChange: setPassword },
@@ -44,7 +45,7 @@ export function LoginPage() {
       busy={busy}
       error={error}
       onSubmit={submit}
-      footer={<>{t('auth.newHere')} <Link to={safeNext ? `/signup?next=${encodeURIComponent(safeNext)}` : '/signup'}>{t('auth.makeAccountLink')}</Link></>}
+      footer={<><Link to="/forgot-password">{t('auth.forgotLink')}</Link><br />{t('auth.newHere')} <Link to={safeNext ? `/signup?next=${encodeURIComponent(safeNext)}` : '/signup'}>{t('auth.makeAccountLink')}</Link></>}
     />
   );
 }

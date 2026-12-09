@@ -48,3 +48,12 @@ export function setAuthToken(token: string | null) {
 export function getAuthToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
 }
+
+/** What to show when a call fails: the server's own sentence (already in the traveller's language), else the fallback. Never "Request failed with status code …". */
+export function apiErrorText(err: unknown, fallback: string): string {
+  if (axios.isAxiosError(err)) {
+    const msg = (err.response?.data as { error?: unknown } | undefined)?.error;
+    if (typeof msg === 'string' && msg.trim()) return msg;
+  }
+  return fallback;
+}

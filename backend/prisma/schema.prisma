@@ -33,6 +33,9 @@ model User {
   tripPassCredits     Int       @default(0)
   /// Plus was stopped by the traveller: it keeps working until subscriptionExpires, then Stripe ends it (30 Nov).
   plusCancelled       Boolean   @default(false)
+  /// Password reset: the hash of the emailed token and when it stops working (1 hour).
+  resetTokenHash      String?   @unique
+  resetTokenExpires   DateTime?
 
   trips         Trip[]
   communityGems CommunityGem[]

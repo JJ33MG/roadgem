@@ -23,6 +23,10 @@ export const authApi = {
     apiClient.post<{ token: string; user: User }>('/auth/login', data),
 
   me: () => apiClient.get<User>('/auth/me'),
+
+  forgot: (email: string) => apiClient.post<{ ok: true }>('/auth/forgot-password', { email }),
+
+  reset: (token: string, password: string) => apiClient.post<{ ok: true }>('/auth/reset-password', { token, password }),
 };
 
 // --- Trips ---

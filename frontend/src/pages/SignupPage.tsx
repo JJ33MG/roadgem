@@ -2,6 +2,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import { apiErrorText } from '@/lib/apiClient';
 import { AuthLayout } from '@/components/utility/AuthLayout';
 import { useTranslation } from 'react-i18next';
 
@@ -27,7 +28,7 @@ export function SignupPage() {
       await signup(email, password, name, invite);
       navigate(next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard');
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('auth.signupFailed'));
+      setError(apiErrorText(err, t('auth.signupFailed')));
     } finally {
       setBusy(false);
     }

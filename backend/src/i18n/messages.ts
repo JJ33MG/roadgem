@@ -6,6 +6,48 @@ import { langOf, type Lang } from './lang';
 type Other = Exclude<Lang, 'en'>;
 
 export const MESSAGES: Record<string, Record<Other, string>> = {
+  "Fill in a valid email address.": {
+    "nl": "Vul een geldig e-mailadres in.",
+    "fr": "Indique une adresse e-mail valide.",
+    "de": "Gib eine gültige E-Mail-Adresse ein.",
+    "es": "Escribe un email válido.",
+    "it": "Inserisci un indirizzo email valido."
+  },
+  "Choose a password of at least 8 characters.": {
+    "nl": "Kies een wachtwoord van minstens 8 tekens.",
+    "fr": "Choisis un mot de passe d'au moins 8 caractères.",
+    "de": "Wähle ein Passwort mit mindestens 8 Zeichen.",
+    "es": "Elige una contraseña de al menos 8 caracteres.",
+    "it": "Scegli una password di almeno 8 caratteri."
+  },
+  "Fill in your name (at most 80 characters).": {
+    "nl": "Vul je naam in (maximaal 80 tekens).",
+    "fr": "Indique ton nom (80 caractères au maximum).",
+    "de": "Gib deinen Namen ein (höchstens 80 Zeichen).",
+    "es": "Escribe tu nombre (máximo 80 caracteres).",
+    "it": "Inserisci il tuo nome (al massimo 80 caratteri)."
+  },
+  "Sending the link did not work. Please try again in a few minutes.": {
+    "nl": "Het versturen van de link lukte niet. Probeer het over een paar minuten opnieuw.",
+    "fr": "L'envoi du lien n'a pas fonctionné. Réessaie dans quelques minutes.",
+    "de": "Das Senden des Links hat nicht geklappt. Versuch es in ein paar Minuten noch einmal.",
+    "es": "No se pudo enviar el enlace. Inténtalo de nuevo en unos minutos.",
+    "it": "L'invio del link non è riuscito. Riprova tra qualche minuto."
+  },
+  "This link has expired or was already used. Ask for a new one.": {
+    "nl": "Deze link is verlopen of al gebruikt. Vraag een nieuwe aan.",
+    "fr": "Ce lien a expiré ou a déjà été utilisé. Demandes-en un nouveau.",
+    "de": "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.",
+    "es": "Este enlace ha caducado o ya se usó. Pide uno nuevo.",
+    "it": "Questo link è scaduto o è già stato usato. Richiedine uno nuovo."
+  },
+  "Too many requests. Try again in an hour.": {
+    "nl": "Te veel aanvragen. Probeer het over een uur opnieuw.",
+    "fr": "Trop de demandes. Réessaie dans une heure.",
+    "de": "Zu viele Anfragen. Versuch es in einer Stunde noch einmal.",
+    "es": "Demasiadas solicitudes. Inténtalo de nuevo en una hora.",
+    "it": "Troppe richieste. Riprova tra un'ora."
+  },
   "A challenge counts only at the gem itself (within 300 m). Try again when you are there.": {
     "nl": "Een challenge telt alleen bij de gem zelf (binnen 300 m). Probeer het opnieuw als je er bent.",
     "fr": "Un défi ne compte qu'à la pépite elle-même (à moins de 300 m). Réessaie quand tu y es.",

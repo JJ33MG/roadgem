@@ -5,6 +5,7 @@ import type { Lang } from '../i18n/lang';
 // Google (a real, open, well-rated place near the town) and finds a photo before it becomes a gem.
 import { kmBetween, type LatLng, type RouteGem } from './routeGems';
 import type { GPlace } from './google';
+import { embarrassingGem } from './gemFilter';
 
 export const EXPERIENCE_KINDS = ['experience', 'food', 'nightlife', 'nature', 'culture', 'wellness'] as const;
 export const AUDIENCES = ['family', 'couples', 'friends'] as const;
@@ -49,7 +50,7 @@ export type ExperienceGem = RouteGem & { day: number; audience: Audience[] };
 
 /** The first Google match that is real, open, well rated and near the town; null when none is. */
 export function verifiedExperience(e: Experience, found: GPlace[], town: LatLng, day: number): ExperienceGem | null {
-  const p = found.find((f) => f.open && f.rating >= MIN_RATING && f.reviews >= MIN_REVIEWS && kmBetween(town, f) <= MAX_KM);
+  const p = found.find((f) => f.open && !embarrassingGem(f) && f.rating >= MIN_RATING && f.reviews >= MIN_REVIEWS && kmBetween(town, f) <= MAX_KM);
   if (!p) return null;
   return {
     name: p.name,

@@ -3,6 +3,7 @@
 // mass-tourism hotspots are kept. Every gem is a real Google place with its own coordinates,
 // rating and Maps link, so a traveller can check it.
 import { computeRoute, searchNearby } from './google';
+import { embarrassingGem } from './gemFilter';
 
 export type LatLng = { lat: number; lng: number };
 
@@ -127,7 +128,8 @@ export function qualifies(c: PlaceCandidate, allowFamous = false): boolean {
     c.reviews >= MIN_REVIEWS &&
     (allowFamous || c.reviews <= MAX_REVIEWS) &&
     c.types.some((t) => ALLOWED.has(t)) &&
-    !c.types.some((t) => BLOCKED.has(t))
+    !c.types.some((t) => BLOCKED.has(t)) &&
+    !embarrassingGem(c)
   );
 }
 

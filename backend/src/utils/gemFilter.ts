@@ -22,7 +22,7 @@ const BAD_NAME = new RegExp(
     // temporary events and exhibitions
     'ausstellung', 'exhibition', '\\bexpo\\b', 'festival', 'tentoonstelling', '\\bexposi(tion|cion)\\b', '\\bmostra\\b', '\\bpop-?up\\b',
     // toys, games and arcades
-    '\\btoys?\\b', 'spielzeug', 'speelgoed', '\\bjouets?\\b', 'giocattol', 'juguete', '\\bgame', 'arcade', 'spielhalle', 'escape ?room', 'bowling', 'trampolin',
+    '\\btoys?\\b', 'spielzeug', 'speelgoed', '\\bjouets?\\b', 'giocattol', 'juguete', '\\bgames?\\b', 'gameorama', 'arcade', 'spielhalle', 'escape ?room', 'bowling', 'trampolin',
   ].join('|'),
 );
 

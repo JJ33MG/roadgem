@@ -501,7 +501,8 @@
     "AT": "Autriche : les véhicules de plus de 3,5 t paient au kilomètre avec une GO-Box au lieu de la vignette.",
     "CH": "Suisse : les véhicules de plus de 3,5 t paient une redevance poids lourds au lieu de la vignette.",
     "NO": "Norvège : les péages routiers (AutoPASS, facturés via votre plaque) et les ferries des fjords ne sont pas inclus dans cette estimation.",
-    "DK": "Danemark : les ponts du Grand Belt et de l’Øresund sont payants et ne sont pas inclus dans cette estimation."
+    "DK": "Danemark : les ponts du Grand Belt et de l'Øresund sont payants ; si ton itinéraire en emprunte un, ce péage n'est pas inclus dans cette estimation.",
+    "FERRY": "Ce jour-là, tu prends un ferry. Le prix de la traversée n'est pas inclus dans cette estimation ; réserve à l'avance en été."
   },
   "cheaper": {
     "region": "Itinéraire le moins cher",

@@ -71,7 +71,7 @@ describe('overnightsFrom', () => {
   });
 });
 
-import { countriesFromSteps, countryOfAddress } from './routeGems';
+import { countriesFromSteps, countryOfAddress, ferriesFromSteps } from './routeGems';
 
 describe('countries along a leg', () => {
   it('splits the kilometres where Google says Entering <country>', () => {
@@ -102,5 +102,22 @@ describe('qualifies: sports halls and venues are not gems (26 Nov)', () => {
     const arena = { placeId: 'a', name: 'Tachyon Sport Arena', rating: 4.6, reviews: 400, address: '', lat: 0, lng: 0, types: ['tourist_attraction', 'sports_complex'], photoRef: null };
     expect(q2(arena)).toBe(false);
     expect(q2({ ...arena, types: ['tourist_attraction'] })).toBe(true);
+  });
+});
+
+describe('countries and ferries in other languages (QA 9 Dec)', () => {
+  it('knows a country written in the traveller\'s language', () => {
+    expect(countryOfAddress('Oslo, Noorwegen')).toBe('NO');
+    expect(countryOfAddress('Bergen, Norge')).toBe('NO');
+    expect(countryOfAddress('Aarhus, Dänemark')).toBe('DK');
+    expect(countryOfAddress('Annecy, Frankrijk')).toBe('FR');
+  });
+  it('counts the ferries on a leg', () => {
+    expect(ferriesFromSteps([
+      { distanceKm: 120, instruction: 'Head north on E39' },
+      { distanceKm: 140, instruction: 'Take the Color Line ferry to Kristiansand' },
+      { distanceKm: 2, instruction: 'Take the ferry' },
+    ])).toBe(2);
+    expect(ferriesFromSteps([{ distanceKm: 50, instruction: 'Continue on A1' }])).toBe(0);
   });
 });

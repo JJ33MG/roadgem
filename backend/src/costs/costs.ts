@@ -3,9 +3,9 @@
 import { TABLES } from './tables';
 
 export type Vehicle = 'car' | 'ev' | 'campervan' | 'caravan';
-export interface LegInput { km: number; hours: number; countries: { code: string; km: number }[] }
+export interface LegInput { km: number; hours: number; countries: { code: string; km: number }[]; ferries?: number }
 /** warningCountries: the country of each warning, so the app can show it in the traveller's language. */
-export interface LegCost { fuel: number; tolls: number; tollsNotIncluded: string[]; vignettes: { country: string; label: string; price: number }[]; warnings: string[]; warningCountries: string[]; total: number }
+export interface LegCost { fuel: number; tolls: number; tollsNotIncluded: string[]; ferries?: number; vignettes: { country: string; label: string; price: number }[]; warnings: string[]; warningCountries: string[]; total: number }
 /** The toll-free route against the fastest: what it saves on the trip and what it costs in time. */
 export interface CheaperRoute { tollFree: true; using: boolean; saves: number; extraHours: number; extraKm: number }
 export interface TripCosts { legs: LegCost[]; overnight: number; updated: string; cheaper?: CheaperRoute | null }
@@ -44,8 +44,10 @@ export function costsForLegs({ vehicle, legs, stayTypes, tollFree = false }: { v
         warningCountries.push(code);
       }
     }
+    const ferries = Number(leg.ferries) || 0;
+    if (ferries > 0) { warnings.push(TABLES.ferryNote); warningCountries.push('FERRY'); }
     const total = fuel + tolls + vignettes.reduce((n, v) => n + v.price, 0);
-    return { fuel: round(fuel), tolls: round(tolls), tollsNotIncluded, vignettes, warnings, warningCountries, total: round(total) };
+    return { fuel: round(fuel), tolls: round(tolls), tollsNotIncluded, ...(ferries ? { ferries } : {}), vignettes, warnings, warningCountries, total: round(total) };
   });
   const firstStay = stayTypes.find((s) => TABLES.overnight[s] !== undefined);
   return { legs: out, overnight: firstStay ? TABLES.overnight[firstStay] : TABLES.overnight.hotel, updated: TABLES.updated };

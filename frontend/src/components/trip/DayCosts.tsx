@@ -1,7 +1,7 @@
 import { dayCost, euros } from '@/lib/costs';
 import type { TripCosts } from '@/types';
 import { DayBlock } from './DayBlock';
-import { formatDate } from '@/i18n/format';
+import { countryName, formatDate } from '@/i18n/format';
 import { useTranslation } from 'react-i18next';
 
 const FUELS = new Set(['car', 'ev', 'campervan', 'caravan']);
@@ -24,6 +24,12 @@ export function DayCosts({ day, costs, fromLeg, toLeg, withNight, vehicle = 'car
       <div>
         {c.fuel > 0 && row(t(FUELS.has(vehicle) ? `costs.fuel.${vehicle}` : 'costs.fuel.other'), c.fuel)}
         {c.tolls > 0 && row(t('costs.tolls'), c.tolls)}
+        {c.tollsNotIncluded.length > 0 && (
+          <div className="flex items-baseline justify-between gap-12 border-t border-rule py-8">
+            <span>{t('costs.tolls')}</span>
+            <span className="text-right text-ink-2">{t('rt.tollsNotIncluded', { countries: c.tollsNotIncluded.map((k) => countryName(k)).join(', ') })}</span>
+          </div>
+        )}
         {c.vignettes.map((v) => row(t(`vignette.${v.country}`, { defaultValue: v.label }), v.price))}
         {c.overnight > 0 && row(t(NIGHTS.has(stay) ? `costs.night.${stay}` : 'costs.night.other'), c.overnight)}
         <div className="flex items-baseline justify-between gap-12 border-t border-ink py-8">

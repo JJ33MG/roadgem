@@ -501,7 +501,8 @@
     "AT": "Austria: i veicoli oltre 3,5 t pagano a chilometro con la GO-Box invece della vignetta.",
     "CH": "Svizzera: i veicoli oltre 3,5 t pagano una tassa sui mezzi pesanti invece della vignetta.",
     "NO": "Norvegia: i pedaggi stradali (AutoPASS, addebitati tramite la targa) e i traghetti dei fiordi non sono inclusi in questa stima.",
-    "DK": "Danimarca: i ponti del Grande Belt e dell’Øresund sono a pedaggio e non sono inclusi in questa stima."
+    "DK": "Danimarca: i ponti del Grande Belt e dell'Øresund sono a pedaggio; se il tuo percorso ne usa uno, quel pedaggio non è incluso in questa stima.",
+    "FERRY": "Oggi prendi un traghetto. Il biglietto non è incluso in questa stima; prenota in anticipo d'estate."
   },
   "cheaper": {
     "region": "Percorso più economico",

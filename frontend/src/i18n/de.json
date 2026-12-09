@@ -501,7 +501,8 @@
     "AT": "Österreich: Fahrzeuge über 3,5 t zahlen mit der GO-Box pro Kilometer statt der Vignette.",
     "CH": "Schweiz: Fahrzeuge über 3,5 t zahlen die Schwerverkehrsabgabe statt der Vignette.",
     "NO": "Norwegen: Straßenmaut (AutoPASS, über das Kennzeichen abgerechnet) und Fjordfähren sind in dieser Schätzung nicht enthalten.",
-    "DK": "Dänemark: Die Brücken über den Großen Belt und den Øresund sind mautpflichtig und in dieser Schätzung nicht enthalten."
+    "DK": "Dänemark: Die Brücken über den Großen Belt und den Öresund sind mautpflichtig; wenn deine Route eine davon nutzt, ist diese Maut nicht in der Schätzung enthalten.",
+    "FERRY": "An diesem Tag nimmst du eine Fähre. Die Überfahrt ist nicht in der Schätzung enthalten; buche im Sommer rechtzeitig."
   },
   "cheaper": {
     "region": "Günstigste Route",

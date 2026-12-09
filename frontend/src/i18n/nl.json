@@ -501,7 +501,8 @@
     "AT": "Oostenrijk: voertuigen boven 3,5 t betalen per kilometer met een GO-Box in plaats van het vignet.",
     "CH": "Zwitserland: voertuigen boven 3,5 t betalen een heffing voor zware voertuigen in plaats van het vignet.",
     "NO": "Noorwegen: tol (AutoPASS, via je nummerplaat) en fjordveerboten zitten niet in deze schatting.",
-    "DK": "Denemarken: de Grote Belt- en Sontbrug zijn tolbruggen en zitten niet in deze schatting."
+    "DK": "Denemarken: de Grote Belt- en Sontbrug zijn tolbruggen; als je route er een neemt, zit die tol niet in deze schatting.",
+    "FERRY": "Deze dag neem je een veerboot. De overtocht zit niet in deze schatting; reserveer in de zomer op tijd."
   },
   "cheaper": {
     "region": "Goedkoopste route",

@@ -192,6 +192,8 @@ export interface RoadLeg {
   hours: number;
   /** Kilometres per country on this leg, in driving order. */
   countries: { code: string; km: number }[];
+  /** Ferries taken on this leg (their fares are not in the estimate). */
+  ferries?: number;
 }
 
 export interface RoadLine {
@@ -209,6 +211,21 @@ const COUNTRY_CODES: Record<string, string> = {
   greece: 'GR', romania: 'RO', bulgaria: 'BG', 'united kingdom': 'GB', uk: 'GB', ireland: 'IE', andorra: 'AD', monaco: 'MC',
   liechtenstein: 'LI', 'bosnia and herzegovina': 'BA', serbia: 'RS', montenegro: 'ME', albania: 'AL', 'north macedonia': 'MK',
   estonia: 'EE', latvia: 'LV', lithuania: 'LT',
+  // The same countries as RoamGem writes them in its other languages and as locals do (QA 9 Dec: "Oslo, Noorwegen").
+  belgië: 'BE', belgique: 'BE', belgien: 'BE', bélgica: 'BE', belgio: 'BE', nederland: 'NL', 'pays-bas': 'NL', niederlande: 'NL',
+  'países bajos': 'NL', 'paesi bassi': 'NL', duitsland: 'DE', allemagne: 'DE', deutschland: 'DE', alemania: 'DE', germania: 'DE',
+  frankrijk: 'FR', frankreich: 'FR', francia: 'FR', spanje: 'ES', espagne: 'ES', spanien: 'ES', españa: 'ES', spagna: 'ES',
+  italië: 'IT', italie: 'IT', italien: 'IT', italia: 'IT', oostenrijk: 'AT', autriche: 'AT', österreich: 'AT',
+  zwitserland: 'CH', suisse: 'CH', schweiz: 'CH', suiza: 'CH', svizzera: 'CH', denemarken: 'DK', danemark: 'DK', dänemark: 'DK',
+  dinamarca: 'DK', danimarca: 'DK', danmark: 'DK', noorwegen: 'NO', norvège: 'NO', norwegen: 'NO', noruega: 'NO', norvegia: 'NO',
+  norge: 'NO', noreg: 'NO', zweden: 'SE', suède: 'SE', schweden: 'SE', suecia: 'SE', svezia: 'SE', sverige: 'SE',
+  finlande: 'FI', finnland: 'FI', finlandia: 'FI', suomi: 'FI', portogallo: 'PT',
+  kroatië: 'HR', croatie: 'HR', kroatien: 'HR', croacia: 'HR', croazia: 'HR', hrvatska: 'HR', tsjechië: 'CZ', tchéquie: 'CZ',
+  tschechien: 'CZ', chequia: 'CZ', 'repubblica ceca': 'CZ', česko: 'CZ', slovenië: 'SI', slovénie: 'SI', slowenien: 'SI',
+  eslovenia: 'SI', slovenija: 'SI', polen: 'PL', pologne: 'PL', polonia: 'PL', polska: 'PL', hongarije: 'HU', hongrie: 'HU',
+  ungarn: 'HU', hungría: 'HU', ungheria: 'HU', griekenland: 'GR', grèce: 'GR', griechenland: 'GR', grecia: 'GR',
+  luxemburg: 'LU', lussemburgo: 'LU', luxemburgo: 'LU', ierland: 'IE', irlande: 'IE', irland: 'IE', irlanda: 'IE',
+  'verenigd koninkrijk': 'GB', 'royaume-uni': 'GB', 'vereinigtes königreich': 'GB', 'reino unido': 'GB', 'regno unito': 'GB',
 };
 const codeOf = (name: string) => COUNTRY_CODES[name.trim().toLowerCase()] ?? null;
 
@@ -237,6 +254,11 @@ export function countriesFromSteps(steps: { distanceKm: number; instruction: str
   return out.map((c) => ({ code: c.code, km: Math.round(c.km) }));
 }
 
+/** How many ferries a leg takes ("Take the … ferry"), so their cost can be named (QA 9 Dec). */
+export function ferriesFromSteps(steps: { distanceKm: number; instruction: string }[]): number {
+  return steps.filter((st) => /\bferry\b|\bfähre\b|\bferje\b|\bfærge\b|\bveerboot\b|\bbac\b|\btraghetto\b|\bferri\b/i.test(st.instruction)).length;
+}
+
 /** The driving road through the stops (Google Routes API), or straight lines between them. */
 /** A stop on the road; `label` ("Kotor, Montenegro") tells the country a leg starts in. */
 export type Stop = LatLng & { label?: string };
@@ -258,7 +280,8 @@ async function directions(stops: Stop[], key: string, avoidTolls = false): Promi
         const start = countryOfAddress(stops[i]?.label ?? '') ?? lastCode;
         const countries = countriesFromSteps(leg.steps.map((st) => ({ distanceKm: st.meters / 1000, instruction: st.instruction })), start);
         lastCode = countries[countries.length - 1]?.code ?? start;
-        return { km: Math.round(leg.meters / 1000), hours: Math.round((leg.seconds / 3600) * 10) / 10, countries };
+        const ferries = ferriesFromSteps(leg.steps.map((st) => ({ distanceKm: st.meters / 1000, instruction: st.instruction })));
+        return { km: Math.round(leg.meters / 1000), hours: Math.round((leg.seconds / 3600) * 10) / 10, countries, ...(ferries ? { ferries } : {}) };
       });
       return { points: decodePolyline(route.encoded), encoded: route.encoded, legs };
     }

@@ -13,7 +13,7 @@ const costs = {
 describe('day costs', () => {
   it('adds up the legs of a day and the night', () => {
     expect(dayCost(costs, 0, 2, true)).toEqual({
-      fuel: 50, tolls: 10, vignettes: costs.legs[1].vignettes, warnings: [{ text: 'France: many cities need a Crit’Air sticker.', country: 'FR' }], overnight: 35, total: 107.8,
+      fuel: 50, tolls: 10, tollsNotIncluded: [], vignettes: costs.legs[1].vignettes, warnings: [{ text: 'France: many cities need a Crit’Air sticker.', country: 'FR' }], overnight: 35, total: 107.8,
     });
   });
 
@@ -33,5 +33,11 @@ describe('day costs', () => {
 
   it('the trip total uses the picked stays and the usual night for the rest', () => {
     expect(tripTotal(costs, 3, { 1: 89 })).toBe(40 + 32.8 + 89 + 35);
+  });
+
+  it('lists the countries whose tolls are not in the estimate, once each', () => {
+    const no = { ...costs, legs: [{ ...costs.legs[0], tollsNotIncluded: ['NO'] }, { ...costs.legs[1], tollsNotIncluded: ['NO', 'DK'] }] };
+    expect(dayCost(no as never, 0, 2, true).tollsNotIncluded).toEqual(['NO', 'DK']);
+    expect(dayCost(costs, 0, 2, true).tollsNotIncluded).toEqual([]);
   });
 });

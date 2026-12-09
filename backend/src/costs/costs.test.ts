@@ -99,3 +99,18 @@ describe('one trip cost everywhere', () => {
     expect(tripCostOf('not json', 3, 950)).toBe(950);
   });
 });
+
+describe('Norway, Denmark and ferries (QA 9 Dec)', () => {
+  it('says tolls are not included on a trip that only drives in Norway', () => {
+    const c = costsForLegs({ vehicle: 'ev', legs: [{ km: 180, hours: 2.5, countries: [{ code: 'NO', km: 180 }] }], stayTypes: ['hotel'] });
+    expect(c.legs[0].tollsNotIncluded).toEqual(['NO']);
+  });
+  it('names a ferry crossing as a cost that is not included', () => {
+    const c = costsForLegs({ vehicle: 'car', legs: [{ km: 300, hours: 6, countries: [{ code: 'DK', km: 150 }, { code: 'NO', km: 150 }], ferries: 1 }], stayTypes: ['hotel'] });
+    expect(c.legs[0].ferries).toBe(1);
+    expect(c.legs[0].warnings.some((w) => /ferry/i.test(w))).toBe(true);
+  });
+  it('does not claim a Danish bridge is on the route', () => {
+    expect(TABLES.tollsNotIncluded.DK).toMatch(/if your route/i);
+  });
+});

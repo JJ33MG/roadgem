@@ -11,7 +11,7 @@ const head = { fontWeight: 400, letterSpacing: '-0.035em' } as const;
 
 /** /road-trips: the ready-made trips. /costs: the cost pages. One component, two lists. */
 export function RoadTripsPage({ list }: { list: 'trips' | 'costs' }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   usePageTitle(list === 'trips' ? t('rt.title') : t('cp.title'));
   const [trips, setTrips] = useState<RoadTripCard[] | null>(null);
   const [routes, setRoutes] = useState<CostRouteCard[] | null>(null);
@@ -19,7 +19,7 @@ export function RoadTripsPage({ list }: { list: 'trips' | 'costs' }) {
   useEffect(() => {
     if (list === 'trips') apiClient.get<{ trips: RoadTripCard[] }>('/road-trips').then((r) => setTrips(Array.isArray(r.data?.trips) ? r.data.trips : [])).catch(() => setTrips([]));
     else apiClient.get<{ routes: CostRouteCard[] }>('/road-costs').then((r) => setRoutes(Array.isArray(r.data?.routes) ? r.data.routes : [])).catch(() => setRoutes([]));
-  }, [list]);
+  }, [list, i18n.language]); // the trips come in the traveller's language (x-lang)
 
   const loading = list === 'trips' ? trips === null : routes === null;
   return (

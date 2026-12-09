@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatNumber } from '@/i18n/format';
 
-/** The example route on the homepage: real places, example distances. */
-const EXAMPLE_DAYS = [
+/** The example route on the homepage: real places, example distances. A toKey names a place whose name differs by language (QA 9 Dec, N3). */
+const EXAMPLE_DAYS: { from: string; to: string; toKey?: string; km: number; note: string }[] = [
   { from: 'Madrid', to: 'Burgos', km: 245, note: 'landing.day1' },
   { from: 'Burgos', to: 'San Sebastián', km: 240, note: 'landing.day2' },
   { from: 'San Sebastián', to: 'Bordeaux', km: 235, note: 'landing.day3' },
   { from: 'Bordeaux', to: 'Tours', km: 345, note: 'landing.day4' },
-  { from: 'Tours', to: 'Brussels', km: 515, note: 'landing.day5' },
+  { from: 'Tours', to: 'Brussels', toKey: 'landing.brussels', km: 515, note: 'landing.day5' },
 ];
 
 /** What every gem passes before it shows up on a trip. */
@@ -67,7 +67,7 @@ export function LandingPage() {
         <ol className="m-0 list-none p-0">
           {EXAMPLE_DAYS.map((d, i) => (
             <li key={d.from} className={`grid grid-cols-[minmax(0,1fr)_auto] gap-x-24 gap-y-4 border-t border-rule py-20 ${i === EXAMPLE_DAYS.length - 1 ? 'border-b' : ''}`}>
-              <span className="font-display text-[24px] text-ink md:text-[28px]" style={{ fontWeight: 400, letterSpacing: '-0.02em' }}>{t('landing.routeTo', { from: d.from, to: d.to })}</span>
+              <span className="font-display text-[24px] text-ink md:text-[28px]" style={{ fontWeight: 400, letterSpacing: '-0.02em' }}>{t('landing.routeTo', { from: d.from, to: d.toKey ? t(d.toKey) : d.to })}</span>
               <span className="num font-display text-[24px] text-ink md:text-[28px]" style={{ fontWeight: 400 }}>{formatNumber(d.km)} km</span>
               <span className="text-[18px]">{t(d.note)}</span>
             </li>

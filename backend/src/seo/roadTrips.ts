@@ -4,6 +4,7 @@
 // every page says so and points to the planner for the exact route.
 import { costsForLegs, type LegInput, type Vehicle } from '../costs/costs';
 import { TABLES } from '../costs/tables';
+import { localizeRoadTrip } from './roadTripsI18n';
 
 export interface Stop { name: string; country: string; nights: number; gems: { name: string; why: string }[] }
 export interface RoadTrip {
@@ -180,8 +181,10 @@ function sumCosts(vehicle: Vehicle, legs: LegInput[]) {
   const tolls = round(c.legs.reduce((n, l) => n + l.tolls, 0));
   const vignettes = c.legs.flatMap((l) => l.vignettes);
   const warnings = c.legs.flatMap((l) => l.warnings);
+  // The country of each warning, so the page can show it in the traveller's language (costWarning.<code>).
+  const warningCountries = c.legs.flatMap((l) => l.warningCountries);
   const tollsNotIncluded = [...new Set(c.legs.flatMap((l) => l.tollsNotIncluded))];
-  return { fuel, tolls, tollsNotIncluded, vignettes, warnings, total: round(fuel + tolls + vignettes.reduce((n, v) => n + v.price, 0)) };
+  return { fuel, tolls, tollsNotIncluded, vignettes, warnings, warningCountries, total: round(fuel + tolls + vignettes.reduce((n, v) => n + v.price, 0)) };
 }
 
 /** The nights at the app's own average price per kind of stay: a campsite with a campervan or caravan, else a hotel. */
@@ -192,13 +195,14 @@ function stays(t: RoadTrip) {
   return { nights, kind, perNight, total: round(nights * perNight) };
 }
 
-/** A trip with its driving costs for its own vehicle, its nights, and the whole-trip price (5 Dec: stays included). */
-export function roadTripView(t: RoadTrip) {
+/** A trip with its driving costs for its own vehicle, its nights, and the whole-trip price (5 Dec: stays included),
+ * its texts in the traveller's language (QA 9 Dec, S13; English where a translation is missing). */
+export function roadTripView(t: RoadTrip, lang = 'en') {
   const km = t.legs.reduce((n, l) => n + l.km, 0);
   const hours = Math.round(t.legs.reduce((n, l) => n + l.hours, 0) * 10) / 10;
   const costs = { km, hours, ...sumCosts(t.vehicle, t.legs), updated: TABLES.updated };
   const nights = stays(t);
-  return { ...t, costs, stays: nights, wholeTrip: round(costs.total + nights.total) };
+  return { ...localizeRoadTrip(t, lang), costs, stays: nights, wholeTrip: round(costs.total + nights.total) };
 }
 
 /** A route's costs for each kind of vehicle. */

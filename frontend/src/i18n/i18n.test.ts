@@ -5,7 +5,7 @@ import fr from './fr.json';
 import de from './de.json';
 import es from './es.json';
 import it_ from './it.json';
-import { LANGUAGES, pickLanguage } from './index';
+import { LANGUAGES, langFromSearch, pickLanguage } from './index';
 
 type Tree = { [k: string]: string | Tree };
 const flat = (t: Tree, pre = ''): Record<string, string> =>
@@ -20,6 +20,15 @@ describe('choosing the language', () => {
   it('keeps a choice the traveller made, if it is valid', () => {
     expect(pickLanguage('de', ['nl'])).toBe('de');
     expect(pickLanguage('xx', [])).toBe('en');
+  });
+  it('opens in the ?lang= language of the address, over a stored choice and the phone (QA 9 Dec, S13: hreflang)', () => {
+    expect(langFromSearch('?lang=de')).toBe('de');
+    expect(langFromSearch('?from=Madrid&lang=it')).toBe('it');
+    expect(langFromSearch('?lang=xx')).toBeNull();
+    expect(langFromSearch('')).toBeNull();
+    expect(pickLanguage('nl', ['fr'], 'de')).toBe('de');
+    expect(pickLanguage('nl', ['fr'], null)).toBe('nl');
+    expect(pickLanguage(null, ['fr'], 'xx')).toBe('fr');
   });
   it('lists the six languages in their own names', () => {
     expect(LANGUAGES.map((l) => l.name)).toEqual(['English', 'Nederlands', 'Français', 'Deutsch', 'Español', 'Italiano']);

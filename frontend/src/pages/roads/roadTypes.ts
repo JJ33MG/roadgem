@@ -1,9 +1,10 @@
 // Shapes of the public road-trip and cost-page data (backend: src/seo/roadTrips.ts).
 export type Vehicle = 'car' | 'ev' | 'campervan' | 'caravan';
-export interface DriveCosts { fuel: number; tolls: number; tollsNotIncluded?: string[]; vignettes: { country: string; label: string; price: number }[]; warnings: string[]; total: number }
+export interface DriveCosts { fuel: number; tolls: number; tollsNotIncluded?: string[]; vignettes: { country: string; label: string; price: number }[]; warnings: string[]; warningCountries?: string[]; total: number }
 export interface RoadTrip {
   slug: string; title: string; tagline: string; intro: string; vehicle: Vehicle; season: string; days: number;
-  stops: { name: string; country: string; nights: number; gems: { name: string; why: string }[] }[];
+  /** name in the traveller's language; place is the English name, for the planner. */
+  stops: { name: string; place?: string; country: string; nights: number; gems: { name: string; why: string }[] }[];
   legs: { km: number; countries: { code: string; km: number }[] }[];
   tips: string[]; notCovered?: string;
   costs: DriveCosts & { km: number; hours: number; updated: string };

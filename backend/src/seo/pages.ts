@@ -1,7 +1,11 @@
 // What Google and link previews see for each address. The site is a single-page app, so the server writes the
 // right title, description and canonical into index.html per page, and answers unknown addresses with a 404
 // (29 Nov review: every URL returned 200 with canonical "/", so Google saw one page).
+// One address per page, the language chosen in the app; ?lang=xx opens it in that language (QA 9 Dec, S13), so
+// public pages list those addresses as hreflang alternates, with the plain address as x-default.
 import { COST_ROUTES, ROAD_TRIPS, findCostRoute, findRoadTrip } from './roadTrips';
+import { localizeRoadTrip } from './roadTripsI18n';
+import { LANGS, isLang, type Lang } from '../i18n/lang';
 
 export const SITE = 'https://roamgem.com';
 
@@ -13,6 +17,8 @@ export interface PageMeta {
   index: boolean;
   /** The share image (og:image); the site's default when absent. */
   image?: string;
+  /** The language asked for with ?lang=; the page's <html lang> and its canonical address carry it. */
+  lang?: Lang;
 }
 
 const town = (place: string) => place.split(',')[0].trim();
@@ -56,13 +62,21 @@ const ROUTES: Route[] = [
   { re: /^\/community\/(post|suggest|moderate)$/, title: () => `${BRAND} community`, index: false },
 ];
 
-/** Meta for a path, or null when no page lives there (send a 404). */
-export function pageMeta(rawPath: string): PageMeta | null {
+/** Meta for a path, or null when no page lives there (send a 404). With a ?lang= language, the canonical is that
+ * language's address; a road trip's title and tagline are then in that language, other meta stays English. */
+export function pageMeta(rawPath: string, rawLang?: unknown): PageMeta | null {
+  const meta = pageMetaFor(rawPath, isLang(rawLang) ? rawLang : undefined);
+  if (!meta || !isLang(rawLang)) return meta;
+  return { ...meta, lang: rawLang, canonical: `${meta.canonical}?lang=${rawLang}` };
+}
+
+function pageMetaFor(rawPath: string, lang?: Lang): PageMeta | null {
   const path = rawPath.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
   // Trip and cost pages exist only for the slugs we wrote; anything else is a 404.
   const trip = path.match(/^\/road-trips\/([a-z0-9-]+)$/);
   if (trip) {
-    const t = findRoadTrip(trip[1]);
+    const found = findRoadTrip(trip[1]);
+    const t = found && localizeRoadTrip(found, lang ?? 'en');
     return t ? { title: `${t.title} | ${BRAND}`, description: t.tagline, canonical: `${SITE}${path}`, index: true } : null;
   }
   const cost = path.match(/^\/costs\/([a-z0-9-]+)$/);
@@ -87,7 +101,16 @@ export const NOT_FOUND: PageMeta = { title: `Page not found | ${BRAND}`, descrip
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** index.html with this page's title, description, canonical and share tags. */
+/** The page in each language (?lang=xx) and the plain address as x-default, where the app picks the language. */
+function hreflangLinks(canonical: string): string {
+  const base = esc(canonical.split('?')[0]);
+  return [
+    `<link rel="alternate" hreflang="x-default" href="${base}" />`,
+    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${base}?lang=${l}" />`),
+  ].join('\n');
+}
+
+/** index.html with this page's title, description, canonical, share tags and language alternates. */
 export function renderIndex(html: string, m: PageMeta): string {
   const t = esc(m.title);
   const d = esc(m.description);
@@ -108,6 +131,8 @@ export function renderIndex(html: string, m: PageMeta): string {
       .replace(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${img}" />`);
   }
   if (!m.index) out = out.replace('</head>', '<meta name="robots" content="noindex" />\n</head>');
+  else out = out.replace('</head>', `${hreflangLinks(m.canonical)}\n</head>`);
+  if (m.lang) out = out.replace(/<html lang="[^"]*">/, `<html lang="${m.lang}">`);
   return out;
 }
 

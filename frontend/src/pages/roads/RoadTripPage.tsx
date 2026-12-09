@@ -13,21 +13,22 @@ const head = { fontWeight: 400, letterSpacing: '-0.035em' } as const;
 
 /** One ready-made road trip: stops with their gems, the driving costs, tips, and a button to plan it. */
 export function RoadTripPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { slug = '' } = useParams<{ slug: string }>();
   const [trip, setTrip] = useState<RoadTrip | null | 'missing'>(null);
   usePageTitle(trip && trip !== 'missing' ? trip.title : t('rt.title'));
 
   useEffect(() => {
     apiClient.get<RoadTrip>(`/road-trips/${slug}`).then((r) => setTrip(Array.isArray(r.data?.stops) ? r.data : 'missing')).catch(() => setTrip('missing'));
-  }, [slug]);
+  }, [slug, i18n.language]); // the server writes the trip in the traveller's language (x-lang)
 
   if (trip === null) return <div className="flex justify-center py-80"><LoadingSpinner size={28} /></div>;
   if (trip === 'missing') return <p className="mx-auto max-w-[640px] px-16 py-80 text-center text-[19px]">{t('rt.notFound')} <Link to="/road-trips">{t('rt.all')}</Link></p>;
 
   const first = trip.stops[0];
   const last = trip.stops[trip.stops.length - 1];
-  const plan = planLink({ from: `${first.name}, ${countryName(first.country, 'en')}`, to: `${last.name}, ${countryName(last.country, 'en')}`, days: trip.days, vehicle: trip.vehicle });
+  // The planner gets the English place names, whatever language the page is in.
+  const plan = planLink({ from: `${first.place ?? first.name}, ${countryName(first.country, 'en')}`, to: `${last.place ?? last.name}, ${countryName(last.country, 'en')}`, days: trip.days, vehicle: trip.vehicle });
   return (
     <div className="mx-auto max-w-[1040px] px-16 py-40 md:py-[64px]">
       <p className="text-[16px] text-muted"><Link to="/road-trips">{t('rt.all')}</Link></p>
@@ -77,7 +78,7 @@ export function RoadTripPage() {
           {trip.costs.warnings.length > 0 && (
             <Panel>
               <h2 className="font-display text-[24px] text-ink" style={head}>{t('rt.before')}</h2>
-              <ul className="mt-8 grid gap-8 pl-24">{trip.costs.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+              <ul className="mt-8 grid gap-8 pl-24">{trip.costs.warnings.map((w, i) => { const c = trip.costs.warningCountries?.[i]; return <li key={w}>{c ? t(`costWarning.${c}`, { defaultValue: w }) : w}</li>; })}</ul>
             </Panel>
           )}
           <Panel>

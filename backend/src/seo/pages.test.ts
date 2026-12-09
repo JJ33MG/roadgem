@@ -76,3 +76,48 @@ describe('a page for every address (29 Nov review: every URL was one page for Go
     expect(html).toContain('<meta name="twitter:image" content="https://roamgem.com/api/trips/abc/map?w=640&amp;h=336" />');
   });
 });
+
+describe('one page in six languages for Google (QA 9 Dec, S13: no hreflang)', () => {
+  const HTML_LANG = HTML.replace('<html>', '<html lang="en">');
+
+  it('lists every language of a public page, with ?lang=, and the plain address as x-default', () => {
+    const out = renderIndex(HTML_LANG, pageMeta('/road-trips/norway-fjords-campervan')!);
+    const base = 'https://roamgem.com/road-trips/norway-fjords-campervan';
+    expect(out).toContain(`<link rel="alternate" hreflang="x-default" href="${base}" />`);
+    for (const l of ['en', 'nl', 'fr', 'de', 'es', 'it']) expect(out).toContain(`<link rel="alternate" hreflang="${l}" href="${base}?lang=${l}" />`);
+    expect(out.match(/rel="alternate" hreflang=/g)).toHaveLength(7);
+    expect(renderIndex(HTML_LANG, pageMeta('/')!)).toContain('<link rel="alternate" hreflang="de" href="https://roamgem.com/?lang=de" />');
+  });
+
+  it('gives no language alternates to pages kept out of Google', () => {
+    expect(renderIndex(HTML_LANG, pageMeta('/dashboard')!)).not.toContain('hreflang');
+    expect(renderIndex(HTML_LANG, tripMeta({ id: 'abc', from: 'A', to: 'B', days: 2, km: 10 }))).not.toContain('hreflang');
+  });
+
+  it('keeps the meta English without ?lang=', () => {
+    const m = pageMeta('/road-trips/norway-fjords-campervan')!;
+    expect(m.title).toMatch(/^Norway's fjords by campervan/);
+    expect(m.canonical).toBe('https://roamgem.com/road-trips/norway-fjords-campervan');
+    expect(renderIndex(HTML_LANG, m)).toContain('<html lang="en">');
+  });
+
+  it('writes a road trip\'s own title and tagline in the ?lang= language, its canonical that language\'s address', () => {
+    const m = pageMeta('/road-trips/norway-fjords-campervan', 'de')!;
+    expect(m.title).toMatch(/Fjord/);
+    expect(m.title).not.toMatch(/campervan:/);
+    expect(m.title).toMatch(/\| RoamGem$/);
+    expect(m.description).not.toBe(pageMeta('/road-trips/norway-fjords-campervan')!.description);
+    expect(m.canonical).toBe('https://roamgem.com/road-trips/norway-fjords-campervan?lang=de');
+    const out = renderIndex(HTML_LANG, m);
+    expect(out).toContain('<html lang="de">');
+    expect(out).toContain('<link rel="alternate" hreflang="x-default" href="https://roamgem.com/road-trips/norway-fjords-campervan" />');
+  });
+
+  it('keeps other pages\' meta English with ?lang=, and ignores a language we do not speak', () => {
+    const m = pageMeta('/pricing', 'fr')!;
+    expect(m.title).toMatch(/^Pricing/);
+    expect(m.canonical).toBe('https://roamgem.com/pricing?lang=fr');
+    expect(pageMeta('/pricing', 'xx')!.canonical).toBe('https://roamgem.com/pricing');
+    expect(pageMeta('/road-trips/norway-fjords-campervan', 'en')!.title).toMatch(/^Norway's fjords/);
+  });
+});

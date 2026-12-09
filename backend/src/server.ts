@@ -123,7 +123,8 @@ if (process.env.SERVE_FRONTEND === 'true') {
   // Each page gets its own title, description and canonical; unknown addresses get a real 404 (the app still shows its page).
   const indexHtml = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
   app.get(/^\/(?!api\/).*/, async (req: Request, res: Response) => {
-    let meta = pageMeta(req.path);
+    // ?lang=xx: the page in that language (the app reads it too); road trips get their own title in it.
+    let meta = pageMeta(req.path, req.query.lang);
     // A shared trip: its own title and route map for link previews (falls back to the general one).
     const shared = req.path.match(/^\/trips\/([A-Za-z0-9_-]+)$/);
     if (shared) {

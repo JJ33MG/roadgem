@@ -43,7 +43,7 @@ export function CostRoutePage() {
       {warnings.length > 0 && (
         <section aria-labelledby="cp-before" className="mt-40">
           <h2 id="cp-before" className="font-display text-[30px] text-ink" style={head}>{t('rt.before')}</h2>
-          <ul className="mt-12 grid gap-8 pl-24">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+          <ul className="mt-12 grid gap-8 pl-24">{warnings.map((w, i) => { const c = route.byVehicle.car.warningCountries?.[i]; return <li key={w}>{c ? t(`costWarning.${c}`, { defaultValue: w }) : w}</li>; })}</ul>
         </section>
       )}
       <p className="mt-32 max-w-[66ch] text-[15px] text-muted">{t('rt.estimate', { date: formatDate(route.updated) })} {route.note ?? ''}</p>

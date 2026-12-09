@@ -22,8 +22,16 @@ export const STORAGE_KEY = 'roamgem_lang';
 
 export const isLang = (x: unknown): x is Lang => typeof x === 'string' && CODES.has(x);
 
-/** A choice the traveller made wins; else the first phone language we speak; else English. */
-export function pickLanguage(stored: string | null, browser: readonly string[]): Lang {
+/** The language an address asks for with ?lang=xx (the hreflang alternates Google sees, QA 9 Dec), or null. */
+export function langFromSearch(search: string): Lang | null {
+  const lang = new URLSearchParams(search).get('lang');
+  return isLang(lang) ? lang : null;
+}
+
+/** The address's ?lang= wins (for this visit, not remembered); else a choice the traveller made; else the first
+ * phone language we speak; else English. */
+export function pickLanguage(stored: string | null, browser: readonly string[], fromUrl: string | null = null): Lang {
+  if (isLang(fromUrl)) return fromUrl;
   if (isLang(stored)) return stored;
   for (const b of browser) {
     const code = b.slice(0, 2).toLowerCase();
@@ -40,7 +48,8 @@ const stored = (): string | null => {
   }
 };
 
-const start = typeof navigator === 'undefined' ? 'en' : pickLanguage(stored(), navigator.languages ?? [navigator.language]);
+const urlLang = typeof location === 'undefined' ? null : langFromSearch(location.search);
+const start = typeof navigator === 'undefined' ? 'en' : pickLanguage(stored(), navigator.languages ?? [navigator.language], urlLang);
 
 void i18n.use(initReactI18next).init({
   resources: { en: { translation: en }, nl: { translation: nl }, fr: { translation: fr }, de: { translation: de }, es: { translation: es }, it: { translation: it } },
@@ -74,9 +83,9 @@ export function setLanguage(lang: Lang): void {
   listeners.forEach((fn) => fn(lang));
 }
 
-/** On sign-in: the account's language, unless this browser already has a choice. */
+/** On sign-in: the account's language, unless this browser already has a choice or the address asked for one. */
 export function applyAccountLanguage(lang: unknown): void {
-  if (!stored() && isLang(lang) && lang !== currentLang()) {
+  if (!stored() && !urlLang && isLang(lang) && lang !== currentLang()) {
     void i18n.changeLanguage(lang);
     if (typeof document !== 'undefined') document.documentElement.lang = lang;
   }

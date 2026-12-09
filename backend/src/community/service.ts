@@ -166,8 +166,8 @@ export async function feed(db: PrismaClient, viewerId: string | null, opts: Feed
   const take = Math.min(Math.max(opts.take ?? 20, 1), 50);
   const page = Math.max(0, Math.floor(opts.page ?? 0));
   const since = period === 'route' ? periodStart('month', opts.now) : periodStart(period, opts.now);
-  const rows = await db.post.findMany({
-    where: { status: 'public', createdAt: { gte: since } },
+  const query = (from: Date | null) => db.post.findMany({
+    where: { status: 'public', ...(from ? { createdAt: { gte: from } } : {}) },
     orderBy: { createdAt: 'desc' },
     take: 500,
     select: {
@@ -178,6 +178,9 @@ export async function feed(db: PrismaClient, viewerId: string | null, opts: Feed
       likes: viewerId ? { where: { userId: viewerId }, select: { userId: true } } : false,
     },
   });
+  let rows = await query(since);
+  // A quiet week: the newest moments of any time, never an empty page (QA 9 Dec).
+  if (period === 'week' && rows.length === 0) rows = await query(null);
   let posts = rows;
   if (period === 'route') {
     const lines = (opts.routeLines ?? []).filter((l) => l.length > 1);

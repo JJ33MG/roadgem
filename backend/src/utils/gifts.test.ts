@@ -11,12 +11,12 @@ describe('gift codes and checkout', () => {
     for (const c of codes) expect(c).toMatch(/^RG-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/);
   });
 
-  it('charges the normal prices once (a year of Plus €59, a Trip pass €4.99), VAT included', () => {
-    expect(GIFT_CENTS).toEqual({ plus_year: 5900, trip_pass: 499 });
+  it('charges the normal prices once (a year of Plus €35, a Trip pass €4.99), VAT included', () => {
+    expect(GIFT_CENTS).toEqual({ plus_year: 3500, trip_pass: 499 });
     const p = giftCheckoutParams({ id: 'g1', code: 'RG-AAAA-BBBB', kind: 'plus_year' }, { frontendUrl: 'https://roamgem.com', lang: 'nl' });
     expect(p.mode).toBe('payment');
     expect(p.locale).toBe('nl');
-    expect(p.line_items?.[0]?.price_data).toMatchObject({ currency: 'eur', unit_amount: 5900, tax_behavior: 'inclusive' });
+    expect(p.line_items?.[0]?.price_data).toMatchObject({ currency: 'eur', unit_amount: 3500, tax_behavior: 'inclusive' });
     expect(p.metadata).toEqual({ type: 'gift', giftId: 'g1' });
     expect(p.success_url).toBe('https://roamgem.com/gift/RG-AAAA-BBBB?paid=1');
     expect(p.cancel_url).toBe('https://roamgem.com/gift');

@@ -140,13 +140,20 @@ export function planPricesFrom(prices: { id: string; active: boolean; recurring?
 /** Lookup keys of the Plus prices Routify creates itself when none are configured (a fresh live account). */
 export const PLUS_PRICES = { monthly: 'roamgem_plus_monthly', yearly: 'roamgem_plus_yearly' } as const;
 
-export function plusPriceParams(plan: 'monthly' | 'yearly', product: string): Stripe.PriceCreateParams {
+/** Plus a year: €35 since 10 Dec (was €59), in line with comparable apps; a month stays €9. */
+export const PLUS_YEARLY_CENTS = 3500;
+
+/** The stored yearly price still has an old amount: a new one takes over its lookup key. */
+export const yearlyOutdated = (price?: { unit_amount?: number | null }) => Boolean(price) && price!.unit_amount !== PLUS_YEARLY_CENTS;
+
+export function plusPriceParams(plan: 'monthly' | 'yearly', product: string, takeOverKey = false): Stripe.PriceCreateParams {
   return {
     product,
     currency: 'eur',
-    unit_amount: plan === 'monthly' ? 900 : 5900,
+    unit_amount: plan === 'monthly' ? 900 : PLUS_YEARLY_CENTS,
     tax_behavior: 'inclusive',
     recurring: { interval: plan === 'monthly' ? 'month' : 'year' },
     lookup_key: PLUS_PRICES[plan],
+    ...(takeOverKey ? { transfer_lookup_key: true } : {}),
   };
 }

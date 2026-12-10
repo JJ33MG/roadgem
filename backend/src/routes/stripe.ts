@@ -3,7 +3,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import Stripe from 'stripe';
 import { prisma } from '../utils/prisma';
 import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
-import { PLUS_PRICES, previewPlusForAll, applyStripeEvent, checkoutParams, planPricesFrom, plusPriceParams } from '../utils/billing';
+import { PLUS_PRICES, previewPlusForAll, applyStripeEvent, checkoutParams, planPricesFrom, plusPriceParams, yearlyOutdated } from '../utils/billing';
 
 const frontendUrl = () => process.env.FRONTEND_URL || 'http://localhost:5173';
 const set = (v?: string) => (v && !/YOUR/.test(v) ? v : undefined);
@@ -32,12 +32,19 @@ async function prices(stripe: Stripe): Promise<{ monthly?: string; yearly?: stri
   return resolved;
 }
 
-/** RoamGem Plus (€9 a month, €59 a year, VAT included, SaaS for consumers): found by lookup key, else created once. */
+/** RoamGem Plus (€9 a month, €35 a year, VAT included, SaaS for consumers): found by lookup key, else created once. */
 async function ensurePlusPrices(stripe: Stripe): Promise<{ monthly?: string; yearly?: string }> {
   const found = await stripe.prices.list({ lookup_keys: [PLUS_PRICES.monthly, PLUS_PRICES.yearly], active: true });
   const byKey = (k: string) => found.data.find((p) => p.lookup_key === k)?.id;
   let monthly = byKey(PLUS_PRICES.monthly);
   let yearly = byKey(PLUS_PRICES.yearly);
+  // The yearly price changed (10 Dec): a new price takes the lookup key, the old one is closed for new buyers.
+  const oldYearly = found.data.find((p) => p.lookup_key === PLUS_PRICES.yearly);
+  if (oldYearly && yearlyOutdated(oldYearly)) {
+    const product = typeof oldYearly.product === 'string' ? oldYearly.product : oldYearly.product.id;
+    yearly = (await stripe.prices.create(plusPriceParams('yearly', product, true))).id;
+    await stripe.prices.update(oldYearly.id, { active: false }).catch(() => undefined);
+  }
   if (monthly && yearly) return { monthly, yearly };
   const product = await stripe.products.create({
     name: 'RoamGem Plus',

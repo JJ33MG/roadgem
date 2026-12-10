@@ -1,3 +1,4 @@
+import { PRICE_EUR } from '@/hooks/usePurchaseEvent';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -85,7 +86,7 @@ export function PricingPage() {
         <Panel aria-labelledby="plus-head">
           <h2 id="plus-head" className="text-[20px] text-ink" style={{ fontWeight: 500 }}>Plus</h2>
           <p className="mt-8 text-ink">
-            <span className="num font-display text-[56px]" style={head}>{formatMoney(plan === 'yearly' ? 59 : 9, undefined, { whole: true })}</span>
+            <span className="num font-display text-[56px]" style={head}>{formatMoney(plan === 'yearly' ? PRICE_EUR.plusYearly : PRICE_EUR.plusMonthly, undefined, { whole: true })}</span>
             <span className="ml-8 text-[18px] text-muted">{plan === 'yearly' ? t('pricing.aYear') : t('pricing.aMonth')}</span>
           </p>
           <div role="radiogroup" aria-label={t('pricing.pay')} className="mt-12 grid grid-cols-2 gap-8">
@@ -95,7 +96,7 @@ export function PricingPage() {
                 type="button"
                 role="radio"
                 aria-checked={plan === p}
-                aria-label={p === 'monthly' ? t('pricing.monthlyLabel', { price: formatMoney(9, undefined, { whole: true }) }) : t('pricing.yearlyLabel', { price: formatMoney(59, undefined, { whole: true }) })}
+                aria-label={p === 'monthly' ? t('pricing.monthlyLabel', { price: formatMoney(PRICE_EUR.plusMonthly, undefined, { whole: true }) }) : t('pricing.yearlyLabel', { price: formatMoney(PRICE_EUR.plusYearly, undefined, { whole: true }) })}
                 onClick={() => setPlan(p)}
                 className={`min-h-[48px] rounded-btn border px-12 text-[16px] ${plan === p ? 'border-ink bg-ink text-paper' : 'border-rule bg-paper text-ink'}`}
                 style={{ fontWeight: 500 }}

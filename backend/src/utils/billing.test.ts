@@ -155,13 +155,13 @@ describe('applyStripeEvent: invoices in Stripe\'s newer format (27 Nov: the webh
   });
 });
 
-import { PLUS_PRICES, plusPriceParams } from './billing';
+import { PLUS_PRICES, plusPriceParams, yearlyOutdated } from './billing';
 
 describe('plusPriceParams: Routify makes its own Plus prices in a fresh Stripe account (27 Nov)', () => {
-  it('describes monthly €9 and yearly €59, EUR, VAT included, findable by lookup key', () => {
+  it('describes monthly €9 and yearly €35, EUR, VAT included, findable by lookup key', () => {
     const m = plusPriceParams('monthly', 'prod_1');
     expect(m).toMatchObject({ product: 'prod_1', currency: 'eur', unit_amount: 900, tax_behavior: 'inclusive', recurring: { interval: 'month' }, lookup_key: PLUS_PRICES.monthly });
-    expect(plusPriceParams('yearly', 'prod_1')).toMatchObject({ unit_amount: 5900, recurring: { interval: 'year' }, lookup_key: PLUS_PRICES.yearly });
+    expect(plusPriceParams('yearly', 'prod_1')).toMatchObject({ unit_amount: 3500, recurring: { interval: 'year' }, lookup_key: PLUS_PRICES.yearly });
   });
 });
 
@@ -174,5 +174,12 @@ describe('withdrawal waiver at checkout (30 Nov)', () => {
     expect(plus.subscription_data?.metadata?.withdrawalWaiver).toBe(at);
     const pass = checkoutParams({ kind: 'pass', tripId: 't1', frontendUrl: 'https://x', waiverAt: at }, {});
     expect(pass.metadata?.withdrawalWaiver).toBe(at);
+  });
+
+  it('replaces a yearly price that still has the old amount (10 Dec: 59 to 35 euro)', () => {
+    expect(yearlyOutdated({ unit_amount: 5900 })).toBe(true);
+    expect(yearlyOutdated({ unit_amount: 3500 })).toBe(false);
+    expect(yearlyOutdated(undefined)).toBe(false);
+    expect(plusPriceParams('yearly', 'prod_1', true)).toMatchObject({ transfer_lookup_key: true });
   });
 });

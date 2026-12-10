@@ -1,3 +1,4 @@
+import { PRICE_EUR } from '@/hooks/usePurchaseEvent';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,7 @@ import { formatMoney } from '@/i18n/format';
 import { pixelEvent } from '@/lib/pixel';
 
 type Kind = 'plus_year' | 'trip_pass';
-const PRICE: Record<Kind, number> = { plus_year: 59, trip_pass: 4.99 };
+const PRICE: Record<Kind, number> = { plus_year: PRICE_EUR.giftPlusYear, trip_pass: PRICE_EUR.giftTripPass };
 const head = { fontWeight: 400, letterSpacing: '-0.035em' } as const;
 const field = 'mt-8 min-h-[48px] w-full rounded-input border border-rule bg-paper px-12 text-[17px] text-ink';
 

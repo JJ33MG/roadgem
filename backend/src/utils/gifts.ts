@@ -5,12 +5,12 @@ import { randomInt } from 'node:crypto';
 import type Stripe from 'stripe';
 import type { PrismaClient } from '@prisma/client';
 import type { Lang } from '../i18n/lang';
-import { TRIP_PASS_CENTS, hasPlus } from './billing';
+import { PLUS_YEARLY_CENTS, TRIP_PASS_CENTS, hasPlus } from './billing';
 
 export type GiftKind = 'plus_year' | 'trip_pass';
 export const GIFT_KINDS: GiftKind[] = ['plus_year', 'trip_pass'];
 /** The normal prices, VAT included: a year of Plus and one Trip pass. */
-export const GIFT_CENTS: Record<GiftKind, number> = { plus_year: 5900, trip_pass: TRIP_PASS_CENTS };
+export const GIFT_CENTS: Record<GiftKind, number> = { plus_year: PLUS_YEARLY_CENTS, trip_pass: TRIP_PASS_CENTS };
 export const isGiftKind = (x: unknown): x is GiftKind => typeof x === 'string' && (GIFT_KINDS as string[]).includes(x);
 
 // No 0/O, 1/I/L: easy to read off a printed voucher and to type.

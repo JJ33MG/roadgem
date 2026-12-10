@@ -12,7 +12,7 @@ export function MobileMenu({ links, onClose }: MobileMenuProps) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   return (
-    <div className="border-t border-rule bg-paper md:hidden">
+    <div className="border-t border-rule bg-paper lg:hidden">
       <nav aria-label={t('nav.main')} className="flex flex-col px-16 py-8">
         {links.map((l) => (
           <NavLink key={l.to} to={l.to} className="nav-link flex min-h-[52px] items-center border-b border-rule text-[19px] no-underline" onClick={onClose}>

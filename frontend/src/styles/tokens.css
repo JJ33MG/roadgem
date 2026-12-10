@@ -40,3 +40,30 @@
   --color-gold: oklch(62% 0.12 75); --color-gold-soft: oklch(94% 0.045 85);
   --color-photo-scrim: oklch(18% 0.01 80 / 0.72); --color-photo-ink: oklch(98% 0.005 85);
 }
+
+/* Homepage (9 Dec): a night ground with cream panels and one gold accent. Only the homepage uses these. */
+:root {
+  --home-ground: #04201c; --home-panel: #0a322c; --home-line: #1c5248; --home-grid: #12443c;
+  --home-cream: #f3ead7; --home-cream-2: #fffaf0; --home-sand: #c9bfa8; --home-sand-2: #ddd2ba;
+  --home-gold: #ffc857; --home-gold-soft: #ffe6a8; --home-teal: #0f6b5c; --home-mint: #8fd9c4;
+  --home-soft: #cfe3dc; --home-muted: #8fb5aa; --home-ink-soft: #3d5a53;
+  --font-home: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+}
+/* The site's own parts (header, footer) on the night ground: the same tokens, other values. */
+.theme-night {
+  color-scheme: dark;
+  --color-paper: var(--home-ground); --color-paper-2: var(--home-panel); --color-paper-3: var(--home-grid);
+  --color-ink: var(--home-cream); --color-ink-2: var(--home-soft); --color-muted: var(--home-muted);
+  --color-rule: var(--home-line); --color-rule-2: var(--home-grid);
+  --color-accent: var(--home-gold); --color-accent-soft: var(--home-grid); --color-accent-ink: var(--home-ground); --color-focus: var(--home-gold);
+  --metal-hi: #0f3d36; --metal-lo: var(--home-panel);
+  --edge-light: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --shadow-part: 0 1px 0 rgb(0 0 0 / 0.3); --shadow-panel: 0 24px 48px -16px rgb(0 0 0 / 0.6);
+}
+/* A cream panel on the night ground (the planner in the hero): the light tokens again, in the homepage's cream. */
+.theme-cream {
+  color-scheme: light;
+  --color-paper: var(--home-cream-2); --color-paper-2: var(--home-cream); --color-ink: var(--home-ground); --color-ink-2: var(--home-ground);
+  --color-muted: var(--home-ink-soft); --color-rule: var(--home-sand); --color-focus: var(--home-teal); --color-error: #a3271b;
+  --shadow-panel: 0 24px 48px -16px rgb(0 0 0 / 0.35);
+}

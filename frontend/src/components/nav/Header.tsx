@@ -1,4 +1,4 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -9,31 +9,33 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 /** The main links; labels are translation keys. */
 export const NAV_LINKS = [
   { to: '/plan', label: 'nav.plan' },
-  { to: '/community', label: 'nav.community' },
+  { to: '/road-trips', label: 'nav.roadTrips' },
+  { to: '/costs', label: 'nav.costs' },
   { to: '/pricing', label: 'nav.pricing' },
 ];
 
-/** Edge-aligned: the wordmark, four links, one action. */
+/** Edge-aligned: the wordmark, four links, one action. On the homepage it takes the night ground. */
 export function Header() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const home = useLocation().pathname === '/';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-rule bg-paper">
+    <header className={`sticky top-0 z-50 border-b border-rule bg-paper ${home ? 'theme-night' : ''}`}>
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-24 px-16 py-12 md:px-40">
-        <Link to="/" className="font-display text-[24px] text-ink no-underline" style={{ fontWeight: 500, letterSpacing: '-0.02em' }}>
-          RoamGem
+        <Link to="/" aria-label="RoamGem" className="font-display text-[24px] text-ink no-underline" style={{ fontWeight: 500, letterSpacing: '-0.02em' }}>
+          Roam<span className={home ? 'text-accent' : undefined}>Gem</span>
         </Link>
-        <nav aria-label={t('nav.main')} className="hidden items-center gap-[28px] md:flex">
+        <nav aria-label={t('nav.main')} className="hidden items-center gap-[28px] lg:flex">
           {NAV_LINKS.map((l) => (
-            <NavLink key={l.to} to={l.to} className={({ isActive }) => `nav-link text-[17px] no-underline ${isActive ? 'underline decoration-accent' : ''}`}>
+            <NavLink key={l.to} to={l.to} className={({ isActive }) => `nav-link whitespace-nowrap text-[17px] no-underline ${isActive ? 'underline decoration-accent' : ''}`}>
               {t(l.label)}
             </NavLink>
           ))}
         </nav>
-        <div className="hidden items-center gap-12 md:flex">
+        <div className="hidden items-center gap-12 lg:flex">
           <LanguageSwitcher />
           {user ? (
             <>
@@ -47,11 +49,11 @@ export function Header() {
             </>
           )}
         </div>
-        <div className="flex items-center gap-8 md:hidden">
+        <div className="flex items-center gap-8 lg:hidden">
         <LanguageSwitcher />
         <button
           type="button"
-          className="flex h-[48px] w-[48px] items-center justify-center rounded-btn border border-rule text-ink md:hidden"
+          className="flex h-[48px] w-[48px] items-center justify-center rounded-btn border border-rule text-ink lg:hidden"
           aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')}
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}

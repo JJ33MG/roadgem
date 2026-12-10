@@ -1,19 +1,98 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+
+const TRIPS = [
+  { slug: 'norway-fjords-campervan', title: "Norway's fjords by campervan: Bergen to Ålesund", tagline: 'x', days: 7, vehicle: 'campervan', season: 'x', km: 700, total: 129, wholeTrip: 374 },
+  { slug: 'tuscany-with-kids', title: 'Tuscany with kids', tagline: 'x', days: 6, vehicle: 'car', season: 'x', km: 350, total: 62, wholeTrip: 722 },
+];
+vi.mock('@/lib/apiClient', () => ({
+  apiClient: { get: vi.fn(async (url: string) => ({ data: url === '/road-trips' ? { trips: TRIPS } : [] })) },
+}));
 import { LandingPage } from './LandingPage';
 
-vi.mock('@/components/planner/TripPlanner', () => ({ TripPlanner: () => <form aria-label="Plan a trip" /> }));
+/** Stands where the planner page is, and shows what the homepage form handed over. */
+function PlanProbe() {
+  const l = useLocation();
+  return <p data-testid="plan">{l.search} {JSON.stringify(l.state)}</p>;
+}
+const page = () =>
+  render(
+    <MemoryRouter>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/plan" element={<PlanProbe />} />
+      </Routes>
+    </MemoryRouter>,
+  );
 
 describe('LandingPage', () => {
-  it('says why the gems can be trusted', () => {
-    render(<MemoryRouter><LandingPage /></MemoryRouter>);
+  it('opens with the promise and says why the gems can be trusted', () => {
+    page();
+    expect(screen.getByRole('heading', { level: 1, name: 'The whole road trip, planned in a minute. Priced to the euro.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'AI invents places. RoamGem checks them.' })).toBeInTheDocument();
   });
 
-  it('opens with one clear button to the planner instead of the whole form', () => {
-    render(<MemoryRouter><LandingPage /></MemoryRouter>);
-    expect(screen.queryByRole('form', { name: 'Plan a trip' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Start your road trip' })).toHaveAttribute('href', '/plan');
+  it('has the planner in the hero, and it starts planning with the entered values', () => {
+    page();
+    const form = screen.getByRole('form', { name: 'Plan a trip' });
+    fireEvent.change(within(form).getByLabelText('From'), { target: { value: 'Gent' } });
+    fireEvent.change(within(form).getByLabelText('To'), { target: { value: 'Lake Garda' } });
+    fireEvent.change(within(form).getByLabelText('Days'), { target: { value: '6' } });
+    expect(within(form).getByRole('radio', { name: 'Campervan' })).toBeChecked();
+    fireEvent.click(within(form).getByRole('radio', { name: 'Electric car' }));
+    fireEvent.click(within(form).getByRole('button', { name: 'Plan my trip' }));
+    const handed = screen.getByTestId('plan');
+    expect(handed).toHaveTextContent('?from=Gent&to=Lake+Garda&days=6&vehicle=ev');
+    expect(handed).toHaveTextContent('{"autoStart":true}');
+  });
+
+  it('asks for both ends before it leaves the homepage', () => {
+    page();
+    fireEvent.click(screen.getByRole('button', { name: 'Plan my trip' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Add where you start and where you end.');
+    expect(screen.queryByTestId('plan')).toBeNull();
+  });
+
+  it('shows the example trip with its costs, split by kind', () => {
+    page();
+    expect(screen.getByRole('heading', { level: 3, name: 'Utrecht to Reims' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'A day in Annecy' })).toBeInTheDocument();
+    const costs = screen.getByRole('heading', { level: 2, name: 'No surprise at the toll gate.' }).closest('section')!;
+    for (const [what, price] of [['Diesel', '€184'], ['Tolls in France', '€73'], ['2 campsite nights', '€70']]) {
+      expect(within(costs).getByText(what).closest('div')).toHaveTextContent(price);
+    }
+    expect(within(costs).getByText('€326')).toBeInTheDocument();
+  });
+
+  it('links the ready-made road trips with their real days and distance', async () => {
+    page();
+    const fjords = await screen.findByRole('link', { name: /Norway's fjords by campervan/ });
+    expect(fjords).toHaveAttribute('href', '/road-trips/norway-fjords-campervan');
+    expect(fjords).toHaveTextContent('7 days · 700 km · campervan');
+    expect(screen.getByRole('link', { name: /Tuscany with kids/ })).toHaveTextContent('6 days · 350 km · car');
+    expect(screen.getByRole('link', { name: 'All ready-made road trips' })).toHaveAttribute('href', '/road-trips');
+  });
+
+  it('shows the three prices and no longer the community challenge', () => {
+    page();
+    const pricing = screen.getByRole('heading', { level: 2, name: 'Pay for a trip, not for a year.' }).closest('section')!;
+    expect(within(pricing).getByText('€0')).toBeInTheDocument();
+    expect(within(pricing).getByText('€4.99')).toBeInTheDocument();
+    expect(within(pricing).getByText('€9')).toBeInTheDocument();
+    expect(screen.queryByText(/Snap the challenge/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Plan my road trip' })).toHaveAttribute('href', '#plan');
+  });
+
+  it('gives every photo a text, a size and lazy loading', () => {
+    const { container } = page();
+    const photos = [...container.querySelectorAll('img')];
+    expect(photos.length).toBeGreaterThanOrEqual(6);
+    for (const img of photos) {
+      expect(img).toHaveAttribute('alt');
+      expect(img).toHaveAttribute('loading', 'lazy');
+      expect(img).toHaveAttribute('width');
+      expect(img).toHaveAttribute('height');
+    }
   });
 });

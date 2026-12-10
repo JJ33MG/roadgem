@@ -10,6 +10,11 @@ export default {
         rule: 'var(--color-rule)', 'rule-2': 'var(--color-rule-2)',
         accent: 'var(--color-accent)', 'accent-soft': 'var(--color-accent-soft)', 'accent-ink': 'var(--color-accent-ink)', focus: 'var(--color-focus)',
         band: 'var(--color-band)', 'band-ink': 'var(--color-band-ink)', error: 'var(--color-error)', success: 'var(--color-success)',
+        // Homepage night palette (tokens.css § Homepage).
+        'home-ground': 'var(--home-ground)', 'home-panel': 'var(--home-panel)', 'home-line': 'var(--home-line)', 'home-grid': 'var(--home-grid)',
+        'home-cream': 'var(--home-cream)', 'home-cream-2': 'var(--home-cream-2)', 'home-sand': 'var(--home-sand)', 'home-sand-2': 'var(--home-sand-2)',
+        'home-gold': 'var(--home-gold)', 'home-gold-soft': 'var(--home-gold-soft)', 'home-teal': 'var(--home-teal)', 'home-mint': 'var(--home-mint)',
+        'home-soft': 'var(--home-soft)', 'home-muted': 'var(--home-muted)', 'home-ink-soft': 'var(--home-ink-soft)',
         // Old palette names, kept as aliases so pages not redesigned yet stay readable on the light ground.
         'mercury-blue': 'var(--color-accent)', 'ghost-blue': 'var(--color-accent-soft)', 'deep-space': 'var(--color-paper)', 'midnight-slate': 'var(--color-paper)',
         graphite: 'var(--color-rule)', lead: 'var(--color-muted)', starlight: 'var(--color-ink)', silver: 'var(--color-muted)', plum: 'var(--color-accent)', ash: 'var(--color-paper-2)',
@@ -17,6 +22,7 @@ export default {
       },
       fontFamily: {
         display: ['var(--font-display)'],
+        home: ['var(--font-home)'],
         body: ['var(--font-body)'],
         'serif-accent': ['var(--font-display)'],
         mono: ['var(--font-body)'],

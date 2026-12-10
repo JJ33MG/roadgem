@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Panel, SliderField, Switch, Toggle } from '@/components/ui';
 import {
   DEFAULT_PLAN,
@@ -26,12 +26,14 @@ type Props = {
   onSubmit: (plan: TripPlan) => void;
   /** Rough driving distance for a route, checked before planning; null when unknown. */
   estimateKm?: (from: string, to: string) => Promise<number | null>;
+  /** Start planning at once with the initial plan (the homepage form hands its fields over this way). */
+  autoStart?: boolean;
 };
 
 const STAYS: StayType[] = ['campsite', 'hotel', 'holiday_home'];
 
 /** The trip, set like an instrument: route, days, daily distance, gems and where to sleep. */
-export function PlannerPanel({ initial = DEFAULT_PLAN, routeKm, busy, onSubmit, estimateKm }: Props) {
+export function PlannerPanel({ initial = DEFAULT_PLAN, routeKm, busy, onSubmit, estimateKm, autoStart }: Props) {
   const { t } = useTranslation();
   const [plan, setPlan] = useState<TripPlan>({ ...initial, startDate: initial.startDate || defaultStartDate() });
   const [pastDate, setPastDate] = useState(false);
@@ -65,6 +67,14 @@ export function PlannerPanel({ initial = DEFAULT_PLAN, routeKm, busy, onSubmit, 
     }
     onSubmit(plan);
   }
+  // Once, also when React runs the effect twice in development.
+  const started = useRef(false);
+  useEffect(() => {
+    if (!autoStart || started.current || !plan.from.trim() || !plan.to.trim()) return;
+    started.current = true;
+    void check();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const finish = (days: number) => {
     setAsking(false);
     onSubmit({ ...plan, days });

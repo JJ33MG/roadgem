@@ -8,6 +8,10 @@ import '@fontsource/instrument-sans/400.css';
 import '@fontsource/instrument-sans/500.css';
 import '@fontsource/figtree/400.css';
 import '@fontsource/figtree/500.css';
+import '@fontsource/figtree/600.css';
+// The homepage's display face.
+import '@fontsource/bricolage-grotesque/500.css';
+import '@fontsource/bricolage-grotesque/700.css';
 import './styles/index.css';
 
 // A new version of the site takes over straight away (the page reloads once).

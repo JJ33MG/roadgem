@@ -13,7 +13,7 @@ type Point = { lat: number; lng: number };
 type Estimate = { km: number | null; from?: Point; to?: Point };
 
 /** The planner wired to trip generation: plans, then opens the trip page. */
-export function TripPlanner({ initial }: { initial?: TripPlan }) {
+export function TripPlanner({ initial, autoStart }: { initial?: TripPlan; autoStart?: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isLoading, error, limitReached, generateTrip, dismissLimit } = useTripGeneration();
@@ -39,7 +39,7 @@ export function TripPlanner({ initial }: { initial?: TripPlan }) {
 
   return (
     <>
-      <PlannerPanel initial={initial} busy={isLoading} onSubmit={plan} estimateKm={estimateKm} />
+      <PlannerPanel initial={initial} autoStart={autoStart} busy={isLoading} onSubmit={plan} estimateKm={estimateKm} />
       {/* Own light panels: on the homepage the planner sits on the dark band, where plain text disappears. */}
       {isLoading && (
         <Panel role="region" aria-label={t('planner.planning')} className="mt-16">

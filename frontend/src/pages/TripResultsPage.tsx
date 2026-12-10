@@ -19,7 +19,6 @@ import { Button, Panel } from '@/components/ui';
 import { useAccommodations } from '@/hooks/useAccommodations';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@/context/AuthContext';
-import { generateTripPDF } from '@/utils/generatePDF';
 import { buildGoogleMapsRouteUrl } from '@/components/display/GlobeView';
 import { type StayType } from '@/lib/tripPlan';
 import { goLink } from '@/lib/track';
@@ -395,6 +394,7 @@ export function TripResultsPage() {
     if (!contentRef.current) return;
     setExporting(true);
     try {
+      const { generateTripPDF } = await import('@/utils/generatePDF');
       await generateTripPDF(contentRef.current, trip!.destination, trip!.startDate);
     } finally {
       setExporting(false);

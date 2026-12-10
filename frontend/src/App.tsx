@@ -1,5 +1,7 @@
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { LoadingSpinner } from '@/components/utility/LoadingSpinner';
 import { AuthProvider } from '@/context/AuthContext';
 import { ErrorBoundary } from '@/components/utility/ErrorBoundary';
 import { ProtectedRoute } from '@/components/utility/ProtectedRoute';
@@ -7,34 +9,38 @@ import { Header } from '@/components/nav/Header';
 import { Footer } from '@/components/nav/Footer';
 import { CookieBanner } from '@/components/consent/CookieBanner';
 import { LandingPage } from '@/pages/LandingPage';
-import { SearchFormPage } from '@/pages/SearchFormPage';
-import { TripResultsPage } from '@/pages/TripResultsPage';
-import { DashboardPage } from '@/pages/DashboardPage';
-import { LoginPage } from '@/pages/LoginPage';
-import { SignupPage } from '@/pages/SignupPage';
-import { ForgotPasswordPage, ResetPasswordPage } from '@/pages/PasswordResetPages';
-import { NotFoundPage } from '@/pages/NotFoundPage';
-import { PrivacyPage } from '@/pages/legal/PrivacyPage';
-import { TermsPage } from '@/pages/legal/TermsPage';
-import { PricingPage } from '@/pages/PricingPage';
-import { DestinationsPage } from '@/pages/DestinationsPage';
-import { DestinationDetailPage } from '@/pages/DestinationDetailPage';
-import { CommunityPage } from '@/pages/community/CommunityPage';
-import { PostPhotoPage } from '@/pages/community/PostPhotoPage';
-import { SuggestGemPage } from '@/pages/community/SuggestGemPage';
-import { ModeratePage } from '@/pages/community/ModeratePage';
-import { ExplorersPage } from '@/pages/community/ExplorersPage';
-import { GiftPage } from '@/pages/gift/GiftPage';
-import { GiftVoucherPage } from '@/pages/gift/GiftVoucherPage';
-import { RoadTripsPage } from '@/pages/roads/RoadTripsPage';
-import { RoadTripPage } from '@/pages/roads/RoadTripPage';
-import { CostRoutePage } from '@/pages/roads/CostRoutePage';
-import { CostCountryPage } from '@/pages/roads/CostCountryPage';
+
+// Every page but the homepage loads on its own (10 Dec: one 1.5 MB bundle made phones wait).
+const SearchFormPage = lazy(() => import('@/pages/SearchFormPage').then((m) => ({ default: m.SearchFormPage })));
+const TripResultsPage = lazy(() => import('@/pages/TripResultsPage').then((m) => ({ default: m.TripResultsPage })));
+const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const SignupPage = lazy(() => import('@/pages/SignupPage').then((m) => ({ default: m.SignupPage })));
+const ForgotPasswordPage = lazy(() => import('@/pages/PasswordResetPages').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('@/pages/PasswordResetPages').then((m) => ({ default: m.ResetPasswordPage })));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const PrivacyPage = lazy(() => import('@/pages/legal/PrivacyPage').then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import('@/pages/legal/TermsPage').then((m) => ({ default: m.TermsPage })));
+const PricingPage = lazy(() => import('@/pages/PricingPage').then((m) => ({ default: m.PricingPage })));
+const DestinationsPage = lazy(() => import('@/pages/DestinationsPage').then((m) => ({ default: m.DestinationsPage })));
+const DestinationDetailPage = lazy(() => import('@/pages/DestinationDetailPage').then((m) => ({ default: m.DestinationDetailPage })));
+const CommunityPage = lazy(() => import('@/pages/community/CommunityPage').then((m) => ({ default: m.CommunityPage })));
+const PostPhotoPage = lazy(() => import('@/pages/community/PostPhotoPage').then((m) => ({ default: m.PostPhotoPage })));
+const SuggestGemPage = lazy(() => import('@/pages/community/SuggestGemPage').then((m) => ({ default: m.SuggestGemPage })));
+const ModeratePage = lazy(() => import('@/pages/community/ModeratePage').then((m) => ({ default: m.ModeratePage })));
+const ExplorersPage = lazy(() => import('@/pages/community/ExplorersPage').then((m) => ({ default: m.ExplorersPage })));
+const GiftPage = lazy(() => import('@/pages/gift/GiftPage').then((m) => ({ default: m.GiftPage })));
+const GiftVoucherPage = lazy(() => import('@/pages/gift/GiftVoucherPage').then((m) => ({ default: m.GiftVoucherPage })));
+const RoadTripsPage = lazy(() => import('@/pages/roads/RoadTripsPage').then((m) => ({ default: m.RoadTripsPage })));
+const RoadTripPage = lazy(() => import('@/pages/roads/RoadTripPage').then((m) => ({ default: m.RoadTripPage })));
+const CostRoutePage = lazy(() => import('@/pages/roads/CostRoutePage').then((m) => ({ default: m.CostRoutePage })));
+const CostCountryPage = lazy(() => import('@/pages/roads/CostCountryPage').then((m) => ({ default: m.CostCountryPage })));
 
 // Pages change without a transition: Ribbon keeps motion for state, not navigation.
 function AnimatedRoutes() {
   const location = useLocation();
   return (
+        <Suspense fallback={<div className="flex justify-center py-64"><LoadingSpinner /></div>}>
         <Routes location={location}>
           <Route path="/" element={<LandingPage />} />
           <Route path="/plan" element={<SearchFormPage />} />
@@ -74,6 +80,7 @@ function AnimatedRoutes() {
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
   );
 }
 

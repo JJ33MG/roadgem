@@ -21,6 +21,8 @@ export interface PlannerOptions {
   stayTypes: ('campsite' | 'hotel' | 'holiday_home')[];
   filters: string[];
   vehicle?: 'car' | 'ev' | 'campervan' | 'caravan';
+  /** The car or campervan is rented: collected at the start on day 1. */
+  rental?: 'car' | 'campervan';
   /** The travel dates: the prompt names the season and the seasonal roads closed then (QA 9 Dec, S11). */
   startDate?: string;
   endDate?: string;
@@ -45,6 +47,7 @@ const STAY_WORDS: Record<PlannerOptions['stayTypes'][number], string> = {
 export function plannerPrompt(p: PlannerOptions, transportType: string): string {
   const lines: string[] = [];
   if (p.vehicle) lines.push(VEHICLE_RULES[p.vehicle]);
+  if (p.rental === 'campervan') lines.push('RENTAL: the campervan is rented; day 1 starts by collecting it in the start town.');
   if (transportType !== 'public') {
     lines.push(
       `DAILY DISTANCE: each driving day ends near ${p.kmPerDay} km from where it started, and never more than ${Math.round(p.kmPerDay * 1.2)} km. ` +

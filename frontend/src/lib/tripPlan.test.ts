@@ -45,3 +45,38 @@ describe('a plan from a link (ready-made trips and cost pages open the planner f
     expect(planFromQuery('')).toBeUndefined();
   });
 });
+
+describe('rental vehicles in the planner (10 Dec)', () => {
+  it('offers a rental car and a rental campervan after the own vehicles', async () => {
+    const { VEHICLE_CHOICES, RENTAL_CHOICES } = await import('./tripPlan');
+    expect(RENTAL_CHOICES).toEqual(['rental_car', 'rental_campervan']);
+    expect(VEHICLE_CHOICES).toEqual(['car', 'ev', 'campervan', 'caravan', 'rental_car', 'rental_campervan']);
+  });
+
+  it('a rental car drives like a car and a rental campervan like a campervan, with rental set', async () => {
+    const { DEFAULT_PLAN, withChoice, choiceOf } = await import('./tripPlan');
+    const car = withChoice(DEFAULT_PLAN, 'rental_car');
+    expect(car).toMatchObject({ vehicle: 'car', rental: 'car', kmPerDay: 350 });
+    expect(choiceOf(car)).toBe('rental_car');
+    const van = withChoice(DEFAULT_PLAN, 'rental_campervan');
+    expect(van).toMatchObject({ vehicle: 'campervan', rental: 'campervan', kmPerDay: 280, stayTypes: ['campsite'] });
+    const own = withChoice(van, 'campervan');
+    expect(own.rental).toBeUndefined();
+    expect(choiceOf(own)).toBe('campervan');
+  });
+
+  it('sends rental with the request, and a rental car as transport rental_car', async () => {
+    const { DEFAULT_PLAN, withChoice, toGenerateRequest } = await import('./tripPlan');
+    const plan = { ...withChoice(DEFAULT_PLAN, 'rental_car'), from: 'Madrid', to: 'Brussels' };
+    const req = toGenerateRequest(plan, new Date('2026-06-04T00:00:00Z'));
+    expect(req).toMatchObject({ vehicle: 'car', rental: 'car', transportType: 'rental_car' });
+    const own = toGenerateRequest({ ...DEFAULT_PLAN, from: 'A', to: 'B' }, new Date('2026-06-04T00:00:00Z'));
+    expect(own.rental).toBeUndefined();
+  });
+
+  it('opens a link with vehicle=rental_campervan as a rented campervan', async () => {
+    const { planFromQuery } = await import('./tripPlan');
+    expect(planFromQuery('?to=Annecy&vehicle=rental_campervan')).toMatchObject({ vehicle: 'campervan', rental: 'campervan' });
+    expect(planFromQuery('?to=Annecy&vehicle=car')!.rental).toBeUndefined();
+  });
+});

@@ -9,8 +9,11 @@ import {
   notInPast,
   suggestedDays,
   TRAVELLERS,
+  RENTAL_CHOICES,
   VEHICLES,
-  withVehicle,
+  choiceOf,
+  withChoice,
+  type VehicleChoice,
   type StayType,
   type TripPlan,
 } from '@/lib/tripPlan';
@@ -80,6 +83,21 @@ export function PlannerPanel({ initial = DEFAULT_PLAN, routeKm, busy, onSubmit, 
     onSubmit({ ...plan, days });
   };
 
+  const choice = choiceOf(plan);
+  const vehicleButton = (v: VehicleChoice) => (
+    <button
+      key={v}
+      type="button"
+      role="radio"
+      aria-checked={choice === v}
+      onClick={() => setPlan((p) => withChoice(p, v))}
+      className={`min-h-[52px] rounded-btn border px-12 text-[17px] ${choice === v ? 'border-ink bg-ink text-paper' : 'border-rule bg-paper text-ink'}`}
+      style={{ fontWeight: 500 }}
+    >
+      {t(`vehicle.${v}`)}
+    </button>
+  );
+
   const inputClass = 'h-[56px] w-full rounded-input border border-rule bg-paper px-16 text-[19px] text-ink';
   const labelClass = 'flex flex-col gap-[6px] text-[16px] text-muted';
 
@@ -132,20 +150,15 @@ export function PlannerPanel({ initial = DEFAULT_PLAN, routeKm, busy, onSubmit, 
         {pastDate && <p className="mt-8 text-error" role="alert">{t('planner.pastDate')}</p>}
 
         <p className="mt-20 text-[16px] text-muted" style={{ fontWeight: 500 }}>{t('planner.travellingBy')}</p>
-        <div role="radiogroup" aria-label={t('planner.travellingBy')} className="mt-8 grid grid-cols-2 gap-8 sm:grid-cols-4">
-          {VEHICLES.map((v) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={plan.vehicle === v}
-              onClick={() => setPlan((p) => withVehicle(p, v))}
-              className={`min-h-[52px] rounded-btn border px-12 text-[17px] ${plan.vehicle === v ? 'border-ink bg-ink text-paper' : 'border-rule bg-paper text-ink'}`}
-              style={{ fontWeight: 500 }}
-            >
-              {t(`vehicle.${v}`)}
-            </button>
-          ))}
+        <div role="radiogroup" aria-label={t('planner.travellingBy')} className="mt-8">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+            {VEHICLES.map((v) => vehicleButton(v))}
+          </div>
+          {/* "I'll rent" (10 Dec): drives and costs like a car or campervan; the trip page then helps to book one. */}
+          <p className="mt-12 text-[15px] text-muted" style={{ fontWeight: 500 }}>{t('planner.illRent')}</p>
+          <div className="mt-[6px] grid grid-cols-2 gap-8">
+            {RENTAL_CHOICES.map((v) => vehicleButton(v))}
+          </div>
         </div>
         {tooShort && (
           <p className="mt-12 text-[16px] text-ink-2" role="status">

@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CityField } from '@/components/planner/CityField';
-import { VEHICLES, type Vehicle } from '@/lib/tripPlan';
+import { RENTAL_CHOICES, VEHICLES, type VehicleChoice } from '@/lib/tripPlan';
 import { planLink } from '@/pages/roads/roadTypes';
 
 /**
@@ -17,8 +17,22 @@ export function HeroPlanner() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [days, setDays] = useState('3');
-  const [vehicle, setVehicle] = useState<Vehicle>('campervan');
+  const [vehicle, setVehicle] = useState<VehicleChoice>('campervan');
   const [missing, setMissing] = useState(false);
+
+  const pill = (v: VehicleChoice) => (
+    <button
+      key={v}
+      type="button"
+      role="radio"
+      aria-checked={vehicle === v}
+      onClick={() => setVehicle(v)}
+      className={`min-h-[44px] rounded-full border px-[14px] text-[15px] ${vehicle === v ? 'border-home-teal bg-home-teal text-home-cream-2' : 'border-home-sand bg-home-cream-2 text-home-ground'}`}
+      style={{ fontWeight: 600 }}
+    >
+      {t(`vehicle.${v}`)}
+    </button>
+  );
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -58,19 +72,12 @@ export function HeroPlanner() {
       {missing && <p className="mt-8 text-error" role="alert">{t('planner.missing')}</p>}
       <div className="mt-12 flex flex-wrap items-center gap-8">
         <div role="radiogroup" aria-label={t('planner.travellingBy')} className="flex flex-wrap gap-8">
-          {VEHICLES.map((v) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={vehicle === v}
-              onClick={() => setVehicle(v)}
-              className={`min-h-[44px] rounded-full border px-[14px] text-[15px] ${vehicle === v ? 'border-home-teal bg-home-teal text-home-cream-2' : 'border-home-sand bg-home-cream-2 text-home-ground'}`}
-              style={{ fontWeight: 600 }}
-            >
-              {t(`vehicle.${v}`)}
-            </button>
-          ))}
+          {VEHICLES.map((v) => pill(v))}
+        </div>
+        {/* "I'll rent" (10 Dec): its own row on the hero, so the own vehicles keep one line. */}
+        <div role="radiogroup" aria-label={t('planner.illRent')} className="flex flex-wrap items-center gap-8">
+          <span aria-hidden="true" className="text-[15px] text-home-ground opacity-70" style={{ fontWeight: 600 }}>{t('planner.illRent')}</span>
+          {RENTAL_CHOICES.map((v) => pill(v))}
         </div>
         <button type="submit" className="ml-auto min-h-[52px] w-full rounded-full bg-home-ground px-24 text-[17px] text-home-cream sm:w-auto" style={{ fontWeight: 600 }}>
           {t('planner.planMyTrip')}

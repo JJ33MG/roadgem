@@ -331,9 +331,9 @@ describe('TripResultsPage', () => {
     renderTrip(t);
     const pitchup = screen.getByRole('link', { name: 'Campsites in Spain on Pitchup' }).getAttribute('href')!;
     expect(new URLSearchParams(pitchup.split('?')[1]).get('to')).toBe('https://www.pitchup.com/campsites/spain/');
-    expect(screen.getByRole('heading', { name: 'Rent a campervan' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Roadsurfer' }).getAttribute('href')).toMatch(/\/track\/go\/roadsurfer\?/);
-    expect(screen.queryByRole('heading', { name: 'Rental car' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'No campervan of your own?' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Campervans on Roadsurfer' }).getAttribute('href')).toMatch(/\/track\/go\/roadsurfer\?/);
+    expect(screen.queryByRole('heading', { name: 'Need a car?' })).toBeNull();
   });
 
   it('links things to do in tonight\'s town on GetYourGuide', () => {
@@ -436,14 +436,52 @@ describe('TripResultsPage booking clicks', () => {
     expect(to('Hotels').searchParams.get('group_adults')).toBe('2');
   });
 
-  it('offers a rental car that fits the group, with the dates and places, through RoamGem', () => {
+  it('offers a rental car to a car trip as a small note after the day plan, with the dates and partner links', () => {
     renderTrip(trip({ ...base, travellers: 6 } as never));
-    const panel = screen.getByRole('heading', { name: 'Rental car' }).closest('div')!;
-    expect(panel).toHaveTextContent('Pick up in Madrid on 4 June, drop off in Brussels on 6 June.');
-    expect(panel).toHaveTextContent('A 7-seater');
-    const compare = screen.getByRole('link', { name: 'Compare cars' }).getAttribute('href')!;
-    expect(compare).toMatch(/\/track\/go\/discovercars\?/);
-    expect(screen.getByRole('link', { name: 'Localrent' }).getAttribute('href')).toMatch(/\/track\/go\/localrent\?/);
+    const block = screen.getByRole('region', { name: 'Need a car?' });
+    expect(block).toHaveTextContent('Rent one in Madrid from Thu 4 June to Sat 6 June.');
+    // Below the day plan, not above the traveller's gems.
+    const plan = screen.getByRole('heading', { level: 3, name: 'The day' });
+    expect(plan.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Car classes' })).toBeNull();
+    const compare = within(block).getByRole('link', { name: 'Compare cars on DiscoverCars' });
+    expect(compare.getAttribute('href')).toMatch(/\/track\/go\/discovercars\?/);
+    expect(compare).toHaveAttribute('rel', 'noopener noreferrer sponsored');
+    expect(within(block).getByRole('link', { name: 'Localrent' }).getAttribute('href')).toMatch(/\/track\/go\/localrent\?/);
+  });
+
+  it('shows "Choose your rental car" with pickup, drop-off, dates, classes and a one-way warning for a rental-car trip', () => {
+    renderTrip(trip({ ...base, vehicle: 'car', rental: 'car', travellers: 4 } as never));
+    const block = screen.getByRole('region', { name: 'Choose your rental car' });
+    expect(block).toHaveTextContent('Pick upMadridThu 4 June');
+    expect(block).toHaveTextContent('Drop offBrusselsSat 6 June');
+    expect(within(block).getByRole('note')).toHaveTextContent(/One-way rental/);
+    const classes = within(within(block).getByRole('list', { name: 'Car classes' })).getAllByRole('listitem');
+    expect(classes.map((c) => c.querySelector('span')!.textContent)).toEqual(['Small car', 'Compact car', 'SUV or estate']);
+    expect(classes[1]).toHaveTextContent('Fits your 4 travellers');
+    for (const c of classes) expect(c).toHaveTextContent('Price on the rental site for your dates');
+    expect(block.textContent).not.toMatch(/€\s?\d/);
+    const rc = within(block).getByRole('link', { name: 'Your dates on Rentalcars.com' });
+    expect(rc).toHaveAttribute('rel', 'noopener noreferrer sponsored');
+    const target = new URL(new URLSearchParams(rc.getAttribute('href')!.split('?')[1]).get('to')!);
+    expect(Object.fromEntries(target.searchParams)).toMatchObject({ locationName: 'Madrid', dropLocationName: 'Brussels', puDay: '4', puMonth: '6', doDay: '6' });
+    // The page's partner-link note follows the block.
+    const note = screen.getByText(/Some links are partner links/);
+    expect(block.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The trip's head points to it.
+    expect(screen.getByRole('link', { name: 'Your rental' })).toHaveAttribute('href', '#rental');
+    expect(screen.queryByRole('region', { name: 'Need a car?' })).toBeNull();
+  });
+
+  it('shows campervan sizes for a rental-campervan trip, and no one-way warning on a round trip', () => {
+    const t = trip({ ...base, vehicle: 'campervan', rental: 'campervan', travellers: 2 } as never);
+    t.stops = [t.stops[0], t.stops[1], { ...t.stops[0] }];
+    renderTrip(t);
+    const block = screen.getByRole('region', { name: 'Choose your rental campervan' });
+    expect(within(block).getAllByRole('listitem').map((c) => c.querySelector('span')!.textContent)).toEqual(['Camper van', 'Family camper van', 'Motorhome']);
+    expect(block).toHaveTextContent('Drop offMadrid');
+    expect(within(block).queryByRole('note')).toBeNull();
+    expect(within(block).getByRole('link', { name: 'Campervans on Indie Campers' }).getAttribute('href')).toMatch(/\/track\/go\/indiecampers\?/);
   });
 
   it('offers tickets for the sights through Tiqets', () => {

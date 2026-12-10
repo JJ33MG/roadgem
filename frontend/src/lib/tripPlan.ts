@@ -4,6 +4,9 @@ import type { AccommodationType, Priority, TravelStyle, TripSearchParams } from 
 
 export type StayType = 'campsite' | 'hotel' | 'holiday_home';
 export type Vehicle = 'car' | 'ev' | 'campervan' | 'caravan';
+export type Rental = 'car' | 'campervan';
+/** What the planner offers: an own vehicle, or "I'll rent" a car or campervan. */
+export type VehicleChoice = Vehicle | 'rental_car' | 'rental_campervan';
 
 export interface TripPlan {
   from: string;
@@ -15,6 +18,8 @@ export interface TripPlan {
   stayTypes: StayType[];
   filters: string[];
   vehicle: Vehicle;
+  /** The car or campervan is rented for the trip (10 Dec): the trip page then helps to book it. */
+  rental?: Rental;
   /** Leaving day, yyyy-mm-dd ('' until the planner fills in its default). */
   startDate: string;
   /** People travelling together (1 to 9): stays and rental cars are booked for all of them. */
@@ -55,14 +60,24 @@ export const VEHICLE_DEFAULTS: Record<Vehicle, { label: string; kmPerDay: number
 };
 
 export const VEHICLES: Vehicle[] = ['car', 'ev', 'campervan', 'caravan'];
+export const RENTAL_CHOICES = ['rental_car', 'rental_campervan'] as const satisfies readonly VehicleChoice[];
+export const VEHICLE_CHOICES: VehicleChoice[] = [...VEHICLES, ...RENTAL_CHOICES];
 
-/** The plan with a new vehicle and that vehicle's distance and stays. */
-export const withVehicle = (plan: TripPlan, vehicle: Vehicle): TripPlan => ({
-  ...plan,
-  vehicle,
-  kmPerDay: VEHICLE_DEFAULTS[vehicle].kmPerDay,
-  stayTypes: [...VEHICLE_DEFAULTS[vehicle].stayTypes],
-});
+/** The plan with a new (own) vehicle and that vehicle's distance and stays. */
+export const withVehicle = (plan: TripPlan, vehicle: Vehicle): TripPlan => {
+  const { rental: _own, ...rest } = plan;
+  return { ...rest, vehicle, kmPerDay: VEHICLE_DEFAULTS[vehicle].kmPerDay, stayTypes: [...VEHICLE_DEFAULTS[vehicle].stayTypes] };
+};
+
+/** The plan with a planner choice: a rental car drives (and costs fuel) like a car, a rental campervan like a campervan. */
+export const withChoice = (plan: TripPlan, choice: VehicleChoice): TripPlan => {
+  if (choice === 'rental_car') return { ...withVehicle(plan, 'car'), rental: 'car' };
+  if (choice === 'rental_campervan') return { ...withVehicle(plan, 'campervan'), rental: 'campervan' };
+  return withVehicle(plan, choice);
+};
+
+/** The planner choice a plan stands for. */
+export const choiceOf = (plan: Pick<TripPlan, 'vehicle' | 'rental'>): VehicleChoice => (plan.rental ? `rental_${plan.rental}` : plan.vehicle);
 
 export const STAY_LABELS: Record<StayType, string> = {
   campsite: 'Campsites',
@@ -139,13 +154,14 @@ export function toGenerateRequest(plan: TripPlan, startDate: Date): TripSearchPa
     travelStyle: travelStyleOf(plan.filters),
     priorities: prioritiesOf(plan),
     accommodationTypes: plan.stayTypes.map((s) => STAY_TO_ACCOMMODATION[s]),
-    transportType: plan.filters.includes('rental_car') ? 'rental_car' : 'own_car',
+    transportType: plan.rental === 'car' || plan.filters.includes('rental_car') ? 'rental_car' : 'own_car',
     kmPerDay: plan.kmPerDay,
     gemsPerDay: plan.gemsPerDay,
     gemsEnabled: plan.gemsEnabled,
     stayTypes: plan.stayTypes,
     filters: plan.filters,
     vehicle: plan.vehicle,
+    ...(plan.rental ? { rental: plan.rental } : {}),
     travellers: plan.travellers,
   };
 }
@@ -159,6 +175,6 @@ export function planFromQuery(search: string): TripPlan | undefined {
   const days = Number(q.get('days'));
   if (Number.isInteger(days) && days >= 1 && days <= 30) plan = { ...plan, days };
   const vehicle = q.get('vehicle');
-  if (VEHICLES.includes(vehicle as Vehicle)) plan = withVehicle(plan, vehicle as Vehicle);
+  if (VEHICLE_CHOICES.includes(vehicle as VehicleChoice)) plan = withChoice(plan, vehicle as VehicleChoice);
   return plan;
 }

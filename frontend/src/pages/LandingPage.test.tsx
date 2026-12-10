@@ -47,6 +47,19 @@ describe('LandingPage', () => {
     expect(handed).toHaveTextContent('{"autoStart":true}');
   });
 
+  it('offers "I\'ll rent" a car or campervan in the hero and hands the choice to the planner (10 Dec)', () => {
+    page();
+    const form = screen.getByRole('form', { name: 'Plan a trip' });
+    const rent = within(form).getByRole('radiogroup', { name: "I'll rent" });
+    expect(within(rent).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Rental car', 'Rental campervan']);
+    fireEvent.change(within(form).getByLabelText('From'), { target: { value: 'Gent' } });
+    fireEvent.change(within(form).getByLabelText('To'), { target: { value: 'Lake Garda' } });
+    fireEvent.click(within(rent).getByRole('radio', { name: 'Rental car' }));
+    expect(within(form).getByRole('radio', { name: 'Campervan' })).not.toBeChecked();
+    fireEvent.click(within(form).getByRole('button', { name: 'Plan my trip' }));
+    expect(screen.getByTestId('plan')).toHaveTextContent('vehicle=rental_car');
+  });
+
   it('asks for both ends before it leaves the homepage', () => {
     page();
     fireEvent.click(screen.getByRole('button', { name: 'Plan my trip' }));

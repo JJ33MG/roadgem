@@ -73,6 +73,20 @@ describe('PlannerPanel', () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ vehicle: 'campervan', kmPerDay: 280, stayTypes: ['campsite'] }));
   });
 
+  it('offers "I\'ll rent" a car or campervan; a rental campervan plans like a campervan with rental set (10 Dec)', () => {
+    const onSubmit = vi.fn();
+    render(<PlannerPanel onSubmit={onSubmit} initial={{ ...DEFAULT_PLAN, from: 'Amsterdam', to: 'Garda' }} />);
+    const group = screen.getByRole('radiogroup', { name: 'Travelling by' });
+    expect(within(group).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Car', 'Electric car', 'Campervan', 'Caravan', 'Rental car', 'Rental campervan']);
+    expect(group).toHaveTextContent("I'll rent");
+    fireEvent.click(screen.getByRole('radio', { name: 'Rental campervan' }));
+    expect(screen.getByRole('radio', { name: 'Rental campervan' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Campervan' })).toHaveAttribute('aria-checked', 'false');
+    expect(screen.getByText('280 km')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Plan my trip' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ vehicle: 'campervan', rental: 'campervan', stayTypes: ['campsite'] }));
+  });
+
   it('keeps the form short: the finer settings sit in a closed Adjust section', () => {
     const { container } = render(<PlannerPanel onSubmit={() => {}} />);
     const adjust = container.querySelector('details');

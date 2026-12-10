@@ -4,6 +4,17 @@
 export type StayType = 'campsite' | 'hotel' | 'holiday_home';
 export type Vehicle = 'car' | 'ev' | 'campervan' | 'caravan';
 const VEHICLES: Vehicle[] = ['car', 'ev', 'campervan', 'caravan'];
+/** A vehicle the traveller rents for the trip (10 Dec): costed like their own car or campervan. */
+export type Rental = 'car' | 'campervan';
+const RENTALS: Rental[] = ['car', 'campervan'];
+
+/** The vehicle and rental from the body: "rental_car" / "rental_campervan", or a vehicle with rental: 'car' | 'campervan'. */
+function vehicleOf(b: Record<string, unknown>): { vehicle: Vehicle; rental?: Rental } {
+  const alias = typeof b.vehicle === 'string' && b.vehicle.startsWith('rental_') ? b.vehicle.slice('rental_'.length) : null;
+  const rental = RENTALS.find((r) => r === alias || r === b.rental);
+  if (rental) return { vehicle: rental, rental };
+  return { vehicle: VEHICLES.includes(b.vehicle as Vehicle) ? (b.vehicle as Vehicle) : 'car' };
+}
 
 export interface GenerateRequest {
   startLocation: string;
@@ -21,6 +32,8 @@ export interface GenerateRequest {
   stayTypes: StayType[];
   filters: string[];
   vehicle: Vehicle;
+  /** Set when the car or campervan is rented for the trip; absent for the traveller's own vehicle. */
+  rental?: Rental;
   /** People travelling together (1 to 9). */
   travellers: number;
 }
@@ -51,7 +64,9 @@ export function parseGenerateBody(body: unknown): { ok: true; value: GenerateReq
   const filters = Array.isArray(b.filters)
     ? b.filters.filter((f): f is string => typeof f === 'string' && f.length > 0 && f.length <= 40).slice(0, 30)
     : [];
-  const transport = b.transportType === 'rental_car' || b.transportType === 'public' ? b.transportType : 'own_car';
+  const { vehicle, rental } = vehicleOf(b);
+  // A rented car uses the existing rental_car prompt; a rented campervan has its own line (claude.ts).
+  const transport = rental === 'car' ? 'rental_car' : b.transportType === 'rental_car' || b.transportType === 'public' ? b.transportType : 'own_car';
 
   return {
     ok: true,
@@ -70,7 +85,8 @@ export function parseGenerateBody(body: unknown): { ok: true; value: GenerateReq
       gemsEnabled: b.gemsEnabled !== false,
       stayTypes: stays.length ? [...new Set(stays)] : DEFAULT_STAYS,
       filters,
-      vehicle: VEHICLES.includes(b.vehicle as Vehicle) ? (b.vehicle as Vehicle) : 'car',
+      vehicle,
+      ...(rental ? { rental } : {}),
       travellers: b.travellers === undefined ? 2 : clampNumber(b.travellers, 1, 9, 2),
     },
   };

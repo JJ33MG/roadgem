@@ -18,5 +18,5 @@ export interface CostRouteCard { slug: string; from: string; to: string; km: num
 export const VEHICLE_ORDER: Vehicle[] = ['car', 'ev', 'campervan', 'caravan'];
 
 /** The planner link for a trip or route: start, end, days and vehicle filled in. */
-export const planLink = (o: { from: string; to: string; days?: number; vehicle?: Vehicle }) =>
+export const planLink = (o: { from: string; to: string; days?: number; vehicle?: Vehicle | 'rental_car' | 'rental_campervan' }) =>
   `/plan?${new URLSearchParams({ from: o.from, to: o.to, ...(o.days ? { days: String(o.days) } : {}), ...(o.vehicle ? { vehicle: o.vehicle } : {}) }).toString()}`;

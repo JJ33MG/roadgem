@@ -68,6 +68,8 @@ export interface TripSearchParams {
   stayTypes?: ('campsite' | 'hotel' | 'holiday_home')[];
   filters?: string[];
   vehicle?: 'car' | 'ev' | 'campervan' | 'caravan';
+  /** The car or campervan is rented for the trip. */
+  rental?: 'car' | 'campervan';
   travellers?: number;
 }
 
@@ -348,6 +350,8 @@ export interface GeneratedTrip {
     /** The driving road as Google's encoded polyline. */
     route?: string;
     vehicle?: 'car' | 'ev' | 'campervan' | 'caravan';
+    /** Planned with a rented car or campervan (10 Dec); absent for the traveller's own vehicle and older trips. */
+    rental?: 'car' | 'campervan';
     hiddenGems?: string[];
     /** People travelling together; older trips have none (two adults). */
     travellers?: number;

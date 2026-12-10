@@ -23,7 +23,8 @@ import { generateTripPDF } from '@/utils/generatePDF';
 import { buildGoogleMapsRouteUrl } from '@/components/display/GlobeView';
 import { type StayType } from '@/lib/tripPlan';
 import { goLink } from '@/lib/track';
-import { carForGroup } from '@/lib/cars';
+import { rentalPlan } from '@/lib/rental';
+import { RentalBlock } from '@/components/trip/RentalBlock';
 import { OnTheRoad } from '@/components/trip/OnTheRoad';
 import { ExplorerGems } from '@/components/trip/ExplorerGems';
 import { ShareTrip } from '@/components/trip/ShareTrip';
@@ -282,7 +283,8 @@ export function TripResultsPage() {
   const legIn = toIdx > 0 ? planner?.legs?.[toIdx - 1] : undefined;
   const nightCountry = legIn?.countries[legIn.countries.length - 1]?.code;
   const pitchupSlug = nightCountry ? PITCHUP[nightCountry] : undefined;
-  const renting = planner?.vehicle === 'campervan' || planner?.vehicle === 'caravan' ? 'campervan' : 'car';
+  // The rental block (10 Dec): pick up at the start on the leaving day, drop off at the end after the trip's days.
+  const rental = rentalPlan({ from, to, startDate: trip.startDate, days: dayCount, travellers, vehicle: planner?.vehicle, rental: planner?.rental });
   // The three best-rated real places to sleep tonight (searches like "Airbnb stays in" stay in the full list).
   const tonight = accommodations.filter((o) => o.type !== 'airbnb').sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 3);
   const weather = trip.weather?.find((w) => w.day === activeDay);
@@ -387,6 +389,7 @@ export function TripResultsPage() {
             {/* What the plan drives a day on average, not the setting (QA 9 Dec). */}
             {planner && <li>{t('trip.kmADay', { km: trip.totalDistance > 0 ? Math.round(trip.totalDistance / Math.max(1, trip.days) / 10) * 10 : planner.kmPerDay })}</li>}
             {trip.costs && <li>{t('trip.total', { amount: euros(tripTotal(trip.costs, dayCount, pickedNights)) })}</li>}
+            {rental?.rented && <li><a href="#rental" className="text-ink underline">{t('rental.label')}</a></li>}
             {trip.costs && trip.costs.overnight > 0 && dayCount > 1 && <li className="text-muted">{t('trip.nightsAt', { price: euros(trip.costs.overnight), stay: t(`trip.nightKind.${stayTypes[0] === 'holiday_home' ? 'holiday_home' : stayTypes[0] === 'campsite' ? 'campsite' : 'hotel'}`) })}</li>}
           </ul>
         </div>
@@ -681,6 +684,8 @@ export function TripResultsPage() {
                   {saving && <p className="mt-12 text-[16px] text-muted" role="status">{t('trip.saving')}</p>}
             </DayBlock>
           </section>
+          {/* After the day plan, never above the traveller's gems: big when the trip was planned with a rental, else a short offer. */}
+          {rental && <RentalBlock plan={rental} go={go} />}
           {/* Honest about how the plan is made, and about partner links (30 Nov). */}
           <p className="mt-24 max-w-[65ch] border-t border-rule pt-16 text-[15px] text-muted">{t(gemsOn ? 'trip.aiNote' : 'trip.aiNotePlain')} {t('trip.partnerNote')}</p>
         </div>
@@ -688,31 +693,6 @@ export function TripResultsPage() {
         <aside className="grid content-start gap-24">
           {wide && <div>{tripMap}</div>}
           <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-header no-underline">{t('trip.openRoute')}</a>
-          {renting === 'campervan' ? (
-            <Panel>
-              <h3 className="font-display text-[24px] text-ink" style={head}>{t('trip.rentCamper')}</h3>
-              <p className="mt-6">{t('trip.rentCamperBody', { town: from })}</p>
-              <div className="mt-16 grid gap-8">
-                <a href={go('https://roadsurfer.com/')} target="_blank" rel="noopener noreferrer sponsored" className="btn-primary w-full no-underline">Roadsurfer</a>
-                <a href={go('https://indiecampers.com/')} target="_blank" rel="noopener noreferrer sponsored" className="btn-header w-full no-underline">Indie Campers</a>
-              </div>
-            </Panel>
-          ) : (
-          <Panel>
-            <h3 className="font-display text-[24px] text-ink" style={head}>{t('trip.rentalCar')}</h3>
-            <p className="mt-6">
-              {start && trip.endDate
-                ? t('trip.pickupDates', { from, to, start: formatDate(format(start, 'yyyy-MM-dd'), undefined, { day: 'numeric', month: 'long' }), end: formatDate(String(trip.endDate).slice(0, 10), undefined, { day: 'numeric', month: 'long' }) })
-                : t('trip.pickup', { from, to })}
-            </p>
-            <p className="mt-6 text-ink" style={{ fontWeight: 500 }}>{t('trip.carFor', { car: t(carForGroup(travellers).key), count: travellers })}</p>
-            <div className="mt-16 grid gap-8">
-              {/* The traveller enters the places and dates on the partner's site. DiscoverCars compares the big rental firms; Localrent the local ones. */}
-              <a href={go('https://www.discovercars.com/')} target="_blank" rel="noopener noreferrer sponsored" className="btn-primary w-full no-underline">{t('trip.compareCars')}</a>
-              <a href={go('https://localrent.com/en')} target="_blank" rel="noopener noreferrer sponsored" className="btn-header w-full no-underline">Localrent</a>
-            </div>
-          </Panel>
-          )}
           {roamingOut.length > 0 && (
             <Panel>
               <h3 className="font-display text-[24px] text-ink" style={head}>{t('trip.mobileData')}</h3>

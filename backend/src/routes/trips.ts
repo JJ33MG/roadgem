@@ -61,9 +61,10 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     }
     const {
       startLocation, destination, startDate, endDate, budget, travelStyle, priorities, transportType, days: reqDays,
-      kmPerDay, gemsPerDay, gemsEnabled, stayTypes, filters, vehicle, travellers,
+      kmPerDay, gemsPerDay, gemsEnabled, stayTypes, filters, vehicle, rental, travellers,
     } = parsed.value;
-    const planner = { kmPerDay, gemsPerDay, gemsEnabled, stayTypes, filters, vehicle, travellers };
+    // rental: the trip page shows the rental block for these dates and places (10 Dec).
+    const planner = { kmPerDay, gemsPerDay, gemsEnabled, stayTypes, filters, vehicle, ...(rental ? { rental } : {}), travellers };
 
     let isPremium = hasPlus(null); // true only on the preview (PREVIEW_PLUS_FOR_ALL)
     let notKept = false;

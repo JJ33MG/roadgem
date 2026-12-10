@@ -105,3 +105,46 @@ describe('plannerPrompt', () => {
     expect(noDates).not.toMatch(/TRAVEL DATES/);
   });
 });
+
+describe('rental vehicles (10 Dec: a rental car or campervan the trip page helps to book)', () => {
+  const body = { startLocation: 'A', destination: 'B', startDate: '2027-05-01', endDate: '2027-05-04', budget: 900 };
+
+  it('reads "rental_car" as a car that is rented, costed like a car', () => {
+    const r = parseGenerateBody({ ...body, vehicle: 'rental_car' });
+    expect(r.ok && r.value.vehicle).toBe('car');
+    expect(r.ok && r.value.rental).toBe('car');
+    expect(r.ok && r.value.transportType).toBe('rental_car');
+  });
+
+  it('reads "rental_campervan" as a campervan that is rented, costed like a campervan', () => {
+    const r = parseGenerateBody({ ...body, vehicle: 'rental_campervan' });
+    expect(r.ok && r.value.vehicle).toBe('campervan');
+    expect(r.ok && r.value.rental).toBe('campervan');
+  });
+
+  it('accepts rental next to the vehicle, and makes the vehicle match what is rented', () => {
+    const r = parseGenerateBody({ ...body, vehicle: 'caravan', rental: 'campervan' });
+    expect(r.ok && r.value.vehicle).toBe('campervan');
+    expect(r.ok && r.value.rental).toBe('campervan');
+    const c = parseGenerateBody({ ...body, vehicle: 'car', rental: 'car' });
+    expect(c.ok && c.value.rental).toBe('car');
+  });
+
+  it('leaves own vehicles alone and ignores an unknown rental', () => {
+    const own = parseGenerateBody({ ...body, vehicle: 'campervan' });
+    expect(own.ok && own.value.rental).toBeUndefined();
+    expect(own.ok && own.value.transportType).toBe('own_car');
+    const bad = parseGenerateBody({ ...body, vehicle: 'ev', rental: 'boat' });
+    expect(bad.ok && bad.value.vehicle).toBe('ev');
+    expect(bad.ok && bad.value.rental).toBeUndefined();
+  });
+});
+
+describe('plannerPrompt with a rented campervan', () => {
+  it('tells the plan the campervan is collected at the start, and says nothing for an own campervan', async () => {
+    const { plannerPrompt } = await import('./claude');
+    const p = { kmPerDay: 280, gemsPerDay: 3, gemsEnabled: true, stayTypes: ['campsite' as const], filters: [], vehicle: 'campervan' as const };
+    expect(plannerPrompt({ ...p, rental: 'campervan' }, 'own_car')).toMatch(/campervan is rented/);
+    expect(plannerPrompt(p, 'own_car')).not.toMatch(/RENTAL/);
+  });
+});

@@ -43,6 +43,17 @@ describe('partner links', () => {
     delete process.env.DISCOVERCARS_AFFILIATE_ID;
   });
 
+  it('keeps a rental search with its places and dates, adding the Rentalcars.com affiliate code only when set (10 Dec)', () => {
+    const search = 'https://www.rentalcars.com/SearchResults.do?locationName=Madrid&dropLocationName=Brussels&puDay=4&puMonth=6&puYear=2026&doDay=8&doMonth=6&doYear=2026';
+    expect(partnerTarget('rentalcars', search)).toBe(search);
+    process.env.RENTALCARS_AFFILIATE_ID = 'roamgem';
+    const out = new URL(partnerTarget('rentalcars', search)!);
+    expect(out.searchParams.get('affiliateCode')).toBe('roamgem');
+    expect(out.searchParams.get('locationName')).toBe('Madrid');
+    expect(out.searchParams.get('doDay')).toBe('8');
+    delete process.env.RENTALCARS_AFFILIATE_ID;
+  });
+
   it('passes the link unchanged without an id, and refuses other websites (no open redirect)', () => {
     expect(partnerTarget('pitchup', 'https://www.pitchup.com/campsites/spain/')).toBe('https://www.pitchup.com/campsites/spain/');
     expect(partnerTarget('booking', 'https://evil.example/booking.com')).toBeNull();

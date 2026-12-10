@@ -11,8 +11,8 @@ vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
 const api = vi.hoisted(() => ({ post: vi.fn(async (..._a: unknown[]) => ({ data: { ok: true } })) }));
 vi.mock('@/lib/apiClient', async (orig) => { const m = await orig<typeof import('@/lib/apiClient')>(); return { ...m, apiClient: { ...m.apiClient, post: api.post } }; });
 vi.mock('@/components/map/GlobeMap', () => ({ GlobeMap: () => <div role="region" aria-label="Map of the route, the nights and the gems" /> }));
-const edits = vi.hoisted(() => ({ key: null as string | null, sendEdit: vi.fn() }));
-vi.mock('@/lib/tripEdits', () => ({ editKeyFor: () => edits.key, sendEdit: edits.sendEdit, retryDays: vi.fn() }));
+const edits = vi.hoisted(() => ({ key: null as string | null, sendEdit: vi.fn(), saveEditKey: vi.fn() }));
+vi.mock('@/lib/tripEdits', () => ({ editKeyFor: () => edits.key, sendEdit: edits.sendEdit, retryDays: vi.fn(), saveEditKey: edits.saveEditKey }));
 const stays = vi.hoisted(() => ({ list: [] as unknown[] }));
 vi.mock('@/hooks/useAccommodations', () => ({ useAccommodations: () => ({ accommodations: stays.list, isLoading: false }) }));
 
@@ -350,6 +350,20 @@ describe('TripResultsPage', () => {
     const walk = screen.getByRole('link', { name: 'Walks and hikes near Burgos' });
     expect(walk.getAttribute('href')).toBe('https://www.google.com/maps/search/?api=1&query=hiking%20trails%20near%20Burgos');
     expect(walk.getAttribute('rel')).not.toMatch(/sponsored/);
+  });
+
+  it('someone opening a shared trip copies it to change it; the owner does not see the button', async () => {
+    api.post.mockResolvedValueOnce({ data: { tripId: 't2', editKey: 'k2' } } as never);
+    const { unmount } = renderTrip(trip({ ...base, pass: true } as never));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy this trip' }));
+    await waitFor(() => expect(edits.saveEditKey).toHaveBeenCalledWith('t2', 'k2'));
+    expect(api.post).toHaveBeenCalledWith('/trips/t1/copy');
+    unmount();
+
+    edits.key = 'k';
+    renderTrip(trip({ ...base }));
+    expect(screen.queryByRole('button', { name: 'Copy this trip' })).toBeNull();
+    edits.key = null;
   });
 
   it('shows what the toll-free route saves; Plus switches to it in one tap', async () => {

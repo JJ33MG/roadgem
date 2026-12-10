@@ -1,7 +1,7 @@
 import { apiClient, getAuthToken } from '@/lib/apiClient';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useEffect, useRef, useState, lazy, Suspense } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { addDays, format } from 'date-fns';
 import { tripsApi } from '@/lib/api';
 import { AccommodationCard } from '@/components/display/AccommodationCard';
@@ -28,7 +28,7 @@ import { RentalBlock } from '@/components/trip/RentalBlock';
 import { OnTheRoad } from '@/components/trip/OnTheRoad';
 import { ExplorerGems } from '@/components/trip/ExplorerGems';
 import { ShareTrip } from '@/components/trip/ShareTrip';
-import { editKeyFor, retryDays, sendEdit, type TripEdit } from '@/lib/tripEdits';
+import { editKeyFor, retryDays, saveEditKey, sendEdit, type TripEdit } from '@/lib/tripEdits';
 import type { AccommodationOption, AccommodationType, GeneratedTrip, HiddenGem } from '@/types';
 import { MapBoundary } from '@/components/map/MapBoundary';
 import { TripMapImage } from '@/components/map/TripMapImage';
@@ -133,6 +133,27 @@ export function TripResultsPage() {
   const [editError, setEditError] = useState<string | null>(null);
   // Whoever planned the trip in this browser holds its edit key; a signed-in owner may change it anywhere.
   const canEdit = !!tripId && (!!editKeyFor(tripId) || !!trip?.yours);
+  // "Copy this trip" (10 Dec): someone who opened a shared trip makes it their own to change it.
+  const navigate = useNavigate();
+  const [copying, setCopying] = useState(false);
+  async function copyThisTrip() {
+    if (!tripId || !trip) return;
+    setCopying(true);
+    setEditError(null);
+    try {
+      const res = await apiClient.post<{ tripId: string; editKey: string; notKept?: true }>(`/trips/${tripId}/copy`);
+      saveEditKey(res.data.tripId, res.data.editKey);
+      // The copy is this same plan; a Trip pass stays with the original.
+      const { pass: _pass, ...planner } = trip.planner ?? ({} as NonNullable<GeneratedTrip['planner']>);
+      const copy = { ...trip, tripId: res.data.tripId, yours: !res.data.notKept && !!getAuthToken(), notKept: res.data.notKept, planner: planner as GeneratedTrip['planner'] };
+      setTrip(copy);
+      navigate(`/trips/${res.data.tripId}`, { state: { trip: copy } });
+    } catch {
+      setEditError(t('trip.copyFailed'));
+    } finally {
+      setCopying(false);
+    }
+  }
   async function change(edit: TripEdit) {
     if (!tripId) return;
     setSaving(true);
@@ -451,6 +472,9 @@ export function TripResultsPage() {
                 >
                   {copied ? t('trip.linkCopied') : t('trip.copyLink')}
                 </Button>
+                {!canEdit && !planning && (
+                  <Button variant="primary" onClick={() => void copyThisTrip()} disabled={copying}>{copying ? t('trip.copying') : t('trip.copyTrip')}</Button>
+                )}
                 {trip.tripId && (
                   <ShareTrip
                     tripId={trip.tripId}

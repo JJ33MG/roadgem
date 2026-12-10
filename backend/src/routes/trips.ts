@@ -26,6 +26,7 @@ import { hasPlus, tripUnlocked } from '../utils/billing';
 import { candidatesAt, libraryDeps } from '../gems/library';
 import { newEditKey } from '../utils/edits';
 import { editTrip } from './tripEdits';
+import { copyTrip } from './tripCopy';
 import { fetchGoogleImage, tripMapImage } from './tripMap';
 import { parseGenerateBody } from '../utils/tripRequest';
 
@@ -367,6 +368,17 @@ router.get('/:tripId', optionalAuth, async (req: AuthRequest, res: Response, nex
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
     res.json(trip);
   } catch (err) {
+    next(err);
+  }
+});
+
+// "Copy this trip": a shared trip becomes the viewer's own, with its own edit key (10 Dec).
+router.post('/:tripId/copy', optionalAuth, limit('copy', 30, 60 * 60_000), async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    res.json(await copyTrip(prisma, { tripId: req.params.tripId, userId: req.userId }));
+  } catch (err) {
+    const status = (err as { status?: number }).status;
+    if (status === 404 || status === 409) return res.status(status).json({ error: (err as Error).message });
     next(err);
   }
 });

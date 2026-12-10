@@ -11,6 +11,9 @@ COPY frontend frontend
 COPY backend backend
 # Same origin: the browser calls /api on the address it came from.
 ENV VITE_API_BASE_URL=/api VITE_BACKEND_URL=
+# Pixel IDs are read by Vite at build time: Railway passes service variables only when declared here.
+ARG VITE_META_PIXEL_ID=
+ARG VITE_TIKTOK_PIXEL_ID=
 RUN cd frontend && npm run build
 RUN cd backend && npm run build && rm -rf public && cp -r ../frontend/dist public
 

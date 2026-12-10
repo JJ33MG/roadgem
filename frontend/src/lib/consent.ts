@@ -1,5 +1,5 @@
 // Cookie consent (30 Nov). RoamGem's own storage (sign-in, language, trip key) is strictly necessary and needs no
-// consent. Marketing (the Meta Pixel, to measure ads) loads only after a clear yes, and the choice can be changed
+// consent. Marketing (the Meta and TikTok Pixels, to measure ads) loads only after a clear yes, and the choice can be changed
 // from the footer at any time.
 export const CONSENT_KEY = 'roamgem_consent';
 export const CONSENT_EVENT = 'roamgem-consent';
@@ -36,9 +36,9 @@ export function saveConsent(choice: { marketing: boolean }): Consent {
 /** Opens the cookie settings again (footer link). */
 export const openConsent = () => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT));
 
-/** Removes Meta's cookies after a "no" that follows an earlier "yes". */
+/** Removes Meta's and TikTok's cookies after a "no" that follows an earlier "yes". */
 export function clearMarketingCookies(): void {
-  for (const name of ['_fbp', '_fbc']) {
+  for (const name of ['_fbp', '_fbc', '_ttp']) {
     document.cookie = `${name}=; Max-Age=0; path=/`;
     document.cookie = `${name}=; Max-Age=0; path=/; domain=.${location.hostname.replace(/^www\./, '')}`;
   }

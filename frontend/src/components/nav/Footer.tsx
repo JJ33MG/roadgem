@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { openConsent } from '@/lib/consent';
-import { PIXEL_ID } from '@/lib/pixel';
+import { ANY_PIXEL_ID } from '@/lib/pixel';
 
 const LINKS = [
   { to: '/plan', label: 'nav.plan' },
@@ -29,7 +29,7 @@ export function Footer() {
           {LINKS.map((l) => (
             <Link key={l.to} to={l.to} className="footer-link text-[17px]">{t(l.label)}</Link>
           ))}
-          {PIXEL_ID && (
+          {ANY_PIXEL_ID && (
             <button type="button" onClick={openConsent} className="footer-link text-left text-[17px]">{t('consent.settings')}</button>
           )}
         </nav>

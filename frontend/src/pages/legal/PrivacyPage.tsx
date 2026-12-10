@@ -18,7 +18,7 @@ export function PrivacyPage() {
       </Section>
 
       <Section title={t('privacy.whoTitle')}>
-        {list([1, 2, 3, 4, 5, 6, 7].map((n) => `privacy.who${n}`))}
+        {list([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `privacy.who${n}`))}
       </Section>
 
       <Section title={t('privacy.keepTitle')}>

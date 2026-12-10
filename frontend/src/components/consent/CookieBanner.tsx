@@ -1,39 +1,47 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CONSENT_OPEN_EVENT, clearMarketingCookies, readConsent, saveConsent } from '@/lib/consent';
-import { PIXEL_ID, loadPixel, pixelEvent, pixelLoaded } from '@/lib/pixel';
+import { PIXEL_ID, TIKTOK_PIXEL_ID, loadPixels, pixelEvent, pixelLoaded } from '@/lib/pixel';
 
 /**
- * The cookie choice (30 Nov). Shown only when there is something to choose: the Meta Pixel is configured.
- * "No" is one click, just like "yes"; nothing for marketing loads before a yes; the footer link reopens it.
+ * The cookie choice (30 Nov). Shown only when there is something to choose: the Meta or TikTok Pixel is configured
+ * (TikTok since 10 Dec, under the same yes). "No" is one click, just like "yes"; nothing for marketing loads before
+ * a yes; the footer link reopens it.
  */
-export function CookieBanner({ pixelId = PIXEL_ID }: { pixelId?: string }) {
+export function CookieBanner({ pixelId = PIXEL_ID, tiktokId = TIKTOK_PIXEL_ID }: { pixelId?: string; tiktokId?: string }) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(() => Boolean(pixelId) && readConsent() === null);
+  const any = Boolean(pixelId || tiktokId);
+  const [open, setOpen] = useState(() => any && readConsent() === null);
 
   useEffect(() => {
-    if (pixelId) loadPixel(pixelId);
+    loadPixels({ meta: pixelId, tiktok: tiktokId });
     const reopen = () => setOpen(true);
     window.addEventListener(CONSENT_OPEN_EVENT, reopen);
     return () => window.removeEventListener(CONSENT_OPEN_EVENT, reopen);
-  }, [pixelId]);
+  }, [pixelId, tiktokId]);
 
-  // A page view per page, not only the first (the site is one page app).
+  // A page view per page, not only the first (the site is one page app). The first page's view is sent by the
+  // loaders themselves, so it is skipped here rather than counted twice.
+  const firstPath = useRef(true);
   useEffect(() => {
+    if (firstPath.current) {
+      firstPath.current = false;
+      return;
+    }
     if (pixelLoaded()) pixelEvent('PageView');
   }, [pathname]);
 
-  if (!open || !pixelId) return null;
+  if (!open || !any) return null;
 
   const choose = (marketing: boolean) => {
     const before = readConsent()?.marketing;
     saveConsent({ marketing });
     setOpen(false);
-    if (marketing) loadPixel(pixelId);
+    if (marketing) loadPixels({ meta: pixelId, tiktok: tiktokId });
     else if (before) {
-      // A "no" after a "yes": remove Meta's cookies and reload, so the Pixel is gone from this page too.
+      // A "no" after a "yes": remove Meta's and TikTok's cookies and reload, so the pixels are gone from this page too.
       clearMarketingCookies();
       window.location.reload();
     }

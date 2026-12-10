@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { pixelEvent } from '@/lib/pixel';
 
-/** Tells the Meta Pixel about a payment once, when the page opens after Stripe (only with marketing consent). */
+/** Tells the Meta and TikTok Pixels about a payment (TikTok: CompletePayment) once, when the page opens after Stripe (only with marketing consent). */
 export function usePurchaseEvent(paid: boolean, valueEur: number) {
   const sent = useRef(false);
   useEffect(() => {

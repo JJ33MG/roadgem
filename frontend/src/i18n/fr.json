@@ -165,10 +165,11 @@
     "rightsTitle": "Tes droits",
     "rights": "Vous pouvez consulter, corriger, télécharger ou supprimer vos données, vous opposer à leur utilisation et retirer votre consentement. Télécharger mes données et Supprimer mon compte se trouvent dans Mes voyages, sous Vos données. Pour tout le reste, écrivez à {{email}} ; nous répondons sous un mois. Vous pouvez aussi saisir votre autorité de protection des données.",
     "cookiesTitle": "Cookies et stockage",
-    "cookies": "Votre navigateur conserve ce dont RoamGem a besoin pour fonctionner : votre connexion, votre langue, la clé qui permet de modifier un voyage sur cet appareil et votre choix en matière de cookies. Ils ne nécessitent pas de consentement. Les cookies marketing (le Pixel Meta) ne sont utilisés qu'après votre accord dans le bandeau ; refuser est tout aussi simple, et vous pouvez changer d'avis à tout moment via Paramètres des cookies en bas de chaque page. Nos polices viennent de notre propre serveur : aucune requête de police n'est envoyée à Google. Les partenaires de réservation peuvent déposer leurs propres cookies lorsque vous visitez leurs sites.",
-    "collect7": "Uniquement si vous acceptez les cookies marketing : le Pixel Meta note les pages RoamGem que vous visitez et si vous planifiez un voyage, créez un compte ou payez, afin que nous sachions quelles publicités fonctionnent.",
+    "cookies": "Votre navigateur conserve ce dont RoamGem a besoin pour fonctionner : votre connexion, votre langue, la clé qui permet de modifier un voyage sur cet appareil et votre choix en matière de cookies. Ils ne nécessitent pas de consentement. Les cookies marketing (le Pixel Meta et le Pixel TikTok) ne sont utilisés qu'après votre accord dans le bandeau ; refuser est tout aussi simple, et vous pouvez changer d'avis à tout moment via Paramètres des cookies en bas de chaque page. Nos polices viennent de notre propre serveur : aucune requête de police n'est envoyée à Google. Les partenaires de réservation peuvent déposer leurs propres cookies lorsque vous visitez leurs sites.",
+    "collect7": "Uniquement si vous acceptez les cookies marketing : le Pixel Meta et le Pixel TikTok notent les pages RoamGem que vous visitez et si vous planifiez un voyage, créez un compte ou payez, afin que nous sachions quelles publicités fonctionnent.",
     "collect8": "Les avis et signalements que vous nous envoyez, avec votre adresse e-mail si vous la donnez.",
     "who7": "Meta Platforms Ireland : le Pixel Meta, uniquement après votre accord aux cookies marketing. Meta et RoamGem sont conjointement responsables de la collecte de ces données ; ce que Meta en fait ensuite relève de la politique de confidentialité de Meta.",
+    "who8": "TikTok Technology Limited (Irlande) : le Pixel TikTok, uniquement après votre accord aux cookies marketing. TikTok et RoamGem sont conjointement responsables de la collecte de ces données ; ce que TikTok en fait ensuite relève de la politique de confidentialité de TikTok.",
     "ageTitle": "Âge",
     "age": "Les comptes sont réservés aux personnes de 16 ans ou plus. Les voyageurs plus jeunes peuvent planifier un voyage sans compte, ou utiliser le compte d'un parent."
   },
@@ -928,7 +929,7 @@
   },
   "consent": {
     "title": "Cookies",
-    "body": "RoamGem ne conserve que ce qui est nécessaire à son fonctionnement (connexion, langue, votre voyage). Avec votre accord, nous utilisons aussi le Pixel Meta pour savoir lesquelles de nos publicités amènent des personnes sur RoamGem. Vous pouvez changer d'avis à tout moment en bas de chaque page.",
+    "body": "RoamGem ne conserve que ce qui est nécessaire à son fonctionnement (connexion, langue, votre voyage). Avec votre accord, nous utilisons aussi le Pixel Meta et le Pixel TikTok pour savoir lesquelles de nos publicités amènent des personnes sur RoamGem. Vous pouvez changer d'avis à tout moment en bas de chaque page.",
     "more": "Confidentialité",
     "reject": "Uniquement nécessaires",
     "accept": "Tout accepter",

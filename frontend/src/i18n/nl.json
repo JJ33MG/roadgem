@@ -165,10 +165,11 @@
     "rightsTitle": "Je rechten",
     "rights": "Je mag je gegevens inzien, verbeteren, downloaden of laten verwijderen, bezwaar maken tegen het gebruik ervan en je toestemming intrekken. Mijn gegevens downloaden en Mijn account verwijderen vind je in Mijn trips, onder Je gegevens. Voor al het andere mail je {{email}}; we antwoorden binnen een maand. Je kunt ook een klacht indienen bij je toezichthouder voor gegevensbescherming.",
     "cookiesTitle": "Cookies en opslag",
-    "cookies": "Je browser bewaart wat RoamGem nodig heeft om te werken: dat je ingelogd bent, je taal, de sleutel waarmee je een trip op dit toestel kunt aanpassen, en je cookiekeuze. Daarvoor is geen toestemming nodig. Marketingcookies (de Meta Pixel) worden alleen gebruikt nadat je ja zegt in de cookiemelding; nee zeggen is even makkelijk, en je kunt je keuze altijd aanpassen via Cookie-instellingen onderaan elke pagina. Onze lettertypes komen van onze eigen server, dus er gaat geen verzoek voor lettertypes naar Google. Boekingspartners kunnen hun eigen cookies plaatsen zodra je hun website bezoekt.",
-    "collect7": "Alleen als je ja zegt tegen marketingcookies: de Meta Pixel noteert welke RoamGem-pagina's je bezoekt en of je een trip plant, je aanmeldt of betaalt, zodat we zien welke van onze advertenties werken.",
+    "cookies": "Je browser bewaart wat RoamGem nodig heeft om te werken: dat je ingelogd bent, je taal, de sleutel waarmee je een trip op dit toestel kunt aanpassen, en je cookiekeuze. Daarvoor is geen toestemming nodig. Marketingcookies (de Meta Pixel en de TikTok Pixel) worden alleen gebruikt nadat je ja zegt in de cookiemelding; nee zeggen is even makkelijk, en je kunt je keuze altijd aanpassen via Cookie-instellingen onderaan elke pagina. Onze lettertypes komen van onze eigen server, dus er gaat geen verzoek voor lettertypes naar Google. Boekingspartners kunnen hun eigen cookies plaatsen zodra je hun website bezoekt.",
+    "collect7": "Alleen als je ja zegt tegen marketingcookies: de Meta Pixel en de TikTok Pixel noteren welke RoamGem-pagina's je bezoekt en of je een trip plant, je aanmeldt of betaalt, zodat we zien welke van onze advertenties werken.",
     "collect8": "Feedback en meldingen die je ons stuurt, met je e-mailadres als je dat opgeeft.",
     "who7": "Meta Platforms Ireland: de Meta Pixel, alleen nadat je ja zegt tegen marketingcookies. Meta en RoamGem zijn samen verantwoordelijk voor het verzamelen van deze gegevens; wat Meta er daarna mee doet, valt onder het privacybeleid van Meta.",
+    "who8": "TikTok Technology Limited (Ierland): de TikTok Pixel, alleen nadat je ja zegt tegen marketingcookies. TikTok en RoamGem zijn samen verantwoordelijk voor het verzamelen van deze gegevens; wat TikTok er daarna mee doet, valt onder het privacybeleid van TikTok.",
     "ageTitle": "Leeftijd",
     "age": "Accounts zijn voor mensen van 16 jaar of ouder. Jongere reizigers kunnen een trip plannen zonder account, of het account van een ouder gebruiken."
   },
@@ -928,7 +929,7 @@
   },
   "consent": {
     "title": "Cookies",
-    "body": "RoamGem bewaart alleen wat nodig is om te werken (inloggen, taal, je trip). Met jouw ja gebruiken we ook de Meta Pixel om te zien welke van onze advertenties mensen naar RoamGem brengen. Je kunt dit altijd aanpassen onderaan elke pagina.",
+    "body": "RoamGem bewaart alleen wat nodig is om te werken (inloggen, taal, je trip). Met jouw ja gebruiken we ook de Meta Pixel en de TikTok Pixel om te zien welke van onze advertenties mensen naar RoamGem brengen. Je kunt dit altijd aanpassen onderaan elke pagina.",
     "more": "Privacy",
     "reject": "Alleen noodzakelijke",
     "accept": "Alles accepteren",

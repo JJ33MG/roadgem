@@ -165,10 +165,11 @@
     "rightsTitle": "Your rights",
     "rights": "You may see, correct, download or delete your data, object to its use, and withdraw consent. Download my data and Delete my account are in My trips, under Your data. For anything else, email {{email}} and we answer within a month. You may also complain to your data protection authority.",
     "cookiesTitle": "Cookies and storage",
-    "cookies": "Your browser stores what RoamGem needs to work: that you are signed in, your language, the key that lets you change a trip you planned on this device, and your cookie choice. These need no consent. Marketing cookies (the Meta Pixel) are used only after you say yes in the cookie banner; saying no is just as easy, and you can change your choice any time with Cookie settings at the bottom of every page. Our fonts come from our own server, so no font request goes to Google. Booking partners may set their own cookies once you visit their sites.",
-    "collect7": "Only if you say yes to marketing cookies: the Meta Pixel notes which RoamGem pages you visit and whether you plan a trip, sign up or pay, so we can see which of our ads work.",
+    "cookies": "Your browser stores what RoamGem needs to work: that you are signed in, your language, the key that lets you change a trip you planned on this device, and your cookie choice. These need no consent. Marketing cookies (the Meta Pixel and the TikTok Pixel) are used only after you say yes in the cookie banner; saying no is just as easy, and you can change your choice any time with Cookie settings at the bottom of every page. Our fonts come from our own server, so no font request goes to Google. Booking partners may set their own cookies once you visit their sites.",
+    "collect7": "Only if you say yes to marketing cookies: the Meta Pixel and the TikTok Pixel note which RoamGem pages you visit and whether you plan a trip, sign up or pay, so we can see which of our ads work.",
     "collect8": "Feedback and reports you send us, with your email address if you give it.",
     "who7": "Meta Platforms Ireland: the Meta Pixel, only after you say yes to marketing cookies. Meta and RoamGem are jointly responsible for collecting this data; what Meta does with it afterwards falls under Meta's privacy policy.",
+    "who8": "TikTok Technology Limited (Ireland): the TikTok Pixel, only after you say yes to marketing cookies. TikTok and RoamGem are jointly responsible for collecting this data; what TikTok does with it afterwards falls under TikTok's privacy policy.",
     "ageTitle": "Age",
     "age": "Accounts are for people aged 16 or older. Younger travellers can plan a trip without an account, or use a parent's account."
   },
@@ -928,7 +929,7 @@
   },
   "consent": {
     "title": "Cookies",
-    "body": "RoamGem only stores what it needs to work (sign-in, language, your trip). With your yes we also use the Meta Pixel to see which of our ads help people find RoamGem. You can change this any time at the bottom of every page.",
+    "body": "RoamGem only stores what it needs to work (sign-in, language, your trip). With your yes we also use the Meta Pixel and the TikTok Pixel to see which of our ads help people find RoamGem. You can change this any time at the bottom of every page.",
     "more": "Privacy",
     "reject": "Only necessary",
     "accept": "Accept all",

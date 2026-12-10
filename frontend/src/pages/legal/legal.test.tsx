@@ -20,6 +20,8 @@ describe('legal pages', () => {
   it('privacy names the Meta Pixel as consent-only and points to the self-service rights (30 Nov)', () => {
     wrap(<PrivacyPage />);
     expect(screen.getAllByText(/Meta Pixel/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/TikTok Pixel/).length).toBeGreaterThan(2); // collected, who processes it, cookies
+    expect(screen.getByText(/TikTok Technology Limited/)).toBeInTheDocument();
     expect(screen.getAllByText(/only after you say yes/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Download my data/)).toBeInTheDocument();
   });

@@ -165,10 +165,11 @@
     "rightsTitle": "Tus derechos",
     "rights": "Puedes ver, corregir, descargar o eliminar tus datos, oponerte a su uso y retirar tu consentimiento. Descargar mis datos y Eliminar mi cuenta están en Mis viajes, en Tus datos. Para todo lo demás, escribe a {{email}}; respondemos en un mes. También puedes reclamar ante tu autoridad de protección de datos.",
     "cookiesTitle": "Cookies y almacenamiento",
-    "cookies": "Tu navegador guarda lo que RoamGem necesita para funcionar: que has iniciado sesión, tu idioma, la clave que te permite cambiar un viaje en este dispositivo y tu elección sobre cookies. No requieren consentimiento. Las cookies de marketing (el Píxel de Meta) solo se usan después de que aceptes en el aviso de cookies; rechazarlas es igual de fácil, y puedes cambiar tu elección cuando quieras en Ajustes de cookies, al pie de cada página. Nuestras fuentes vienen de nuestro propio servidor, así que ninguna petición de fuentes va a Google. Los socios de reserva pueden poner sus propias cookies cuando visitas sus sitios.",
-    "collect7": "Solo si aceptas las cookies de marketing: el Píxel de Meta registra qué páginas de RoamGem visitas y si planificas un viaje, te registras o pagas, para que sepamos qué anuncios funcionan.",
+    "cookies": "Tu navegador guarda lo que RoamGem necesita para funcionar: que has iniciado sesión, tu idioma, la clave que te permite cambiar un viaje en este dispositivo y tu elección sobre cookies. No requieren consentimiento. Las cookies de marketing (el Píxel de Meta y el Píxel de TikTok) solo se usan después de que aceptes en el aviso de cookies; rechazarlas es igual de fácil, y puedes cambiar tu elección cuando quieras en Ajustes de cookies, al pie de cada página. Nuestras fuentes vienen de nuestro propio servidor, así que ninguna petición de fuentes va a Google. Los socios de reserva pueden poner sus propias cookies cuando visitas sus sitios.",
+    "collect7": "Solo si aceptas las cookies de marketing: el Píxel de Meta y el Píxel de TikTok registran qué páginas de RoamGem visitas y si planificas un viaje, te registras o pagas, para que sepamos qué anuncios funcionan.",
     "collect8": "Los comentarios y denuncias que nos envías, con tu correo electrónico si lo indicas.",
     "who7": "Meta Platforms Ireland: el Píxel de Meta, solo después de que aceptes las cookies de marketing. Meta y RoamGem son corresponsables de la recogida de estos datos; lo que Meta haga después con ellos se rige por la política de privacidad de Meta.",
+    "who8": "TikTok Technology Limited (Irlanda): el Píxel de TikTok, solo después de que aceptes las cookies de marketing. TikTok y RoamGem son corresponsables de la recogida de estos datos; lo que TikTok haga después con ellos se rige por la política de privacidad de TikTok.",
     "ageTitle": "Edad",
     "age": "Las cuentas son para personas de 16 años o más. Los viajeros más jóvenes pueden planificar un viaje sin cuenta o usar la cuenta de un padre o madre."
   },
@@ -928,7 +929,7 @@
   },
   "consent": {
     "title": "Cookies",
-    "body": "RoamGem solo guarda lo necesario para funcionar (inicio de sesión, idioma, tu viaje). Con tu permiso también usamos el Píxel de Meta para ver qué anuncios nuestros traen gente a RoamGem. Puedes cambiarlo cuando quieras al pie de cada página.",
+    "body": "RoamGem solo guarda lo necesario para funcionar (inicio de sesión, idioma, tu viaje). Con tu permiso también usamos el Píxel de Meta y el Píxel de TikTok para ver qué anuncios nuestros traen gente a RoamGem. Puedes cambiarlo cuando quieras al pie de cada página.",
     "more": "Privacidad",
     "reject": "Solo necesarias",
     "accept": "Aceptar todo",

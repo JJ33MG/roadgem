@@ -927,7 +927,7 @@
   },
   "cp": {
     "title": "What does the drive cost?",
-    "lead": "Tolls, vignettes and fuel for popular road trips from Brussels, Amsterdam and Cologne, for every kind of vehicle.",
+    "lead": "Tolls, vignettes and fuel for popular road trips from the Netherlands, Belgium and Germany, for every kind of vehicle.",
     "route": "{{from}} to {{to}}",
     "h1": "{{from}} to {{to}}: what the drive costs",
     "oneWay": "One way, {{km}} km, about {{hours}} hours of driving",
@@ -935,7 +935,34 @@
     "plan": "Plan this route",
     "all": "All routes",
     "byCar": "by car about {{price}}",
-    "notFound": "We could not find this route."
+    "notFound": "We could not find this route.",
+    "planGems": "Plan this trip with overnight stops and gems",
+    "planGemsAny": "Plan a trip with overnight stops and gems",
+    "h1Vehicle": "{{from}} to {{to}}: what the drive costs ({{vehicle}})",
+    "allVehicles": "All vehicles",
+    "vehicles": "Vehicle",
+    "countries": "Rules and prices in the countries on the way",
+    "countriesTitle": "Vignettes, tolls and zones per country",
+    "from": "From {{from}}",
+    "extraToll": {
+      "brenner": "Not included: the extra toll for the Brenner motorway (A13), on top of the Austrian vignette.",
+      "tauern": "Not included: the extra toll for the Tauern and Katschberg tunnels (A10), on top of the Austrian vignette.",
+      "karawanken": "Not included: the extra toll for the Karawanken tunnel (A11)."
+    },
+    "country": {
+      "h1": "{{country}}: vignette, tolls and fuel",
+      "vignette": "Vignette",
+      "tolls": "Motorway tolls",
+      "per100km": "per 100 km",
+      "fuel": "Fuel and charging prices",
+      "petrol": "Petrol, per litre",
+      "diesel": "Diesel, per litre",
+      "kwh": "Public charging, per kWh",
+      "per100": "What 100 km {{inCountry}} costs",
+      "per100Note": "Fuel or charging and tolls for 100 km of motorway, and the vignette once.",
+      "routes": "Routes through this country",
+      "estimate": "Averages from RoamGem's price tables, rounded: an estimate, with prices from {{date}}."
+    }
   },
   "consent": {
     "title": "Cookies",

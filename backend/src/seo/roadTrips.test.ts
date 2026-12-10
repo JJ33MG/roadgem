@@ -36,10 +36,10 @@ describe('the whole trip, nights included (Jarne, 5 Dec: a road trip price witho
 });
 
 describe('cost pages per popular route from Brussels, Amsterdam and Cologne', () => {
-  it('has 10 routes, each from one of the three cities', () => {
-    expect(COST_ROUTES).toHaveLength(10);
-    expect(new Set(COST_ROUTES.map((r) => r.slug)).size).toBe(10);
-    for (const r of COST_ROUTES) expect(['Brussels', 'Amsterdam', 'Cologne']).toContain(r.from);
+  it('starts with the first 10 routes, each from one of the three cities (more from 10 Dec: costPages.test.ts)', () => {
+    const first = COST_ROUTES.slice(0, 10);
+    expect(new Set(first.map((r) => r.slug)).size).toBe(10);
+    for (const r of first) expect(['Brussels', 'Amsterdam', 'Cologne']).toContain(r.from);
   });
 
   it('gives tolls, vignettes and fuel for each vehicle, a vignette counted once', () => {

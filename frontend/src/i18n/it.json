@@ -927,7 +927,7 @@
   },
   "cp": {
     "title": "Quanto costa il viaggio?",
-    "lead": "Pedaggi, vignette e carburante per road trip popolari da Bruxelles, Amsterdam e Colonia, per ogni tipo di veicolo.",
+    "lead": "Pedaggi, vignette e carburante per road trip popolari da Paesi Bassi, Belgio e Germania, per ogni veicolo.",
     "route": "{{from}} – {{to}}",
     "h1": "{{from}} – {{to}}: quanto costa il viaggio",
     "oneWay": "Solo andata, {{km}} km, circa {{hours}} ore di guida",
@@ -935,7 +935,34 @@
     "plan": "Pianifica questo percorso",
     "all": "Tutti i percorsi",
     "byCar": "in auto circa {{price}}",
-    "notFound": "Non troviamo questo percorso."
+    "notFound": "Non troviamo questo percorso.",
+    "planGems": "Pianifica questo viaggio con pernottamenti e gem",
+    "planGemsAny": "Pianifica un viaggio con pernottamenti e gem",
+    "h1Vehicle": "Da {{from}} a {{to}}: quanto costa il viaggio ({{vehicle}})",
+    "allVehicles": "Tutti i veicoli",
+    "vehicles": "Veicolo",
+    "countries": "Regole e prezzi nei paesi lungo il percorso",
+    "countriesTitle": "Vignette, pedaggi e zone per paese",
+    "from": "Da {{from}}",
+    "extraToll": {
+      "brenner": "Non incluso: il pedaggio aggiuntivo dell'autostrada del Brennero (A13), oltre alla vignetta austriaca.",
+      "tauern": "Non incluso: il pedaggio aggiuntivo dei trafori dei Tauri e del Katschberg (A10), oltre alla vignetta austriaca.",
+      "karawanken": "Non incluso: il pedaggio aggiuntivo del traforo delle Caravanche (A11)."
+    },
+    "country": {
+      "h1": "{{country}}: vignetta, pedaggi e carburante",
+      "vignette": "Vignetta",
+      "tolls": "Pedaggi autostradali",
+      "per100km": "per 100 km",
+      "fuel": "Prezzi di carburante e ricarica",
+      "petrol": "Benzina, al litro",
+      "diesel": "Diesel, al litro",
+      "kwh": "Ricarica pubblica, per kWh",
+      "per100": "Quanto costano 100 km ({{inCountry}})",
+      "per100Note": "Carburante o ricarica e pedaggi per 100 km di autostrada, e la vignetta una volta.",
+      "routes": "Percorsi che attraversano questo paese",
+      "estimate": "Medie delle tabelle prezzi di RoamGem, arrotondate: una stima, con i prezzi del {{date}}."
+    }
   },
   "consent": {
     "title": "Cookie",

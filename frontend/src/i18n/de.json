@@ -927,7 +927,7 @@
   },
   "cp": {
     "title": "Was kostet die Fahrt?",
-    "lead": "Maut, Vignetten und Kraftstoff für beliebte Roadtrips ab Brüssel, Amsterdam und Köln, für jedes Fahrzeug.",
+    "lead": "Maut, Vignetten und Sprit für beliebte Roadtrips aus Deutschland, den Niederlanden und Belgien, für jedes Fahrzeug.",
     "route": "{{from}} nach {{to}}",
     "h1": "{{from}} nach {{to}}: was die Fahrt kostet",
     "oneWay": "Einfache Fahrt, {{km}} km, etwa {{hours}} Stunden Fahrzeit",
@@ -935,7 +935,34 @@
     "plan": "Diese Route planen",
     "all": "Alle Routen",
     "byCar": "mit dem Auto etwa {{price}}",
-    "notFound": "Wir finden diese Route nicht."
+    "notFound": "Wir finden diese Route nicht.",
+    "planGems": "Plane diesen Trip mit Übernachtungen und Gems",
+    "planGemsAny": "Plane einen Trip mit Übernachtungen und Gems",
+    "h1Vehicle": "{{from}} nach {{to}}: was die Fahrt kostet ({{vehicle}})",
+    "allVehicles": "Alle Fahrzeuge",
+    "vehicles": "Fahrzeug",
+    "countries": "Regeln und Preise in den Ländern unterwegs",
+    "countriesTitle": "Vignetten, Maut und Umweltzonen je Land",
+    "from": "Ab {{from}}",
+    "extraToll": {
+      "brenner": "Nicht eingerechnet: die Sondermaut für die Brennerautobahn (A13), zusätzlich zur österreichischen Vignette.",
+      "tauern": "Nicht eingerechnet: die Sondermaut für den Tauern- und Katschbergtunnel (A10), zusätzlich zur österreichischen Vignette.",
+      "karawanken": "Nicht eingerechnet: die Sondermaut für den Karawankentunnel (A11)."
+    },
+    "country": {
+      "h1": "{{country}}: Vignette, Maut und Sprit",
+      "vignette": "Vignette",
+      "tolls": "Autobahnmaut",
+      "per100km": "pro 100 km",
+      "fuel": "Sprit- und Ladepreise",
+      "petrol": "Benzin, pro Liter",
+      "diesel": "Diesel, pro Liter",
+      "kwh": "Öffentliches Laden, pro kWh",
+      "per100": "Was 100 km {{inCountry}} kosten",
+      "per100Note": "Sprit oder Strom und Maut für 100 km Autobahn, die Vignette einmal.",
+      "routes": "Routen durch dieses Land",
+      "estimate": "Durchschnittswerte aus den Preistabellen von RoamGem, gerundet: eine Schätzung, mit Preisen vom {{date}}."
+    }
   },
   "consent": {
     "title": "Cookies",

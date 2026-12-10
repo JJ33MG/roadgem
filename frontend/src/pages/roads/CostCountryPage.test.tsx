@@ -1,0 +1,35 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import i18n from '@/i18n';
+import de from '@/i18n/de.json';
+
+const per = { fuel: 10, tolls: 0, vignettes: [], warnings: [], warningCountries: [], total: 10 };
+const country = {
+  code: 'AT', slug: 'austria', name: 'Österreich', inName: 'in Österreich', updated: '2026-11-22',
+  vignette: { label: '10-Tages-Vignette Österreich', price: 12.8 }, tollPerKm: 0, tollsNotIncluded: false, warning: true,
+  fuel: { petrol: 1.62, diesel: 1.6, kwh: 0.55 },
+  per100: { car: per, ev: per, campervan: per, caravan: per },
+  routes: [{ slug: 'munich-to-lake-garda', from: 'Munich', to: 'Lake Garda', fromName: 'München', toName: 'Gardasee' }],
+  text: { title: 'Vignette und Spritpreise in Österreich: was kostet das Autofahren?', h1: 'Vignette und Spritpreise in Österreich: was kostet das Autofahren?', description: 'd', intro: ['Was ein Roadtrip in Österreich kostet.'] },
+};
+const get = vi.fn(async () => ({ data: country }));
+vi.mock('@/lib/apiClient', () => ({ apiClient: { get: (...a: unknown[]) => get(...(a as [])) } }));
+const { CostCountryPage } = await import('./CostCountryPage');
+
+afterEach(async () => { await i18n.changeLanguage('en'); });
+
+describe('a country page (10 Dec): vignette, tolls, rules and fuel from the price tables', () => {
+  it('shows the facts, the rule of the country, the routes through it and the date', async () => {
+    await i18n.changeLanguage('de');
+    render(<MemoryRouter initialEntries={['/costs/country/austria']}><Routes><Route path="/costs/country/:country" element={<CostCountryPage />} /></Routes></MemoryRouter>);
+    expect(await screen.findByRole('heading', { level: 1, name: country.text.h1 })).toBeTruthy();
+    expect(get).toHaveBeenCalledWith('/road-costs/country/austria');
+    expect(screen.getByText('10-Tages-Vignette Österreich')).toBeTruthy();
+    expect(screen.getByText(/12,80/)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: de.cp.country.tolls })).toBeNull(); // no toll per km in the tables
+    expect(screen.getByText(de.costWarning.AT)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'München nach Gardasee' }).getAttribute('href')).toBe('/costs/munich-to-lake-garda');
+    expect(screen.getByText(/22\. Nov/)).toBeTruthy();
+  });
+});

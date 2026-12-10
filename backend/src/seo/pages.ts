@@ -3,7 +3,9 @@
 // (29 Nov review: every URL returned 200 with canonical "/", so Google saw one page).
 // One address per page, the language chosen in the app; ?lang=xx opens it in that language (QA 9 Dec, S13), so
 // public pages list those addresses as hreflang alternates, with the plain address as x-default.
-import { COST_ROUTES, ROAD_TRIPS, findCostRoute, findRoadTrip } from './roadTrips';
+import { ROAD_TRIPS, findRoadTrip } from './roadTrips';
+import { COST_LANGS, costPagePaths, costPageText, isCostLang } from './costPages';
+import { TABLES } from '../costs/tables';
 import { localizeRoadTrip } from './roadTripsI18n';
 import { LANGS, isLang, type Lang } from '../i18n/lang';
 
@@ -19,6 +21,8 @@ export interface PageMeta {
   image?: string;
   /** The language asked for with ?lang=; the page's <html lang> and its canonical address carry it. */
   lang?: Lang;
+  /** The languages the page is written in (its hreflang alternates); all six when absent. */
+  langs?: readonly Lang[];
 }
 
 const town = (place: string) => place.split(',')[0].trim();
@@ -52,7 +56,7 @@ const ROUTES: Route[] = [
   { re: /^\/community$/, title: () => `Moments from the road | ${BRAND} community`, description: 'Photos from travellers at the gems along Europe\'s roads. Add a gem you like to your own trip.', index: true },
   { re: /^\/community\/explorers$/, title: () => `Top explorers | ${BRAND} community`, description: 'The travellers who share the most moments at the gems of Europe.', index: true },
   { re: /^\/road-trips$/, title: () => `Ready-made road trips in Europe | ${BRAND}`, description: 'Road trips planned day by day, with the gems at every stop and the driving costs. Open for everyone; plan one as your own trip.', index: true },
-  { re: /^\/costs$/, title: () => `What does the drive cost? Tolls, vignettes and fuel | ${BRAND}`, description: 'Tolls, vignettes and fuel for popular road trips from Brussels, Amsterdam and Cologne, by car, electric car, campervan and caravan.', index: true },
+  { re: /^\/costs$/, title: () => `What does the drive cost? Tolls, vignettes and fuel | ${BRAND}`, description: 'Tolls, vignettes and fuel for popular road trips from the Netherlands, Belgium and Germany, by car, electric car, campervan and caravan.', index: true },
   { re: /^\/gift$/, title: () => `Give a road trip: a RoamGem gift voucher | ${BRAND}`, description: 'Give a year of RoamGem Plus or a Trip pass: pay once, print the voucher, and the receiver plans their road trip with every gem.', index: true },
   { re: /^\/gift\/[A-Za-z0-9-]+$/, title: () => `A RoamGem gift voucher`, index: false },
   { re: /^\/privacy$/, title: () => `Privacy | ${BRAND}`, index: true },
@@ -67,6 +71,8 @@ const ROUTES: Route[] = [
 export function pageMeta(rawPath: string, rawLang?: unknown): PageMeta | null {
   const meta = pageMetaFor(rawPath, isLang(rawLang) ? rawLang : undefined);
   if (!meta || !isLang(rawLang)) return meta;
+  // A page not written in that language (the cost pages: en, nl, de) points Google to its English address.
+  if (meta.langs && !meta.langs.includes(rawLang)) return { ...meta, lang: rawLang };
   return { ...meta, lang: rawLang, canonical: `${meta.canonical}?lang=${rawLang}` };
 }
 
@@ -79,12 +85,20 @@ function pageMetaFor(rawPath: string, lang?: Lang): PageMeta | null {
     const t = found && localizeRoadTrip(found, lang ?? 'en');
     return t ? { title: `${t.title} | ${BRAND}`, description: t.tagline, canonical: `${SITE}${path}`, index: true } : null;
   }
-  const cost = path.match(/^\/costs\/([a-z0-9-]+)$/);
-  if (cost) {
-    const r = findCostRoute(cost[1]);
-    return r
-      ? { title: `${r.from} to ${r.to} by car: tolls, vignettes and fuel | ${BRAND}`, description: `What the drive from ${r.from} to ${r.to} costs: tolls, vignettes and fuel by car, electric car, campervan and caravan.`, canonical: `${SITE}${path}`, index: true }
-      : null;
+  // Cost pages (10 Dec): each route, each route per vehicle, each country; written in English, Dutch and German.
+  if (/^\/costs\/.+/.test(path)) {
+    const text = costPageText(path, isCostLang(lang) ? lang : 'en');
+    return text ? { title: `${text.title} | ${BRAND}`, description: text.description, canonical: `${SITE}${path}`, index: true, langs: COST_LANGS } : null;
+  }
+  if (path === '/costs' && (lang === 'nl' || lang === 'de')) {
+    return {
+      title: lang === 'nl' ? `Wat kost de rit? Tol, vignetten en brandstof | ${BRAND}` : `Was kostet die Fahrt? Maut, Vignetten und Sprit | ${BRAND}`,
+      description: lang === 'nl'
+        ? 'Tol, vignetten en brandstof voor populaire roadtrips vanuit Nederland, België en Duitsland, met de auto, elektrisch, met de camper en met de caravan.'
+        : 'Maut, Vignetten und Sprit für beliebte Roadtrips aus Deutschland, den Niederlanden und Belgien, mit Auto, Elektroauto, Wohnmobil und Wohnwagen.',
+      canonical: `${SITE}/costs`,
+      index: true,
+    };
   }
   for (const r of ROUTES) {
     const m = path.match(r.re);
@@ -102,11 +116,11 @@ export const NOT_FOUND: PageMeta = { title: `Page not found | ${BRAND}`, descrip
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The page in each language (?lang=xx) and the plain address as x-default, where the app picks the language. */
-function hreflangLinks(canonical: string): string {
+function hreflangLinks(canonical: string, langs: readonly Lang[] = LANGS): string {
   const base = esc(canonical.split('?')[0]);
   return [
     `<link rel="alternate" hreflang="x-default" href="${base}" />`,
-    ...LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${base}?lang=${l}" />`),
+    ...langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${base}?lang=${l}" />`),
   ].join('\n');
 }
 
@@ -131,7 +145,7 @@ export function renderIndex(html: string, m: PageMeta): string {
       .replace(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${img}" />`);
   }
   if (!m.index) out = out.replace('</head>', '<meta name="robots" content="noindex" />\n</head>');
-  else out = out.replace('</head>', `${hreflangLinks(m.canonical)}\n</head>`);
+  else out = out.replace('</head>', `${hreflangLinks(m.canonical, m.langs)}\n</head>`);
   if (m.lang) out = out.replace(/<html lang="[^"]*">/, `<html lang="${m.lang}">`);
   return out;
 }
@@ -140,15 +154,23 @@ const PUBLIC = ['/', '/plan', '/pricing', '/destinations', '/road-trips', '/cost
 
 export function sitemapXml(destinations: { slug: string; updatedAt: Date }[], now = new Date()): string {
   const day = (d: Date) => d.toISOString().slice(0, 10);
-  const urls = [
+  type Entry = { loc: string; lastmod: string; priority: string; alternates?: string };
+  const urls: Entry[] = [
     // The destinations overview only once it lists something (QA 9 Dec: an empty page in the sitemap).
     ...PUBLIC.filter((p) => p !== '/destinations' || destinations.length > 0).map((p) => ({ loc: `${SITE}${p}`, lastmod: day(now), priority: p === '/' ? '1.0' : '0.8' })),
     ...destinations.map((d) => ({ loc: `${SITE}/destinations/${d.slug}`, lastmod: day(new Date(d.updatedAt)), priority: '0.7' })),
     ...ROAD_TRIPS.map((t) => ({ loc: `${SITE}/road-trips/${t.slug}`, lastmod: day(now), priority: '0.8' })),
-    ...COST_ROUTES.map((r) => ({ loc: `${SITE}/costs/${r.slug}`, lastmod: day(now), priority: '0.7' })),
+    // Cost pages (10 Dec): the plain address and each language's, each listing all of them as alternates; dated
+    // with the price tables.
+    ...costPagePaths().flatMap((p) => {
+      const base = `${SITE}${p}`;
+      const link = (hreflang: string, href: string) => `\n    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${esc(href)}" />`;
+      const alternates = link('x-default', base) + COST_LANGS.map((l) => link(l, `${base}?lang=${l}`)).join('');
+      return [base, ...COST_LANGS.map((l) => `${base}?lang=${l}`)].map((loc) => ({ loc, lastmod: TABLES.updated, priority: '0.6', alternates }));
+    }),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${esc(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.map((u) => `  <url><loc>${esc(u.loc)}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority>${u.alternates ?? ''}</url>`).join('\n')}
 </urlset>`;
 }

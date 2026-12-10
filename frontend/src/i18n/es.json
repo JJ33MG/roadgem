@@ -927,7 +927,7 @@
   },
   "cp": {
     "title": "¿Cuánto cuesta el trayecto?",
-    "lead": "Peajes, viñetas y combustible para road trips populares desde Bruselas, Ámsterdam y Colonia, para cada tipo de vehículo.",
+    "lead": "Peajes, viñetas y combustible para road trips populares desde los Países Bajos, Bélgica y Alemania, para cada vehículo.",
     "route": "{{from}} a {{to}}",
     "h1": "{{from}} a {{to}}: cuánto cuesta el trayecto",
     "oneWay": "Solo ida, {{km}} km, unas {{hours}} horas de conducción",
@@ -935,7 +935,34 @@
     "plan": "Planificar esta ruta",
     "all": "Todas las rutas",
     "byCar": "en coche unos {{price}}",
-    "notFound": "No encontramos esta ruta."
+    "notFound": "No encontramos esta ruta.",
+    "planGems": "Planifica este viaje con noches y gems",
+    "planGemsAny": "Planifica un viaje con noches y gems",
+    "h1Vehicle": "De {{from}} a {{to}}: lo que cuesta el trayecto ({{vehicle}})",
+    "allVehicles": "Todos los vehículos",
+    "vehicles": "Vehículo",
+    "countries": "Normas y precios en los países del camino",
+    "countriesTitle": "Viñetas, peajes y zonas por país",
+    "from": "Desde {{from}}",
+    "extraToll": {
+      "brenner": "No incluido: el peaje adicional de la autopista del Brennero (A13), además de la viñeta austriaca.",
+      "tauern": "No incluido: el peaje adicional de los túneles de Tauern y Katschberg (A10), además de la viñeta austriaca.",
+      "karawanken": "No incluido: el peaje adicional del túnel de Karawanken (A11)."
+    },
+    "country": {
+      "h1": "{{country}}: viñeta, peajes y combustible",
+      "vignette": "Viñeta",
+      "tolls": "Peajes de autopista",
+      "per100km": "por 100 km",
+      "fuel": "Precios de combustible y recarga",
+      "petrol": "Gasolina, por litro",
+      "diesel": "Diésel, por litro",
+      "kwh": "Recarga pública, por kWh",
+      "per100": "Lo que cuestan 100 km ({{inCountry}})",
+      "per100Note": "Combustible o recarga y peajes para 100 km de autopista, y la viñeta una vez.",
+      "routes": "Rutas que cruzan este país",
+      "estimate": "Promedios de las tablas de precios de RoamGem, redondeados: una estimación, con precios del {{date}}."
+    }
   },
   "consent": {
     "title": "Cookies",

@@ -5,6 +5,7 @@
 import { costsForLegs, type LegInput, type Vehicle } from '../costs/costs';
 import { TABLES } from '../costs/tables';
 import { localizeRoadTrip } from './roadTripsI18n';
+import { leg, type CostRoute } from './costRoutes';
 
 export interface Stop { name: string; country: string; nights: number; gems: { name: string; why: string }[] }
 export interface RoadTrip {
@@ -22,11 +23,6 @@ export interface RoadTrip {
   /** Costs these tables do not cover (ferries, Norwegian toll roads). */
   notCovered?: string;
 }
-
-const leg = (countries: [string, number][]): LegInput => {
-  const km = countries.reduce((n, [, k]) => n + k, 0);
-  return { km, hours: Math.round((km / 75) * 10) / 10, countries: countries.map(([code, k]) => ({ code, km: k })) };
-};
 
 export const ROAD_TRIPS: RoadTrip[] = [
   {
@@ -156,26 +152,12 @@ export const ROAD_TRIPS: RoadTrip[] = [
   },
 ];
 
-export interface CostRoute { slug: string; from: 'Brussels' | 'Amsterdam' | 'Cologne'; to: string; leg: LegInput; note?: string }
-const route = (from: CostRoute['from'], to: string, slug: string, countries: [string, number][], note?: string): CostRoute => ({ slug, from, to, leg: leg(countries), note });
-
-export const COST_ROUTES: CostRoute[] = [
-  route('Brussels', 'Barcelona', 'brussels-to-barcelona', [['BE', 90], ['FR', 1040], ['ES', 200]]),
-  route('Brussels', 'Nice', 'brussels-to-nice', [['BE', 110], ['LU', 30], ['FR', 1030]]),
-  route('Brussels', 'Florence', 'brussels-to-florence', [['BE', 190], ['LU', 40], ['FR', 150], ['CH', 320], ['IT', 490]]),
-  route('Brussels', 'Saint-Malo', 'brussels-to-saint-malo', [['BE', 90], ['FR', 610]]),
-  route('Amsterdam', 'Lake Garda', 'amsterdam-to-lake-garda', [['NL', 200], ['DE', 650], ['AT', 110], ['IT', 190]]),
-  route('Amsterdam', 'Innsbruck', 'amsterdam-to-innsbruck', [['NL', 210], ['DE', 750], ['AT', 40]]),
-  route('Amsterdam', 'Split', 'amsterdam-to-split', [['NL', 200], ['DE', 650], ['AT', 300], ['SI', 170], ['HR', 380]]),
-  route('Cologne', 'Avignon', 'cologne-to-avignon', [['DE', 270], ['FR', 780]]),
-  route('Cologne', 'Florence', 'cologne-to-florence', [['DE', 500], ['CH', 320], ['IT', 330]]),
-  route('Cologne', 'Prague', 'cologne-to-prague', [['DE', 600], ['CZ', 100]]),
-];
+export { COST_ROUTES, findCostRoute, type CostRoute } from './costRoutes';
 
 const VEHICLES: Vehicle[] = ['car', 'ev', 'campervan', 'caravan'];
 const round = (n: number) => Math.round(n * 100) / 100;
 
-function sumCosts(vehicle: Vehicle, legs: LegInput[]) {
+export function sumCosts(vehicle: Vehicle, legs: LegInput[]) {
   const c = costsForLegs({ vehicle, legs, stayTypes: ['hotel'] });
   const fuel = round(c.legs.reduce((n, l) => n + l.fuel, 0));
   const tolls = round(c.legs.reduce((n, l) => n + l.tolls, 0));
@@ -212,4 +194,3 @@ export function costRouteView(r: CostRoute) {
 }
 
 export const findRoadTrip = (slug: string) => ROAD_TRIPS.find((t) => t.slug === slug);
-export const findCostRoute = (slug: string) => COST_ROUTES.find((r) => r.slug === slug);

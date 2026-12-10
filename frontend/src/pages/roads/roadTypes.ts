@@ -13,8 +13,32 @@ export interface RoadTrip {
   wholeTrip: number;
 }
 export interface RoadTripCard { slug: string; title: string; tagline: string; days: number; vehicle: Vehicle; season: string; km: number; total: number; wholeTrip: number }
-export interface CostRoute { slug: string; from: string; to: string; km: number; hours: number; note?: string; byVehicle: Record<Vehicle, DriveCosts>; updated: string }
-export interface CostRouteCard { slug: string; from: string; to: string; km: number; car: number }
+/** A cost page's own texts (10 Dec), written by the server in English, Dutch or German; null in other languages. */
+export interface CostText { title: string; h1: string; description: string; intro: string[] }
+export interface CountryLink { code: string; slug: string; name: string }
+export interface CostRoute {
+  slug: string; from: string; to: string; km: number; hours: number; note?: string; byVehicle: Record<Vehicle, DriveCosts>; updated: string;
+  /** The vehicle of a /costs/<route>/<vehicle> page; null on the overview. */
+  vehicle?: Vehicle | null;
+  fromName?: string; toName?: string; townName?: string;
+  plan?: { from: string; to: string };
+  countries?: CountryLink[];
+  extraTolls?: ('brenner' | 'tauern' | 'karawanken')[];
+  vehicleSlugs?: Record<Vehicle, string>;
+  text?: CostText | null;
+}
+export interface CostRouteCard { slug: string; from: string; to: string; fromName?: string; toName?: string; km: number; car: number }
+export interface CostCountry {
+  code: string; slug: string; name: string; updated: string;
+  /** "in der Schweiz", "in the Netherlands": the name after "in" (en, nl, de); the plain name in other languages. */
+  inName?: string;
+  vignette: { label: string; price: number } | null;
+  tollPerKm: number; tollsNotIncluded: boolean; warning: boolean;
+  fuel: { petrol: number; diesel: number; kwh: number } | null;
+  per100: Record<Vehicle, DriveCosts>;
+  routes: { slug: string; from: string; to: string; fromName?: string; toName?: string }[];
+  text: CostText | null;
+}
 export const VEHICLE_ORDER: Vehicle[] = ['car', 'ev', 'campervan', 'caravan'];
 
 /** The planner link for a trip or route: start, end, days and vehicle filled in. */

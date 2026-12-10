@@ -927,7 +927,7 @@
   },
   "cp": {
     "title": "Wat kost de rit?",
-    "lead": "Tol, vignetten en brandstof voor populaire roadtrips vanuit Brussel, Amsterdam en Keulen, voor elk soort voertuig.",
+    "lead": "Tol, vignetten en brandstof voor populaire roadtrips vanuit Nederland, België en Duitsland, voor elk soort voertuig.",
     "route": "{{from}} naar {{to}}",
     "h1": "{{from}} naar {{to}}: wat de rit kost",
     "oneWay": "Enkele reis, {{km}} km, ongeveer {{hours}} uur rijden",
@@ -935,7 +935,34 @@
     "plan": "Plan deze route",
     "all": "Alle routes",
     "byCar": "met de auto ongeveer {{price}}",
-    "notFound": "We vinden deze route niet."
+    "notFound": "We vinden deze route niet.",
+    "planGems": "Plan deze trip met overnachtingen en gems",
+    "planGemsAny": "Plan een trip met overnachtingen en gems",
+    "h1Vehicle": "{{from}} naar {{to}}: wat de rit kost ({{vehicle}})",
+    "allVehicles": "Alle voertuigen",
+    "vehicles": "Voertuig",
+    "countries": "Regels en prijzen in de landen onderweg",
+    "countriesTitle": "Vignetten, tol en milieuzones per land",
+    "from": "Vanuit {{from}}",
+    "extraToll": {
+      "brenner": "Niet meegerekend: de extra tol voor de Brennerautosnelweg (A13), bovenop het Oostenrijkse vignet.",
+      "tauern": "Niet meegerekend: de extra tol voor de Tauern- en Katschbergtunnel (A10), bovenop het Oostenrijkse vignet.",
+      "karawanken": "Niet meegerekend: de extra tol voor de Karawankentunnel (A11)."
+    },
+    "country": {
+      "h1": "{{country}}: vignet, tol en brandstof",
+      "vignette": "Vignet",
+      "tolls": "Tol op de snelweg",
+      "per100km": "per 100 km",
+      "fuel": "Brandstof- en laadprijzen",
+      "petrol": "Benzine, per liter",
+      "diesel": "Diesel, per liter",
+      "kwh": "Openbaar laden, per kWh",
+      "per100": "Wat 100 km {{inCountry}} kost",
+      "per100Note": "Brandstof of laden en tol voor 100 km snelweg, en het vignet één keer.",
+      "routes": "Routes door dit land",
+      "estimate": "Gemiddelden uit de prijstabellen van RoamGem, afgerond: een schatting, met prijzen van {{date}}."
+    }
   },
   "consent": {
     "title": "Cookies",

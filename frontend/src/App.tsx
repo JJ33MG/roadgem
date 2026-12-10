@@ -29,6 +29,7 @@ import { GiftVoucherPage } from '@/pages/gift/GiftVoucherPage';
 import { RoadTripsPage } from '@/pages/roads/RoadTripsPage';
 import { RoadTripPage } from '@/pages/roads/RoadTripPage';
 import { CostRoutePage } from '@/pages/roads/CostRoutePage';
+import { CostCountryPage } from '@/pages/roads/CostCountryPage';
 
 // Pages change without a transition: Ribbon keeps motion for state, not navigation.
 function AnimatedRoutes() {
@@ -50,7 +51,9 @@ function AnimatedRoutes() {
           <Route path="/road-trips" element={<RoadTripsPage list="trips" />} />
           <Route path="/road-trips/:slug" element={<RoadTripPage />} />
           <Route path="/costs" element={<RoadTripsPage list="costs" />} />
+          <Route path="/costs/country/:country" element={<CostCountryPage />} />
           <Route path="/costs/:slug" element={<CostRoutePage />} />
+          <Route path="/costs/:slug/:vehicle" element={<CostRoutePage />} />
           <Route path="/gift" element={<GiftPage />} />
           <Route path="/gift/:code" element={<GiftVoucherPage />} />
 

@@ -1,7 +1,10 @@
 // Public data for the ready-made road trips and the cost pages (no account needed).
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import { COST_ROUTES, ROAD_TRIPS, costRouteView, findCostRoute, findRoadTrip, roadTripView } from '../seo/roadTrips';
 import { langOf } from '../i18n/lang';
+import {
+  COST_COUNTRIES, VEHICLE_SLUGS, costRouteText, countryName, countryText, inCountry, countryView, findCostCountry, isCostLang, placeName, planName, vehicleFromSlug,
+} from '../seo/costPages';
 
 const router = Router();
 
@@ -16,13 +19,56 @@ router.get('/road-trips/:slug', (req, res) => {
   res.vary('x-lang');
   res.json(roadTripView(t, langOf(req.headers['x-lang'])));
 });
-router.get('/road-costs', (_req, res) => {
-  res.json({ routes: COST_ROUTES.map((r) => { const v = costRouteView(r); return { slug: v.slug, from: v.from, to: v.to, km: v.km, car: v.byVehicle.car.total }; }) });
+// The cost pages (10 Dec: in English, Dutch and German, per vehicle, per country). Everything is computed here from
+// the route table and the price tables: no outside API is called, so a crawler reading every page costs nothing.
+// Browsers and the CDN may keep an answer for an hour (the prices change only when the tables do).
+const cacheable = (res: Response, lang: string) => {
+  res.vary('x-lang');
+  res.set('Cache-Control', 'public, max-age=3600');
+  return isCostLang(lang) ? lang : null;
+};
+
+router.get('/road-costs', (req, res) => {
+  const lang = langOf(req.headers['x-lang']);
+  const l = cacheable(res, lang) ?? 'en';
+  res.json({
+    routes: COST_ROUTES.map((r) => { const v = costRouteView(r); return { slug: v.slug, from: v.from, to: v.to, fromName: placeName(r.from, l), toName: placeName(r.to, l), km: v.km, car: v.byVehicle.car.total }; }),
+    countries: COST_COUNTRIES.map((c) => ({ ...c, name: countryName(c.code, lang) })),
+  });
+});
+router.get('/road-costs/country/:country', (req, res) => {
+  const c = findCostCountry(req.params.country);
+  if (!c) return res.status(404).json({ error: 'Not found' });
+  const lang = langOf(req.headers['x-lang']);
+  const l = cacheable(res, lang);
+  const view = countryView(c.code, lang);
+  res.json({
+    ...view,
+    name: countryName(c.code, lang),
+    inName: l ? inCountry(c.code, l) : countryName(c.code, lang),
+    routes: view.routes.map((r) => ({ ...r, fromName: placeName(r.from, l ?? 'en'), toName: placeName(r.to, l ?? 'en') })),
+    text: l ? countryText(c.code, l) : null,
+  });
 });
 router.get('/road-costs/:slug', (req, res) => {
   const r = findCostRoute(req.params.slug);
-  if (!r) return res.status(404).json({ error: 'Not found' });
-  res.json(costRouteView(r));
+  const vehicle = typeof req.query.vehicle === 'string' ? vehicleFromSlug(req.query.vehicle) : null;
+  if (!r || (req.query.vehicle !== undefined && !vehicle)) return res.status(404).json({ error: 'Not found' });
+  const lang = langOf(req.headers['x-lang']);
+  const l = cacheable(res, lang);
+  res.json({
+    ...costRouteView(r),
+    vehicle,
+    fromName: placeName(r.from, l ?? 'en'),
+    toName: placeName(r.to, l ?? 'en'),
+    townName: r.town ? placeName(r.town, l ?? 'en') : undefined,
+    // The planner gets the English names with their country, so it finds the right place.
+    plan: { from: planName(r.from), to: planName(r.town ?? r.to) },
+    // The countries on the way, in route order, that have a page.
+    countries: r.leg.countries.flatMap((x) => COST_COUNTRIES.filter((c) => c.code === x.code)).map((c) => ({ ...c, name: countryName(c.code, lang) })),
+    vehicleSlugs: VEHICLE_SLUGS,
+    text: l ? costRouteText(r, vehicle, l) : null,
+  });
 });
 
 export default router;

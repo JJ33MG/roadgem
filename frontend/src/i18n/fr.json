@@ -927,7 +927,7 @@
   },
   "cp": {
     "title": "Combien coûte le trajet ?",
-    "lead": "Péages, vignettes et carburant pour des road trips populaires au départ de Bruxelles, Amsterdam et Cologne, pour chaque type de véhicule.",
+    "lead": "Péages, vignettes et carburant pour des road trips populaires depuis les Pays-Bas, la Belgique et l'Allemagne, pour chaque véhicule.",
     "route": "{{from}} – {{to}}",
     "h1": "{{from}} – {{to}} : combien coûte le trajet",
     "oneWay": "Aller simple, {{km}} km, environ {{hours}} heures de route",
@@ -935,7 +935,34 @@
     "plan": "Planifier cet itinéraire",
     "all": "Tous les itinéraires",
     "byCar": "en voiture environ {{price}}",
-    "notFound": "Nous ne trouvons pas cet itinéraire."
+    "notFound": "Nous ne trouvons pas cet itinéraire.",
+    "planGems": "Planifie ce voyage avec les nuits et les gems",
+    "planGemsAny": "Planifie un voyage avec les nuits et les gems",
+    "h1Vehicle": "{{from}} à {{to}} : ce que coûte le trajet ({{vehicle}})",
+    "allVehicles": "Tous les véhicules",
+    "vehicles": "Véhicule",
+    "countries": "Règles et prix dans les pays traversés",
+    "countriesTitle": "Vignettes, péages et zones par pays",
+    "from": "Depuis {{from}}",
+    "extraToll": {
+      "brenner": "Non inclus : le péage supplémentaire de l'autoroute du Brenner (A13), en plus de la vignette autrichienne.",
+      "tauern": "Non inclus : le péage supplémentaire des tunnels des Tauern et du Katschberg (A10), en plus de la vignette autrichienne.",
+      "karawanken": "Non inclus : le péage supplémentaire du tunnel des Karawanken (A11)."
+    },
+    "country": {
+      "h1": "{{country}} : vignette, péages et carburant",
+      "vignette": "Vignette",
+      "tolls": "Péages d'autoroute",
+      "per100km": "pour 100 km",
+      "fuel": "Prix du carburant et de la recharge",
+      "petrol": "Essence, par litre",
+      "diesel": "Diesel, par litre",
+      "kwh": "Recharge publique, par kWh",
+      "per100": "Ce que coûtent 100 km ({{inCountry}})",
+      "per100Note": "Carburant ou recharge et péages pour 100 km d'autoroute, et la vignette une fois.",
+      "routes": "Itinéraires qui traversent ce pays",
+      "estimate": "Moyennes des tableaux de prix de RoamGem, arrondies : une estimation, avec les prix du {{date}}."
+    }
   },
   "consent": {
     "title": "Cookies",

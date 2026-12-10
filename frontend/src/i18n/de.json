@@ -459,6 +459,7 @@
     },
     "thingsToDo": "Unternehmungen in {{town}}",
     "tickets": "Tickets für Sehenswürdigkeiten in {{town}}",
+    "walks": "Spaziergänge und Wanderungen bei {{town}}",
     "sleepIn": "Übernachten in {{town}}",
     "yourChoice": "Deine Wahl: {{name}}",
     "staysTonight": "Übernachtungen heute",

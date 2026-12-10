@@ -345,6 +345,13 @@ describe('TripResultsPage', () => {
     expect(new URLSearchParams(gyg.split('?')[1]).get('to')).toBe('https://www.getyourguide.com/s/?q=Burgos');
   });
 
+  it('links walks near tonight\'s town on Google Maps, not as a partner link', () => {
+    renderTrip(trip({ ...base }));
+    const walk = screen.getByRole('link', { name: 'Walks and hikes near Burgos' });
+    expect(walk.getAttribute('href')).toBe('https://www.google.com/maps/search/?api=1&query=hiking%20trails%20near%20Burgos');
+    expect(walk.getAttribute('rel')).not.toMatch(/sponsored/);
+  });
+
   it('shows what the toll-free route saves; Plus switches to it in one tap', async () => {
     const t = trip({ ...base });
     t.costs = { updated: '2026-11-22', overnight: 35, legs: [{ fuel: 41, tolls: 30, vignettes: [], warnings: [], total: 71 }], cheaper: { tollFree: true, using: false, saves: 58, extraHours: 1.7, extraKm: 40 } };

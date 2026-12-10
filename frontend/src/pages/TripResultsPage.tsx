@@ -694,6 +694,9 @@ export function TripResultsPage() {
                 <a href={go(`https://www.tiqets.com/en/search?q=${encodeURIComponent(sleepTown)}`)} target="_blank" rel="noopener noreferrer sponsored" className="block text-[17px] text-ink">
                   {t('trip.tickets', { town: sleepTown })}
                 </a>
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`hiking trails near ${sleepTown}`)}`} target="_blank" rel="noopener noreferrer" className="block text-[17px] text-ink">
+                  {t('trip.walks', { town: sleepTown })}
+                </a>
               </DayBlock>
 
               <DayBlock kind="sleep" id="day-sleep" title={t('trip.sleepIn', { town: sleepTown })}>

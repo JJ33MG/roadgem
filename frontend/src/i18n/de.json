@@ -521,7 +521,17 @@
       "campsite": "Campingplatz",
       "hotel": "Hotel",
       "holiday_home": "Ferienhaus"
-    }
+    },
+    "wholeTrip": "Ganze Reise",
+    "checkedGems": "Geprüfte Gems",
+    "gemsWaiting_one": "Noch {{count}} Gem wartet auf dieser Route",
+    "gemsWaiting_other": "Noch {{count}} Gems warten auf dieser Route",
+    "passBody": "Schalte alle frei, dazu die mautfreie Route und das PDF dieser Reise.",
+    "startDay": "Diesen Tag starten",
+    "chooseSleep": "Unterkunft wählen",
+    "dayOrder": "Dein Tag, der Reihe nach",
+    "end": "Ende",
+    "tripEnds": "Hier endet die Reise."
   },
   "gemKind": {
     "experience": "Erlebnis",

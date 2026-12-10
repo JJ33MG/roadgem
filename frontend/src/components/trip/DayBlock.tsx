@@ -20,12 +20,14 @@ export function BlockIcon({ kind, size = 18 }: { kind: BlockKind; size?: number 
   );
 }
 
-type Props = { kind: BlockKind; id: string; title: string; meta?: ReactNode; label?: string; children: ReactNode };
+type Props = { kind: BlockKind; id: string; title: string; meta?: ReactNode; label?: string; children: ReactNode;
+  /** Part of the day card (10 Dec): no frame of its own, only the icon and the heading. */
+  flat?: boolean };
 
-export function DayBlock({ kind, id, title, meta, label, children }: Props) {
+export function DayBlock({ kind, id, title, meta, label, children, flat = false }: Props) {
   const headId = `${id}-head`;
   return (
-    <section id={id} className={`day-block kind-${kind}`} aria-labelledby={label ? undefined : headId} aria-label={label}>
+    <section id={id} className={`day-block kind-${kind}${flat ? ' is-flat' : ''}`} aria-labelledby={label ? undefined : headId} aria-label={label}>
       <header className="day-block-head">
         <span className="day-block-icon"><BlockIcon kind={kind} /></span>
         <h3 id={headId} className="font-display text-[20px] text-ink">{title}</h3>

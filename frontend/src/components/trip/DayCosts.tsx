@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next';
 const FUELS = new Set(['car', 'ev', 'campervan', 'caravan']);
 const NIGHTS = new Set(['campsite', 'hotel', 'holiday_home']);
 
-type Props = { day: number; costs: TripCosts; fromLeg: number; toLeg: number; withNight: boolean; vehicle?: string; stay?: string; night?: number | null };
+type Props = { day: number; costs: TripCosts; fromLeg: number; toLeg: number; withNight: boolean; vehicle?: string; stay?: string; night?: number | null; flat?: boolean };
 
 /** What one day costs: fuel or charging, tolls, vignettes, the night, and what to arrange before a border. */
-export function DayCosts({ day, costs, fromLeg, toLeg, withNight, vehicle = 'car', stay = 'hotel', night }: Props) {
+export function DayCosts({ day, costs, fromLeg, toLeg, withNight, vehicle = 'car', stay = 'hotel', night, flat }: Props) {
   const { t } = useTranslation();
   const c = dayCost(costs, fromLeg, toLeg, withNight, night);
   const row = (label: string, value: number) => (
@@ -20,7 +20,7 @@ export function DayCosts({ day, costs, fromLeg, toLeg, withNight, vehicle = 'car
     </div>
   );
   return (
-    <DayBlock kind="cost" id="day-cost" title={t('costs.title')} label={t('costs.label', { n: day })} meta={t('costs.estimate')}>
+    <DayBlock kind="cost" id="day-cost" title={t('costs.title')} label={t('costs.label', { n: day })} meta={t('costs.estimate')} flat={flat}>
       <div>
         {c.fuel > 0 && row(t(FUELS.has(vehicle) ? `costs.fuel.${vehicle}` : 'costs.fuel.other'), c.fuel)}
         {c.tolls > 0 && row(t('costs.tolls'), c.tolls)}

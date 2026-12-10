@@ -1,6 +1,6 @@
 import { apiClient, getAuthToken } from '@/lib/apiClient';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { Fragment, useEffect, useRef, useState, lazy, Suspense } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { addDays, format } from 'date-fns';
 import { tripsApi } from '@/lib/api';
@@ -61,20 +61,17 @@ export function stayUrl(type: StayType, place: string, checkin?: string, checkou
   return `https://www.booking.com/searchresults.html?${p}`;
 }
 
-/** Gems near one day's leg: inside the leg's box (with a little margin), else none. */
-/** True on screens wide enough for the side column (Tailwind lg). */
-function useWide(): boolean {
-  const query = '(min-width: 1024px)';
-  const get = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
-  const [wide, setWide] = useState(get);
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia(query);
-    const on = () => setWide(mq.matches);
-    mq.addEventListener?.('change', on);
-    return () => mq.removeEventListener?.('change', on);
-  }, []);
-  return wide;
+/** Whether this browser can draw the interactive map (WebGL); else the server's Google map image. Asked once. */
+let webgl: boolean | undefined;
+function hasWebgl(): boolean {
+  if (webgl === undefined) {
+    try {
+      webgl = typeof window !== 'undefined' && 'WebGLRenderingContext' in window && !!(document.createElement('canvas').getContext('webgl2') ?? document.createElement('canvas').getContext('webgl'));
+    } catch {
+      webgl = false;
+    }
+  }
+  return webgl;
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(',')[0].trim();
@@ -128,7 +125,6 @@ export function TripResultsPage() {
   const [passBusy, setPassBusy] = useState(false);
   const [passError, setPassError] = useState<string | null>(null);
   const [passAgree, setPassAgree] = useState(false);
-  const wide = useWide();
   // Plus, or a Trip pass bought for this trip: every gem, the cheapest route and the PDF.
   const isPremium = hasPlus || trip?.planner?.pass === true || trip?.viewerPlus === true;
   usePageTitle(trip?.stops?.length ? t('trip.routeTitle', { from: town(trip.stops[0].location), to: town(trip.stops[trip.stops.length - 1].location) || trip.destination }) : trip?.destination);
@@ -307,16 +303,39 @@ export function TripResultsPage() {
       gems={gemsOn ? allGems : []}
       route={planner?.route}
       dayGems={showGems.map((g) => g.name)}
-      className="border border-rule"
     />
     </Suspense>
     </MapBoundary>
   );
-  // A real Google map with the day's drive on top; the globe only when that image cannot load.
+  // The interactive map, big beside the plan (10 Dec); the server's Google map of the day's drive where WebGL is missing.
   const mapVersion = String(JSON.stringify([trip.days, planner?.overnights, hiddenIds]).split('').reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) >>> 0);
-  const tripMap = trip.tripId ? (
+  const tripMap = hasWebgl() || !trip.tripId ? globe : (
     <TripMapImage tripId={trip.tripId} from={fromIdx} to={toIdx} version={mapVersion} href={mapsUrl} fallback={globe} />
-  ) : globe;
+  );
+
+  // The head of the trip: vehicle, days and dates; the whole trip's cost, its kilometres and its checked gems.
+  const vehicleKey = planner?.rental ? `vehicle.rental_${planner.rental}` : planner?.vehicle ? `vehicle.${planner.vehicle}` : null;
+  const dateRange = trip.startDate ? [trip.startDate, trip.endDate].filter((d): d is string => !!d).map((d) => formatDate(d, undefined, { day: 'numeric', month: 'long' })).join(' – ') : '';
+  const eyebrow = [vehicleKey ? t(vehicleKey, { defaultValue: '' }) : '', t('trip.days', { count: trip.days }), dateRange].filter(Boolean).join(' · ');
+  const totalGems = (trip.hiddenGems ?? []).length + (trip.lockedGems ?? 0);
+  const lastDay = activeDay >= dayCount;
+  // The day in order: where it starts, the gems on the road, where the night is (or where the trip ends).
+  const steps: { key: string; when: string; what: string; text?: string; gem?: boolean }[] = [
+    ...(onRoad ? [{ key: 'start', when: t('trip.start'), what: town(legFrom?.location) }] : []),
+    ...showGems.map((g) => ({
+      key: `gem-${g.placeId ?? g.name}`,
+      when: t('trip.gem'),
+      what: g.name,
+      text: [GEM_KIND[g.category] ? t(GEM_KIND[g.category]) : '', g.rating ? t('trip.ratedGoogle', { rating: g.rating.toFixed(1) }) : ''].filter(Boolean).join(' · '),
+      gem: true,
+    })),
+    {
+      key: 'night',
+      when: lastDay ? t('trip.end') : t('trip.tonight'),
+      what: sleepTown,
+      text: picked[activeDay] ? t('trip.yourChoice', { name: picked[activeDay].name }) : lastDay ? t('trip.tripEnds') : undefined,
+    },
+  ];
 
   // The stays the traveller picked, by night: their price replaces the usual night in the totals.
   const pickedNights = Object.fromEntries(Object.entries(picked).map(([d, o]) => [d, o.pricePerNight]));
@@ -362,217 +381,286 @@ export function TripResultsPage() {
   }
 
   return (
-    <div ref={contentRef} className="mx-auto max-w-[1240px] px-16 py-40 md:px-40">
-      {trip.notKept && !isPremium && (
-        <Panel className="mb-24 p-16 text-[17px]" role="status">
-          <p className="text-ink" style={{ fontWeight: 500 }}>{t('trip.notKeptTitle')}</p>
-          <p className="mt-4">{t('trip.notKeptBody')}</p>
-          <p className="mt-8">
-            {gemsOn && <a href="#trip-pass">{t('trip.notKeptPass', { price: formatMoney(4.99) })}</a>}
-            {gemsOn && ' · '}
-            <Link to="/pricing">{t('paywall.seePlans')}</Link>
-          </p>
-        </Panel>
-      )}
-      {trip.roadClosures?.map((r) => (
-        <Panel key={r.id} className="mb-24 p-16 text-[17px]" role="note" aria-label={t('trip.roadClosedTitle')}>
-          <p className="text-ink" style={{ fontWeight: 500 }}>{t('trip.roadClosedTitle')}</p>
-          <p className="mt-4">{t('trip.roadClosed', { road: r.name, from: monthName(r.open[0]), to: monthName(r.open[1]) })}</p>
-        </Panel>
-      ))}
-      <div className="flex flex-wrap items-end justify-between gap-24">
-        <div>
-          <h1 className="font-display text-[40px] leading-[1.04] text-ink md:text-[60px]" style={head}>{t('trip.routeTitle', { from, to })}</h1>
-          <ul className="mt-12 flex flex-wrap gap-x-24 gap-y-4 p-0 text-[18px]" style={{ listStyle: 'none' }}>
-            <li>{t('trip.days', { count: trip.days })}</li>
-            {trip.totalDistance > 0 && <li className="num">{formatNumber(Math.round(trip.totalDistance))} km</li>}
-            {/* What the plan drives a day on average, not the setting (QA 9 Dec). */}
-            {planner && <li>{t('trip.kmADay', { km: trip.totalDistance > 0 ? Math.round(trip.totalDistance / Math.max(1, trip.days) / 10) * 10 : planner.kmPerDay })}</li>}
-            {trip.costs && <li>{t('trip.total', { amount: euros(tripTotal(trip.costs, dayCount, pickedNights)) })}</li>}
-            {rental?.rented && <li><a href="#rental" className="text-ink underline">{t('rental.label')}</a></li>}
-            {trip.costs && trip.costs.overnight > 0 && dayCount > 1 && <li className="text-muted">{t('trip.nightsAt', { price: euros(trip.costs.overnight), stay: t(`trip.nightKind.${stayTypes[0] === 'holiday_home' ? 'holiday_home' : stayTypes[0] === 'campsite' ? 'campsite' : 'hotel'}`) })}</li>}
-          </ul>
-        </div>
-        <div className="flex flex-wrap gap-12">
-          <Button
-            onClick={() => {
-              navigator.clipboard?.writeText(window.location.href);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            }}
-          >
-            {copied ? t('trip.linkCopied') : t('trip.copyLink')}
-          </Button>
-          {trip.tripId && (
-            <ShareTrip
-              tripId={trip.tripId}
-              from={from}
-              to={to}
-              km={trip.totalDistance ?? 0}
-              countries={[...new Set((planner?.legs ?? []).flatMap((l) => l.countries.map((c) => c.code)))]}
-              totalGems={(trip.hiddenGems ?? []).length + (trip.lockedGems ?? 0)}
-              signedIn={!!getAuthToken()}
-            />
-          )}
-          {isPremium ? (
-            <Button onClick={exportPdf} disabled={exporting}>{exporting ? t('trip.makingPdf') : t('trip.downloadPdf')}</Button>
-          ) : (
-            <Link to="/pricing" className="btn-header no-underline">{t('trip.pdfPlus')}</Link>
+    <div ref={contentRef} className="trip-page">
+      <div className="trip-layout">
+        {/* The map: big and sticky beside the plan on a wide screen, first and shorter on a phone (10 Dec). */}
+        <div className="trip-map-col">
+          <div className="trip-map-frame">{tripMap}</div>
+          {trip.costs?.cheaper && (
+            <CheaperRoute cheaper={trip.costs.cheaper} isPremium={isPremium} canEdit={canEdit} busy={saving} onSwitch={() => void change({ type: 'route' })} />
           )}
         </div>
-      </div>
 
-      {trip.costs?.cheaper && (
-        <CheaperRoute cheaper={trip.costs.cheaper} isPremium={isPremium} canEdit={canEdit} busy={saving} onSwitch={() => void change({ type: 'route' })} />
-      )}
-
-      <nav aria-label={t('trip.daysNav')} className="mt-32 flex gap-8 overflow-x-auto pb-4">
-        {dayNumbers.map((n) => {
-          const ready = days.some((d) => d.day === n);
-          return (
-            <button
-              key={n}
-              type="button"
-              aria-current={n === activeDay ? 'step' : undefined}
-              onClick={() => setActiveDay(n)}
-              className={`min-h-[48px] shrink-0 rounded-btn border px-20 text-[17px] ${n === activeDay ? 'border-ink bg-ink text-paper' : 'border-rule bg-paper text-ink'} ${ready ? '' : 'opacity-60'}`}
-              style={{ fontWeight: 500 }}
-            >
-              {t('trip.day', { n })}
-            </button>
-          );
-        })}
-      </nav>
-      {!wide && <div className="mt-16">{tripMap}</div>}
-
-      <div className="trip-results-grid mt-32 grid gap-32">
-        <div className="min-w-0">
-          <section aria-labelledby="day-head" className="border-t border-rule pt-24">
-            <p className="text-[16px] text-muted" style={{ fontWeight: 500 }}>
-              {t('trip.day', { n: activeDay })}
-              {dayDate ? `, ${formatDate(dayDate, undefined, { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}
-            </p>
-            <h2 id="day-head" className="mt-4 font-display text-[32px] text-ink md:text-[40px]" style={head}>
-              {onRoad ? t('trip.routeTitle', { from: town(legFrom?.location), to: sleepTown }) : t('trip.dayIn', { town: sleepTown })}
-            </h2>
-            <div className="day-glance" role="region" aria-label={t('trip.glance', { n: activeDay })}>
-              <div><span className="day-glance-k">{t('trip.drive')}</span><span className="day-glance-v">{!onRoad ? t('trip.noLongDrive') : dayKm > 0 ? `${formatNumber(Math.round(dayKm))} km` : '–'}</span></div>
-              <div><span className="day-glance-k">{t('trip.time')}</span><span className="day-glance-v">{onRoad && dayHours > 0 ? hoursLabel(dayHours) : '–'}</span></div>
-              <div><span className="day-glance-k">{t('trip.weather')}</span><span className="day-glance-v">{weather ? `${Math.round(weather.temp)}°, ${t(`weather.${weather.condition}`, { defaultValue: weather.condition })}` : '–'}</span></div>
-              <div><span className="day-glance-k">{t('trip.costToday')}</span><span className="day-glance-v">{costToday !== null ? euros(costToday) : '–'}</span></div>
-            </div>
-            <nav className="day-jump" aria-label={t('trip.jumpTo')}>
-              {onRoad && <a href="#day-drive" className="kind-drive"><BlockIcon kind="drive" size={16} />{t('trip.drive')}</a>}
-              {showGems.length > 0 && <a href="#day-gems" className="kind-gems"><BlockIcon kind="gems" size={16} />{t('trip.gemsCount', { count: showGems.length })}</a>}
-              <a href="#day-plan" className="kind-plan"><BlockIcon kind="plan" size={16} />{t('trip.theDay')}</a>
-              {trip.costs && <a href="#day-cost" className="kind-cost"><BlockIcon kind="cost" size={16} />{t('trip.costs')}</a>}
-              <a href="#day-sleep" className="kind-sleep"><BlockIcon kind="sleep" size={16} />{t('trip.sleep')}</a>
-            </nav>
-
-            {onRoad && (
-              <DayBlock kind="drive" id="day-drive" title={t('trip.theDrive')} meta={dayKm > 0 ? `${formatNumber(Math.round(dayKm))} km · ${hoursLabel(dayHours)}` : undefined}>
-                <div className="drive-line">
-                  <span className="stop" /><span>{town(legFrom?.location)}</span><span />
-                  {showGems.map((g) => (
-                    <Fragment key={`dl-${g.placeId ?? g.name}`}>
-                      <span className="link" /><span /><span />
-                      <span className="gem" /><span>{g.name}</span><span className="text-[14px] text-muted">{t('trip.gem')}</span>
-                    </Fragment>
-                  ))}
-                  <span className="link" /><span /><span />
-                  <span className="stop" /><span>{sleepTown}</span><span className="text-[14px] text-muted">{t('trip.tonight')}</span>
-                </div>
-                <div className="flex flex-wrap gap-8">
-                  <a href={dayMapsUrl} target="_blank" rel="noopener noreferrer" className="btn-primary no-underline">{t('trip.navigate')}</a>
-                  {legTo?.latitude && legTo?.longitude && (
-                    <a href={`https://waze.com/ul?ll=${legTo.latitude},${legTo.longitude}&navigate=yes`} target="_blank" rel="noopener noreferrer" className="btn-header no-underline">Waze</a>
-                  )}
-                </div>
-              </DayBlock>
+        <div className="trip-plan-col">
+          <div className="trip-plan">
+            {trip.notKept && !isPremium && (
+              <Panel className="mb-24 p-16 text-[17px]" role="status">
+                <p className="text-ink" style={{ fontWeight: 500 }}>{t('trip.notKeptTitle')}</p>
+                <p className="mt-4">{t('trip.notKeptBody')}</p>
+                <p className="mt-8">
+                  {gemsOn && <a href="#trip-pass">{t('trip.notKeptPass', { price: formatMoney(4.99) })}</a>}
+                  {gemsOn && ' · '}
+                  <Link to="/pricing">{t('paywall.seePlans')}</Link>
+                </p>
+              </Panel>
             )}
+            {trip.roadClosures?.map((r) => (
+              <Panel key={r.id} className="mb-24 p-16 text-[17px]" role="note" aria-label={t('trip.roadClosedTitle')}>
+                <p className="text-ink" style={{ fontWeight: 500 }}>{t('trip.roadClosedTitle')}</p>
+                <p className="mt-4">{t('trip.roadClosed', { road: r.name, from: monthName(r.open[0]), to: monthName(r.open[1]) })}</p>
+              </Panel>
+            ))}
 
-            {(showGems.length > 0 || (canEdit && hiddenIds.length > 0)) && (
-              <DayBlock kind="gems" id="day-gems" title={t('trip.gemsOnTheWay')} meta={t('trip.checkedOnGoogle')}>
-                {showGems.length > 0 && (
-                  <div>
-                    {(kindOptions.length > 1 || whoOptions.length > 0) && (
-                      <div className="mb-16 grid gap-8" aria-label={t('trip.filterGems')}>
-                        <div className="flex flex-wrap gap-6">
-                          {[...kindOptions.map((k) => ['kind', k, GEM_KIND[k]] as const), ...whoOptions.map((a) => ['who', a, AUDIENCE[a]] as const)].map(([group, value, label]) => {
-                            const on = (group === 'kind' ? kindFilter : whoFilter).includes(value);
-                            return (
-                              <button
-                                key={`${group}-${value}`}
-                                type="button"
-                                aria-pressed={on}
-                                disabled={!isPremium}
-                                onClick={() => (group === 'kind' ? setKindFilter : setWhoFilter)((f) => (on ? f.filter((x) => x !== value) : [...f, value]))}
-                                className={`gem-filter ${on ? 'is-on' : ''}`}
-                              >
-                                {t(label)}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {!isPremium && <Link to="/pricing" className="text-[15px] text-ink">{t('trip.filterWithPlus')}</Link>}
-                      </div>
-                    )}
-                    {shownGems.length === 0 && (
-                      <p className="text-[16px] text-muted">
-                        {t('trip.noGemsLike')}{' '}
-                        <button type="button" className="text-ink underline" onClick={() => { setKindFilter([]); setWhoFilter([]); }}>{t('trip.clearFilters')}</button>
-                      </p>
-                    )}
-                    <ul className="grid gap-12 p-0 sm:grid-cols-2" style={{ listStyle: 'none' }}>
-                      {shownGems.map((g) => (
-                        <li key={g.placeId ?? g.name} className="grid gap-4 rounded-part border border-rule bg-paper p-16">
-                          {g.photoUrl && (
-                            <img src={g.photoUrl.startsWith('http') ? g.photoUrl : `${import.meta.env.VITE_BACKEND_URL ?? ''}${g.photoUrl}`} alt={g.name} loading="lazy" width={640} height={400} className="mb-8 aspect-[16/10] w-full rounded-part object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                          )}
-                          {g.photoUrl && <PhotoCredit src={g.photoUrl} by={g.photoAttribution} source={g.photoCredit} />}
-                          <span className="flex flex-wrap gap-6">
-                            {GEM_KIND[g.category] && <span className="gem-chip">{t(GEM_KIND[g.category])}</span>}
-                            {(g.audience ?? []).map((a) => <span key={a} className="gem-chip gem-chip-who">{AUDIENCE[a] ? t(AUDIENCE[a]) : a}</span>)}
-                          </span>
-                          <span className="font-display text-[22px] text-ink" style={head}>{g.name}</span>
-                          <GemProof placeId={g.placeId} rating={g.rating} reviews={g.reviews} />
-                          {/* Real gems carry their rating as the description: the proof line already says it. */}
-                          {!(g.rating && g.description?.startsWith('Rated ')) && <span>{g.description}</span>}
-                          {g.address && <span className="text-[16px] text-muted">{g.address}</span>}
-                          <a className="text-[17px] text-ink" href={g.mapsUrl ?? `https://www.google.com/maps/search/?api=1&query=${g.latitude},${g.longitude}`} target="_blank" rel="noopener noreferrer">
-                            {t('trip.openInMaps')}
-                          </a>
-                          {g.placeId && (
-                            <Link
-                              className="text-[17px] text-ink"
-                              to={`/community/post?${new URLSearchParams({ placeId: g.placeId, name: g.name, lat: String(g.latitude), lng: String(g.longitude), address: g.address ?? '' })}`}
-                            >
-                              {t('trip.postPhoto')}
-                            </Link>
-                          )}
-                          {canEdit && g.placeId && (
-                            <button type="button" disabled={saving} aria-label={t('trip.hideGem', { name: g.name })} onClick={() => void change({ type: 'hideGem', placeId: g.placeId! })} className="min-h-[48px] justify-self-start text-[17px] text-muted underline">
-                              {t('trip.hide')}
-                            </button>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
+            <header>
+              {eyebrow && <p className="trip-eyebrow">{eyebrow}</p>}
+              <h1 className="trip-title mt-8 text-ink">{t('trip.routeTitle', { from, to })}</h1>
+              <dl className="trip-stats">
+                {trip.costs && (
+                  <div className="trip-stat is-total">
+                    <dt>{t('trip.wholeTrip')}</dt>
+                    <dd>{euros(tripTotal(trip.costs, dayCount, pickedNights))}</dd>
+                    <dd className="trip-stat-note">{t('costs.estimate')}</dd>
                   </div>
                 )}
+                {trip.totalDistance > 0 && (
+                  <div className="trip-stat">
+                    <dt>{t('trip.drive')}</dt>
+                    <dd>{formatNumber(Math.round(trip.totalDistance))} km</dd>
+                  </div>
+                )}
+                {gemsOn && totalGems > 0 && (
+                  <div className="trip-stat">
+                    <dt>{t('trip.checkedGems')}</dt>
+                    <dd>{formatNumber(totalGems)}</dd>
+                  </div>
+                )}
+              </dl>
+              <ul className="mt-12 flex flex-wrap gap-x-20 gap-y-4 p-0 text-[16px]" style={{ listStyle: 'none' }}>
+                {/* What the plan drives a day on average, not the setting (QA 9 Dec). */}
+                {planner && <li>{t('trip.kmADay', { km: trip.totalDistance > 0 ? Math.round(trip.totalDistance / Math.max(1, trip.days) / 10) * 10 : planner.kmPerDay })}</li>}
+                {rental?.rented && <li><a href="#rental" className="text-ink underline">{t('rental.label')}</a></li>}
+                {trip.costs && trip.costs.overnight > 0 && dayCount > 1 && <li className="text-muted">{t('trip.nightsAt', { price: euros(trip.costs.overnight), stay: t(`trip.nightKind.${stayTypes[0] === 'holiday_home' ? 'holiday_home' : stayTypes[0] === 'campsite' ? 'campsite' : 'hotel'}`) })}</li>}
+              </ul>
+              <div className="mt-16 flex flex-wrap items-center gap-8">
+                <Button
+                  onClick={() => {
+                    navigator.clipboard?.writeText(window.location.href);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  }}
+                >
+                  {copied ? t('trip.linkCopied') : t('trip.copyLink')}
+                </Button>
+                {trip.tripId && (
+                  <ShareTrip
+                    tripId={trip.tripId}
+                    from={from}
+                    to={to}
+                    km={trip.totalDistance ?? 0}
+                    countries={[...new Set((planner?.legs ?? []).flatMap((l) => l.countries.map((c) => c.code)))]}
+                    totalGems={totalGems}
+                    signedIn={!!getAuthToken()}
+                  />
+                )}
+                {isPremium ? (
+                  <Button onClick={exportPdf} disabled={exporting}>{exporting ? t('trip.makingPdf') : t('trip.downloadPdf')}</Button>
+                ) : (
+                  <Link to="/pricing" className="btn-header no-underline">{t('trip.pdfPlus')}</Link>
+                )}
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-header no-underline">{t('trip.openRoute')}</a>
+              </div>
+            </header>
 
-                {trip.tripId && showGems.length > 0 && <OnTheRoad tripId={trip.tripId} gems={showGems} signedIn={!!getAuthToken()} />}
-
-                {canEdit && hiddenIds.length > 0 && (
-                  <button type="button" disabled={saving} onClick={() => hiddenIds.reduce((p, id) => p.then(() => change({ type: 'showGem', placeId: id })), Promise.resolve())} className="mt-12 min-h-[48px] text-[17px] text-ink underline">
-                    {t('trip.showHidden', { count: hiddenIds.length })}
+            <nav aria-label={t('trip.daysNav')} className="trip-tabs">
+              {dayNumbers.map((n) => {
+                const ready = days.some((d) => d.day === n);
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-current={n === activeDay ? 'step' : undefined}
+                    onClick={() => setActiveDay(n)}
+                    className={`trip-tab ${ready ? '' : 'is-pending'}`}
+                  >
+                    {t('trip.day', { n })}
                   </button>
+                );
+              })}
+            </nav>
+
+            <section aria-labelledby="day-head">
+              {/* The day card: the day in order (start, gems, night), what it costs, and the two things to do next. */}
+              <div className="trip-card">
+                <p className="text-[16px] text-muted" style={{ fontWeight: 500 }}>
+                  {t('trip.day', { n: activeDay })}
+                  {dayDate ? `, ${formatDate(dayDate, undefined, { weekday: 'long', day: 'numeric', month: 'long' })}` : ''}
+                </p>
+                <h2 id="day-head" className="trip-day-title mt-4 text-ink">
+                  {onRoad ? t('trip.routeTitle', { from: town(legFrom?.location), to: sleepTown }) : t('trip.dayIn', { town: sleepTown })}
+                </h2>
+                <div className="day-glance" role="region" aria-label={t('trip.glance', { n: activeDay })}>
+                  <div><span className="day-glance-k">{t('trip.drive')}</span><span className="day-glance-v">{!onRoad ? t('trip.noLongDrive') : dayKm > 0 ? `${formatNumber(Math.round(dayKm))} km` : '–'}</span></div>
+                  <div><span className="day-glance-k">{t('trip.time')}</span><span className="day-glance-v">{onRoad && dayHours > 0 ? hoursLabel(dayHours) : '–'}</span></div>
+                  <div><span className="day-glance-k">{t('trip.weather')}</span><span className="day-glance-v">{weather ? `${Math.round(weather.temp)}°, ${t(`weather.${weather.condition}`, { defaultValue: weather.condition })}` : '–'}</span></div>
+                  <div className="is-cost"><span className="day-glance-k">{t('trip.costToday')}</span><span className="day-glance-v">{costToday !== null ? euros(costToday) : '–'}</span></div>
+                </div>
+                <nav className="day-jump" aria-label={t('trip.jumpTo')}>
+                  {onRoad && <a href="#day-drive" className="kind-drive"><BlockIcon kind="drive" size={16} />{t('trip.drive')}</a>}
+                  {trip.costs && <a href="#day-cost" className="kind-cost"><BlockIcon kind="cost" size={16} />{t('trip.costs')}</a>}
+                  {showGems.length > 0 && <a href="#day-gems" className="kind-gems"><BlockIcon kind="gems" size={16} />{t('trip.gemsCount', { count: showGems.length })}</a>}
+                  <a href="#day-plan" className="kind-plan"><BlockIcon kind="plan" size={16} />{t('trip.theDay')}</a>
+                  <a href="#day-sleep" className="kind-sleep"><BlockIcon kind="sleep" size={16} />{t('trip.sleep')}</a>
+                </nav>
+
+                <DayBlock
+                  flat
+                  kind="drive"
+                  id="day-drive"
+                  title={onRoad ? t('trip.theDrive') : t('trip.dayOrder')}
+                  meta={onRoad && dayKm > 0 ? `${formatNumber(Math.round(dayKm))} km · ${hoursLabel(dayHours)}` : undefined}
+                >
+                  <ol className="tl" aria-label={t('trip.dayOrder')}>
+                    {steps.map((s) => (
+                      <li key={s.key}>
+                        <span className="tl-when">{s.when}</span>
+                        <span className={`tl-dot ${s.gem ? 'is-gem' : ''}`} aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className="tl-what">{s.what}</span>
+                          {s.text && <span className="tl-text">{s.text}</span>}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </DayBlock>
+
+                {trip.costs && (
+                  <DayCosts
+                    flat
+                    day={activeDay}
+                    costs={trip.costs}
+                    fromLeg={fromIdx}
+                    toLeg={toIdx}
+                    withNight={activeDay < dayCount}
+                    vehicle={planner?.vehicle}
+                    stay={picked[activeDay] ? (picked[activeDay].type === 'airbnb' ? 'holiday_home' : picked[activeDay].type === 'campsite' ? 'campsite' : 'hotel') : stayTypes[0]}
+                    night={picked[activeDay]?.pricePerNight}
+                  />
                 )}
 
-              </DayBlock>
-            )}
+                <div className="trip-actions">
+                  {(onRoad || showGems.length > 0) && (
+                    <a href={dayMapsUrl} target="_blank" rel="noopener noreferrer" className="btn-day">
+                      {t('trip.startDay')}<span className="sr-only">{`: ${t('trip.navigate')}`}</span>
+                    </a>
+                  )}
+                  {onRoad && legTo?.latitude && legTo?.longitude && (
+                    <a href={`https://waze.com/ul?ll=${legTo.latitude},${legTo.longitude}&navigate=yes`} target="_blank" rel="noopener noreferrer" className="btn-day-alt">Waze</a>
+                  )}
+                  {!lastDay && <a href="#day-sleep" className="btn-day-alt">{t('trip.chooseSleep')}</a>}
+                </div>
+              </div>
 
-            <DayBlock kind="plan" id="day-plan" title={t('trip.theDay')}>
+              {(showGems.length > 0 || (canEdit && hiddenIds.length > 0)) && (
+                <DayBlock kind="gems" id="day-gems" title={t('trip.gemsOnTheWay')} meta={t('trip.checkedOnGoogle')}>
+                  {showGems.length > 0 && (
+                    <div>
+                      {(kindOptions.length > 1 || whoOptions.length > 0) && (
+                        <div className="mb-16 grid gap-8" aria-label={t('trip.filterGems')}>
+                          <div className="flex flex-wrap gap-6">
+                            {[...kindOptions.map((k) => ['kind', k, GEM_KIND[k]] as const), ...whoOptions.map((a) => ['who', a, AUDIENCE[a]] as const)].map(([group, value, label]) => {
+                              const on = (group === 'kind' ? kindFilter : whoFilter).includes(value);
+                              return (
+                                <button
+                                  key={`${group}-${value}`}
+                                  type="button"
+                                  aria-pressed={on}
+                                  disabled={!isPremium}
+                                  onClick={() => (group === 'kind' ? setKindFilter : setWhoFilter)((f) => (on ? f.filter((x) => x !== value) : [...f, value]))}
+                                  className={`gem-filter ${on ? 'is-on' : ''}`}
+                                >
+                                  {t(label)}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {!isPremium && <Link to="/pricing" className="text-[15px] text-ink">{t('trip.filterWithPlus')}</Link>}
+                        </div>
+                      )}
+                      {shownGems.length === 0 && (
+                        <p className="text-[16px] text-muted">
+                          {t('trip.noGemsLike')}{' '}
+                          <button type="button" className="text-ink underline" onClick={() => { setKindFilter([]); setWhoFilter([]); }}>{t('trip.clearFilters')}</button>
+                        </p>
+                      )}
+                      <ul className="grid gap-12 p-0 sm:grid-cols-2" style={{ listStyle: 'none' }}>
+                        {shownGems.map((g) => (
+                          <li key={g.placeId ?? g.name} className="grid content-start gap-4 rounded-[18px] border border-rule bg-paper p-16">
+                            {g.photoUrl && (
+                              <img src={g.photoUrl.startsWith('http') ? g.photoUrl : `${import.meta.env.VITE_BACKEND_URL ?? ''}${g.photoUrl}`} alt={g.name} loading="lazy" width={640} height={400} className="mb-8 aspect-[16/10] w-full rounded-[12px] object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                            )}
+                            {g.photoUrl && <PhotoCredit src={g.photoUrl} by={g.photoAttribution} source={g.photoCredit} />}
+                            <span className="flex flex-wrap gap-6">
+                              {GEM_KIND[g.category] && <span className="gem-chip">{t(GEM_KIND[g.category])}</span>}
+                              {(g.audience ?? []).map((a) => <span key={a} className="gem-chip gem-chip-who">{AUDIENCE[a] ? t(AUDIENCE[a]) : a}</span>)}
+                            </span>
+                            <span className="font-home text-[22px] text-ink" style={{ fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{g.name}</span>
+                            <GemProof placeId={g.placeId} rating={g.rating} reviews={g.reviews} />
+                            {/* Real gems carry their rating as the description: the proof line already says it. */}
+                            {!(g.rating && g.description?.startsWith('Rated ')) && <span>{g.description}</span>}
+                            {g.address && <span className="text-[16px] text-muted">{g.address}</span>}
+                            <a className="text-[17px] text-ink" href={g.mapsUrl ?? `https://www.google.com/maps/search/?api=1&query=${g.latitude},${g.longitude}`} target="_blank" rel="noopener noreferrer">
+                              {t('trip.openInMaps')}
+                            </a>
+                            {g.placeId && (
+                              <Link
+                                className="text-[17px] text-ink"
+                                to={`/community/post?${new URLSearchParams({ placeId: g.placeId, name: g.name, lat: String(g.latitude), lng: String(g.longitude), address: g.address ?? '' })}`}
+                              >
+                                {t('trip.postPhoto')}
+                              </Link>
+                            )}
+                            {canEdit && g.placeId && (
+                              <button type="button" disabled={saving} aria-label={t('trip.hideGem', { name: g.name })} onClick={() => void change({ type: 'hideGem', placeId: g.placeId! })} className="min-h-[48px] justify-self-start text-[17px] text-muted underline">
+                                {t('trip.hide')}
+                              </button>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {trip.tripId && showGems.length > 0 && <OnTheRoad tripId={trip.tripId} gems={showGems} signedIn={!!getAuthToken()} />}
+
+                  {canEdit && hiddenIds.length > 0 && (
+                    <button type="button" disabled={saving} onClick={() => hiddenIds.reduce((p, id) => p.then(() => change({ type: 'showGem', placeId: id })), Promise.resolve())} className="mt-12 min-h-[48px] text-[17px] text-ink underline">
+                      {t('trip.showHidden', { count: hiddenIds.length })}
+                    </button>
+                  )}
+                </DayBlock>
+              )}
+
+              {/* The Trip pass right where the locked gems are (10 Dec): how many wait on this route, and the pass. */}
+              {gemsOn && !isPremium && (
+                <section id="trip-pass" className="trip-pass theme-night" aria-labelledby="trip-pass-head">
+                  <h3 id="trip-pass-head" className="trip-pass-title">{lockedGems > 0 ? t('trip.gemsWaiting', { count: lockedGems }) : t('trip.everyGemPlus')}</h3>
+                  <p className="mt-4 text-home-soft">{t('trip.passBody')}</p>
+                  <div className="mt-16 grid gap-8 sm:max-w-[440px]">
+                    {giftPasses > 0 && trip.tripId && (
+                      <Button variant="primary" disabled={passBusy} onClick={() => void spendGiftPass()}>{t('gift.usePass')}</Button>
+                    )}
+                    {giftPasses > 0 && <p className="text-[15px] text-home-soft">{t('gift.passesLeft', { count: giftPasses })}</p>}
+                    <CheckoutConsent id="consent-pass" checked={passAgree} onChange={setPassAgree} />
+                    <Button variant={giftPasses > 0 ? 'secondary' : 'primary'} disabled={passBusy || !passAgree} onClick={() => void buyPass()} aria-label={t('trip.passLabel', { price: formatMoney(4.99) })}>
+                      {passBusy ? t('trip.openingCheckout') : t('trip.passFor', { price: formatMoney(4.99) })}
+                    </Button>
+                    <Link to="/pricing" className="btn-header no-underline">{t('trip.seePlus')}</Link>
+                  </div>
+                  {passError && <p className="mt-8 text-[16px] text-home-soft" role="status">{passError}</p>}
+                </section>
+              )}
+
+              <DayBlock kind="plan" id="day-plan" title={t('trip.theDay')}>
                 {!day && planning && (
                   <p className="text-[17px] text-muted" role="status">{t('trip.writingDay', { n: activeDay })}</p>
                 )}
@@ -588,7 +676,7 @@ export function TripResultsPage() {
                   <div>
                     <ol className="p-0" style={{ listStyle: 'none' }}>
                       {(['morning', 'afternoon', 'evening'] as const).filter((s) => day[s]).map((s) => (
-                        <li key={s} className="grid grid-cols-[96px_minmax(0,1fr)] gap-16 border-t border-rule py-16 first:border-t-0 first:pt-0">
+                        <li key={s} className="grid grid-cols-[80px_minmax(0,1fr)] gap-12 border-t border-rule py-16 first:border-t-0 first:pt-0 sm:grid-cols-[96px_minmax(0,1fr)] sm:gap-16">
                           <span className="text-[16px] text-muted">{day[s].time || t(`trip.slot.${s}`)}</span>
                           <span>
                             <span className="block text-ink" style={{ fontWeight: 500 }}>{day[s].activity}</span>
@@ -606,126 +694,92 @@ export function TripResultsPage() {
                 <a href={go(`https://www.tiqets.com/en/search?q=${encodeURIComponent(sleepTown)}`)} target="_blank" rel="noopener noreferrer sponsored" className="block text-[17px] text-ink">
                   {t('trip.tickets', { town: sleepTown })}
                 </a>
+              </DayBlock>
 
-            </DayBlock>
-
-            {trip.costs && (
-              <DayCosts
-                day={activeDay}
-                costs={trip.costs}
-                fromLeg={fromIdx}
-                toLeg={toIdx}
-                withNight={activeDay < dayCount}
-                vehicle={planner?.vehicle}
-                stay={picked[activeDay] ? (picked[activeDay].type === 'airbnb' ? 'holiday_home' : picked[activeDay].type === 'campsite' ? 'campsite' : 'hotel') : stayTypes[0]}
-                night={picked[activeDay]?.pricePerNight}
-              />
-            )}
-
-            <DayBlock kind="sleep" id="day-sleep" title={t('trip.sleepIn', { town: sleepTown })}>
-                  {picked[activeDay] && <p className="mt-6">{t('trip.yourChoice', { name: picked[activeDay].name })}</p>}
-                  {tonight.length > 0 && (
-                    <ul aria-label={t('trip.staysTonight')} className="mt-16 grid gap-12 p-0" style={{ listStyle: 'none' }}>
-                      {tonight.map((o) => (
-                        <li key={o.id} className={`grid ${o.imageUrl ? 'grid-cols-[88px_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'} items-center gap-x-16 gap-y-4 rounded-part border border-rule bg-paper p-16`}>
-                          {o.imageUrl && (
-                            <img
-                              src={`${import.meta.env.VITE_BACKEND_URL ?? ''}${o.imageUrl}`}
-                              alt={o.name}
-                              loading="lazy"
-                              className="row-span-2 h-[72px] w-[88px] rounded-part object-cover"
-                              onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
-                            />
-                          )}
-                          <span className="text-[18px] text-ink" style={{ fontWeight: 500 }}><span className="stay-tag">{t(STAY_TAG[o.type] ?? 'trip.stayTag.other')}</span>{o.name}</span>
-                          <span className="num text-[18px] text-ink" style={{ fontWeight: 500 }}>{o.pricePerNight != null ? t('trip.aNight', { price: formatMoney(Math.round(o.pricePerNight), undefined, { whole: true }) }) : <span className="text-[16px] text-muted" style={{ fontWeight: 400 }}>{t('trip.priceOnSite')}</span>}</span>
-                          <span className="text-[16px] text-muted">{o.rating ? t('trip.ratedGoogle', { rating: o.rating.toFixed(1) }) : t(`stay.${o.type === 'airbnb' ? 'holiday_home' : o.type === 'campsite' ? 'campsite' : 'hotel'}`)}</span>
-                          <a href={go(o.affiliateUrl)} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('trip.checkPricesFor', { name: o.name })} className="justify-self-end text-[17px] text-ink">
-                            {t('trip.checkPrices')}
-                          </a>
-                          {o.imageUrl && <PhotoCredit src={o.imageUrl} className="col-span-full" />}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {tonight.length > 0 && <p className="mt-8 text-[15px] text-muted">{t('trip.pricesNote')}</p>}
-                  <div className="mt-16 flex flex-wrap gap-12">
-                    {stayTypes.map((s) => (
-                      <a key={s} href={go(stayUrl(s, sleepTown, checkin, checkout, travellers))} target="_blank" rel="noopener noreferrer sponsored" className="btn-header no-underline">
-                        {t(`stay.${s}`)}
-                      </a>
+              <DayBlock kind="sleep" id="day-sleep" title={t('trip.sleepIn', { town: sleepTown })}>
+                {picked[activeDay] && <p className="mt-6">{t('trip.yourChoice', { name: picked[activeDay].name })}</p>}
+                {tonight.length > 0 && (
+                  <ul aria-label={t('trip.staysTonight')} className="mt-16 grid gap-12 p-0" style={{ listStyle: 'none' }}>
+                    {tonight.map((o) => (
+                      <li key={o.id} className={`grid ${o.imageUrl ? 'grid-cols-[88px_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'} items-center gap-x-16 gap-y-4 rounded-[18px] border border-rule bg-paper p-16`}>
+                        {o.imageUrl && (
+                          <img
+                            src={`${import.meta.env.VITE_BACKEND_URL ?? ''}${o.imageUrl}`}
+                            alt={o.name}
+                            loading="lazy"
+                            className="row-span-2 h-[72px] w-[88px] rounded-[12px] object-cover"
+                            onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
+                          />
+                        )}
+                        <span className="min-w-0 text-[18px] text-ink" style={{ fontWeight: 500 }}><span className="stay-tag">{t(STAY_TAG[o.type] ?? 'trip.stayTag.other')}</span>{o.name}</span>
+                        <span className="num text-[18px] text-ink" style={{ fontWeight: 500 }}>{o.pricePerNight != null ? t('trip.aNight', { price: formatMoney(Math.round(o.pricePerNight), undefined, { whole: true }) }) : <span className="text-[16px] text-muted" style={{ fontWeight: 400 }}>{t('trip.priceOnSite')}</span>}</span>
+                        <span className="text-[16px] text-muted">{o.rating ? t('trip.ratedGoogle', { rating: o.rating.toFixed(1) }) : t(`stay.${o.type === 'airbnb' ? 'holiday_home' : o.type === 'campsite' ? 'campsite' : 'hotel'}`)}</span>
+                        <a href={go(o.affiliateUrl)} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('trip.checkPricesFor', { name: o.name })} className="justify-self-end text-[17px] text-ink">
+                          {t('trip.checkPrices')}
+                        </a>
+                        {o.imageUrl && <PhotoCredit src={o.imageUrl} className="col-span-full" />}
+                      </li>
                     ))}
-                    <Button variant="primary" onClick={() => setStaysOpen(true)}>{tonight.length ? t('trip.moreStays') : t('trip.staysNearby')}</Button>
-                  </div>
-                  {stayTypes.includes('campsite') && pitchupSlug && (
-                    <a href={go(`https://www.pitchup.com/campsites/${pitchupSlug}/`)} target="_blank" rel="noopener noreferrer sponsored" className="mt-12 inline-block text-[17px] text-ink">
-                      {t('trip.pitchup', { country: countryName(nightCountry!) })}
-                    </a>
-                  )}
-                  {canEdit && (
-                    <div className="mt-20 grid gap-12 border-t border-rule pt-16 sm:grid-cols-2">
-                      <label className="flex flex-col gap-[6px] text-[16px] text-muted" style={{ fontWeight: 500 }}>
-                        {t('trip.moveStop')}
-                        <select
-                          disabled={saving}
-                          value={toIdx}
-                          onChange={(e) => void change({ type: 'night', day: activeDay, stopIndex: Number(e.target.value) })}
-                          className="h-[52px] rounded-input border border-rule bg-paper px-12 text-[18px] text-ink"
-                        >
-                          {stops.map((st, i) => (i === 0 ? null : <option key={`${st.location}-${i}`} value={i}>{town(st.location)}</option>))}
-                        </select>
-                      </label>
-                      <Button type="button" disabled={saving || dayCount >= 30} className="self-end" onClick={() => void change({ type: 'restDay', afterDay: activeDay })}>
-                        {t('trip.addRestDay')}
-                      </Button>
-                    </div>
-                  )}
-                  {editError && <p className="mt-12 text-error" role="alert">{editError}</p>}
-                  {saving && <p className="mt-12 text-[16px] text-muted" role="status">{t('trip.saving')}</p>}
-            </DayBlock>
-          </section>
-          {/* After the day plan, never above the traveller's gems: big when the trip was planned with a rental, else a short offer. */}
-          {rental && <RentalBlock plan={rental} go={go} />}
-          {/* Honest about how the plan is made, and about partner links (30 Nov). */}
-          <p className="mt-24 max-w-[65ch] border-t border-rule pt-16 text-[15px] text-muted">{t(gemsOn ? 'trip.aiNote' : 'trip.aiNotePlain')} {t('trip.partnerNote')}</p>
-        </div>
-
-        <aside className="grid content-start gap-24">
-          {wide && <div>{tripMap}</div>}
-          <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-header no-underline">{t('trip.openRoute')}</a>
-          {roamingOut.length > 0 && (
-            <Panel>
-              <h3 className="font-display text-[24px] text-ink" style={head}>{t('trip.mobileData')}</h3>
-              <p className="mt-6">{t('trip.roaming', { countries: roamingOut.join(', ') })}</p>
-              <a href={go('https://www.airalo.com/')} target="_blank" rel="noopener noreferrer sponsored" className="btn-header mt-16 w-full no-underline">{t('trip.esim')}</a>
-            </Panel>
-          )}
-          <Panel>
-            <h3 className="font-display text-[24px] text-ink" style={head}>{t('trip.insurance')}</h3>
-            <p className="mt-6">{t('trip.insuranceText')}</p>
-            <a href={go('https://safetywing.com/nomad-insurance')} target="_blank" rel="noopener noreferrer sponsored" className="btn-header mt-16 w-full no-underline">{t('trip.insuranceButton')}</a>
-          </Panel>
-          {trip.tripId && <ExplorerGems tripId={trip.tripId} />}
-          {gemsOn && !isPremium && (
-            <Panel id="trip-pass">
-              <h3 className="font-display text-[24px] text-ink" style={head}>{t('trip.everyGemPlus')}</h3>
-              {lockedGems > 0 && <p className="mt-6 text-ink" style={{ fontWeight: 500 }}>{t('trip.moreGems', { count: lockedGems })}</p>}
-              <p className="mt-6">{t('trip.plusPitch')}</p>
-              <div className="mt-16 grid gap-8">
-                {giftPasses > 0 && trip.tripId && (
-                  <Button variant="primary" disabled={passBusy} onClick={() => void spendGiftPass()}>{t('gift.usePass')}</Button>
+                  </ul>
                 )}
-                {giftPasses > 0 && <p className="text-[15px] text-muted">{t('gift.passesLeft', { count: giftPasses })}</p>}
-                <CheckoutConsent id="consent-pass" checked={passAgree} onChange={setPassAgree} />
-                <Button variant={giftPasses > 0 ? 'secondary' : 'primary'} disabled={passBusy || !passAgree} onClick={() => void buyPass()} aria-label={t('trip.passLabel', { price: formatMoney(4.99) })}>
-                  {passBusy ? t('trip.openingCheckout') : t('trip.passFor', { price: formatMoney(4.99) })}
-                </Button>
-                <Link to="/pricing" className="btn-header no-underline">{t('trip.seePlus')}</Link>
-              </div>
-              {passError && <p className="mt-8 text-[16px] text-muted" role="status">{passError}</p>}
-            </Panel>
-          )}
-        </aside>
+                {tonight.length > 0 && <p className="mt-8 text-[15px] text-muted">{t('trip.pricesNote')}</p>}
+                <div className="mt-16 flex flex-wrap gap-12">
+                  {stayTypes.map((s) => (
+                    <a key={s} href={go(stayUrl(s, sleepTown, checkin, checkout, travellers))} target="_blank" rel="noopener noreferrer sponsored" className="btn-header no-underline">
+                      {t(`stay.${s}`)}
+                    </a>
+                  ))}
+                  <Button variant="primary" onClick={() => setStaysOpen(true)}>{tonight.length ? t('trip.moreStays') : t('trip.staysNearby')}</Button>
+                </div>
+                {stayTypes.includes('campsite') && pitchupSlug && (
+                  <a href={go(`https://www.pitchup.com/campsites/${pitchupSlug}/`)} target="_blank" rel="noopener noreferrer sponsored" className="mt-12 inline-block text-[17px] text-ink">
+                    {t('trip.pitchup', { country: countryName(nightCountry!) })}
+                  </a>
+                )}
+                {canEdit && (
+                  <div className="mt-20 grid gap-12 border-t border-rule pt-16 sm:grid-cols-2">
+                    <label className="flex flex-col gap-[6px] text-[16px] text-muted" style={{ fontWeight: 500 }}>
+                      {t('trip.moveStop')}
+                      <select
+                        disabled={saving}
+                        value={toIdx}
+                        onChange={(e) => void change({ type: 'night', day: activeDay, stopIndex: Number(e.target.value) })}
+                        className="h-[52px] rounded-input border border-rule bg-paper px-12 text-[18px] text-ink"
+                      >
+                        {stops.map((st, i) => (i === 0 ? null : <option key={`${st.location}-${i}`} value={i}>{town(st.location)}</option>))}
+                      </select>
+                    </label>
+                    <Button type="button" disabled={saving || dayCount >= 30} className="self-end" onClick={() => void change({ type: 'restDay', afterDay: activeDay })}>
+                      {t('trip.addRestDay')}
+                    </Button>
+                  </div>
+                )}
+                {editError && <p className="mt-12 text-error" role="alert">{editError}</p>}
+                {saving && <p className="mt-12 text-[16px] text-muted" role="status">{t('trip.saving')}</p>}
+              </DayBlock>
+            </section>
+
+            {/* Partners after the day plan, never above the traveller's gems: the rental (big when planned with one), data, insurance. */}
+            {rental && <RentalBlock plan={rental} go={go} />}
+            <div className="mt-24 grid gap-16">
+              {roamingOut.length > 0 && (
+                <Panel>
+                  <h3 className="font-display text-[24px] text-ink" style={head}>{t('trip.mobileData')}</h3>
+                  <p className="mt-6">{t('trip.roaming', { countries: roamingOut.join(', ') })}</p>
+                  <a href={go('https://www.airalo.com/')} target="_blank" rel="noopener noreferrer sponsored" className="btn-header mt-16 w-full no-underline">{t('trip.esim')}</a>
+                </Panel>
+              )}
+              <Panel>
+                <h3 className="font-display text-[24px] text-ink" style={head}>{t('trip.insurance')}</h3>
+                <p className="mt-6">{t('trip.insuranceText')}</p>
+                <a href={go('https://safetywing.com/nomad-insurance')} target="_blank" rel="noopener noreferrer sponsored" className="btn-header mt-16 w-full no-underline">{t('trip.insuranceButton')}</a>
+              </Panel>
+              {trip.tripId && <ExplorerGems tripId={trip.tripId} />}
+            </div>
+            {/* Honest about how the plan is made, and about partner links (30 Nov). */}
+            <p className="mt-24 max-w-[65ch] border-t border-rule pt-16 text-[15px] text-muted">{t(gemsOn ? 'trip.aiNote' : 'trip.aiNotePlain')} {t('trip.partnerNote')}</p>
+          </div>
+        </div>
       </div>
 
       <Modal isOpen={staysOpen} title={t('trip.staysIn', { town: sleepTown })} onClose={() => setStaysOpen(false)}>

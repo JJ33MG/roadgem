@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Button, Panel } from '@/components/ui';
 import type { TripCosts } from '@/types';
 import { euros } from '@/lib/costs';
 import { useTranslation } from 'react-i18next';
@@ -24,24 +23,23 @@ function duration(hours: number): string {
 export function CheaperRoute({ cheaper, isPremium, canEdit, busy, onSwitch }: Props) {
   const { t } = useTranslation();
   const extra = cheaper.extraKm > 0 ? t('cheaper.longerKm', { time: duration(cheaper.extraHours), km: cheaper.extraKm }) : t('cheaper.longer', { time: duration(cheaper.extraHours) });
+  // A gold chip under the map (10 Dec): what the toll-free road saves, and the one action.
   return (
-    <Panel role="region" aria-label={t('cheaper.region')} className="mt-24 grid gap-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-      <div>
-        <h2 className="font-display text-[24px] text-ink" style={{ fontWeight: 400, letterSpacing: '-0.02em' }}>
-          {cheaper.using ? t('cheaper.using', { amount: euros(cheaper.saves) }) : t('cheaper.skip', { amount: euros(cheaper.saves) })}
-        </h2>
-        <p className="mt-4">{cheaper.using ? t('cheaper.followsRoute') : extra}</p>
-        {!isPremium && <p className="mt-4 text-[16px] text-muted">{t('cheaper.plusNote')}</p>}
+    <div role="region" aria-label={t('cheaper.region')} className="toll-chip">
+      <div className="min-w-0 flex-[1_1_220px]">
+        <h2>{cheaper.using ? t('cheaper.using', { amount: euros(cheaper.saves) }) : t('cheaper.skip', { amount: euros(cheaper.saves) })}</h2>
+        <p>{cheaper.using ? t('cheaper.followsRoute') : extra}</p>
+        {!isPremium && <p className="mt-[2px]">{t('cheaper.plusNote')}</p>}
       </div>
       {isPremium ? (
         canEdit && (
-          <Button type="button" variant={cheaper.using ? undefined : 'primary'} disabled={busy} onClick={onSwitch}>
+          <button type="button" disabled={busy} onClick={onSwitch}>
             {cheaper.using ? t('cheaper.back') : t('cheaper.use')}
-          </Button>
+          </button>
         )
       ) : (
-        <Link to="/pricing" className="btn-header no-underline">{t('trip.seePlus')}</Link>
+        <Link to="/pricing" className="whitespace-nowrap">{t('trip.seePlus')}</Link>
       )}
-    </Panel>
+    </div>
   );
 }

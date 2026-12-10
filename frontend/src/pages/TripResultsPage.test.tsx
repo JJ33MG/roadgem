@@ -206,7 +206,7 @@ describe('TripResultsPage', () => {
     renderTrip(t);
     const gemBlock = screen.getByRole('region', { name: 'Gems on the way' });
     expect(within(gemBlock).getAllByText(/^Gem \d$/).length).toBeLessThanOrEqual(3);
-    expect(screen.getByText('4 more gems on this trip with Plus.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: '4 more gems are waiting on this route' })).toBeInTheDocument();
   });
 
   it('lets a traveller with a gift Trip pass unlock this trip with it (gift vouchers, 30 Nov)', async () => {
@@ -266,7 +266,10 @@ describe('TripResultsPage', () => {
     expect(within(day).getByText('€41')).toBeInTheDocument();
     expect(within(day).getByText('Campsite tonight')).toBeInTheDocument();
     expect(within(day).getByText('Estimate, prices of 22 Nov 2026')).toBeInTheDocument();
-    expect(screen.getByText('About €191 for the trip')).toBeInTheDocument();
+    // The whole trip's cost as the first stat tile of the head (10 Dec), still marked as an estimate.
+    const total = screen.getByText('Whole trip').parentElement!;
+    expect(total).toHaveTextContent('€191');
+    expect(total).toHaveTextContent('Estimate');
     fireEvent.click(screen.getByRole('button', { name: 'Day 2' }));
     const day2 = screen.getByRole('region', { name: 'Costs of day 2' });
     expect(within(day2).getByText('Austrian 10-day vignette')).toBeInTheDocument();
@@ -399,6 +402,56 @@ describe('TripResultsPage', () => {
     expect(screen.getByRole('link', { name: 'Holiday homes' }).getAttribute('href')).toMatch(/\/track\/go\/vrbo\?/);
     expect(screen.queryByRole('link', { name: /^Hotels/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /^Campsites/ })).toBeNull();
+  });
+});
+
+describe('TripResultsPage: the day as a timeline and the Trip pass by the locked gems (10 Dec)', () => {
+  it('lists the day in order: the start, the gems on the road, then the night, with the day\'s two actions', () => {
+    renderTrip(trip({ ...base }));
+    const steps = within(screen.getByRole('list', { name: 'Your day, in order' })).getAllByRole('listitem');
+    expect(steps.map((li) => li.textContent)).toEqual(['StartMadrid', 'gemLermaHistory', 'tonightBurgos']);
+    const start = screen.getByRole('link', { name: /^Start this day\W+Navigate in Google Maps$/ });
+    expect(start.getAttribute('href')).toMatch(/google\.com\/maps/);
+    expect(start.getAttribute('href')).toContain('Lerma');
+    expect(screen.getByRole('link', { name: 'Choose where to sleep' })).toHaveAttribute('href', '#day-sleep');
+    // The last day ends the trip: no night to choose.
+    fireEvent.click(screen.getByRole('button', { name: 'Day 2' }));
+    const last = within(screen.getByRole('list', { name: 'Your day, in order' })).getAllByRole('listitem');
+    expect(last.map((li) => li.textContent)).toEqual(['StartBurgos', 'EndBrusselsThe trip ends here.']);
+    expect(screen.queryByRole('link', { name: 'Choose where to sleep' })).toBeNull();
+  });
+
+  it('shows the picked stay as the night of the timeline', () => {
+    stays.list = [{ id: 'h1', name: 'Hotel Cardeña', type: 'hotel', rating: 4.5, pricePerNight: 110, imageUrl: null, address: 'Burgos', latitude: 42.3, longitude: -3.7, affiliateUrl: 'https://www.booking.com/z' }];
+    renderTrip(trip({ ...base }));
+    fireEvent.click(screen.getByRole('button', { name: 'More stays' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Choose for tonight' }));
+    const night = within(screen.getByRole('list', { name: 'Your day, in order' })).getAllByRole('listitem').slice(-1)[0];
+    expect(night).toHaveTextContent('Your choice: Hotel Cardeña');
+    stays.list = [];
+  });
+
+  it('offers the Trip pass right after the day\'s gems, saying how many more wait on the route', () => {
+    const t = trip({ ...base });
+    t.lockedGems = 12;
+    renderTrip(t);
+    const pass = screen.getByRole('region', { name: '12 more gems are waiting on this route' });
+    expect(within(pass).getByText('Open them all, the toll-free route and the PDF for this trip.')).toBeInTheDocument();
+    expect(within(pass).getByRole('button', { name: 'Get the Trip pass for this trip, €4.99' })).toBeInTheDocument();
+    expect(pass).toHaveAttribute('id', 'trip-pass');
+    const gems = screen.getByRole('region', { name: 'Gems on the way' });
+    const plan = screen.getByRole('heading', { level: 3, name: 'The day' });
+    expect(gems.compareDocumentPosition(pass) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(pass.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('heads the vehicle, days and dates above the route, with the checked gems as a stat', () => {
+    const t = trip({ ...base, vehicle: 'campervan' } as never);
+    t.lockedGems = 2;
+    renderTrip(t);
+    expect(screen.getByText('Campervan · 2 days · 4 June – 6 June')).toBeInTheDocument();
+    expect(screen.getByText('Checked gems').parentElement).toHaveTextContent('3');
+    expect(screen.getByText('Drive', { selector: 'dt' }).parentElement).toHaveTextContent('1,580 km');
   });
 });
 

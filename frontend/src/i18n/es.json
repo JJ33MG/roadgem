@@ -521,7 +521,17 @@
       "campsite": "camping",
       "hotel": "hotel",
       "holiday_home": "casa de vacaciones"
-    }
+    },
+    "wholeTrip": "Todo el viaje",
+    "checkedGems": "Joyas comprobadas",
+    "gemsWaiting_one": "Te espera {{count}} joya más en esta ruta",
+    "gemsWaiting_other": "Te esperan {{count}} joyas más en esta ruta",
+    "passBody": "Desbloquéalas todas, la ruta sin peajes y el PDF de este viaje.",
+    "startDay": "Empezar este día",
+    "chooseSleep": "Elegir dónde dormir",
+    "dayOrder": "Tu día, en orden",
+    "end": "Fin",
+    "tripEnds": "El viaje termina aquí."
   },
   "gemKind": {
     "experience": "Experiencia",

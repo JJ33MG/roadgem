@@ -521,7 +521,17 @@
       "campsite": "camping",
       "hotel": "hotel",
       "holiday_home": "vakantiehuis"
-    }
+    },
+    "wholeTrip": "Hele reis",
+    "checkedGems": "Gecheckte gems",
+    "gemsWaiting_one": "Nog {{count}} gem wacht op deze route",
+    "gemsWaiting_other": "Nog {{count}} gems wachten op deze route",
+    "passBody": "Open ze allemaal, de tolvrije route en de pdf voor deze reis.",
+    "startDay": "Start deze dag",
+    "chooseSleep": "Kies waar je slaapt",
+    "dayOrder": "Je dag, op volgorde",
+    "end": "Einde",
+    "tripEnds": "Hier eindigt de reis."
   },
   "gemKind": {
     "experience": "Beleving",

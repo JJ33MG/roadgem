@@ -213,3 +213,79 @@ h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
     break-inside: avoid;
   }
 }
+
+/* Trip page (10 Dec): the map big and sticky on one half, the plan on the other; on phones the map first. */
+.trip-page { background: var(--color-paper-2); --header-h: 73px; }
+.trip-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
+.trip-map-col { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-md) var(--space-md) 0; min-width: 0; }
+.trip-map-frame { position: relative; height: clamp(280px, 46vh, 420px); border-radius: 24px; overflow: hidden; background: var(--home-ground); }
+.trip-map-frame .rt-map { height: 100%; border-radius: 0; border: 0; }
+.trip-map-frame > a { height: 100%; border: 0; border-radius: 0; }
+.trip-map-frame > a > img { height: 100%; aspect-ratio: auto; }
+.trip-plan-col { min-width: 0; padding: var(--space-lg) var(--space-md) var(--space-2xl); }
+.trip-plan { max-width: 760px; margin-inline: auto; }
+@media (min-width: 1024px) {
+  .trip-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .trip-map-col { position: sticky; top: var(--header-h); align-self: start; height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h)); padding: var(--space-md); box-sizing: border-box; }
+  .trip-map-frame { flex: 1 1 auto; height: auto; min-height: 320px; }
+  .trip-plan-col { padding: var(--space-xl) max(var(--space-lg), 4vw) var(--space-2xl); }
+}
+.trip-eyebrow { margin: 0; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--home-teal); font-weight: 600; }
+.trip-title { font-family: var(--font-home); font-weight: 700; font-size: clamp(36px, 4.6vw, 64px); line-height: 1; letter-spacing: -0.035em; }
+.trip-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: var(--space-lg) 0 0; }
+.trip-stats > div:first-child { grid-column: 1 / -1; }
+@media (min-width: 560px) { .trip-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .trip-stats > div:first-child { grid-column: auto; } }
+.trip-stat { border-radius: 18px; padding: var(--space-md); background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule); min-width: 0; }
+.trip-stat dt { font-size: 14px; color: var(--color-muted); font-weight: 500; }
+.trip-stat dd { margin: 0; font-family: var(--font-home); font-size: 30px; font-weight: 700; line-height: 1.15; color: var(--color-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.trip-stat dd.trip-stat-note { font-family: var(--font-body); font-size: 14px; font-weight: 500; line-height: 1.4; }
+.trip-stat.is-total { background: var(--home-ground); border-color: var(--home-ground); }
+.trip-stat.is-total dt, .trip-stat.is-total .trip-stat-note { color: var(--home-mint); }
+.trip-stat.is-total dd { color: var(--home-gold); }
+.trip-tabs { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-lg); }
+.trip-tab { min-height: 44px; padding: 0 20px; border-radius: var(--radius-pill); border: var(--rule-hair) solid var(--home-sand); background: var(--color-paper); color: var(--color-ink); font-size: 16px; font-weight: 600; }
+.trip-tab[aria-current="step"] { background: var(--home-ground); border-color: var(--home-ground); color: var(--home-cream); }
+.trip-tab.is-pending { opacity: 0.6; }
+.trip-tab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.trip-card { margin-top: var(--space-md); background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule); border-radius: 24px; padding: var(--space-lg); min-width: 0; }
+@media (max-width: 479px) { .trip-card { padding: var(--space-md); } }
+.trip-day-title { font-family: var(--font-home); font-weight: 700; font-size: clamp(26px, 2.4vw, 32px); letter-spacing: -0.02em; line-height: 1.1; }
+.trip-card .day-glance { background: var(--color-paper-2); }
+.day-glance > div.is-cost { background: var(--home-gold-soft); border-radius: 0 var(--radius-card) var(--radius-card) 0; }
+@media (max-width: 560px) { .day-glance > div.is-cost { border-radius: 0 0 var(--radius-card) 0; } }
+.day-block.is-flat { margin-top: var(--space-lg); border: 0; border-radius: 0; background: transparent; }
+.day-block.is-flat > .day-block-head { padding: 0 0 var(--space-sm); border-bottom: 0; }
+.day-block.is-flat > .day-block-body { padding: 0; }
+.day-block.is-flat + .day-block.is-flat, .trip-actions + .day-block.is-flat { border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-lg); }
+.trip-plan .day-block:not(.is-flat) { border-radius: 24px; border-left-width: 3px; }
+/* The day as a timeline: start, the gems on the road, the night. */
+.tl { list-style: none; margin: 0; padding: 0; }
+.tl > li { position: relative; display: grid; grid-template-columns: 4.75rem 20px minmax(0, 1fr); gap: 0 12px; align-items: start; padding-block: 10px; }
+.tl > li:not(:last-child)::after { content: ""; position: absolute; left: calc(4.75rem + 12px + 9px); top: 24px; bottom: -16px; width: 2px; background: var(--color-rule); }
+.tl-when { font-size: 15px; color: var(--color-muted); font-variant-numeric: tabular-nums; padding-top: 1px; overflow-wrap: anywhere; }
+.tl-when::first-letter { text-transform: uppercase; }
+.tl-dot { position: relative; z-index: 1; width: 14px; height: 14px; margin-top: 5px; justify-self: center; border-radius: 50%; border: 3px solid var(--home-ground); background: var(--color-paper); box-sizing: border-box; }
+.tl-dot.is-gem { border-color: var(--color-gold); background: var(--home-gold); }
+.tl-what { display: block; font-weight: 600; color: var(--color-ink); overflow-wrap: anywhere; }
+.tl-text { display: block; font-size: 16px; color: var(--color-muted); }
+.trip-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--space-lg); }
+.btn-day, .btn-day-alt { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: var(--radius-pill); font-weight: 600; text-decoration: none; text-align: center; }
+.btn-day { background: var(--home-teal); color: var(--home-cream-2); }
+.btn-day:hover { background: var(--home-ground); color: var(--home-cream-2); }
+.btn-day-alt { background: var(--color-paper); color: var(--color-ink); border: var(--rule-hair) solid var(--home-sand); }
+.btn-day-alt:hover { color: var(--color-ink); border-color: var(--color-ink); }
+.btn-day:focus-visible, .btn-day-alt:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+/* The Trip pass where the locked gems are: the homepage's night panel with its gold. */
+.trip-pass { margin-top: var(--space-lg); border-radius: 24px; padding: var(--space-lg); background: var(--home-ground); color: var(--home-cream); }
+.trip-pass-title { font-family: var(--font-home); font-weight: 700; font-size: 24px; letter-spacing: -0.02em; line-height: 1.15; color: var(--home-cream); }
+.trip-pass .btn-primary { background: var(--home-gold); border-color: var(--home-gold); color: var(--home-ground); font-weight: 600; }
+.trip-pass a:not([class*="btn"]) { color: var(--home-gold); }
+.trip-pass a:focus-visible, .trip-pass button:focus-visible, .trip-pass input:focus-visible { outline: 2px solid var(--home-gold); outline-offset: 2px; }
+/* The toll-free route under the map: a gold chip. */
+.toll-chip { border-radius: 18px; padding: 14px 18px; background: var(--home-gold); color: var(--home-ground); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.toll-chip h2 { font-family: var(--font-body); font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.35; color: var(--home-ground); text-wrap: pretty; }
+.toll-chip p { margin: 0; font-size: 15px; color: var(--home-ground); }
+.toll-chip a { color: var(--home-ground); font-weight: 600; }
+.toll-chip button { min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill); border: 0; background: var(--home-ground); color: var(--home-cream); font-weight: 600; font-size: 16px; }
+.toll-chip button:disabled { opacity: 0.6; }
+.toll-chip a:focus-visible, .toll-chip button:focus-visible { outline: 2px solid var(--home-ground); outline-offset: 2px; }

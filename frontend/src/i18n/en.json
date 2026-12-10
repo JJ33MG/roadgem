@@ -521,7 +521,17 @@
       "campsite": "campsite",
       "hotel": "hotel",
       "holiday_home": "holiday home"
-    }
+    },
+    "wholeTrip": "Whole trip",
+    "checkedGems": "Checked gems",
+    "gemsWaiting_one": "{{count}} more gem is waiting on this route",
+    "gemsWaiting_other": "{{count}} more gems are waiting on this route",
+    "passBody": "Open them all, the toll-free route and the PDF for this trip.",
+    "startDay": "Start this day",
+    "chooseSleep": "Choose where to sleep",
+    "dayOrder": "Your day, in order",
+    "end": "End",
+    "tripEnds": "The trip ends here."
   },
   "gemKind": {
     "experience": "Experience",

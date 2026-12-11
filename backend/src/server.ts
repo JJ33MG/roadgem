@@ -26,6 +26,7 @@ const HOUR = 60 * 60_000;
 import path from 'path';
 import fs from 'fs';
 import { NOT_FOUND, pageMeta, renderIndex, tripMeta, sitemapXml } from './seo/pages';
+import { runIndexNow, validKey } from './seo/indexNow';
 import { routeRouter } from './routes/route';
 import playRouter from './routes/play';
 import { errorHandler, logLine } from './middleware/errors';
@@ -103,6 +104,10 @@ app.use('/api/track', trackRouter);
 app.use('/api/feedback', feedbackRouter);
 app.use('/api/route', limit('route', 30, HOUR), routeRouter);
 
+// IndexNow key file (11 Dec): proves to Bing that roamgem.com is ours.
+const INDEXNOW_KEY = process.env.INDEXNOW_KEY;
+if (validKey(INDEXNOW_KEY)) app.get(`/${INDEXNOW_KEY}.txt`, (_req: Request, res: Response) => { res.type('text/plain').send(INDEXNOW_KEY); });
+
 // Sitemap for Google: the public pages and every destination page, on roamgem.com.
 app.get('/sitemap.xml', async (_req: Request, res: Response, next) => {
   try {
@@ -143,6 +148,16 @@ app.use(errorHandler);
 // Start server
 const server = app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
+
+  // New pages to Bing and the other IndexNow engines, once per deploy, a minute after start (only new addresses).
+  if (validKey(INDEXNOW_KEY)) {
+    setTimeout(() => {
+      prisma.destinationSeo.findMany({ select: { slug: true, updatedAt: true } })
+        .then((d) => runIndexNow(prisma, { key: INDEXNOW_KEY, xml: sitemapXml(d) }))
+        .then((r) => console.log(`[indexnow] ${r.sent} new addresses sent`))
+        .catch((err) => console.error('[indexnow] failed:', logLine(err)));
+    }, 60_000).unref();
+  }
 
   // Fill the gem library a little every day, within Google's free monthly usage (GEM_SEED_MONTHLY, default 600).
   import('./gems/seedRun').then((m) => m.startGemSeed()).catch((err) => console.error('[gems] seed failed:', logLine(err)));

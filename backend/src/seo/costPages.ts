@@ -1,5 +1,7 @@
 // The cost pages in English, Dutch and German (10 Dec): for the camper and caravan owners of the Netherlands, Belgium
 // and Germany who search "wat kost de rit Utrecht Gardameer camper" or "Maut Kosten München Gardasee Wohnmobil".
+// French, Spanish and Italian since 12 Dec ("combien coûte le trajet Bruxelles Barcelone", "quanto costa il viaggio
+// Monaco lago di Garda camper"): the same pages and the same numbers, each in its locale's money and date format.
 // Each route has an overview page and a page per vehicle; each country with a vignette, toll or rule in the price
 // tables has a page. Every number comes from the cost engine (src/costs) and is called an estimate, with the date of
 // the price tables. The texts are written here so the server's titles (seo/pages.ts) and the page agree.
@@ -9,8 +11,10 @@ import type { Lang } from '../i18n/lang';
 import { COST_ROUTES, type CostRoute } from './costRoutes';
 import { costRouteView, sumCosts } from './roadTrips';
 
-export type CostLang = 'en' | 'nl' | 'de';
-export const COST_LANGS: readonly CostLang[] = ['en', 'nl', 'de'];
+export type CostLang = 'en' | 'nl' | 'de' | 'fr' | 'es' | 'it';
+export const COST_LANGS: readonly CostLang[] = ['en', 'nl', 'de', 'fr', 'es', 'it'];
+/** A no-break space: French puts one before : ; ? ! so the sign never starts a line. */
+const NB = '\u00a0';
 export const isCostLang = (x: unknown): x is CostLang => typeof x === 'string' && (COST_LANGS as readonly string[]).includes(x);
 
 const VEHICLES: Vehicle[] = ['car', 'ev', 'campervan', 'caravan'];
@@ -20,34 +24,56 @@ export const vehicleFromSlug = (s: string): Vehicle | null => VEHICLES.find((v) 
 
 // ---------- places ----------
 
-interface Place { country: string; nl?: string; de?: string; to?: Record<CostLang, string> }
+interface Place { country: string; nl?: string; de?: string; fr?: string; es?: string; it?: string; to?: Partial<Record<CostLang, string>> }
 const PLACES: Record<string, Place> = {
-  Amsterdam: { country: 'NL' }, Utrecht: { country: 'NL' }, Rotterdam: { country: 'NL' },
-  Antwerp: { country: 'BE', nl: 'Antwerpen', de: 'Antwerpen' }, Brussels: { country: 'BE', nl: 'Brussel', de: 'Brüssel' }, Ghent: { country: 'BE', nl: 'Gent', de: 'Gent' },
-  Cologne: { country: 'DE', nl: 'Keulen', de: 'Köln' }, Düsseldorf: { country: 'DE' }, Munich: { country: 'DE', nl: 'München', de: 'München' },
-  Frankfurt: { country: 'DE' }, Hamburg: { country: 'DE' }, Berlin: { country: 'DE' },
-  Barcelona: { country: 'ES' }, Nice: { country: 'FR', de: 'Nizza' }, Florence: { country: 'IT', de: 'Florenz' }, 'Saint-Malo': { country: 'FR' },
-  Innsbruck: { country: 'AT' }, Split: { country: 'HR' }, Avignon: { country: 'FR' }, Prague: { country: 'CZ', nl: 'Praag', de: 'Prag' },
-  Lucerne: { country: 'CH', nl: 'Luzern', de: 'Luzern' }, 'Poreč': { country: 'HR' }, Bled: { country: 'SI' }, Oslo: { country: 'NO' },
+  Amsterdam: { country: 'NL', es: 'Ámsterdam' }, Utrecht: { country: 'NL' }, Rotterdam: { country: 'NL', es: 'Róterdam' },
+  Antwerp: { country: 'BE', nl: 'Antwerpen', de: 'Antwerpen', fr: 'Anvers', es: 'Amberes', it: 'Anversa' },
+  Brussels: { country: 'BE', nl: 'Brussel', de: 'Brüssel', fr: 'Bruxelles', es: 'Bruselas', it: 'Bruxelles' },
+  Ghent: { country: 'BE', nl: 'Gent', de: 'Gent', fr: 'Gand', es: 'Gante', it: 'Gand' },
+  Cologne: { country: 'DE', nl: 'Keulen', de: 'Köln', fr: 'Cologne', es: 'Colonia', it: 'Colonia' }, Düsseldorf: { country: 'DE' },
+  Munich: { country: 'DE', nl: 'München', de: 'München', fr: 'Munich', es: 'Múnich', it: 'Monaco di Baviera' },
+  Frankfurt: { country: 'DE', fr: 'Francfort', es: 'Fráncfort', it: 'Francoforte' }, Hamburg: { country: 'DE', fr: 'Hambourg', es: 'Hamburgo', it: 'Amburgo' },
+  Berlin: { country: 'DE', es: 'Berlín', it: 'Berlino' },
+  Barcelona: { country: 'ES', fr: 'Barcelone', it: 'Barcellona' }, Nice: { country: 'FR', de: 'Nizza', es: 'Niza', it: 'Nizza' },
+  Florence: { country: 'IT', de: 'Florenz', es: 'Florencia', it: 'Firenze' }, 'Saint-Malo': { country: 'FR' },
+  Innsbruck: { country: 'AT' }, Split: { country: 'HR', it: 'Spalato' }, Avignon: { country: 'FR', es: 'Aviñón', it: 'Avignone', to: { it: 'ad Avignone' } },
+  Prague: { country: 'CZ', nl: 'Praag', de: 'Prag', es: 'Praga', it: 'Praga' },
+  Lucerne: { country: 'CH', nl: 'Luzern', de: 'Luzern', es: 'Lucerna', it: 'Lucerna' }, 'Poreč': { country: 'HR', it: 'Parenzo' }, Bled: { country: 'SI' }, Oslo: { country: 'NO' },
   Bayeux: { country: 'FR' }, 'Lloret de Mar': { country: 'ES' },
-  'Lake Garda': { country: 'IT', nl: 'Gardameer', de: 'Gardasee', to: { en: 'to Lake Garda', nl: 'naar het Gardameer', de: 'zum Gardasee' } },
-  Tuscany: { country: 'IT', nl: 'Toscane', de: 'Toskana', to: { en: 'to Tuscany', nl: 'naar Toscane', de: 'in die Toskana' } },
-  'Côte d\'Azur': { country: 'FR', to: { en: 'to the Côte d\'Azur', nl: 'naar de Côte d\'Azur', de: 'an die Côte d\'Azur' } },
-  Provence: { country: 'FR', to: { en: 'to Provence', nl: 'naar de Provence', de: 'in die Provence' } },
-  'Costa Brava': { country: 'ES', to: { en: 'to the Costa Brava', nl: 'naar de Costa Brava', de: 'an die Costa Brava' } },
-  Tyrol: { country: 'AT', nl: 'Tirol', de: 'Tirol', to: { en: 'to Tyrol', nl: 'naar Tirol', de: 'nach Tirol' } },
-  Switzerland: { country: 'CH', nl: 'Zwitserland', de: 'Schweiz', to: { en: 'to Switzerland', nl: 'naar Zwitserland', de: 'in die Schweiz' } },
-  Istria: { country: 'HR', nl: 'Istrië', de: 'Istrien', to: { en: 'to Istria', nl: 'naar Istrië', de: 'nach Istrien' } },
-  Brittany: { country: 'FR', nl: 'Bretagne', de: 'Bretagne', to: { en: 'to Brittany', nl: 'naar Bretagne', de: 'in die Bretagne' } },
-  Normandy: { country: 'FR', nl: 'Normandië', de: 'Normandie', to: { en: 'to Normandy', nl: 'naar Normandië', de: 'in die Normandie' } },
-  Norway: { country: 'NO', nl: 'Noorwegen', de: 'Norwegen', to: { en: 'to Norway', nl: 'naar Noorwegen', de: 'nach Norwegen' } },
-  Slovenia: { country: 'SI', nl: 'Slovenië', de: 'Slowenien', to: { en: 'to Slovenia', nl: 'naar Slovenië', de: 'nach Slowenien' } },
+  'Lake Garda': { country: 'IT', nl: 'Gardameer', de: 'Gardasee', fr: 'Lac de Garde', es: 'Lago de Garda', it: 'Lago di Garda', to: { en: 'to Lake Garda', nl: 'naar het Gardameer', de: 'zum Gardasee', fr: 'au lac de Garde', es: 'al lago de Garda', it: 'al lago di Garda' } },
+  Tuscany: { country: 'IT', nl: 'Toscane', de: 'Toskana', fr: 'Toscane', es: 'Toscana', it: 'Toscana', to: { en: 'to Tuscany', nl: 'naar Toscane', de: 'in die Toskana', fr: 'en Toscane', es: 'a la Toscana', it: 'in Toscana' } },
+  'Côte d\'Azur': { country: 'FR', es: 'Costa Azul', it: 'Costa Azzurra', to: { en: 'to the Côte d\'Azur', nl: 'naar de Côte d\'Azur', de: 'an die Côte d\'Azur', fr: 'vers la Côte d\'Azur', es: 'a la Costa Azul', it: 'in Costa Azzurra' } },
+  Provence: { country: 'FR', es: 'Provenza', it: 'Provenza', to: { en: 'to Provence', nl: 'naar de Provence', de: 'in die Provence', fr: 'en Provence', es: 'a la Provenza', it: 'in Provenza' } },
+  'Costa Brava': { country: 'ES', to: { en: 'to the Costa Brava', nl: 'naar de Costa Brava', de: 'an die Costa Brava', fr: 'vers la Costa Brava', es: 'a la Costa Brava', it: 'in Costa Brava' } },
+  Tyrol: { country: 'AT', nl: 'Tirol', de: 'Tirol', fr: 'Tyrol', es: 'Tirol', it: 'Tirolo', to: { en: 'to Tyrol', nl: 'naar Tirol', de: 'nach Tirol', fr: 'au Tyrol', es: 'al Tirol', it: 'in Tirolo' } },
+  Switzerland: { country: 'CH', nl: 'Zwitserland', de: 'Schweiz', fr: 'Suisse', es: 'Suiza', it: 'Svizzera', to: { en: 'to Switzerland', nl: 'naar Zwitserland', de: 'in die Schweiz', fr: 'en Suisse', es: 'a Suiza', it: 'in Svizzera' } },
+  Istria: { country: 'HR', nl: 'Istrië', de: 'Istrien', fr: 'Istrie', es: 'Istria', it: 'Istria', to: { en: 'to Istria', nl: 'naar Istrië', de: 'nach Istrien', fr: 'en Istrie', es: 'a Istria', it: 'in Istria' } },
+  Brittany: { country: 'FR', nl: 'Bretagne', de: 'Bretagne', fr: 'Bretagne', es: 'Bretaña', it: 'Bretagna', to: { en: 'to Brittany', nl: 'naar Bretagne', de: 'in die Bretagne', fr: 'en Bretagne', es: 'a Bretaña', it: 'in Bretagna' } },
+  Normandy: { country: 'FR', nl: 'Normandië', de: 'Normandie', fr: 'Normandie', es: 'Normandía', it: 'Normandia', to: { en: 'to Normandy', nl: 'naar Normandië', de: 'in die Normandie', fr: 'en Normandie', es: 'a Normandía', it: 'in Normandia' } },
+  Norway: { country: 'NO', nl: 'Noorwegen', de: 'Norwegen', fr: 'Norvège', es: 'Noruega', it: 'Norvegia', to: { en: 'to Norway', nl: 'naar Noorwegen', de: 'nach Norwegen', fr: 'en Norvège', es: 'a Noruega', it: 'in Norvegia' } },
+  Slovenia: { country: 'SI', nl: 'Slovenië', de: 'Slowenien', fr: 'Slovénie', es: 'Eslovenia', it: 'Slovenia', to: { en: 'to Slovenia', nl: 'naar Slovenië', de: 'nach Slowenien', fr: 'en Slovénie', es: 'a Eslovenia', it: 'in Slovenia' } },
 };
 
 /** A place's name in the language (the English name where the language has none of its own). */
 export const placeName = (name: string, lang: CostLang): string => (lang === 'en' ? name : PLACES[name]?.[lang] ?? name);
-const toPhrase = (name: string, lang: CostLang) => PLACES[name]?.to?.[lang] ?? `${{ en: 'to', nl: 'naar', de: 'nach' }[lang]} ${placeName(name, lang)}`;
-const LOCALE: Record<CostLang, string> = { en: 'en-GB', nl: 'nl-NL', de: 'de-DE' };
+const toPhrase = (name: string, lang: CostLang) => PLACES[name]?.to?.[lang] ?? `${{ en: 'to', nl: 'naar', de: 'nach', fr: 'à', es: 'a', it: 'a' }[lang]} ${placeName(name, lang)}`;
+/** "from" with a place: French elides "de" before a vowel or a mute h (d'Utrecht, d'Anvers, d'Hambourg). */
+const fromPhrase = (name: string, lang: 'fr' | 'es' | 'it') => {
+  const n = placeName(name, lang);
+  if (lang === 'fr') return /^[AEIOUYÂÉÈÊÎÔH]/.test(n) ? `d'${n}` : `de ${n}`;
+  return `${lang === 'es' ? 'de' : 'da'} ${n}`;
+};
+/** "as far as" the town a region's route ends in. */
+const untilTown = (name: string, lang: CostLang) => {
+  const n = placeName(name, lang);
+  return {
+    en: `to ${n}`, nl: `tot ${n}`, de: `bis ${n}`,
+    fr: `jusqu'à ${n}`,
+    es: `hasta ${n}`,
+    it: /^[Aa]/.test(n) ? `fino ad ${n}` : `fino a ${n}`,
+  }[lang];
+};
+const LOCALE: Record<CostLang, string> = { en: 'en-GB', nl: 'nl-NL', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT' };
 export const countryName = (code: string, lang: CostLang | Lang): string => {
   try {
     return new Intl.DisplayNames([LOCALE[lang as CostLang] ?? lang], { type: 'region' }).of(code) ?? code;
@@ -59,8 +85,13 @@ export const countryName = (code: string, lang: CostLang | Lang): string => {
 const IN_ARTICLE: Partial<Record<CostLang, Record<string, string>>> = {
   en: { NL: 'in the Netherlands', CZ: 'in Czechia' },
   de: { CH: 'in der Schweiz', NL: 'in den Niederlanden', SK: 'in der Slowakei' },
+  // French: "au" for the masculine names, "aux" for the plural, "en" for the rest.
+  fr: { PT: 'au Portugal', DK: 'au Danemark', NL: 'aux Pays-Bas', LU: 'au Luxembourg' },
+  es: { NL: 'en los Países Bajos' },
+  it: { NL: 'nei Paesi Bassi' },
 };
-export const inCountry = (code: string, lang: CostLang) => IN_ARTICLE[lang]?.[code] ?? `in ${countryName(code, lang)}`;
+const IN: Record<CostLang, string> = { en: 'in', nl: 'in', de: 'in', fr: 'en', es: 'en', it: 'in' };
+export const inCountry = (code: string, lang: CostLang) => IN_ARTICLE[lang]?.[code] ?? `${IN[lang]} ${countryName(code, lang)}`;
 /** The planner's name for a place: "Utrecht, Netherlands", so it finds the right one. */
 export const planName = (name: string) => (PLACES[name] ? `${name}, ${countryName(PLACES[name].country, 'en')}` : name);
 
@@ -71,7 +102,7 @@ const eur2 = (n: number, lang: CostLang) => new Intl.NumberFormat(LOCALE[lang], 
 const num = (n: number, lang: CostLang) => new Intl.NumberFormat(LOCALE[lang]).format(n);
 const date = (iso: string, lang: CostLang) => new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 const list = (parts: string[], lang: CostLang) => {
-  const and = { en: 'and', nl: 'en', de: 'und' }[lang];
+  const and = { en: 'and', nl: 'en', de: 'und', fr: 'et', es: 'y', it: 'e' }[lang];
   return parts.length <= 1 ? parts.join('') : `${parts.slice(0, -1).join(', ')} ${and} ${parts[parts.length - 1]}`;
 };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -82,11 +113,23 @@ const WITH: Record<CostLang, Record<Vehicle, string>> = {
   en: { car: 'by car', ev: 'by electric car', campervan: 'by campervan', caravan: 'with a caravan' },
   nl: { car: 'met de auto', ev: 'met de elektrische auto', campervan: 'met de camper', caravan: 'met de caravan' },
   de: { car: 'mit dem Auto', ev: 'mit dem Elektroauto', campervan: 'mit dem Wohnmobil', caravan: 'mit dem Wohnwagen' },
+  fr: { car: 'en voiture', ev: 'en voiture électrique', campervan: 'en camping-car', caravan: 'avec une caravane' },
+  es: { car: 'en coche', ev: 'en coche eléctrico', campervan: 'en autocaravana', caravan: 'con caravana' },
+  it: { car: 'in auto', ev: 'in auto elettrica', campervan: 'in camper', caravan: 'con la roulotte' },
 };
 const ENERGY: Record<CostLang, Record<Vehicle, string>> = {
   en: { car: 'petrol', ev: 'charging', campervan: 'diesel', caravan: 'diesel' },
   nl: { car: 'benzine', ev: 'laden', campervan: 'diesel', caravan: 'diesel' },
   de: { car: 'Benzin', ev: 'Strom', campervan: 'Diesel', caravan: 'Diesel' },
+  fr: { car: 'essence', ev: 'recharge', campervan: 'diesel', caravan: 'diesel' },
+  es: { car: 'gasolina', ev: 'recarga', campervan: 'diésel', caravan: 'diésel' },
+  it: { car: 'benzina', ev: 'ricarica', campervan: 'gasolio', caravan: 'gasolio' },
+};
+/** "€80 of petrol" in French, Spanish and Italian. */
+const ENERGY_OF: Record<'fr' | 'es' | 'it', Record<Vehicle, string>> = {
+  fr: { car: "d'essence", ev: 'de recharge', campervan: 'de diesel', caravan: 'de diesel' },
+  es: { car: 'de gasolina', ev: 'de recarga', campervan: 'de diésel', caravan: 'de diésel' },
+  it: { car: 'di benzina', ev: 'di ricarica', campervan: 'di gasolio', caravan: 'di gasolio' },
 };
 
 export interface PageText { title: string; h1: string; description: string; intro: string[] }
@@ -96,40 +139,64 @@ export function costRouteText(r: CostRoute, vehicle: Vehicle | null, lang: CostL
   const v = costRouteView(r);
   const from = placeName(r.from, lang);
   const to = toPhrase(r.to, lang);
-  const town = r.town ? ` (${{ en: 'to', nl: 'tot', de: 'bis' }[lang]} ${placeName(r.town, lang)})` : '';
+  const town = r.town ? ` (${untilTown(r.town, lang)})` : '';
   const km = num(r.leg.km, lang);
   const hours = num(r.leg.hours, lang);
   const day = date(v.updated, lang);
+  // "de Bruxelles", "d'Utrecht", "da Monaco di Baviera".
+  const fromFr = fromPhrase(r.from, 'fr');
+  const fromEs = fromPhrase(r.from, 'es');
+  const fromIt = fromPhrase(r.from, 'it');
   const estimate = {
     en: `An estimate for the usual route, with prices from ${day}.`,
     nl: `Een schatting voor de gebruikelijke route, met prijzen van ${day}.`,
     de: `Eine Schätzung für die übliche Route, mit Preisen vom ${day}.`,
+    fr: `Une estimation pour l'itinéraire habituel, avec les prix du ${day}.`,
+    es: `Una estimación para la ruta habitual, con precios del ${day}.`,
+    it: `Una stima per il percorso abituale, con i prezzi del ${day}.`,
   }[lang];
   const q = vehicle
-    ? { en: `What does the drive from ${from} ${to} cost ${WITH.en[vehicle]}?`, nl: `Wat kost de rit van ${from} ${to} ${WITH.nl[vehicle]}?`, de: `Was kostet die Fahrt von ${from} ${to} ${WITH.de[vehicle]}?` }[lang]
-    : { en: `What does the drive from ${from} ${to} cost?`, nl: `Wat kost de rit van ${from} ${to}?`, de: `Was kostet die Fahrt von ${from} ${to}?` }[lang];
+    ? {
+      en: `What does the drive from ${from} ${to} cost ${WITH.en[vehicle]}?`, nl: `Wat kost de rit van ${from} ${to} ${WITH.nl[vehicle]}?`, de: `Was kostet die Fahrt von ${from} ${to} ${WITH.de[vehicle]}?`,
+      fr: `Combien coûte le trajet ${fromFr} ${to} ${WITH.fr[vehicle]}${NB}?`, es: `¿Cuánto cuesta el trayecto ${fromEs} ${to} ${WITH.es[vehicle]}?`, it: `Quanto costa il viaggio ${fromIt} ${to} ${WITH.it[vehicle]}?`,
+    }[lang]
+    : {
+      en: `What does the drive from ${from} ${to} cost?`, nl: `Wat kost de rit van ${from} ${to}?`, de: `Was kostet die Fahrt von ${from} ${to}?`,
+      fr: `Combien coûte le trajet ${fromFr} ${to}${NB}?`, es: `¿Cuánto cuesta el trayecto ${fromEs} ${to}?`, it: `Quanto costa il viaggio ${fromIt} ${to}?`,
+    }[lang];
   const c = vehicle ? v.byVehicle[vehicle] : v.byVehicle.car;
   const where = list(c.tollsNotIncluded.map((k) => countryName(k, lang)), lang);
   const notIncluded = c.tollsNotIncluded.length
-    ? { en: `Tolls in ${where} are not included.`, nl: `Tol in ${where} is niet meegerekend.`, de: `Maut in ${where} ist nicht eingerechnet.` }[lang]
+    ? {
+      en: `Tolls in ${where} are not included.`, nl: `Tol in ${where} is niet meegerekend.`, de: `Maut in ${where} ist nicht eingerechnet.`,
+      fr: `Les péages ${list(c.tollsNotIncluded.map((k) => inCountry(k, 'fr')), lang)} ne sont pas compris.`,
+      es: `No se incluyen los peajes de ${where}.`,
+      it: `Non sono compresi i pedaggi ${list(c.tollsNotIncluded.map((k) => inCountry(k, 'it')), lang)}.`,
+    }[lang]
     : '';
 
   if (!vehicle) {
     const b = v.byVehicle;
     const all = VEHICLES.map((x) => `${WITH[lang][x]} ${eur(b[x].total, lang)}`);
     return {
-      title: `${q} ${{ en: 'Tolls, vignettes, fuel', nl: 'Tol, vignet en brandstof', de: 'Maut, Vignette und Sprit' }[lang]}`,
+      title: `${q} ${{ en: 'Tolls, vignettes, fuel', nl: 'Tol, vignet en brandstof', de: 'Maut, Vignette und Sprit', fr: 'Péages, vignettes et carburant', es: 'Peajes, viñetas y combustible', it: 'Pedaggi, vignette e carburante' }[lang]}`,
       h1: q,
       description: {
         en: `Estimate for ${km} km one way: ${list(all, lang)}. Fuel, tolls and vignettes; prices from ${day}.`,
         nl: `Schatting voor ${km} km enkele reis: ${list(all, lang)}. Brandstof, tol en vignetten; prijzen van ${day}.`,
         de: `Schätzung für ${km} km einfache Strecke: ${list(all, lang)}. Sprit, Maut und Vignetten; Preise vom ${day}.`,
+        fr: `Estimation pour ${km} km en aller simple${NB}: ${list(all, lang)}. Carburant, péages et vignettes${NB}; prix du ${day}.`,
+        es: `Estimación para ${km} km solo ida: ${list(all, lang)}. Combustible, peajes y viñetas; precios del ${day}.`,
+        it: `Stima per ${km} km di sola andata: ${list(all, lang)}. Carburante, pedaggi e vignette; prezzi del ${day}.`,
       }[lang],
       intro: [
         {
           en: `From ${from} ${to}${town} is about ${km} km one way, some ${hours} hours at the wheel. ${cap(WITH.en.car)} the drive costs about ${eur(b.car.total, lang)}, ${WITH.en.campervan} about ${eur(b.campervan.total, lang)}: fuel, tolls and vignettes together.`,
           nl: `Van ${from} ${to}${town} is het ongeveer ${km} km enkele reis, zo'n ${hours} uur rijden. ${cap(WITH.nl.car)} kost de rit naar schatting ${eur(b.car.total, lang)}, ${WITH.nl.campervan} ${eur(b.campervan.total, lang)}: brandstof, tol en vignetten samen.`,
           de: `Von ${from} ${to}${town} sind es einfach rund ${km} km, etwa ${hours} Stunden Fahrzeit. ${cap(WITH.de.car)} kostet die Fahrt geschätzt ${eur(b.car.total, lang)}, ${WITH.de.campervan} ${eur(b.campervan.total, lang)}: Sprit, Maut und Vignetten zusammen.`,
+          fr: `${cap(fromFr)} ${to}${town}, il y a environ ${km} km en aller simple, soit quelque ${hours} heures de route. ${cap(WITH.fr.car)}, le trajet coûte environ ${eur(b.car.total, lang)}, ${WITH.fr.campervan} environ ${eur(b.campervan.total, lang)}${NB}: carburant, péages et vignettes compris.`,
+          es: `${cap(fromEs)} ${to}${town} hay unos ${km} km solo ida, unas ${hours} horas al volante. ${cap(WITH.es.car)}, el trayecto cuesta unos ${eur(b.car.total, lang)}; ${WITH.es.campervan}, unos ${eur(b.campervan.total, lang)}: combustible, peajes y viñetas incluidos.`,
+          it: `${cap(fromIt)} ${to}${town} sono circa ${km} km di sola andata, più o meno ${hours} ore di guida. ${cap(WITH.it.car)} il viaggio costa circa ${eur(b.car.total, lang)}, ${WITH.it.campervan} circa ${eur(b.campervan.total, lang)}: carburante, pedaggi e vignette compresi.`,
         }[lang],
         [notIncluded, estimate].filter(Boolean).join(' '),
       ],
@@ -141,11 +208,20 @@ export function costRouteText(r: CostRoute, vehicle: Vehicle | null, lang: CostL
     en: `${eur2(x.price, lang)} for the vignette ${inCountry(x.country, lang)}`,
     nl: `${eur2(x.price, lang)} voor het vignet ${inCountry(x.country, lang)}`,
     de: `${eur2(x.price, lang)} für die Vignette ${inCountry(x.country, lang)}`,
+    fr: `${eur2(x.price, lang)} de vignette ${inCountry(x.country, lang)}`,
+    es: `${eur2(x.price, lang)} de viñeta ${inCountry(x.country, lang)}`,
+    it: `${eur2(x.price, lang)} per la vignetta ${inCountry(x.country, lang)}`,
   }[lang]));
+  const fuelPart = lang === 'fr' || lang === 'es' || lang === 'it'
+    ? `${eur(c.fuel, lang)} ${ENERGY_OF[lang][vehicle]}`
+    : { en: `${eur(c.fuel, lang)} of ${energy}`, nl: `${eur(c.fuel, lang)} aan ${energy}`, de: `${eur(c.fuel, lang)} für ${energy}` }[lang];
   const parts = [
-    { en: `${eur(c.fuel, lang)} of ${energy}`, nl: `${eur(c.fuel, lang)} aan ${energy}`, de: `${eur(c.fuel, lang)} für ${energy}` }[lang],
+    fuelPart,
     // No toll per km on this route (Germany, Austria): no "€0 in tolls"; vignettes and tolls not included are named.
-    ...(c.tolls > 0 ? [{ en: `${eur(c.tolls, lang)} in tolls`, nl: `${eur(c.tolls, lang)} tol`, de: `${eur(c.tolls, lang)} Maut` }[lang]] : []),
+    ...(c.tolls > 0 ? [{
+      en: `${eur(c.tolls, lang)} in tolls`, nl: `${eur(c.tolls, lang)} tol`, de: `${eur(c.tolls, lang)} Maut`,
+      fr: `${eur(c.tolls, lang)} de péages`, es: `${eur(c.tolls, lang)} de peajes`, it: `${eur(c.tolls, lang)} di pedaggi`,
+    }[lang]] : []),
     ...vignettes,
   ];
   const use = num(TABLES.use[vehicle], lang);
@@ -154,11 +230,17 @@ export function costRouteText(r: CostRoute, vehicle: Vehicle | null, lang: CostL
     en: { car: `Based on ${use} litres of petrol per 100 km.`, ev: `Based on ${use} kWh per 100 km at public chargers.`, campervan: `Based on ${use} litres of diesel per 100 km; on toll roads ${factor} times the car rate.`, caravan: `Based on ${use} litres of diesel per 100 km for the car with its caravan; on toll roads ${factor} times the car rate.` },
     nl: { car: `We rekenen met ${use} liter benzine per 100 km.`, ev: `We rekenen met ${use} kWh per 100 km aan openbare laadpalen.`, campervan: `We rekenen met ${use} liter diesel per 100 km; op tolwegen ${factor} keer het tarief van een auto.`, caravan: `We rekenen met ${use} liter diesel per 100 km voor auto en caravan; op tolwegen ${factor} keer het tarief van een auto.` },
     de: { car: `Gerechnet mit ${use} Litern Benzin pro 100 km.`, ev: `Gerechnet mit ${use} kWh pro 100 km an öffentlichen Ladesäulen.`, campervan: `Gerechnet mit ${use} Litern Diesel pro 100 km; auf Mautstrecken das ${factor}-Fache des Pkw-Tarifs.`, caravan: `Gerechnet mit ${use} Litern Diesel pro 100 km für das Gespann; auf Mautstrecken das ${factor}-Fache des Pkw-Tarifs.` },
+    fr: { car: `Calculé avec ${use} litres d'essence aux 100 km.`, ev: `Calculé avec ${use} kWh aux 100 km sur des bornes publiques.`, campervan: `Calculé avec ${use} litres de diesel aux 100 km${NB}; sur autoroute à péage, ${factor} fois le tarif d'une voiture.`, caravan: `Calculé avec ${use} litres de diesel aux 100 km pour la voiture et sa caravane${NB}; sur autoroute à péage, ${factor} fois le tarif d'une voiture.` },
+    es: { car: `Calculado con ${use} litros de gasolina cada 100 km.`, ev: `Calculado con ${use} kWh cada 100 km en cargadores públicos.`, campervan: `Calculado con ${use} litros de diésel cada 100 km; en autopistas de peaje, ${factor} veces la tarifa de un coche.`, caravan: `Calculado con ${use} litros de diésel cada 100 km para el coche con la caravana; en autopistas de peaje, ${factor} veces la tarifa de un coche.` },
+    it: { car: `Calcolato con ${use} litri di benzina ogni 100 km.`, ev: `Calcolato con ${use} kWh ogni 100 km alle colonnine pubbliche.`, campervan: `Calcolato con ${use} litri di gasolio ogni 100 km; in autostrada ${factor} volte la tariffa di un'auto.`, caravan: `Calcolato con ${use} litri di gasolio ogni 100 km per l'auto con la roulotte; in autostrada ${factor} volte la tariffa di un'auto.` },
   }[lang][vehicle];
+  const vignetteWord = (c.vignettes.length > 1
+    ? { en: 'vignettes', nl: 'vignetten', de: 'Vignetten', fr: 'vignettes', es: 'viñetas', it: 'vignette' }
+    : { en: 'vignette', nl: 'vignet', de: 'Vignette', fr: 'vignette', es: 'viñeta', it: 'vignetta' })[lang];
   const breakdown = [
-    { en: `${energy} ${eur(c.fuel, lang)}`, nl: `${energy} ${eur(c.fuel, lang)}`, de: `${cap(energy)} ${eur(c.fuel, lang)}` }[lang],
-    ...(c.tolls > 0 ? [{ en: `tolls ${eur(c.tolls, lang)}`, nl: `tol ${eur(c.tolls, lang)}`, de: `Maut ${eur(c.tolls, lang)}` }[lang]] : []),
-    ...(c.vignettes.length ? [(c.vignettes.length > 1 ? { en: 'vignettes', nl: 'vignetten', de: 'Vignetten' } : { en: 'vignette', nl: 'vignet', de: 'Vignette' })[lang] + ` ${eur2(c.vignettes.reduce((n, x) => n + x.price, 0), lang)}`] : []),
+    { en: `${energy} ${eur(c.fuel, lang)}`, nl: `${energy} ${eur(c.fuel, lang)}`, de: `${cap(energy)} ${eur(c.fuel, lang)}`, fr: `${energy} ${eur(c.fuel, lang)}`, es: `${energy} ${eur(c.fuel, lang)}`, it: `${energy} ${eur(c.fuel, lang)}` }[lang],
+    ...(c.tolls > 0 ? [{ en: `tolls ${eur(c.tolls, lang)}`, nl: `tol ${eur(c.tolls, lang)}`, de: `Maut ${eur(c.tolls, lang)}`, fr: `péages ${eur(c.tolls, lang)}`, es: `peajes ${eur(c.tolls, lang)}`, it: `pedaggi ${eur(c.tolls, lang)}` }[lang]] : []),
+    ...(c.vignettes.length ? [vignetteWord + ` ${eur2(c.vignettes.reduce((n, x) => n + x.price, 0), lang)}`] : []),
   ].join(', ');
   return {
     title: q,
@@ -167,12 +249,18 @@ export function costRouteText(r: CostRoute, vehicle: Vehicle | null, lang: CostL
       en: `Estimate ${WITH.en[vehicle]}: about ${eur(c.total, lang)} one way for ${km} km (${breakdown}). Prices from ${day}.`,
       nl: `Schatting ${WITH.nl[vehicle]}: ca. ${eur(c.total, lang)} enkele reis voor ${km} km (${breakdown}). Prijzen van ${day}.`,
       de: `Schätzung ${WITH.de[vehicle]}: ca. ${eur(c.total, lang)} für ${km} km einfache Strecke (${breakdown}). Preise vom ${day}.`,
+      fr: `Estimation ${WITH.fr[vehicle]}${NB}: environ ${eur(c.total, lang)} l'aller simple pour ${km} km (${breakdown}). Prix du ${day}.`,
+      es: `Estimación ${WITH.es[vehicle]}: unos ${eur(c.total, lang)} solo ida para ${km} km (${breakdown}). Precios del ${day}.`,
+      it: `Stima ${WITH.it[vehicle]}: circa ${eur(c.total, lang)} di sola andata per ${km} km (${breakdown}). Prezzi del ${day}.`,
     }[lang],
     intro: [
       {
         en: `${cap(WITH.en[vehicle])}, ${from} ${to}${town} is about ${km} km one way, some ${hours} hours at the wheel. Count on about ${list(parts, lang)}: together about ${eur(c.total, lang)}.`,
         nl: `${cap(WITH.nl[vehicle])} rijd je van ${from} ${to}${town} ongeveer ${km} km enkele reis, zo'n ${hours} uur sturen. Reken op ongeveer ${list(parts, lang)}: samen naar schatting ${eur(c.total, lang)}.`,
         de: `${cap(WITH.de[vehicle])} sind es von ${from} ${to}${town} einfach rund ${km} km, etwa ${hours} Stunden Fahrzeit. Rechne mit etwa ${list(parts, lang)}: zusammen geschätzt ${eur(c.total, lang)}.`,
+        fr: `${cap(WITH.fr[vehicle])}, le trajet ${fromFr} ${to}${town} fait environ ${km} km en aller simple, soit quelque ${hours} heures de route. Compte à peu près ${list(parts, lang)}, soit environ ${eur(c.total, lang)} au total.`,
+        es: `${cap(WITH.es[vehicle])}, ${fromEs} ${to}${town} hay unos ${km} km solo ida, unas ${hours} horas al volante. Cuenta con unos ${list(parts, lang)}: en total, unos ${eur(c.total, lang)}.`,
+        it: `${cap(WITH.it[vehicle])}, ${fromIt} ${to}${town} sono circa ${km} km di sola andata, più o meno ${hours} ore di guida. Metti in conto circa ${list(parts, lang)}: in tutto circa ${eur(c.total, lang)}.`,
       }[lang],
       [basis, notIncluded, estimate].filter(Boolean).join(' '),
     ],
@@ -195,14 +283,14 @@ export const COST_COUNTRIES = [...new Set([
 });
 export const findCostCountry = (slug: string) => COST_COUNTRIES.find((c) => c.slug === slug);
 
-/** The tables' vignette labels in Dutch and German (the same vignette, the same duration). */
-const VIGNETTE_LABELS: Record<string, { nl: string; de: string }> = {
-  AT: { nl: 'Oostenrijks vignet voor 10 dagen', de: '10-Tages-Vignette Österreich' },
-  CH: { nl: 'Zwitsers jaarvignet', de: 'Jahresvignette Schweiz' },
-  CZ: { nl: 'Tsjechisch vignet voor 10 dagen', de: '10-Tages-Vignette Tschechien' },
-  SK: { nl: 'Slowaaks vignet voor 10 dagen', de: '10-Tages-Vignette Slowakei' },
-  SI: { nl: 'Sloveens vignet voor 7 dagen', de: '7-Tages-Vignette Slowenien' },
-  HU: { nl: 'Hongaars vignet voor 10 dagen', de: '10-Tages-Vignette Ungarn' },
+/** The tables' vignette labels in the other languages (the same vignette, the same duration). */
+const VIGNETTE_LABELS: Record<string, Record<Exclude<CostLang, 'en'>, string>> = {
+  AT: { nl: 'Oostenrijks vignet voor 10 dagen', de: '10-Tages-Vignette Österreich', fr: 'Vignette autrichienne 10 jours', es: 'Viñeta austriaca de 10 días', it: 'Vignetta austriaca da 10 giorni' },
+  CH: { nl: 'Zwitsers jaarvignet', de: 'Jahresvignette Schweiz', fr: 'Vignette suisse annuelle', es: 'Viñeta suiza anual', it: 'Vignetta svizzera annuale' },
+  CZ: { nl: 'Tsjechisch vignet voor 10 dagen', de: '10-Tages-Vignette Tschechien', fr: 'Vignette tchèque 10 jours', es: 'Viñeta checa de 10 días', it: 'Vignetta ceca da 10 giorni' },
+  SK: { nl: 'Slowaaks vignet voor 10 dagen', de: '10-Tages-Vignette Slowakei', fr: 'Vignette slovaque 10 jours', es: 'Viñeta eslovaca de 10 días', it: 'Vignetta slovacca da 10 giorni' },
+  SI: { nl: 'Sloveens vignet voor 7 dagen', de: '7-Tages-Vignette Slowenien', fr: 'Vignette slovène 7 jours', es: 'Viñeta eslovena de 7 días', it: 'Vignetta slovena da 7 giorni' },
+  HU: { nl: 'Hongaars vignet voor 10 dagen', de: '10-Tages-Vignette Ungarn', fr: 'Vignette hongroise 10 jours', es: 'Viñeta húngara de 10 días', it: 'Vignetta ungherese da 10 giorni' },
 };
 /** Countries whose rule in the tables is a zone in towns (low-emission zones, Italy's ZTL). */
 const ZONES = new Set(['DE', 'FR', 'BE', 'NL', 'IT']);
@@ -210,7 +298,7 @@ const ZONES = new Set(['DE', 'FR', 'BE', 'NL', 'IT']);
 /** A country's prices and rules, straight from the tables, with what 100 km there costs per vehicle (the engine). */
 export function countryView(code: string, lang: CostLang | Lang) {
   const v = TABLES.vignettes[code];
-  const l = lang === 'nl' || lang === 'de' ? lang : null;
+  const l = lang !== 'en' && isCostLang(lang) ? lang : null;
   const per100 = Object.fromEntries(VEHICLES.map((x) => [x, sumCosts(x, [{ km: 100, hours: 0, countries: [{ code, km: 100 }] }])])) as Record<Vehicle, ReturnType<typeof sumCosts>>;
   return {
     code,
@@ -232,16 +320,21 @@ export function countryText(code: string, lang: CostLang): PageText {
   const view = countryView(code, lang);
   const day = date(TABLES.updated, lang);
   const topics = [
-    ...(view.vignette ? [{ en: 'vignette', nl: 'vignet', de: 'Vignette' }[lang]] : []),
-    ...(view.tollPerKm || view.tollsNotIncluded ? [{ en: 'tolls', nl: 'tol', de: 'Maut' }[lang]] : []),
-    ...(ZONES.has(code) ? [code === 'IT' ? { en: 'ZTL zones', nl: 'ZTL-zones', de: 'ZTL-Zonen' }[lang] : { en: 'low-emission zones', nl: 'milieuzones', de: 'Umweltzonen' }[lang]] : []),
-    ...(view.fuel ? [{ en: 'fuel prices', nl: 'brandstofprijzen', de: 'Spritpreise' }[lang]] : []),
+    ...(view.vignette ? [{ en: 'vignette', nl: 'vignet', de: 'Vignette', fr: 'vignette', es: 'viñeta', it: 'vignetta' }[lang]] : []),
+    ...(view.tollPerKm || view.tollsNotIncluded ? [{ en: 'tolls', nl: 'tol', de: 'Maut', fr: 'péages', es: 'peajes', it: 'pedaggi' }[lang]] : []),
+    ...(ZONES.has(code) ? [code === 'IT'
+      ? { en: 'ZTL zones', nl: 'ZTL-zones', de: 'ZTL-Zonen', fr: 'zones ZTL', es: 'zonas ZTL', it: 'zone ZTL' }[lang]
+      : { en: 'low-emission zones', nl: 'milieuzones', de: 'Umweltzonen', fr: 'zones à faibles émissions', es: 'zonas de bajas emisiones', it: 'zone a basse emissioni' }[lang]] : []),
+    ...(view.fuel ? [{ en: 'fuel prices', nl: 'brandstofprijzen', de: 'Spritpreise', fr: 'prix des carburants', es: 'precios del combustible', it: 'prezzi del carburante' }[lang]] : []),
   ];
   const t = cap(list(topics, lang));
   const where = inCountry(code, lang);
-  const h1 = { en: `${t} ${where}: what driving costs`, nl: `${t} ${where}: wat kost rijden?`, de: `${t} ${where}: was kostet das Autofahren?` }[lang];
+  const h1 = {
+    en: `${t} ${where}: what driving costs`, nl: `${t} ${where}: wat kost rijden?`, de: `${t} ${where}: was kostet das Autofahren?`,
+    fr: `${t} ${where}${NB}: combien coûte la route${NB}?`, es: `${t} ${where}: ¿cuánto cuesta conducir?`, it: `${t} ${where}: quanto costa guidare?`,
+  }[lang];
   const facts: string[] = [];
-  if (view.vignette) facts.push(`${view.vignette.label}: ${eur2(view.vignette.price, lang)}.`);
+  if (view.vignette) facts.push(`${view.vignette.label}${lang === 'fr' ? NB : ''}: ${eur2(view.vignette.price, lang)}.`);
   if (view.tollPerKm) {
     const car = eur2(view.per100.car.tolls, lang);
     const camper = eur2(view.per100.campervan.tolls, lang);
@@ -249,6 +342,9 @@ export function countryText(code: string, lang: CostLang): PageText {
       en: `Motorway tolls: about ${car} per 100 km by car, ${camper} by campervan or with a caravan.`,
       nl: `Tol op de snelweg: gemiddeld ca. ${car} per 100 km met de auto, ${camper} met camper of caravan.`,
       de: `Autobahnmaut: im Schnitt ca. ${car} pro 100 km mit dem Auto, ${camper} mit Wohnmobil oder Wohnwagen.`,
+      fr: `Péages d'autoroute${NB}: en moyenne environ ${car} aux 100 km en voiture, ${camper} en camping-car ou avec une caravane.`,
+      es: `Peajes de autopista: de media unos ${car} cada 100 km en coche, ${camper} en autocaravana o con caravana.`,
+      it: `Pedaggi autostradali: in media circa ${car} ogni 100 km in auto, ${camper} in camper o con la roulotte.`,
     }[lang]);
   }
   if (view.fuel) {
@@ -257,9 +353,15 @@ export function countryText(code: string, lang: CostLang): PageText {
       en: `Petrol ${eur2(f.petrol, lang)}, diesel ${eur2(f.diesel, lang)} a litre; charging ${eur2(f.kwh, lang)} a kWh.`,
       nl: `Benzine ${eur2(f.petrol, lang)}, diesel ${eur2(f.diesel, lang)} per liter; laden ${eur2(f.kwh, lang)} per kWh.`,
       de: `Benzin ${eur2(f.petrol, lang)}, Diesel ${eur2(f.diesel, lang)} pro Liter; Laden ${eur2(f.kwh, lang)} pro kWh.`,
+      fr: `Essence ${eur2(f.petrol, lang)}, diesel ${eur2(f.diesel, lang)} le litre${NB}; recharge ${eur2(f.kwh, lang)} le kWh.`,
+      es: `Gasolina ${eur2(f.petrol, lang)}, diésel ${eur2(f.diesel, lang)} el litro; recarga ${eur2(f.kwh, lang)} el kWh.`,
+      it: `Benzina ${eur2(f.petrol, lang)}, gasolio ${eur2(f.diesel, lang)} al litro; ricarica ${eur2(f.kwh, lang)} al kWh.`,
     }[lang]);
   }
-  facts.push({ en: `Estimates, prices from ${day}.`, nl: `Schattingen, prijzen van ${day}.`, de: `Schätzungen, Preise vom ${day}.` }[lang]);
+  facts.push({
+    en: `Estimates, prices from ${day}.`, nl: `Schattingen, prijzen van ${day}.`, de: `Schätzungen, Preise vom ${day}.`,
+    fr: `Estimations, prix du ${day}.`, es: `Estimaciones, precios del ${day}.`, it: `Stime, prezzi del ${day}.`,
+  }[lang]);
   return {
     title: h1,
     h1,
@@ -268,6 +370,9 @@ export function countryText(code: string, lang: CostLang): PageText {
       en: `What a road trip pays ${where}, from the price tables RoamGem estimates every trip with: averages, rounded. Prices from ${day}; plan your trip for the exact route.`,
       nl: `Wat je op een roadtrip ${where} betaalt, uit de prijstabellen waarmee RoamGem elke trip schat: gemiddelden, afgerond. Prijzen van ${day}; plan je trip voor de precieze route.`,
       de: `Was ein Roadtrip ${where} kostet, aus den Preistabellen, mit denen RoamGem jede Reise schätzt: Durchschnittswerte, gerundet. Preise vom ${day}; plane deine Reise für die genaue Route.`,
+      fr: `Ce que coûte un road trip ${where}, d'après les tableaux de prix avec lesquels RoamGem estime chaque voyage${NB}: des moyennes, arrondies. Prix du ${day}${NB}; planifie ton voyage pour l'itinéraire exact.`,
+      es: `Lo que cuesta un road trip ${where}, según las tablas de precios con las que RoamGem calcula cada viaje: promedios, redondeados. Precios del ${day}; planifica tu viaje para la ruta exacta.`,
+      it: `Quanto costa un road trip ${where}, secondo le tabelle dei prezzi con cui RoamGem stima ogni viaggio: medie, arrotondate. Prezzi del ${day}; pianifica il tuo viaggio per il percorso esatto.`,
     }[lang]],
   };
 }

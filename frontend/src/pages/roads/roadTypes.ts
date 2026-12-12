@@ -13,7 +13,7 @@ export interface RoadTrip {
   wholeTrip: number;
 }
 export interface RoadTripCard { slug: string; title: string; tagline: string; days: number; vehicle: Vehicle; season: string; km: number; total: number; wholeTrip: number }
-/** A cost page's own texts (10 Dec), written by the server in English, Dutch or German; null in other languages. */
+/** A cost page's own texts (10 Dec), written by the server in each of the six languages (fr/es/it since 12 Dec). */
 export interface CostText { title: string; h1: string; description: string; intro: string[] }
 export interface CountryLink { code: string; slug: string; name: string }
 export interface CostRoute {
@@ -30,7 +30,7 @@ export interface CostRoute {
 export interface CostRouteCard { slug: string; from: string; to: string; fromName?: string; toName?: string; km: number; car: number }
 export interface CostCountry {
   code: string; slug: string; name: string; updated: string;
-  /** "in der Schweiz", "in the Netherlands": the name after "in" (en, nl, de); the plain name in other languages. */
+  /** "in der Schweiz", "aux Pays-Bas", "nei Paesi Bassi": the country with its "in" (all six languages since 12 Dec). */
   inName?: string;
   vignette: { label: string; price: number } | null;
   tollPerKm: number; tollsNotIncluded: boolean; warning: boolean;

@@ -19,8 +19,9 @@ router.get('/road-trips/:slug', (req, res) => {
   res.vary('x-lang');
   res.json(roadTripView(t, langOf(req.headers['x-lang'])));
 });
-// The cost pages (10 Dec: in English, Dutch and German, per vehicle, per country). Everything is computed here from
-// the route table and the price tables: no outside API is called, so a crawler reading every page costs nothing.
+// The cost pages (10 Dec: in English, Dutch and German, per vehicle, per country; French, Spanish and Italian since
+// 12 Dec). Everything is computed here from the route table and the price tables: no outside API is called, so a
+// crawler reading every page costs nothing.
 // Browsers and the CDN may keep an answer for an hour (the prices change only when the tables do).
 const cacheable = (res: Response, lang: string) => {
   res.vary('x-lang');

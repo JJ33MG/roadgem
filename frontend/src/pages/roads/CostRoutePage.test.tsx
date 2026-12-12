@@ -5,8 +5,8 @@ import i18n from '@/i18n';
 import nl from '@/i18n/nl.json';
 import fr from '@/i18n/fr.json';
 
-// The cost pages of 10 Dec: the server writes the question and intro in English, Dutch or German; other languages
-// use the app's own texts. The CTA plans the trip from the planner's place names, with the page's vehicle.
+// The cost pages of 10 Dec: the server writes the question and intro (in all six languages since 12 Dec); when it
+// sends none, the page uses the app's own texts. The CTA plans the trip from the planner's place names, with the page's vehicle.
 const costs = (total: number) => ({ fuel: total - 20, tolls: 7.2, vignettes: [{ country: 'AT', label: 'Austrian 10-day vignette', price: 12.8 }], warnings: [], warningCountries: [], total });
 const route = (lang: string, vehicle: string | null) => ({
   slug: 'utrecht-to-lake-garda', from: 'Utrecht', to: 'Lake Garda', fromName: 'Utrecht', toName: lang === 'nl' ? 'Gardameer' : 'Lake Garda',
@@ -68,7 +68,7 @@ describe('a cost page per vehicle in Dutch (10 Dec)', () => {
   });
 });
 
-describe('in a language the pages are not written in', () => {
+describe('when the server sends no text of its own', () => {
   it('uses the app\'s texts and plans without a vehicle on the overview', async () => {
     await i18n.changeLanguage('fr');
     show('/costs/utrecht-to-lake-garda');

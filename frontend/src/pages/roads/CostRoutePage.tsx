@@ -12,8 +12,8 @@ const head = { fontWeight: 400, letterSpacing: '-0.035em' } as const;
 const SLUGS: Record<Vehicle, string> = { car: 'car', ev: 'electric-car', campervan: 'campervan', caravan: 'caravan' };
 
 /** What one popular drive costs: the overview of every vehicle (/costs/<route>), or one vehicle
- * (/costs/<route>/<vehicle>, 10 Dec). In English, Dutch and German the server writes the page's own question and
- * intro; in the other languages it shows the app's general texts. */
+ * (/costs/<route>/<vehicle>, 10 Dec). The server writes the page's own question and intro in all six languages (French,
+ * Spanish and Italian since 12 Dec); without one it shows the app's general texts. */
 export function CostRoutePage() {
   const { t, i18n } = useTranslation();
   const { slug = '', vehicle: vehicleSlug } = useParams<{ slug: string; vehicle?: string }>();

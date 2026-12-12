@@ -962,7 +962,7 @@
       "petrol": "Essence, par litre",
       "diesel": "Diesel, par litre",
       "kwh": "Recharge publique, par kWh",
-      "per100": "Ce que coûtent 100 km ({{inCountry}})",
+      "per100": "Ce que coûtent 100 km {{inCountry}}",
       "per100Note": "Carburant ou recharge et péages pour 100 km d'autoroute, et la vignette une fois.",
       "routes": "Itinéraires qui traversent ce pays",
       "estimate": "Moyennes des tableaux de prix de RoamGem, arrondies : une estimation, avec les prix du {{date}}."

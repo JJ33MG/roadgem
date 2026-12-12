@@ -66,12 +66,36 @@ const ROUTES: Route[] = [
   { re: /^\/community\/(post|suggest|moderate)$/, title: () => `${BRAND} community`, index: false },
 ];
 
+/** The /costs overview in the languages its pages are written in (English is in ROUTES). */
+const COSTS_META: Record<Exclude<Lang, 'en'>, { title: string; description: string }> = {
+  nl: {
+    title: 'Wat kost de rit? Tol, vignetten en brandstof',
+    description: 'Tol, vignetten en brandstof voor populaire roadtrips vanuit Nederland, België en Duitsland, met de auto, elektrisch, met de camper en met de caravan.',
+  },
+  de: {
+    title: 'Was kostet die Fahrt? Maut, Vignetten und Sprit',
+    description: 'Maut, Vignetten und Sprit für beliebte Roadtrips aus Deutschland, den Niederlanden und Belgien, mit Auto, Elektroauto, Wohnmobil und Wohnwagen.',
+  },
+  fr: {
+    title: 'Combien coûte le trajet\u00a0? Péages, vignettes et carburant',
+    description: "Péages, vignettes et carburant pour des road trips populaires au départ des Pays-Bas, de la Belgique et de l'Allemagne, en voiture, en voiture électrique, en camping-car et avec une caravane.",
+  },
+  es: {
+    title: '¿Cuánto cuesta el trayecto? Peajes, viñetas y combustible',
+    description: 'Peajes, viñetas y combustible para road trips populares desde los Países Bajos, Bélgica y Alemania, en coche, en coche eléctrico, en autocaravana y con caravana.',
+  },
+  it: {
+    title: 'Quanto costa il viaggio? Pedaggi, vignette e carburante',
+    description: 'Pedaggi, vignette e carburante per road trip popolari da Paesi Bassi, Belgio e Germania, in auto, in auto elettrica, in camper e con la roulotte.',
+  },
+};
+
 /** Meta for a path, or null when no page lives there (send a 404). With a ?lang= language, the canonical is that
  * language's address; a road trip's title and tagline are then in that language, other meta stays English. */
 export function pageMeta(rawPath: string, rawLang?: unknown): PageMeta | null {
   const meta = pageMetaFor(rawPath, isLang(rawLang) ? rawLang : undefined);
   if (!meta || !isLang(rawLang)) return meta;
-  // A page not written in that language (the cost pages: en, nl, de) points Google to its English address.
+  // A page not written in that language (one with fewer `langs`) points Google to its English address.
   if (meta.langs && !meta.langs.includes(rawLang)) return { ...meta, lang: rawLang };
   return { ...meta, lang: rawLang, canonical: `${meta.canonical}?lang=${rawLang}` };
 }
@@ -85,21 +109,14 @@ function pageMetaFor(rawPath: string, lang?: Lang): PageMeta | null {
     const t = found && localizeRoadTrip(found, lang ?? 'en');
     return t ? { title: `${t.title} | ${BRAND}`, description: t.tagline, canonical: `${SITE}${path}`, index: true } : null;
   }
-  // Cost pages (10 Dec): each route, each route per vehicle, each country; written in English, Dutch and German.
+  // Cost pages (10 Dec): each route, each route per vehicle, each country; written in English, Dutch and German,
+  // and since 12 Dec in French, Spanish and Italian too.
   if (/^\/costs\/.+/.test(path)) {
     const text = costPageText(path, isCostLang(lang) ? lang : 'en');
     return text ? { title: `${text.title} | ${BRAND}`, description: text.description, canonical: `${SITE}${path}`, index: true, langs: COST_LANGS } : null;
   }
-  if (path === '/costs' && (lang === 'nl' || lang === 'de')) {
-    return {
-      title: lang === 'nl' ? `Wat kost de rit? Tol, vignetten en brandstof | ${BRAND}` : `Was kostet die Fahrt? Maut, Vignetten und Sprit | ${BRAND}`,
-      description: lang === 'nl'
-        ? 'Tol, vignetten en brandstof voor populaire roadtrips vanuit Nederland, België en Duitsland, met de auto, elektrisch, met de camper en met de caravan.'
-        : 'Maut, Vignetten und Sprit für beliebte Roadtrips aus Deutschland, den Niederlanden und Belgien, mit Auto, Elektroauto, Wohnmobil und Wohnwagen.',
-      canonical: `${SITE}/costs`,
-      index: true,
-    };
-  }
+  const costs = lang && lang !== 'en' ? COSTS_META[lang] : undefined;
+  if (path === '/costs' && costs) return { title: `${costs.title} | ${BRAND}`, description: costs.description, canonical: `${SITE}/costs`, index: true };
   for (const r of ROUTES) {
     const m = path.match(r.re);
     if (m) {

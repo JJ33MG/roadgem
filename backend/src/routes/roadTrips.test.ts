@@ -51,11 +51,21 @@ describe('the cost pages\' data (10 Dec: NL, DE and EN, per vehicle, per country
     expect(nl.byVehicle.campervan.total).toBeGreaterThan(nl.byVehicle.car.total);
   });
 
-  it('plans a region from its town, and sends no text in a language the pages are not written in', async () => {
+  it('plans a region from its town, and writes the page in French, Spanish and Italian too (12 Dec)', async () => {
     const fr = await json(await get('/road-costs/munich-to-tuscany', 'fr'));
     expect(fr.plan.to).toBe('Florence, Italy');
-    expect(fr.text).toBeNull();
     expect(fr.vehicle).toBeNull();
+    expect(fr.text.h1).toBe('Combien coûte le trajet de Munich en Toscane\u00a0?');
+    expect([fr.fromName, fr.toName, fr.townName]).toEqual(['Munich', 'Toscane', 'Florence']);
+    const it = await json(await get('/road-costs/munich-to-tuscany?vehicle=campervan', 'it'));
+    expect(it.text.h1).toBe('Quanto costa il viaggio da Monaco di Baviera in Toscana in camper?');
+    expect(it.townName).toBe('Firenze');
+    const es = await json(await get('/road-costs/country/netherlands', 'es'));
+    expect(es.inName).toBe('en los Países Bajos');
+    expect(es.text.h1).toMatch(/^Zonas de bajas emisiones/);
+    const list = await json(await get('/road-costs', 'it'));
+    expect(list.routes.find((r: { slug: string }) => r.slug === 'antwerp-to-lake-garda').fromName).toBe('Anversa');
+    expect(list.routes.find((r: { slug: string }) => r.slug === 'munich-to-lake-garda').toName).toBe('Lago di Garda');
   });
 
   it('404s an unknown vehicle or country', async () => {

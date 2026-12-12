@@ -962,7 +962,7 @@
       "petrol": "Gasolina, por litro",
       "diesel": "Diésel, por litro",
       "kwh": "Recarga pública, por kWh",
-      "per100": "Lo que cuestan 100 km ({{inCountry}})",
+      "per100": "Lo que cuestan 100 km {{inCountry}}",
       "per100Note": "Combustible o recarga y peajes para 100 km de autopista, y la viñeta una vez.",
       "routes": "Rutas que cruzan este país",
       "estimate": "Promedios de las tablas de precios de RoamGem, redondeados: una estimación, con precios del {{date}}."

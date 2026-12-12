@@ -109,3 +109,35 @@ describe('LandingPage', () => {
     }
   });
 });
+
+describe('LandingPage photos (12 Dec: lighter photos)', () => {
+  // The cards are a third of the page from 768 px (max 1240 px, 40 px edges, 20 px gaps) and full width below.
+  const SIZES = '(min-width: 1240px) 374px, (min-width: 768px) calc((100vw - 120px) / 3), calc(100vw - 32px)';
+
+  it('offers each photo in three widths, keeping the same photo, its size and lazy loading', async () => {
+    page();
+    await screen.findByRole('link', { name: /Tuscany with kids/ });
+    const imgs = [...document.querySelectorAll<HTMLImageElement>('img[src^="/photos/"]')];
+    expect(imgs.map((i) => i.getAttribute('src'))).toEqual([
+      '/photos/verzy.webp', '/photos/chateau-chalon.webp', '/photos/annecy.webp',
+      '/photos/gem-verzy.webp', '/photos/gem-chateau-chalon.webp', '/photos/gem-annecy.webp',
+      '/photos/trip-fjord.webp', '/photos/trip-tuscany.webp',
+    ]);
+    for (const img of imgs) {
+      const name = img.getAttribute('src')!.replace(/\.webp$/, '');
+      expect(img.getAttribute('srcset')).toBe(`${name}-480.webp 480w, ${name}-800.webp 800w, ${name}.webp 1200w`);
+      expect(img.getAttribute('sizes')).toBe(SIZES);
+      expect([img.getAttribute('width'), img.getAttribute('height'), img.getAttribute('loading'), img.getAttribute('decoding')]).toEqual(['1200', '800', 'lazy', 'async']);
+    }
+  });
+
+  it('has every width of every homepage photo in public/photos', async () => {
+    const { existsSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { DEMO, TRIP_PHOTOS } = await import('@/components/home/demoTrip');
+    const names = [...DEMO.days.map((d) => d.photo), ...DEMO.gemCards.map((g) => g.photo), ...Object.values(TRIP_PHOTOS)];
+    for (const n of names) for (const f of [`${n}.webp`, `${n}-480.webp`, `${n}-800.webp`]) {
+      expect(existsSync(join(process.cwd(), 'public', 'photos', f)), f).toBe(true);
+    }
+  });
+});

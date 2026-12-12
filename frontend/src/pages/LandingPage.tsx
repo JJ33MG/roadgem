@@ -15,8 +15,16 @@ const wrap = 'mx-auto w-full max-w-[1240px] px-16 md:px-40';
 const h2 = 'm-0 max-w-none font-home text-[clamp(34px,4.4vw,56px)] font-bold leading-[1.02] tracking-[-0.03em]';
 const VEHICLE_CARDS = ['campervan', 'caravan', 'ev', 'car'] as const;
 
+// Every photo sits in a card a third of the page wide from 768 px (max 1240 px, 40 px edges, 20 px gaps) and full
+// width below; the browser picks the smallest width that is still sharp (12 Dec: 480 and 800 px beside the 1200 px).
+const PHOTO_SIZES = '(min-width: 1240px) 374px, (min-width: 768px) calc((100vw - 120px) / 3), calc(100vw - 32px)';
 const Photo = ({ name, alt, className }: { name: string; alt: string; className: string }) => (
-  <img src={`/photos/${name}.webp`} alt={alt} width={1200} height={800} loading="lazy" decoding="async" className={`w-full object-cover ${className}`} />
+  <img
+    src={`/photos/${name}.webp`}
+    srcSet={`/photos/${name}-480.webp 480w, /photos/${name}-800.webp 800w, /photos/${name}.webp 1200w`}
+    sizes={PHOTO_SIZES}
+    alt={alt} width={1200} height={800} loading="lazy" decoding="async" className={`w-full object-cover ${className}`}
+  />
 );
 
 /** The homepage: the planner in the hero, one real plan shown in full, the costs, the checks, the prices. */

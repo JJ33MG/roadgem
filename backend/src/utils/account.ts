@@ -9,7 +9,7 @@ const clean = <T extends Record<string, unknown>>(rows: T[]) =>
 
 export async function exportAccount(db: PrismaClient, userId: string) {
   const user = await db.user.findUniqueOrThrow({ where: { id: userId } });
-  const [trips, posts, likes, gemAdds, savedGems, communityGems, checkIns, purchases, clicks, feedback, giftsBought, giftsRedeemed, invites] = await Promise.all([
+  const [trips, posts, likes, gemAdds, savedGems, communityGems, checkIns, purchases, clicks, feedback, giftsBought, giftsRedeemed, invites, gemRatings] = await Promise.all([
     db.trip.findMany({ where: { userId } }),
     db.post.findMany({ where: { userId }, select: { id: true, gemId: true, caption: true, status: true, distanceM: true, points: true, createdAt: true } }),
     db.like.findMany({ where: { userId } }),
@@ -23,6 +23,7 @@ export async function exportAccount(db: PrismaClient, userId: string) {
     db.gift.findMany({ where: { buyerUserId: userId } }),
     db.gift.findMany({ where: { redeemedById: userId } }),
     db.invite.findMany({ where: { OR: [{ inviterId: userId }, { inviteeId: userId }] } }),
+    db.gemRating.findMany({ where: { userId }, select: { placeId: true, name: true, tripId: true, recommend: true, note: true, noteStatus: true, createdAt: true, updatedAt: true } }),
   ]);
   const { password: _password, ...account } = user;
   return {
@@ -42,6 +43,7 @@ export async function exportAccount(db: PrismaClient, userId: string) {
     giftsBought: giftsBought,
     giftsRedeemed: giftsRedeemed,
     invites,
+    gemRatings,
   };
 }
 
@@ -73,7 +75,7 @@ export async function deleteAccount(db: PrismaClient, userId: string, o: { cance
     db.user.updateMany({ where: { invitedById: userId }, data: { invitedById: null } }),
     db.booking.updateMany({ where: { userId }, data: { userId: null } }),
     db.trip.deleteMany({ where: { userId } }),
-    // Posts, likes, saved and suggested gems go with the user (cascade); found gems keep the place, not the finder.
+    // Posts, likes, saved and suggested gems and gem ratings go with the user (cascade); found gems keep the place, not the finder.
     db.user.delete({ where: { id: userId } }),
   ]);
   return { deleted: true, subscriptionNote };

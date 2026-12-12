@@ -13,15 +13,17 @@ type TripGem = { placeId?: string; name: string; latitude: number; longitude: nu
 
 const fail = (msg: string, status: number) => Object.assign(new CommunityError(msg), { status });
 
+/** Your own trip: saved to your account, or planned on this device (its edit key). Stamps and ratings count only there. */
+export function ownsTrip(trip: { userId: string | null; planner: string }, userId: string, editKey?: string): boolean {
+  if (trip.userId) return trip.userId === userId;
+  const planner = JSON.parse(trip.planner || '{}') as { editKeyHash?: string };
+  return editKeyMatches(planner.editKeyHash, editKey);
+}
+
 async function tripGems(db: Db, tripId: string, owner?: { userId: string; editKey?: string }): Promise<TripGem[]> {
   const trip = await db.trip.findUnique({ where: { id: tripId } });
   if (!trip) throw fail('Trip not found', 404);
-  // Stamps count only on your own trip: saved to your account, or planned on this device (its edit key).
-  if (owner) {
-    const planner = JSON.parse(trip.planner || '{}') as { editKeyHash?: string };
-    const mine = trip.userId ? trip.userId === owner.userId : editKeyMatches(planner.editKeyHash, owner.editKey);
-    if (!mine) throw fail('Collect gems on your own trips.', 403);
-  }
+  if (owner && !ownsTrip(trip, owner.userId, owner.editKey)) throw fail('Collect gems on your own trips.', 403);
   const gems = JSON.parse(trip.hiddenGems || '[]') as TripGem[];
   return gems.filter((g) => g.placeId);
 }

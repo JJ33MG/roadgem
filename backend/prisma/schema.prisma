@@ -44,6 +44,7 @@ model User {
   likes         Like[]
   gemAdds       GemAdd[]
   savedGems     SavedGem[]
+  gemRatings    GemRating[]
 }
 
 model Trip {
@@ -438,4 +439,28 @@ model Gift {
   redeemedAt   DateTime?
   redeemedById String?
   createdAt    DateTime  @default(now())
+}
+
+/// A traveller's verdict on a gem of their trip after the visit (12 Dec): recommend or not, with an optional short note.
+/// One per person and gem (editable). Others only see the totals and checked notes, never who rated.
+model GemRating {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The Google place of the gem (the same key the trip, the library and check-ins use).
+  placeId           String
+  /// The trip the visit belonged to, and the gem's name then (for the flagged list).
+  tripId            String
+  name              String   @default("")
+  recommend         Boolean
+  note              String   @default("")
+  /// none | pending | public | rejected: a note is shown only after the AI check, like a photo caption.
+  noteStatus        String   @default("none")
+  noteCheckAttempts Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([userId, placeId])
+  @@index([placeId])
+  @@index([noteStatus, updatedAt])
 }

@@ -29,6 +29,7 @@ import { NOT_FOUND, pageMeta, renderIndex, tripMeta, sitemapXml } from './seo/pa
 import { runIndexNow, validKey } from './seo/indexNow';
 import { routeRouter } from './routes/route';
 import playRouter from './routes/play';
+import { gemRatingsRouter } from './routes/gemRatings';
 import { errorHandler, logLine } from './middleware/errors';
 import { writingTrips } from './routes/trips';
 
@@ -96,6 +97,7 @@ app.use('/api/destinations', limit('places', 300, HOUR), destinationsRouter);
 app.use('/api/stripe', stripeRouter);
 app.use('/api/gifts', limit('gifts', 30, HOUR), giftsRouter);
 app.use('/api', roadTripsRouter);
+app.use('/api/community', gemRatingsRouter());
 app.use('/api/community', playRouter);
 app.use('/api/community', communityRouter);
 app.use('/api/templates', templatesRouter);

@@ -495,6 +495,48 @@ export const MESSAGES: Record<string, Record<Other, string>> = {
     "de": "Einchecken zählt nur im Umkreis von 300 m um den Gem.",
     "es": "El registro solo cuenta a menos de 300 m de la joya.",
     "it": "La registrazione conta solo entro 300 m dalla gemma."
+  },
+  "Rate gems on your own trips.": {
+    "nl": "Beoordeel gems op je eigen trips.",
+    "fr": "Note les pépites de tes propres voyages.",
+    "de": "Bewerte Gems auf deinen eigenen Trips.",
+    "es": "Valora las joyas de tus propios viajes.",
+    "it": "Valuta le gemme dei tuoi viaggi."
+  },
+  "Rate a gem once you have been there.": {
+    "nl": "Beoordeel een gem als je er geweest bent.",
+    "fr": "Note une pépite une fois que tu y es allé.",
+    "de": "Bewerte einen Gem, sobald du dort warst.",
+    "es": "Valora una joya cuando hayas estado allí.",
+    "it": "Valuta una gemma dopo esserci stato."
+  },
+  "Leave out links, email addresses and phone numbers.": {
+    "nl": "Laat links, e-mailadressen en telefoonnummers weg.",
+    "fr": "Laisse de côté les liens, adresses e-mail et numéros de téléphone.",
+    "de": "Lass Links, E-Mail-Adressen und Telefonnummern weg.",
+    "es": "No incluyas enlaces, emails ni números de teléfono.",
+    "it": "Non inserire link, indirizzi email o numeri di telefono."
+  },
+  "Choose thumbs up or thumbs down.": {
+    "nl": "Kies duim omhoog of duim omlaag.",
+    "fr": "Choisis pouce levé ou pouce baissé.",
+    "de": "Wähle Daumen hoch oder Daumen runter.",
+    "es": "Elige pulgar arriba o pulgar abajo.",
+    "it": "Scegli pollice su o pollice giù."
+  },
+  "That is a lot of ratings. Try again in an hour.": {
+    "nl": "Dat zijn veel beoordelingen. Probeer het over een uur opnieuw.",
+    "fr": "Ça fait beaucoup de notes. Réessaie dans une heure.",
+    "de": "Das sind viele Bewertungen. Versuch es in einer Stunde noch einmal.",
+    "es": "Son muchas valoraciones. Inténtalo dentro de una hora.",
+    "it": "Sono tante valutazioni. Riprova tra un'ora."
+  },
+  "Note not found": {
+    "nl": "Notitie niet gevonden",
+    "fr": "Note introuvable",
+    "de": "Notiz nicht gefunden",
+    "es": "Nota no encontrada",
+    "it": "Nota non trovata"
   }
 };
 

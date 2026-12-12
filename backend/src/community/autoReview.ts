@@ -4,6 +4,7 @@ import type { PrismaClient } from '@prisma/client';
 import { checkPhoto, fallbackChallenge, type Verdict } from './aiCheck';
 import { review, type Decision } from './service';
 import { alertError } from '../utils/brain';
+import { checkPendingNotes } from './ratings';
 
 export function decide(v: Verdict | null, challenge: boolean): Decision | 'retry' {
   if (!v || v.failed) return 'retry';
@@ -58,7 +59,11 @@ export async function sweepOnce(db: PrismaClient, now = new Date(), check: Check
 }
 
 export function startReviewSweep(db: PrismaClient): NodeJS.Timeout {
-  const t = setInterval(() => void sweepOnce(db).catch(() => undefined), SWEEP_MS);
+  const t = setInterval(() => {
+    void sweepOnce(db).catch(() => undefined);
+    // Gem rating notes wait for the same AI check (12 Dec).
+    void checkPendingNotes(db).catch(() => undefined);
+  }, SWEEP_MS);
   t.unref?.();
   return t;
 }

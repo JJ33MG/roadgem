@@ -68,6 +68,11 @@ The backend `npm run dev` script now includes `--project tsconfig.json` — this
 | GET | /api/photos | — | Google Places photo URLs |
 | GET | /api/accommodations | — | Nearby hotels/hostels/campsites |
 | GET | /api/destinations/suggestions | — | Autocomplete |
+| GET | /api/community/gem-ratings?placeIds=&tripId= | optional | Gem rating totals (from 3 ratings), own rating, canRate |
+| PUT/DELETE | /api/community/gem-ratings/:placeId | required | Rate a gem of your own trip after its day (one per user+gem) / take it back |
+| POST | /api/community/gem-ratings/:id/report | — | Report a rating note |
+| GET | /api/community/gem-ratings/flagged | stats token | Gems with >=3 ratings and <=40% recommend (Brain) |
+| POST | /api/community/gem-ratings/:id/hide | stats token | Take a note down |
 
 ---
 

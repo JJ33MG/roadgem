@@ -8,7 +8,7 @@ import { buildStats, statsRouter } from './stats';
 function fakePrisma() {
   const since = (where: any) => Boolean(where?.createdAt?.gte);
   return {
-    user: { count: vi.fn(async ({ where }: any = {}) => (where?.subscriptionTier === 'premium' ? 2 : since(where) ? 5 : 40)) },
+    user: { count: vi.fn(async ({ where }: any = {}) => (where?.subscriptionTier === 'premium' ? 2 : since(where) ? 5 : 40)), findMany: vi.fn(async () => [{ email: 'a@b.com', isTeam: false, subscriptionTier: 'free', createdAt: new Date('2026-11-18T10:00:00Z'), _count: { trips: 3 } }]) },
     trip: { count: vi.fn(async ({ where }: any = {}) => (since(where) ? 12 : 90)) },
     affiliateClick: {
       count: vi.fn(async () => 7),
@@ -30,6 +30,7 @@ describe('buildStats', () => {
     expect(s).toEqual({
       generatedAt: now.toISOString(),
       users: { total: 40, last7d: 5 },
+      people: { counts: { team: 0, test: 0, real: 1 }, list: [{ email: 'a***@b.com', since: '2026-11-18', trips: 3, plus: false, kind: 'real' }] },
       trips: { total: 90, last7d: 12 },
       plus: 2,
       affiliateClicks: { last7d: 7, byPartner: { booking: 5, airbnb: 2 } },

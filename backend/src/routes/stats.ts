@@ -7,10 +7,13 @@ import { prisma } from '../utils/prisma';
 import { PARTNERS } from '../utils/partners';
 import { recentErrors } from '../middleware/errors';
 import { mapStatus, type MapStatus } from './tripMap';
+import { userBreakdown } from './userBreakdown';
 
 export interface RoutifyStats {
   generatedAt: string;
   users: { total: number; last7d: number };
+  /** 12 Dec: team, test accounts and real visitors, newest first (masked addresses). */
+  people: ReturnType<typeof userBreakdown>;
   trips: { total: number; last7d: number };
   plus: number;
   affiliateClicks: { last7d: number; byPartner: Record<string, number> };
@@ -27,7 +30,7 @@ const WEEK_MS = 7 * 86_400_000;
 
 export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifyStats> {
   const since = { createdAt: { gte: new Date(now.getTime() - WEEK_MS) } };
-  const [users, users7, trips, trips7, plus, clicks7, byPartner, pending, approved, library, seedSearches] = await Promise.all([
+  const [users, users7, trips, trips7, plus, clicks7, byPartner, pending, approved, library, seedSearches, accounts] = await Promise.all([
     db.user.count(),
     db.user.count({ where: since }),
     db.trip.count(),
@@ -39,12 +42,14 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     db.post.count({ where: { status: 'public' } }),
     db.placeGem.count(),
     db.gemSearch.count({ where: { source: 'seed' } }),
+    db.user.findMany({ orderBy: { createdAt: 'desc' }, take: 50, select: { email: true, isTeam: true, subscriptionTier: true, createdAt: true, _count: { select: { trips: true } } } }),
   ]);
   const env = process.env;
   const set = (v?: string) => Boolean(v && !/YOUR_|^$/.test(v));
   return {
     generatedAt: now.toISOString(),
     users: { total: users, last7d: users7 },
+    people: userBreakdown(accounts),
     trips: { total: trips, last7d: trips7 },
     plus,
     affiliateClicks: { last7d: clicks7, byPartner: Object.fromEntries(byPartner.map((r) => [r.partner, r._count._all])) },

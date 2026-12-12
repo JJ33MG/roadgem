@@ -5,10 +5,12 @@ import { checkInAt, getPassport, here } from '@/lib/road';
 import { useTranslation } from 'react-i18next';
 
 type Gem = { placeId?: string; name: string; latitude: number; longitude: number };
-type Props = { tripId: string; gems: Gem[]; signedIn: boolean };
+type Props = { tripId: string; gems: Gem[]; signedIn: boolean;
+  /** A collected gem may be rated from now on (12 Dec). */
+  onCollected?: (placeId: string) => void };
 
 /** At a gem of the day: one tap to collect it for the trip passport (checked on the spot). */
-export function OnTheRoad({ tripId, gems, signedIn }: Props) {
+export function OnTheRoad({ tripId, gems, signedIn, onCollected }: Props) {
   const { t } = useTranslation();
   const [stamps, setStamps] = useState<string[]>([]);
   const [total, setTotal] = useState(0);
@@ -42,6 +44,7 @@ export function OnTheRoad({ tripId, gems, signedIn }: Props) {
       setStamps((s) => [...s, g.placeId]);
       setTotal(r.total);
       setNote({ placeId: g.placeId, text: t('road.collectedPoints', { points: r.points }) });
+      onCollected?.(g.placeId);
     } catch (err) {
       setNote({ placeId: g.placeId, text: err instanceof Error ? err.message : t('road.checkinFailed') });
     } finally {

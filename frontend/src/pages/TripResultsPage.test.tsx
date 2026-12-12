@@ -14,6 +14,8 @@ vi.mock('@/components/map/GlobeMap', () => ({ GlobeMap: () => <div role="region"
 const edits = vi.hoisted(() => ({ key: null as string | null, sendEdit: vi.fn(), saveEditKey: vi.fn() }));
 vi.mock('@/lib/tripEdits', () => ({ editKeyFor: () => edits.key, sendEdit: edits.sendEdit, retryDays: vi.fn(), saveEditKey: edits.saveEditKey }));
 const stays = vi.hoisted(() => ({ list: [] as unknown[] }));
+const ratings = vi.hoisted(() => ({ getGemRatings: vi.fn(async (..._a: unknown[]) => ({}) as Record<string, unknown>), rateGem: vi.fn(), removeGemRating: vi.fn() }));
+vi.mock('@/lib/ratings', () => ratings);
 vi.mock('@/hooks/useAccommodations', () => ({ useAccommodations: () => ({ accommodations: stays.list, isLoading: false }) }));
 
 const slot = (activity: string, location: string) => ({ time: '10:00', activity, location, description: 'A short visit.', estimatedCost: 10, notes: '' });
@@ -606,5 +608,33 @@ describe('TripResultsPage booking clicks', () => {
   it('shows no road warning when nothing is closed', () => {
     renderTrip(trip({ ...base }));
     expect(screen.queryByRole('note', { name: 'Seasonal road closed' })).not.toBeInTheDocument();
+  });
+});
+
+describe('TripResultsPage: rating gems after the visit (12 Dec)', () => {
+  const rated = () => {
+    const t = trip({ ...base });
+    t.hiddenGems = [
+      { placeId: 'p-lerma', name: 'Lerma', description: 'x', address: 'x', latitude: 42.02, longitude: -3.75, category: 'historic', day: 1 },
+      { placeId: 'p-new', name: 'Covarrubias', description: 'x', address: 'x', latitude: 42.06, longitude: -3.52, category: 'historic', day: 1 },
+    ] as never;
+    return t;
+  };
+
+  it('asks the server about the trip\'s gems, shows what travellers say, and asks "Been there?" only where it may', async () => {
+    ratings.getGemRatings.mockResolvedValue({
+      'p-lerma': { count: 12, recommendPct: 92, notes: [], mine: null, canRate: true },
+      'p-new': { count: 1, recommendPct: null, notes: [], mine: null, canRate: false },
+    });
+    renderTrip(rated());
+    await waitFor(() => expect(ratings.getGemRatings).toHaveBeenCalledWith(['p-lerma', 'p-new'], 't1'));
+    const cards = within(screen.getByRole('region', { name: 'Gems on the way' })).getAllByRole('listitem');
+    const lerma = within(cards.find((c) => within(c).queryByText('Lerma'))!);
+    expect(await lerma.findByText('12 travellers: 92% recommend')).toBeInTheDocument();
+    expect(lerma.getByRole('group', { name: 'Been there? Rate Lerma' })).toBeInTheDocument();
+    const fresh = within(cards.find((c) => within(c).queryByText('Covarrubias'))!);
+    expect(fresh.queryByText(/travellers:/)).toBeNull();
+    expect(fresh.queryByRole('group', { name: /Been there/ })).toBeNull();
+    ratings.getGemRatings.mockResolvedValue({});
   });
 });

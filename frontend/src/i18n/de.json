@@ -171,7 +171,8 @@
     "who7": "Meta Platforms Ireland: das Meta-Pixel, nur nachdem du Marketing-Cookies zugestimmt hast. Für die Erhebung dieser Daten sind Meta und RoamGem gemeinsam verantwortlich; was Meta danach damit macht, regelt die Datenschutzrichtlinie von Meta.",
     "who8": "TikTok Technology Limited (Irland): das TikTok-Pixel, nur nachdem du Marketing-Cookies zugestimmt hast. Für die Erhebung dieser Daten sind TikTok und RoamGem gemeinsam verantwortlich; was TikTok danach damit macht, regelt die Datenschutzrichtlinie von TikTok.",
     "ageTitle": "Alter",
-    "age": "Konten sind für Personen ab 16 Jahren. Jüngere Reisende können eine Reise ohne Konto planen oder das Konto eines Elternteils nutzen."
+    "age": "Konten sind für Personen ab 16 Jahren. Jüngere Reisende können eine Reise ohne Konto planen oder das Konto eines Elternteils nutzen.",
+    "collect9": "Bewertungen von Gems nach deinem Besuch: Daumen hoch oder runter und eine optionale kurze Notiz. Notizen werden automatisch geprüft, bevor andere sie sehen; andere sehen nur Summen und Notizen, nie, wer sie geschrieben hat."
   },
   "terms": {
     "title": "Nutzungsbedingungen",
@@ -1008,6 +1009,28 @@
     "send": "Meldung senden",
     "sending": "Wird gesendet…",
     "thanks": "Danke. Das RoamGem-Team prüft jede Meldung und entfernt das Foto, wenn es gegen die Regeln verstößt.",
-    "failed": "Das hat nicht geklappt. Versuch es erneut oder schreib uns."
+    "failed": "Das hat nicht geklappt. Versuch es erneut oder schreib uns.",
+    "titleNote": "Diese Notiz melden",
+    "thanksNote": "Danke. Das RoamGem-Team prüft jede Meldung und entfernt die Notiz, wenn sie gegen die Regeln verstößt."
+  },
+  "rating": {
+    "summary": "{{count}} Reisende: {{pct}} % empfehlen es",
+    "notesLabel": "Notizen von Reisenden, die dort waren",
+    "groupLabel": "Schon dort gewesen? Bewerte {{name}}",
+    "beenThere": "Schon dort gewesen? Bewerte es",
+    "recommend": "Empfehlenswert",
+    "notWorth": "Lohnt sich nicht",
+    "noteLabel": "Eine kurze Notiz für andere Reisende (optional)",
+    "notePlaceholder": "Parken, beste Zeit, alles, was hilft",
+    "noNames": "Andere sehen die Summen und geprüfte Notizen, nie deinen Namen.",
+    "save": "Bewertung speichern",
+    "saving": "Wird gespeichert…",
+    "remove": "Meine Bewertung löschen",
+    "mineUp": "Du empfiehlst diesen Gem",
+    "mineDown": "Du empfiehlst diesen Gem nicht",
+    "change": "Ändern",
+    "thanks": "Danke. Deine Bewertung hilft anderen Reisenden.",
+    "notePending": "Deine Notiz erscheint, sobald sie geprüft ist.",
+    "failed": "Deine Bewertung wurde nicht gespeichert. Versuch es noch einmal."
   }
 }

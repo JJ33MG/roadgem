@@ -26,6 +26,15 @@ describe('On the road', () => {
     expect(screen.getByText('5 of 9 gems')).toBeInTheDocument();
   });
 
+  it('tells the page a gem was collected, so it can now be rated (12 Dec)', async () => {
+    road.here.mockResolvedValueOnce({ lat: 42.001, lng: -3.75 });
+    road.checkInAt.mockResolvedValueOnce({ points: 20, stamps: 5, total: 9 });
+    const collected = vi.fn();
+    render(<MemoryRouter><OnTheRoad tripId="t1" gems={gems as never} signedIn onCollected={collected} /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: "I'm at Lerma" }));
+    await waitFor(() => expect(collected).toHaveBeenCalledWith('p1'));
+  });
+
   it('asks for location when it is refused, and sends nothing', async () => {
     road.here.mockRejectedValueOnce(new Error('denied'));
     road.checkInAt.mockClear();

@@ -26,6 +26,11 @@ describe('legal pages', () => {
     expect(screen.getByText(/Download my data/)).toBeInTheDocument();
   });
 
+  it('privacy lists gem ratings and that others never see who rated (12 Dec)', () => {
+    wrap(<PrivacyPage />);
+    expect(screen.getByText(/Gem ratings you give after a visit/)).toHaveTextContent(/never who wrote them/);
+  });
+
   it('terms explain estimates, partner links, Plus and the Trip pass', () => {
     wrap(<TermsPage />);
     for (const h of ['Estimates, not promises', 'Partner links', 'Plus and the Trip pass', 'Community photos and gems']) {

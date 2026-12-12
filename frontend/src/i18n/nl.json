@@ -171,7 +171,8 @@
     "who7": "Meta Platforms Ireland: de Meta Pixel, alleen nadat je ja zegt tegen marketingcookies. Meta en RoamGem zijn samen verantwoordelijk voor het verzamelen van deze gegevens; wat Meta er daarna mee doet, valt onder het privacybeleid van Meta.",
     "who8": "TikTok Technology Limited (Ierland): de TikTok Pixel, alleen nadat je ja zegt tegen marketingcookies. TikTok en RoamGem zijn samen verantwoordelijk voor het verzamelen van deze gegevens; wat TikTok er daarna mee doet, valt onder het privacybeleid van TikTok.",
     "ageTitle": "Leeftijd",
-    "age": "Accounts zijn voor mensen van 16 jaar of ouder. Jongere reizigers kunnen een trip plannen zonder account, of het account van een ouder gebruiken."
+    "age": "Accounts zijn voor mensen van 16 jaar of ouder. Jongere reizigers kunnen een trip plannen zonder account, of het account van een ouder gebruiken.",
+    "collect9": "Beoordelingen van gems na je bezoek: duim omhoog of omlaag en een optionele korte notitie. Notities worden automatisch gecontroleerd voor anderen ze zien; anderen zien alleen totalen en notities, nooit wie ze schreef."
   },
   "terms": {
     "title": "Voorwaarden",
@@ -1008,6 +1009,28 @@
     "send": "Melding versturen",
     "sending": "Versturen…",
     "thanks": "Bedankt. Het RoamGem-team bekijkt elke melding en haalt de foto weg als ze de regels breekt.",
-    "failed": "Dat lukte niet. Probeer opnieuw of mail ons."
+    "failed": "Dat lukte niet. Probeer opnieuw of mail ons.",
+    "titleNote": "Deze notitie melden",
+    "thanksNote": "Bedankt. Het RoamGem-team bekijkt elke melding en haalt de notitie weg als ze de regels breekt."
+  },
+  "rating": {
+    "summary": "{{count}} reizigers: {{pct}}% raadt het aan",
+    "notesLabel": "Notities van reizigers die er waren",
+    "groupLabel": "Geweest? Beoordeel {{name}}",
+    "beenThere": "Geweest? Beoordeel het",
+    "recommend": "Aanrader",
+    "notWorth": "Niet de moeite",
+    "noteLabel": "Een korte notitie voor andere reizigers (optioneel)",
+    "notePlaceholder": "Parkeren, beste moment, alles wat helpt",
+    "noNames": "Anderen zien de totalen en gecontroleerde notities, nooit je naam.",
+    "save": "Beoordeling opslaan",
+    "saving": "Opslaan…",
+    "remove": "Mijn beoordeling verwijderen",
+    "mineUp": "Jij raadt deze gem aan",
+    "mineDown": "Jij raadt deze gem niet aan",
+    "change": "Wijzigen",
+    "thanks": "Bedankt. Je beoordeling helpt andere reizigers.",
+    "notePending": "Je notitie verschijnt zodra ze gecontroleerd is.",
+    "failed": "Je beoordeling is niet opgeslagen. Probeer het opnieuw."
   }
 }

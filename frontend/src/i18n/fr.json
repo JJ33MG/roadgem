@@ -171,7 +171,8 @@
     "who7": "Meta Platforms Ireland : le Pixel Meta, uniquement après votre accord aux cookies marketing. Meta et RoamGem sont conjointement responsables de la collecte de ces données ; ce que Meta en fait ensuite relève de la politique de confidentialité de Meta.",
     "who8": "TikTok Technology Limited (Irlande) : le Pixel TikTok, uniquement après votre accord aux cookies marketing. TikTok et RoamGem sont conjointement responsables de la collecte de ces données ; ce que TikTok en fait ensuite relève de la politique de confidentialité de TikTok.",
     "ageTitle": "Âge",
-    "age": "Les comptes sont réservés aux personnes de 16 ans ou plus. Les voyageurs plus jeunes peuvent planifier un voyage sans compte, ou utiliser le compte d'un parent."
+    "age": "Les comptes sont réservés aux personnes de 16 ans ou plus. Les voyageurs plus jeunes peuvent planifier un voyage sans compte, ou utiliser le compte d'un parent.",
+    "collect9": "Les avis que tu donnes sur une pépite après ta visite : pouce levé ou baissé et une courte note facultative. Les notes sont vérifiées automatiquement avant d'être visibles ; les autres ne voient que les totaux et les notes, jamais qui les a écrites."
   },
   "terms": {
     "title": "Conditions d'utilisation",
@@ -1008,6 +1009,28 @@
     "send": "Envoyer le signalement",
     "sending": "Envoi…",
     "thanks": "Merci. L'équipe RoamGem examine chaque signalement et retire la photo si elle enfreint les règles.",
-    "failed": "L'envoi a échoué. Réessayez ou écrivez-nous."
+    "failed": "L'envoi a échoué. Réessayez ou écrivez-nous.",
+    "titleNote": "Signaler cette note",
+    "thanksNote": "Merci. L'équipe RoamGem examine chaque signalement et retire la note si elle enfreint les règles."
+  },
+  "rating": {
+    "summary": "{{count}} voyageurs : {{pct}} % recommandent",
+    "notesLabel": "Notes de voyageurs qui y sont allés",
+    "groupLabel": "Tu y es allé ? Note {{name}}",
+    "beenThere": "Tu y es allé ? Donne ton avis",
+    "recommend": "Je recommande",
+    "notWorth": "Pas la peine",
+    "noteLabel": "Une courte note pour les autres voyageurs (facultatif)",
+    "notePlaceholder": "Parking, meilleur moment, tout ce qui aide",
+    "noNames": "Les autres voient les totaux et les notes vérifiées, jamais ton nom.",
+    "save": "Enregistrer mon avis",
+    "saving": "Enregistrement…",
+    "remove": "Supprimer mon avis",
+    "mineUp": "Tu recommandes cette pépite",
+    "mineDown": "Tu ne recommandes pas cette pépite",
+    "change": "Modifier",
+    "thanks": "Merci. Ton avis aide les autres voyageurs.",
+    "notePending": "Ta note apparaît une fois vérifiée.",
+    "failed": "Ton avis n'a pas été enregistré. Réessaie."
   }
 }

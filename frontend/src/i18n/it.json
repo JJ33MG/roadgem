@@ -171,7 +171,8 @@
     "who7": "Meta Platforms Ireland: il Pixel di Meta, solo dopo che hai accettato i cookie di marketing. Meta e RoamGem sono contitolari della raccolta di questi dati; ciò che Meta ne fa in seguito è regolato dall'informativa privacy di Meta.",
     "who8": "TikTok Technology Limited (Irlanda): il Pixel di TikTok, solo dopo che hai accettato i cookie di marketing. TikTok e RoamGem sono contitolari della raccolta di questi dati; ciò che TikTok ne fa in seguito è regolato dall'informativa privacy di TikTok.",
     "ageTitle": "Età",
-    "age": "Gli account sono per persone dai 16 anni in su. I viaggiatori più giovani possono pianificare un viaggio senza account o usare l'account di un genitore."
+    "age": "Gli account sono per persone dai 16 anni in su. I viaggiatori più giovani possono pianificare un viaggio senza account o usare l'account di un genitore.",
+    "collect9": "Le valutazioni che dai a una gemma dopo la visita: pollice su o giù e una breve nota facoltativa. Le note vengono controllate automaticamente prima che altri le vedano; gli altri vedono solo totali e note, mai chi le ha scritte."
   },
   "terms": {
     "title": "Termini",
@@ -1008,6 +1009,28 @@
     "send": "Invia segnalazione",
     "sending": "Invio…",
     "thanks": "Grazie. Il team di RoamGem esamina ogni segnalazione e rimuove la foto se viola le regole.",
-    "failed": "Non è stato inviato. Riprova o scrivici."
+    "failed": "Non è stato inviato. Riprova o scrivici.",
+    "titleNote": "Segnala questa nota",
+    "thanksNote": "Grazie. Il team di RoamGem esamina ogni segnalazione e rimuove la nota se viola le regole."
+  },
+  "rating": {
+    "summary": "{{count}} viaggiatori: il {{pct}}% lo consiglia",
+    "notesLabel": "Note di viaggiatori che ci sono stati",
+    "groupLabel": "Ci sei stato? Valuta {{name}}",
+    "beenThere": "Ci sei stato? Valutalo",
+    "recommend": "Lo consiglio",
+    "notWorth": "Non ne vale la pena",
+    "noteLabel": "Una breve nota per altri viaggiatori (facoltativa)",
+    "notePlaceholder": "Parcheggio, momento migliore, tutto ciò che aiuta",
+    "noNames": "Gli altri vedono i totali e le note controllate, mai il tuo nome.",
+    "save": "Salva valutazione",
+    "saving": "Salvataggio…",
+    "remove": "Elimina la mia valutazione",
+    "mineUp": "Consigli questa gemma",
+    "mineDown": "Non consigli questa gemma",
+    "change": "Modifica",
+    "thanks": "Grazie. La tua valutazione aiuta altri viaggiatori.",
+    "notePending": "La tua nota appare dopo il controllo.",
+    "failed": "La tua valutazione non è stata salvata. Riprova."
   }
 }

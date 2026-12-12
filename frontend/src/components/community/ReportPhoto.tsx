@@ -7,6 +7,15 @@ const REASONS = ['illegal', 'private', 'hateful', 'copyright', 'spam', 'other'] 
 
 /** "Report this photo" (30 Nov, Digital Services Act): anyone can flag a photo with a reason; the team decides. */
 export function ReportPhoto({ postId }: { postId: string }) {
+  return <ReportContent id={postId} url={`/community/posts/${postId}/report`} kind="photo" />;
+}
+
+/** The same report for a traveller's note on a gem (12 Dec). */
+export function ReportNote({ ratingId }: { ratingId: string }) {
+  return <ReportContent id={ratingId} url={`/community/gem-ratings/${ratingId}/report`} kind="note" />;
+}
+
+function ReportContent({ id, url, kind }: { id: string; url: string; kind: 'photo' | 'note' }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<(typeof REASONS)[number] | ''>('');
@@ -16,7 +25,7 @@ export function ReportPhoto({ postId }: { postId: string }) {
   async function send() {
     setState('sending');
     try {
-      await apiClient.post(`/community/posts/${postId}/report`, { reason, note: note.trim() });
+      await apiClient.post(url, { reason, note: note.trim() });
       setState('sent');
     } catch {
       setState('error');
@@ -28,16 +37,16 @@ export function ReportPhoto({ postId }: { postId: string }) {
   return (
     <>
       <button type="button" className="cm-report text-[14px] text-muted underline" onClick={() => setOpen(true)}>{t('report.open')}</button>
-      <Modal isOpen={open} onClose={close} title={t('report.title')}>
+      <Modal isOpen={open} onClose={close} title={t(kind === 'note' ? 'report.titleNote' : 'report.title')}>
         {state === 'sent' ? (
-          <p role="status">{t('report.thanks')}</p>
+          <p role="status">{t(kind === 'note' ? 'report.thanksNote' : 'report.thanks')}</p>
         ) : (
           <div className="grid gap-12">
             <fieldset className="grid gap-8">
               <legend className="mb-4 text-[16px]">{t('report.why')}</legend>
               {REASONS.map((r) => (
                 <label key={r} className="flex items-center gap-8 text-[16px]">
-                  <input type="radio" name={`report-${postId}`} value={r} checked={reason === r} onChange={() => setReason(r)} />
+                  <input type="radio" name={`report-${id}`} value={r} checked={reason === r} onChange={() => setReason(r)} />
                   {t(`report.${r}`)}
                 </label>
               ))}

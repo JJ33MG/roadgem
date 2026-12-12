@@ -25,6 +25,8 @@ import { goLink } from '@/lib/track';
 import { rentalPlan } from '@/lib/rental';
 import { RentalBlock } from '@/components/trip/RentalBlock';
 import { OnTheRoad } from '@/components/trip/OnTheRoad';
+import { GemRating, GemVerdict } from '@/components/trip/GemRating';
+import { useGemRatings } from '@/hooks/useGemRatings';
 import { ExplorerGems } from '@/components/trip/ExplorerGems';
 import { ShareTrip } from '@/components/trip/ShareTrip';
 import { editKeyFor, retryDays, saveEditKey, sendEdit, type TripEdit } from '@/lib/tripEdits';
@@ -242,6 +244,10 @@ export function TripResultsPage() {
     // Loaded for each day: tonight's stays and their prices show without a click.
     enabled: true,
   });
+
+  // Gem ratings (12 Dec): what travellers who went say, and "Been there? Rate it" where the server allows it.
+  const gemPlaceIds = [...new Set((trip?.hiddenGems ?? []).map((g) => g.placeId).filter((p): p is string => !!p))];
+  const { ratings: gemRatings, reload: reloadRatings, saved: ratingSaved } = useGemRatings(gemPlaceIds, trip?.tripId);
 
   if (loading) {
     return (
@@ -629,6 +635,7 @@ export function TripResultsPage() {
                             </span>
                             <span className="font-home text-[22px] text-ink" style={{ fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }}>{g.name}</span>
                             <GemProof placeId={g.placeId} rating={g.rating} reviews={g.reviews} />
+                            {g.placeId && <GemVerdict ratings={gemRatings[g.placeId]} />}
                             {/* Real gems carry their rating as the description: the proof line already says it. */}
                             {!(g.rating && g.description?.startsWith('Rated ')) && <span>{g.description}</span>}
                             {g.address && <span className="text-[16px] text-muted">{g.address}</span>}
@@ -643,6 +650,9 @@ export function TripResultsPage() {
                                 {t('trip.postPhoto')}
                               </Link>
                             )}
+                            {trip.tripId && g.placeId && (
+                              <GemRating tripId={trip.tripId} gem={{ placeId: g.placeId, name: g.name }} ratings={gemRatings[g.placeId]} onSaved={ratingSaved} />
+                            )}
                             {canEdit && g.placeId && (
                               <button type="button" disabled={saving} aria-label={t('trip.hideGem', { name: g.name })} onClick={() => void change({ type: 'hideGem', placeId: g.placeId! })} className="min-h-[48px] justify-self-start text-[17px] text-muted underline">
                                 {t('trip.hide')}
@@ -654,7 +664,7 @@ export function TripResultsPage() {
                     </div>
                   )}
 
-                  {trip.tripId && showGems.length > 0 && <OnTheRoad tripId={trip.tripId} gems={showGems} signedIn={!!getAuthToken()} />}
+                  {trip.tripId && showGems.length > 0 && <OnTheRoad tripId={trip.tripId} gems={showGems} signedIn={!!getAuthToken()} onCollected={reloadRatings} />}
 
                   {canEdit && hiddenIds.length > 0 && (
                     <button type="button" disabled={saving} onClick={() => hiddenIds.reduce((p, id) => p.then(() => change({ type: 'showGem', placeId: id })), Promise.resolve())} className="mt-12 min-h-[48px] text-[17px] text-ink underline">

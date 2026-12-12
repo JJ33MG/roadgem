@@ -171,7 +171,8 @@
     "who7": "Meta Platforms Ireland: the Meta Pixel, only after you say yes to marketing cookies. Meta and RoamGem are jointly responsible for collecting this data; what Meta does with it afterwards falls under Meta's privacy policy.",
     "who8": "TikTok Technology Limited (Ireland): the TikTok Pixel, only after you say yes to marketing cookies. TikTok and RoamGem are jointly responsible for collecting this data; what TikTok does with it afterwards falls under TikTok's privacy policy.",
     "ageTitle": "Age",
-    "age": "Accounts are for people aged 16 or older. Younger travellers can plan a trip without an account, or use a parent's account."
+    "age": "Accounts are for people aged 16 or older. Younger travellers can plan a trip without an account, or use a parent's account.",
+    "collect9": "Gem ratings you give after a visit: thumbs up or down and an optional short note. Notes are checked automatically before others see them; others only see totals and notes, never who wrote them."
   },
   "terms": {
     "title": "Terms",
@@ -1008,6 +1009,28 @@
     "send": "Send report",
     "sending": "Sending…",
     "thanks": "Thank you. The RoamGem team looks at every report and takes the photo down if it breaks the rules.",
-    "failed": "That did not send. Try again, or email us."
+    "failed": "That did not send. Try again, or email us.",
+    "titleNote": "Report this note",
+    "thanksNote": "Thank you. The RoamGem team looks at every report and takes the note down if it breaks the rules."
+  },
+  "rating": {
+    "summary": "{{count}} travellers: {{pct}}% recommend",
+    "notesLabel": "Notes from travellers who went",
+    "groupLabel": "Been there? Rate {{name}}",
+    "beenThere": "Been there? Rate it",
+    "recommend": "Recommend",
+    "notWorth": "Not worth it",
+    "noteLabel": "A short note for other travellers (optional)",
+    "notePlaceholder": "Parking, best time, anything that helps",
+    "noNames": "Others see the totals and checked notes, never your name.",
+    "save": "Save rating",
+    "saving": "Saving…",
+    "remove": "Remove my rating",
+    "mineUp": "You recommend this gem",
+    "mineDown": "You would not recommend this gem",
+    "change": "Change",
+    "thanks": "Thanks. Your rating helps other travellers.",
+    "notePending": "Your note shows once it has been checked.",
+    "failed": "Your rating did not save. Try again."
   }
 }

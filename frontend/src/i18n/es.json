@@ -171,7 +171,8 @@
     "who7": "Meta Platforms Ireland: el Píxel de Meta, solo después de que aceptes las cookies de marketing. Meta y RoamGem son corresponsables de la recogida de estos datos; lo que Meta haga después con ellos se rige por la política de privacidad de Meta.",
     "who8": "TikTok Technology Limited (Irlanda): el Píxel de TikTok, solo después de que aceptes las cookies de marketing. TikTok y RoamGem son corresponsables de la recogida de estos datos; lo que TikTok haga después con ellos se rige por la política de privacidad de TikTok.",
     "ageTitle": "Edad",
-    "age": "Las cuentas son para personas de 16 años o más. Los viajeros más jóvenes pueden planificar un viaje sin cuenta o usar la cuenta de un padre o madre."
+    "age": "Las cuentas son para personas de 16 años o más. Los viajeros más jóvenes pueden planificar un viaje sin cuenta o usar la cuenta de un padre o madre.",
+    "collect9": "Las valoraciones que das a una joya tras tu visita: pulgar arriba o abajo y una nota corta opcional. Las notas se revisan automáticamente antes de que otros las vean; los demás solo ven totales y notas, nunca quién las escribió."
   },
   "terms": {
     "title": "Condiciones",
@@ -1008,6 +1009,28 @@
     "send": "Enviar denuncia",
     "sending": "Enviando…",
     "thanks": "Gracias. El equipo de RoamGem revisa cada denuncia y retira la foto si incumple las normas.",
-    "failed": "No se ha enviado. Inténtalo de nuevo o escríbenos."
+    "failed": "No se ha enviado. Inténtalo de nuevo o escríbenos.",
+    "titleNote": "Denunciar esta nota",
+    "thanksNote": "Gracias. El equipo de RoamGem revisa cada denuncia y retira la nota si incumple las normas."
+  },
+  "rating": {
+    "summary": "{{count}} viajeros: el {{pct}} % lo recomienda",
+    "notesLabel": "Notas de viajeros que fueron",
+    "groupLabel": "¿Has estado? Valora {{name}}",
+    "beenThere": "¿Has estado? Valóralo",
+    "recommend": "Lo recomiendo",
+    "notWorth": "No merece la pena",
+    "noteLabel": "Una nota corta para otros viajeros (opcional)",
+    "notePlaceholder": "Aparcamiento, mejor hora, lo que ayude",
+    "noNames": "Los demás ven los totales y las notas revisadas, nunca tu nombre.",
+    "save": "Guardar valoración",
+    "saving": "Guardando…",
+    "remove": "Borrar mi valoración",
+    "mineUp": "Recomiendas esta joya",
+    "mineDown": "No recomiendas esta joya",
+    "change": "Cambiar",
+    "thanks": "Gracias. Tu valoración ayuda a otros viajeros.",
+    "notePending": "Tu nota aparece cuando se haya revisado.",
+    "failed": "No se guardó tu valoración. Inténtalo de nuevo."
   }
 }

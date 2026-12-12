@@ -141,6 +141,13 @@ body { font-size: max(18px, var(--text-md)); color: var(--color-ink-2); }
 .gem-filter { min-height: 40px; padding: 0 var(--space-sm); border-radius: var(--radius-pill); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper); color: var(--color-ink); font-size: 15px; font-weight: 500; }
 .gem-filter.is-on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
 .gem-filter:disabled { color: var(--color-muted); cursor: not-allowed; }
+/* Gem ratings after the visit (12 Dec): the travellers' verdict and "Been there? Rate it". */
+.gem-verdict { margin-top: var(--space-2xs); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-part); background: var(--color-paper-2); }
+.gem-verdict-note { overflow-wrap: anywhere; }
+.gem-rate { padding-top: var(--space-sm); border-top: var(--rule-hair) solid var(--color-rule); }
+.gem-rate-thumb { min-height: 48px; display: inline-flex; align-items: center; gap: var(--space-xs); padding: 0 var(--space-md); border-radius: var(--radius-pill); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper); color: var(--color-ink); font-size: 16px; font-weight: 500; }
+.gem-rate-thumb.is-on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.gem-rate-thumb:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 /* The feedback button, on every page (27 Nov). */
 .feedback-fab { position: fixed; right: max(var(--space-md), env(safe-area-inset-right, 0px)); bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px)); z-index: 40; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-pill); background: var(--color-ink); color: var(--color-paper); font-size: 15px; font-weight: 500; box-shadow: var(--shadow-panel); }
 .feedback-fab:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

@@ -10,7 +10,7 @@ export function maskEmail(email: string): string {
   return domain ? `${name.slice(0, 1)}***@${domain}` : '***';
 }
 
-const TEST = /(^|[+._-])(test|qa|demo)([+._@-]|\d|$)|@(example\.(com|org|net)|test\.dev|mailinator\.com)$/i;
+const TEST = /(^|[+._-])(test|qa|demo)([+._@-]|\d|$)|@(example\.(com|org|net)|test\.dev|mailinator\.com|resend\.dev)$/i;
 
 export function kindOf(u: Pick<U, 'email' | 'isTeam'>, admins?: string): UserKind {
   if (u.isTeam || isAdmin(u.email, admins) || /@roamgem\.com$/i.test(u.email)) return 'team';

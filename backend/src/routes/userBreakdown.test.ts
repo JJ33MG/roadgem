@@ -17,9 +17,10 @@ describe('who the RoamGem users are (Jarne, 12 Dec: "why 7 users before launch?"
       u('qa+1@example.com'),
       u('roamgem-test-3@test.dev'),
       u('anna@outlook.com', { isTeam: true }),
+      u('delivered@resend.dev'),
       u('visitor@gmx.de', { _count: { trips: 2 }, subscriptionTier: 'premium' }),
     ], 'owner@gmail.com');
-    expect(r.counts).toEqual({ team: 3, test: 2, real: 1 });
+    expect(r.counts).toEqual({ team: 3, test: 3, real: 1 });
     expect(r.list.find((x) => x.email === 'v***@gmx.de')).toEqual({ email: 'v***@gmx.de', since: '2026-12-05', trips: 2, plus: true, kind: 'real' });
     expect(JSON.stringify(r)).not.toMatch(/owner@|visitor@/);
   });

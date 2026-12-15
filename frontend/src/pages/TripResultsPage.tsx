@@ -39,6 +39,7 @@ import { outsideRoamingCodes } from '@/lib/roaming';
 import { pixelEvent } from '@/lib/pixel';
 import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
 import { CheckoutConsent } from '@/components/checkout/CheckoutConsent';
+import { KidsBook } from '@/components/trip/KidsBook';
 
 const town = (location?: string) => (location ?? '').split(',')[0].trim();
 /** Gem kinds and who they suit, by translation key (gemKind.*, audience.*). */
@@ -114,6 +115,9 @@ export function TripResultsPage() {
   const [loading, setLoading] = useState(!fromState);
   const [activeDay, setActiveDay] = useState(1);
   usePurchaseEvent(new URLSearchParams(location.search).get('pass') === 'ok', PRICE_EUR.tripPass);
+  // Back from paying for the activity book (15 Dec): the book opens by itself.
+  const bookPaid = new URLSearchParams(location.search).get('book') === 'ok';
+  usePurchaseEvent(bookPaid, PRICE_EUR.kidsBook);
   const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [staysOpen, setStaysOpen] = useState(false);
@@ -492,6 +496,7 @@ export function TripResultsPage() {
                     signedIn={!!getAuthToken()}
                   />
                 )}
+                {trip.tripId && <KidsBook tripId={trip.tripId} paidReturn={bookPaid} />}
                 {isPremium ? (
                   <Button onClick={exportPdf} disabled={exporting}>{exporting ? t('trip.makingPdf') : t('trip.downloadPdf')}</Button>
                 ) : (

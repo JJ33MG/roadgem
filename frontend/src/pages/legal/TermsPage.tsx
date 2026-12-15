@@ -29,7 +29,7 @@ export function TermsPage() {
 
       <Section title={t('terms.plusTitle')}>
         <ul className="grid gap-8 pl-24">
-          {[1, 2, 3, 4, 5].map((n) => <li key={n}>{t(`terms.plus${n}`)}</li>)}
+          {[1, 2, 3, 4, 5, 6].map((n) => <li key={n}>{t(`terms.plus${n}`)}</li>)}
         </ul>
       </Section>
 

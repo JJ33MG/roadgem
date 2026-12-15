@@ -148,7 +148,7 @@
     "collectTitle": "Ce que nous collectons",
     "collect1": "Tes voyages : départ et arrivée, les jours, ton véhicule et tes réglages, et le plan que nous faisons. Les voyages sont enregistrés pour que tu puisses les ouvrir et les partager.",
     "collect2": "Un compte, si tu en crées un : ton adresse e-mail et ton mot de passe, stocké uniquement sous forme de hash sécurisé.",
-    "collect3": "Si tu as Plus ou un Trip pass. Les paiements passent par Stripe ; nous ne voyons jamais ta carte.",
+    "collect3": "Si tu as Plus ou un Trip pass, et si le carnet de jeux d'un voyage a été acheté. Les paiements passent par Stripe ; nous ne voyons jamais ta carte. Les prénoms des enfants que tu tapes pour le carnet de jeux sont seulement imprimés dans le PDF : nous ne les enregistrons pas.",
     "collect4": "Les clics sur les liens de réservation (quel partenaire, quel voyage), pour savoir quels partenaires aident les voyageurs. Pas ce que tu réserves.",
     "collect5": "Les photos que tu publies dans la communauté, avec le lieu de la prise. Nous vérifions que la photo a été prise près de la pépite ; elle n'est publique qu'après une vérification.",
     "collect6": "Les données techniques que reçoit tout site, comme ton adresse IP, utilisées pour sécuriser le service et limiter les abus.",
@@ -157,7 +157,7 @@
     "who1": "Railway : héberge RoamGem et sa base de données (les serveurs peuvent être hors de l'UE, sous les clauses contractuelles types de l'UE).",
     "who2": "Anthropic (Claude) : rédige le plan du voyage à partir de ton itinéraire et de tes réglages. Aucune donnée de compte n'est envoyée.",
     "who3": "Google Maps Platform : itinéraires, lieux, photos et cartes.",
-    "who4": "Stripe : paiements de Plus et du Trip pass.",
+    "who4": "Stripe : paiements de Plus, du Trip pass et du carnet de jeux.",
     "who5": "OpenFreeMap : les tuiles de carte du globe.",
     "who6": "Partenaires de réservation (comme Booking.com, Pitchup, Vrbo, GetYourGuide) : seulement si tu cliques vers eux. Ce qui s'y passe relève de leur politique de confidentialité.",
     "keepTitle": "Combien de temps nous les gardons",
@@ -186,7 +186,7 @@
     "plusTitle": "Plus et le Trip pass",
     "plus1": "Plus est un abonnement, payé au mois ou à l'année. Il se renouvelle jusqu'à ce que tu l'arrêtes ; tu peux l'arrêter à tout moment et il fonctionne jusqu'à la fin du mois ou de l'année payés.",
     "plus2": "Le Trip pass est un paiement unique : toutes les fonctions Plus, pour un voyage.",
-    "plus3": "Les deux démarrent dès le paiement. Avant de payer, vous nous demandez de commencer immédiatement et confirmez que votre droit de rétractation de 14 jours prend alors fin, comme le permet le droit européen. Si quelque chose ne fonctionne pas, écrivez-nous et nous corrigerons.",
+    "plus3": "Ils démarrent dès le paiement. Avant de payer, vous nous demandez de commencer immédiatement et confirmez que votre droit de rétractation de 14 jours prend alors fin, comme le permet le droit européen. Si quelque chose ne fonctionne pas, écrivez-nous et nous corrigerons.",
     "communityTitle": "Photos et pépites de la communauté",
     "community": "Vous conservez les droits sur les photos que vous publiez. Vous autorisez RoamGem à les afficher dans l'application et dans sa propre promotion, avec votre nom d'explorateur. Publiez uniquement vos propres photos, rien de dangereux, d'offensant ou de privé sur autrui. Chacun peut signaler une photo avec Signaler ; nous examinons chaque signalement, retirons les publications et pépites proposées qui enfreignent ces règles ou la loi, et vous expliquons pourquoi s'il s'agit de la vôtre.",
     "liabilityTitle": "Responsabilité",
@@ -198,7 +198,8 @@
     "aiTitle": "Plans rédigés avec l'IA",
     "ai": "Les plans de voyage sont rédigés par un modèle d'IA (Claude, d'Anthropic) à partir de votre itinéraire et de vos choix. Chaque pépite et chaque hébergement est un vrai lieu Google avec sa note, mais l'IA peut se tromper sur des détails : vérifiez horaires, routes et prix avant de partir.",
     "accountTitle": "Votre compte",
-    "account": "Vous devez avoir 16 ans ou plus pour créer un compte. Gardez votre mot de passe pour vous ; vous êtes responsable de ce qui est fait avec votre compte. Vous pouvez supprimer votre compte à tout moment dans Mes voyages, sous Vos données."
+    "account": "Vous devez avoir 16 ans ou plus pour créer un compte. Gardez votre mot de passe pour vous ; vous êtes responsable de ce qui est fait avec votre compte. Vous pouvez supprimer votre compte à tout moment dans Mes voyages, sous Vos données.",
+    "plus6": "Le carnet de jeux pour les enfants est un paiement unique de 3,99 € pour un voyage : un PDF fait à partir de la route de ce voyage, à télécharger et imprimer autant de fois que vous voulez. Il est gratuit avec Plus."
   },
   "common": {
     "close": "Fermer",
@@ -993,7 +994,8 @@
   },
   "checkout": {
     "consent": "Je veux que Plus ou le Trip pass démarre immédiatement et je sais que mon droit de rétractation de 14 jours prend alors fin.",
-    "terms": "Conditions"
+    "terms": "Conditions",
+    "consentBook": "Je veux le carnet de jeux tout de suite et je sais que mon droit de rétractation de 14 jours prend alors fin."
   },
   "report": {
     "open": "Signaler",
@@ -1032,5 +1034,30 @@
     "thanks": "Merci. Ton avis aide les autres voyageurs.",
     "notePending": "Ta note apparaît une fois vérifiée.",
     "failed": "Ton avis n'a pas été enregistré. Réessaie."
+  },
+  "kidsBook": {
+    "button": "Carnet de jeux pour les enfants",
+    "title": "Carnet de jeux pour les enfants",
+    "lead": "Un carnet d'environ {{pages}} pages à imprimer, fait à partir de cette route : bingo de la route avec ce que vous croisez vraiment, coloriages des étapes, une carte à cocher, un quiz sur le voyage et un diplôme. Pour les enfants de 4 à 10 ans.",
+    "language": "Langue du carnet",
+    "names": "Prénoms des enfants (facultatif)",
+    "namesPlaceholder": "Emma, Lars",
+    "namesHint": "Seulement imprimés dans le carnet, jamais enregistrés. Sépare les prénoms par une virgule.",
+    "preview": "Voir un aperçu",
+    "previewing": "Préparation de l'aperçu…",
+    "previewOf": "Aperçu : {{shown}} pages sur {{total}}",
+    "pageAlt": "Aperçu de la page {{n}}",
+    "download": "Télécharger le PDF",
+    "downloading": "Préparation de ton carnet…",
+    "freePlus": "Gratuit avec RoamGem Plus.",
+    "printTip": "Imprime-le en A4 ; le noir et blanc suffit.",
+    "price": "{{price}}, une seule fois, pour ce voyage",
+    "buy": "Acheter le carnet pour {{price}}",
+    "plusLink": "Gratuit avec Plus : voir les formules",
+    "soon": "Les paiements ouvrent bientôt. Le carnet de jeux n'est pas encore en vente.",
+    "failed": "Ça n'a pas marché. Réessaie.",
+    "paid": "Merci ! Ton carnet est prêt.",
+    "waiting": "Paiement fait ? Nous ouvrons ton carnet…",
+    "sample": "Voir un carnet d'exemple complet (lac de Garde)"
   }
 }

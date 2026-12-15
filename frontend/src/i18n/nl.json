@@ -148,7 +148,7 @@
     "collectTitle": "Wat we verzamelen",
     "collect1": "Je trips: waar je vertrekt en aankomt, de dagen, je voertuig en instellingen, en het plan dat we maken. Trips worden bewaard zodat je ze kunt openen en delen.",
     "collect2": "Een account, als je er een maakt: je e-mailadres en je wachtwoord, alleen bewaard als veilige hash.",
-    "collect3": "Of je Plus of een Trip pass hebt. Betalingen lopen via Stripe; wij zien je kaart nooit.",
+    "collect3": "Of je Plus of een Trip pass hebt, en of het spelletjesboek van een reis gekocht is. Betalingen lopen via Stripe; wij zien je kaart nooit. De namen van de kinderen die je voor het spelletjesboek intypt, worden alleen in de PDF gedrukt: wij bewaren ze niet.",
     "collect4": "Kliks op boekingslinks (welke partner, welke trip), zodat we weten welke partners reizigers helpen. Niet wat je boekt.",
     "collect5": "Communityfoto's die je post, met de plek waar je ze nam. We checken of de foto in de buurt van de gem is genomen; de foto is pas openbaar na een controle.",
     "collect6": "Technische gegevens die elke website ontvangt, zoals je IP-adres, om de dienst veilig te houden en misbruik te beperken.",
@@ -157,7 +157,7 @@
     "who1": "Railway: host RoamGem en de database (servers kunnen buiten de EU staan, onder de EU-standaardcontractbepalingen).",
     "who2": "Anthropic (Claude): schrijft het tripplan op basis van je route en instellingen. Er worden geen accountgegevens verstuurd.",
     "who3": "Google Maps Platform: routes, plekken, foto's en kaarten.",
-    "who4": "Stripe: betalingen voor Plus en de Trip pass.",
+    "who4": "Stripe: betalingen voor Plus, de Trip pass en het spelletjesboek.",
     "who5": "OpenFreeMap: de kaarttegels van de wereldbol.",
     "who6": "Boekingspartners (zoals Booking.com, Pitchup, Vrbo, GetYourGuide): alleen als je naar hen doorklikt. Wat daar gebeurt, valt onder hun privacybeleid.",
     "keepTitle": "Hoe lang we het bewaren",
@@ -186,7 +186,7 @@
     "plusTitle": "Plus en de Trip pass",
     "plus1": "Plus is een abonnement, maandelijks of jaarlijks betaald. Het loopt door tot je het stopt; je kunt het altijd stoppen en het blijft werken tot het einde van de betaalde maand of het betaalde jaar.",
     "plus2": "De Trip pass is een eenmalige betaling: alle Plus-functies, voor één trip.",
-    "plus3": "Beide starten meteen wanneer je betaalt. Voor je betaalt, vraag je ons om meteen te starten en bevestig je dat je herroepingsrecht van 14 dagen dan vervalt, zoals de Europese wet toelaat. Werkt er iets niet, mail ons en we zetten het recht.",
+    "plus3": "Ze starten meteen wanneer je betaalt. Voor je betaalt, vraag je ons om meteen te starten en bevestig je dat je herroepingsrecht van 14 dagen dan vervalt, zoals de Europese wet toelaat. Werkt er iets niet, mail ons en we zetten het recht.",
     "communityTitle": "Communityfoto's en gems",
     "community": "Je houdt de rechten op de foto's die je plaatst. Je geeft RoamGem toestemming ze te tonen in de app en in eigen promotie, met je ontdekkersnaam. Plaats alleen je eigen foto's, niets onveiligs, beledigends of privés over anderen. Iedereen kan een foto melden met Melden; we bekijken elke melding, verwijderen berichten en voorgestelde gems die deze regels of de wet breken, en vertellen je waarom als het om jouw bericht gaat.",
     "liabilityTitle": "Aansprakelijkheid",
@@ -198,7 +198,8 @@
     "aiTitle": "Plannen geschreven met AI",
     "ai": "Tripplannen worden geschreven door een AI-model (Claude, van Anthropic) op basis van je route en keuzes. Elke gem en slaapplek is een echte plek van Google met haar beoordeling, maar AI kan zich toch in details vergissen: controleer openingsuren, wegen en prijzen voor je vertrekt.",
     "accountTitle": "Je account",
-    "account": "Je moet 16 jaar of ouder zijn om een account te maken. Houd je wachtwoord voor jezelf; je bent verantwoordelijk voor wat er met je account gebeurt. Je kunt je account altijd verwijderen in Mijn trips, onder Je gegevens."
+    "account": "Je moet 16 jaar of ouder zijn om een account te maken. Houd je wachtwoord voor jezelf; je bent verantwoordelijk voor wat er met je account gebeurt. Je kunt je account altijd verwijderen in Mijn trips, onder Je gegevens.",
+    "plus6": "Het spelletjesboek voor de kinderen is een eenmalige betaling van €3,99 voor één reis: een PDF gemaakt van de route van die reis, om zo vaak te downloaden en te printen als je wilt. Met Plus is het gratis."
   },
   "common": {
     "close": "Sluiten",
@@ -993,7 +994,8 @@
   },
   "checkout": {
     "consent": "Ik wil dat Plus of de Trip pass meteen start, en ik weet dat mijn herroepingsrecht van 14 dagen dan vervalt.",
-    "terms": "Voorwaarden"
+    "terms": "Voorwaarden",
+    "consentBook": "Ik wil het spelletjesboek meteen, en ik weet dat mijn herroepingsrecht van 14 dagen dan vervalt."
   },
   "report": {
     "open": "Melden",
@@ -1032,5 +1034,30 @@
     "thanks": "Bedankt. Je beoordeling helpt andere reizigers.",
     "notePending": "Je notitie verschijnt zodra ze gecontroleerd is.",
     "failed": "Je beoordeling is niet opgeslagen. Probeer het opnieuw."
+  },
+  "kidsBook": {
+    "button": "Spelletjesboek voor de kinderen",
+    "title": "Spelletjesboek voor de kinderen",
+    "lead": "Een boekje van ongeveer {{pages}} bladzijden om te printen, gemaakt van deze route: autobingo met wat je echt tegenkomt, kleurplaten van de stops, een kaart om af te vinken, een quiz over de reis en een diploma. Voor kinderen van 4 tot 10.",
+    "language": "Taal van het boekje",
+    "names": "Voornamen van de kinderen (mag leeg)",
+    "namesPlaceholder": "Emma, Lars",
+    "namesHint": "Alleen gedrukt in het boekje, nooit bewaard. Zet een komma tussen de namen.",
+    "preview": "Toon een voorbeeld",
+    "previewing": "Voorbeeld maken…",
+    "previewOf": "Voorbeeld: {{shown}} van {{total}} bladzijden",
+    "pageAlt": "Voorbeeld van bladzijde {{n}}",
+    "download": "Download de PDF",
+    "downloading": "Je boekje wordt gemaakt…",
+    "freePlus": "Gratis met RoamGem Plus.",
+    "printTip": "Print het op A4; zwart-wit is prima.",
+    "price": "{{price}}, eenmalig, voor deze reis",
+    "buy": "Koop het boekje voor {{price}}",
+    "plusLink": "Gratis met Plus: bekijk de abonnementen",
+    "soon": "Betalen kan binnenkort. Het spelletjesboek is nog niet te koop.",
+    "failed": "Dat lukte niet. Probeer het opnieuw.",
+    "paid": "Bedankt! Je boekje is klaar.",
+    "waiting": "Betaald? We openen je boekje…",
+    "sample": "Bekijk een volledig voorbeeldboekje (Gardameer)"
   }
 }

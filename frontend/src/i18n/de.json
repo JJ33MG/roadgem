@@ -148,7 +148,7 @@
     "collectTitle": "Was wir erfassen",
     "collect1": "Deine Reisen: Start und Ziel, die Tage, dein Fahrzeug und deine Einstellungen sowie der Plan, den wir erstellen. Reisen werden gespeichert, damit du sie öffnen und teilen kannst.",
     "collect2": "Ein Konto, wenn du eines erstellst: deine E-Mail-Adresse und dein Passwort, nur als sicherer Hash gespeichert.",
-    "collect3": "Ob du Plus oder einen Trip pass hast. Zahlungen laufen über Stripe; deine Karte sehen wir nie.",
+    "collect3": "Ob du Plus oder einen Trip pass hast und ob das Rätselheft einer Reise gekauft wurde. Zahlungen laufen über Stripe; deine Karte sehen wir nie. Die Namen der Kinder, die du für das Rätselheft eingibst, werden nur ins PDF gedruckt: Wir speichern sie nicht.",
     "collect4": "Klicks auf Buchungslinks (welcher Partner, welche Reise), damit wir wissen, welche Partner Reisenden helfen. Nicht, was du buchst.",
     "collect5": "Community-Fotos, die du postest, mit dem Ort, an dem du sie gemacht hast. Wir prüfen, ob das Foto in der Nähe des Gems entstand; öffentlich wird es erst nach einer Prüfung.",
     "collect6": "Technische Daten, die jede Website erhält, etwa deine IP-Adresse, um den Dienst sicher zu halten und Missbrauch zu begrenzen.",
@@ -157,7 +157,7 @@
     "who1": "Railway: hostet RoamGem und die Datenbank (Server können außerhalb der EU stehen, unter den EU-Standardvertragsklauseln).",
     "who2": "Anthropic (Claude): schreibt den Reiseplan aus deiner Route und deinen Einstellungen. Es werden keine Kontodaten gesendet.",
     "who3": "Google Maps Platform: Routen, Orte, Fotos und Karten.",
-    "who4": "Stripe: Zahlungen für Plus und den Trip pass.",
+    "who4": "Stripe: Zahlungen für Plus, den Trip pass und das Rätselheft.",
     "who5": "OpenFreeMap: die Kartenkacheln des Globus.",
     "who6": "Buchungspartner (etwa Booking.com, Pitchup, Vrbo, GetYourGuide): nur wenn du zu ihnen klickst. Was dort passiert, fällt unter deren Datenschutzerklärung.",
     "keepTitle": "Wie lange wir sie speichern",
@@ -186,7 +186,7 @@
     "plusTitle": "Plus und der Trip pass",
     "plus1": "Plus ist ein Abo, monatlich oder jährlich bezahlt. Es verlängert sich, bis du es beendest; du kannst es jederzeit beenden und es läuft bis zum Ende des bezahlten Monats oder Jahres.",
     "plus2": "Der Trip pass ist eine einmalige Zahlung: alle Plus-Funktionen für eine Reise.",
-    "plus3": "Beides startet sofort mit der Zahlung. Vor der Zahlung bittest du uns, sofort zu beginnen, und bestätigst, dass dein 14-tägiges Widerrufsrecht dann erlischt, wie es das EU-Recht erlaubt. Wenn etwas nicht funktioniert, schreib uns und wir bringen es in Ordnung.",
+    "plus3": "Sie starten sofort mit der Zahlung. Vor der Zahlung bittest du uns, sofort zu beginnen, und bestätigst, dass dein 14-tägiges Widerrufsrecht dann erlischt, wie es das EU-Recht erlaubt. Wenn etwas nicht funktioniert, schreib uns und wir bringen es in Ordnung.",
     "communityTitle": "Community-Fotos und Gems",
     "community": "Du behältst die Rechte an den Fotos, die du veröffentlichst. Du erlaubst RoamGem, sie in der App und in eigener Werbung mit deinem Entdeckernamen zu zeigen. Veröffentliche nur eigene Fotos, nichts Gefährliches, Beleidigendes oder Privates über andere. Jeder kann ein Foto mit Melden markieren; wir prüfen jede Meldung, entfernen Beiträge und vorgeschlagene Gems, die gegen diese Regeln oder das Gesetz verstoßen, und sagen dir den Grund, wenn es dein Beitrag ist.",
     "liabilityTitle": "Haftung",
@@ -198,7 +198,8 @@
     "aiTitle": "Mit KI geschriebene Pläne",
     "ai": "Reisepläne werden von einem KI-Modell (Claude von Anthropic) aus deiner Route und deinen Angaben geschrieben. Jedes Gem und jede Unterkunft ist ein echter Ort von Google mit seiner Bewertung, aber KI kann sich trotzdem bei Details irren: Prüfe Öffnungszeiten, Straßen und Preise vor der Abfahrt.",
     "accountTitle": "Dein Konto",
-    "account": "Du musst mindestens 16 Jahre alt sein, um ein Konto zu erstellen. Behalte dein Passwort für dich; du bist für das verantwortlich, was mit deinem Konto geschieht. Du kannst dein Konto jederzeit unter Meine Reisen bei Deine Daten löschen."
+    "account": "Du musst mindestens 16 Jahre alt sein, um ein Konto zu erstellen. Behalte dein Passwort für dich; du bist für das verantwortlich, was mit deinem Konto geschieht. Du kannst dein Konto jederzeit unter Meine Reisen bei Deine Daten löschen.",
+    "plus6": "Das Rätselheft für die Kinder ist eine einmalige Zahlung von 3,99 € für eine Reise: ein PDF aus der Route dieser Reise, so oft herunterzuladen und zu drucken, wie du willst. Mit Plus ist es kostenlos."
   },
   "common": {
     "close": "Schließen",
@@ -993,7 +994,8 @@
   },
   "checkout": {
     "consent": "Ich möchte, dass Plus oder der Trip pass sofort startet, und weiß, dass mein 14-tägiges Widerrufsrecht dann erlischt.",
-    "terms": "Bedingungen"
+    "terms": "Bedingungen",
+    "consentBook": "Ich möchte das Rätselheft sofort, und ich weiß, dass mein 14-tägiges Widerrufsrecht dann erlischt."
   },
   "report": {
     "open": "Melden",
@@ -1032,5 +1034,30 @@
     "thanks": "Danke. Deine Bewertung hilft anderen Reisenden.",
     "notePending": "Deine Notiz erscheint, sobald sie geprüft ist.",
     "failed": "Deine Bewertung wurde nicht gespeichert. Versuch es noch einmal."
+  },
+  "kidsBook": {
+    "button": "Rätselheft für die Kinder",
+    "title": "Rätselheft für die Kinder",
+    "lead": "Ein Heft von etwa {{pages}} Seiten zum Ausdrucken, gemacht aus dieser Route: Auto-Bingo mit dem, was ihr wirklich seht, Ausmalbilder der Halte, eine Karte zum Abhaken, ein Quiz über die Reise und eine Urkunde. Für Kinder von 4 bis 10.",
+    "language": "Sprache des Hefts",
+    "names": "Vornamen der Kinder (freiwillig)",
+    "namesPlaceholder": "Emma, Lars",
+    "namesHint": "Nur im Heft gedruckt, nie gespeichert. Trenne die Namen mit einem Komma.",
+    "preview": "Vorschau zeigen",
+    "previewing": "Vorschau wird gemacht…",
+    "previewOf": "Vorschau: {{shown}} von {{total}} Seiten",
+    "pageAlt": "Vorschau von Seite {{n}}",
+    "download": "PDF herunterladen",
+    "downloading": "Dein Heft wird gemacht…",
+    "freePlus": "Kostenlos mit RoamGem Plus.",
+    "printTip": "Auf A4 drucken; schwarz-weiß reicht.",
+    "price": "{{price}}, einmalig, für diese Reise",
+    "buy": "Heft für {{price}} kaufen",
+    "plusLink": "Kostenlos mit Plus: die Pläne ansehen",
+    "soon": "Bezahlen ist bald möglich. Das Rätselheft ist noch nicht zu kaufen.",
+    "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "paid": "Danke! Dein Heft ist fertig.",
+    "waiting": "Bezahlt? Wir öffnen dein Heft…",
+    "sample": "Ein ganzes Beispielheft ansehen (Gardasee)"
   }
 }

@@ -31,6 +31,18 @@ describe('legal pages', () => {
     expect(screen.getByText(/Gem ratings you give after a visit/)).toHaveTextContent(/never who wrote them/);
   });
 
+  it('privacy says the activity book is sold through Stripe and the children\'s names are never saved (15 Dec)', () => {
+    wrap(<PrivacyPage />);
+    expect(screen.getByText(/activity book was bought/)).toHaveTextContent(/only printed in the PDF: we do not save them/);
+    expect(screen.getByText(/Stripe: payments for/)).toHaveTextContent(/activity book/);
+  });
+
+  it('terms list the activity book as a one-off purchase for one trip, free with Plus (15 Dec)', () => {
+    wrap(<TermsPage />);
+    expect(screen.getByText(/The activity book for the kids/)).toHaveTextContent(/one-off payment/);
+    expect(screen.getByText(/The activity book for the kids/)).toHaveTextContent(/free with Plus/);
+  });
+
   it('terms explain estimates, partner links, Plus and the Trip pass', () => {
     wrap(<TermsPage />);
     for (const h of ['Estimates, not promises', 'Partner links', 'Plus and the Trip pass', 'Community photos and gems']) {

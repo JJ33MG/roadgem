@@ -148,7 +148,7 @@
     "collectTitle": "What we collect",
     "collect1": "Your trips: where you start and end, the days, your vehicle and settings, and the plan we make. Trips are saved so you can open and share them.",
     "collect2": "An account, if you make one: your email address and your password, stored only as a secure hash.",
-    "collect3": "Whether you have Plus or a Trip pass. Payments are handled by Stripe; we never see your card.",
+    "collect3": "Whether you have Plus or a Trip pass, and whether a trip's activity book was bought. Payments are handled by Stripe; we never see your card. The children's names you type for the activity book are only printed in the PDF: we do not save them.",
     "collect4": "Clicks on booking links (which partner, which trip), so we know which partners help travellers. Not what you book.",
     "collect5": "Community photos you post, with the place you took them. We check the photo was taken near the gem; the photo is public only after a check.",
     "collect6": "Technical data every website receives, such as your IP address, used to keep the service safe and to limit misuse.",
@@ -157,7 +157,7 @@
     "who1": "Railway: hosts RoamGem and its database (servers may be outside the EU, under the EU standard contractual clauses).",
     "who2": "Anthropic (Claude): writes the trip plan from your route and settings. No account details are sent.",
     "who3": "Google Maps Platform: routes, places, photos and maps.",
-    "who4": "Stripe: payments for Plus and the Trip pass.",
+    "who4": "Stripe: payments for Plus, the Trip pass and the activity book.",
     "who5": "OpenFreeMap: the map tiles of the globe.",
     "who6": "Booking partners (such as Booking.com, Pitchup, Vrbo, GetYourGuide): only when you click through to them. What happens there falls under their privacy policy.",
     "keepTitle": "How long we keep it",
@@ -186,7 +186,7 @@
     "plusTitle": "Plus and the Trip pass",
     "plus1": "Plus is a subscription, paid monthly or yearly. It renews until you stop it; you can stop it any time and it keeps working until the end of the paid month or year.",
     "plus2": "The Trip pass is a one-off payment: every Plus feature, for one trip.",
-    "plus3": "Both start right away when you pay. Before paying you ask us to start at once and confirm that your 14-day right of withdrawal then ends, as EU law allows. If something does not work, email us and we will put it right.",
+    "plus3": "They start right away when you pay. Before paying you ask us to start at once and confirm that your 14-day right of withdrawal then ends, as EU law allows. If something does not work, email us and we will put it right.",
     "communityTitle": "Community photos and gems",
     "community": "You keep the rights to photos you post. You allow RoamGem to show them in the app and in its own promotion, with your explorer name. Post only your own photos, nothing unsafe, offensive or private about others. Anyone can flag a photo with Report; we look at every report, remove posts and suggested gems that break these rules or the law, and tell you why when it is yours.",
     "liabilityTitle": "Liability",
@@ -198,7 +198,8 @@
     "aiTitle": "Plans written with AI",
     "ai": "Trip plans are written by an AI model (Claude, by Anthropic) from your route and choices. Every gem and place to sleep is a real place from Google with its rating, but AI can still get details wrong: check opening hours, roads and prices before you go.",
     "accountTitle": "Your account",
-    "account": "You must be 16 or older to make an account. Keep your password to yourself; you are responsible for what is done with your account. You can delete your account any time in My trips, under Your data."
+    "account": "You must be 16 or older to make an account. Keep your password to yourself; you are responsible for what is done with your account. You can delete your account any time in My trips, under Your data.",
+    "plus6": "The activity book for the kids is a one-off payment of €3.99 for one trip: a PDF made from that trip's route, to download and print as often as you like. It is free with Plus."
   },
   "common": {
     "close": "Close",
@@ -993,7 +994,8 @@
   },
   "checkout": {
     "consent": "I want Plus or the Trip pass to start right away, and I know that my 14-day right of withdrawal then ends.",
-    "terms": "Terms"
+    "terms": "Terms",
+    "consentBook": "I want the activity book right away, and I know that my 14-day right of withdrawal then ends."
   },
   "report": {
     "open": "Report",
@@ -1032,5 +1034,30 @@
     "thanks": "Thanks. Your rating helps other travellers.",
     "notePending": "Your note shows once it has been checked.",
     "failed": "Your rating did not save. Try again."
+  },
+  "kidsBook": {
+    "button": "Activity book for the kids",
+    "title": "Activity book for the kids",
+    "lead": "A printable book of about {{pages}} pages made from this route: car bingo with what you really pass, colouring pages of the stops, a map to tick off, a quiz about the trip and a certificate. For children aged 4 to 10.",
+    "language": "Language of the book",
+    "names": "Children's first names (optional)",
+    "namesPlaceholder": "Emma, Lars",
+    "namesHint": "Only printed in the book, never saved. Separate names with a comma.",
+    "preview": "Show a preview",
+    "previewing": "Making the preview…",
+    "previewOf": "Preview: {{shown}} of {{total}} pages",
+    "pageAlt": "Preview of page {{n}}",
+    "download": "Download the PDF",
+    "downloading": "Making your book…",
+    "freePlus": "Free with RoamGem Plus.",
+    "printTip": "Print it on A4 paper; black and white is fine.",
+    "price": "{{price}}, once, for this trip",
+    "buy": "Buy the book for {{price}}",
+    "plusLink": "Free with Plus: see the plans",
+    "soon": "Payments open soon. The activity book is not for sale yet.",
+    "failed": "That did not work. Please try again.",
+    "paid": "Thank you! Your book is ready.",
+    "waiting": "Payment done? We are opening your book…",
+    "sample": "See a whole sample book (Lake Garda)"
   }
 }

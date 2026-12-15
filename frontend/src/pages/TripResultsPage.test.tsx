@@ -181,6 +181,11 @@ describe('TripResultsPage', () => {
     edits.key = null;
   });
 
+  it('offers the activity book for the kids right on the trip (15 Dec)', () => {
+    renderTrip(trip(base as never));
+    expect(screen.getByRole('button', { name: 'Activity book for the kids' })).toBeInTheDocument();
+  });
+
   it('shows the route and the first day by its towns', () => {
     renderTrip(trip({ ...base, stayTypes: ['campsite', 'hotel'] }));
     expect(screen.getByRole('heading', { level: 1, name: 'Madrid to Brussels' })).toBeInTheDocument();

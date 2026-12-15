@@ -148,7 +148,7 @@
     "collectTitle": "Qué recogemos",
     "collect1": "Tus viajes: dónde empiezas y terminas, los días, tu vehículo y ajustes, y el plan que hacemos. Los viajes se guardan para que puedas abrirlos y compartirlos.",
     "collect2": "Una cuenta, si la creas: tu correo y tu contraseña, guardada solo como hash seguro.",
-    "collect3": "Si tienes Plus o un Trip pass. Los pagos los gestiona Stripe; nunca vemos tu tarjeta.",
+    "collect3": "Si tienes Plus o un Trip pass, y si se compró el cuaderno de juegos de un viaje. Los pagos los gestiona Stripe; nunca vemos tu tarjeta. Los nombres de los niños que escribes para el cuaderno de juegos solo se imprimen en el PDF: no los guardamos.",
     "collect4": "Los clics en enlaces de reserva (qué socio, qué viaje), para saber qué socios ayudan a los viajeros. No lo que reservas.",
     "collect5": "Las fotos que publicas en la comunidad, con el lugar donde las hiciste. Comprobamos que la foto se hizo cerca de la joya; solo es pública tras una revisión.",
     "collect6": "Datos técnicos que recibe cualquier web, como tu dirección IP, para mantener el servicio seguro y limitar abusos.",
@@ -157,7 +157,7 @@
     "who1": "Railway: aloja RoamGem y su base de datos (los servidores pueden estar fuera de la UE, bajo las cláusulas contractuales tipo de la UE).",
     "who2": "Anthropic (Claude): escribe el plan del viaje a partir de tu ruta y ajustes. No se envían datos de la cuenta.",
     "who3": "Google Maps Platform: rutas, lugares, fotos y mapas.",
-    "who4": "Stripe: pagos de Plus y del Trip pass.",
+    "who4": "Stripe: pagos de Plus, del Trip pass y del cuaderno de juegos.",
     "who5": "OpenFreeMap: las teselas del mapa del globo.",
     "who6": "Socios de reserva (como Booking.com, Pitchup, Vrbo, GetYourGuide): solo si haces clic hacia ellos. Lo que pasa allí se rige por su política de privacidad.",
     "keepTitle": "Cuánto tiempo lo guardamos",
@@ -186,7 +186,7 @@
     "plusTitle": "Plus y el Trip pass",
     "plus1": "Plus es una suscripción, mensual o anual. Se renueva hasta que la canceles; puedes cancelarla cuando quieras y sigue funcionando hasta el final del mes o año pagado.",
     "plus2": "El Trip pass es un pago único: todas las funciones de Plus, para un viaje.",
-    "plus3": "Ambos empiezan en cuanto pagas. Antes de pagar nos pides empezar de inmediato y confirmas que tu derecho de desistimiento de 14 días termina entonces, como permite la ley europea. Si algo no funciona, escríbenos y lo arreglaremos.",
+    "plus3": "Empiezan en cuanto pagas. Antes de pagar nos pides empezar de inmediato y confirmas que tu derecho de desistimiento de 14 días termina entonces, como permite la ley europea. Si algo no funciona, escríbenos y lo arreglaremos.",
     "communityTitle": "Fotos y joyas de la comunidad",
     "community": "Conservas los derechos de las fotos que publicas. Permites que RoamGem las muestre en la aplicación y en su propia promoción, con tu nombre de explorador. Publica solo tus propias fotos, nada peligroso, ofensivo o privado sobre otras personas. Cualquiera puede marcar una foto con Denunciar; revisamos cada denuncia, retiramos las publicaciones y joyas propuestas que incumplen estas normas o la ley, y te explicamos el motivo si es tuya.",
     "liabilityTitle": "Responsabilidad",
@@ -198,7 +198,8 @@
     "aiTitle": "Planes escritos con IA",
     "ai": "Los planes de viaje los escribe un modelo de IA (Claude, de Anthropic) a partir de tu ruta y tus elecciones. Cada joya y cada alojamiento es un lugar real de Google con su valoración, pero la IA puede equivocarse en detalles: comprueba horarios, carreteras y precios antes de salir.",
     "accountTitle": "Tu cuenta",
-    "account": "Debes tener 16 años o más para crear una cuenta. Guarda tu contraseña para ti; eres responsable de lo que se haga con tu cuenta. Puedes eliminar tu cuenta cuando quieras en Mis viajes, en Tus datos."
+    "account": "Debes tener 16 años o más para crear una cuenta. Guarda tu contraseña para ti; eres responsable de lo que se haga con tu cuenta. Puedes eliminar tu cuenta cuando quieras en Mis viajes, en Tus datos.",
+    "plus6": "El cuaderno de juegos para los niños es un pago único de 3,99 € para un viaje: un PDF hecho con la ruta de ese viaje, para descargar e imprimir tantas veces como quieras. Con Plus es gratis."
   },
   "common": {
     "close": "Cerrar",
@@ -993,7 +994,8 @@
   },
   "checkout": {
     "consent": "Quiero que Plus o el Trip pass empiece de inmediato y sé que entonces pierdo mi derecho de desistimiento de 14 días.",
-    "terms": "Condiciones"
+    "terms": "Condiciones",
+    "consentBook": "Quiero el cuaderno de juegos de inmediato y sé que entonces pierdo mi derecho de desistimiento de 14 días."
   },
   "report": {
     "open": "Denunciar",
@@ -1032,5 +1034,30 @@
     "thanks": "Gracias. Tu valoración ayuda a otros viajeros.",
     "notePending": "Tu nota aparece cuando se haya revisado.",
     "failed": "No se guardó tu valoración. Inténtalo de nuevo."
+  },
+  "kidsBook": {
+    "button": "Cuaderno de juegos para los niños",
+    "title": "Cuaderno de juegos para los niños",
+    "lead": "Un cuaderno de unas {{pages}} páginas para imprimir, hecho con esta ruta: bingo del coche con lo que de verdad veréis, dibujos para colorear de las paradas, un mapa para marcar, un quiz sobre el viaje y un diploma. Para niños de 4 a 10 años.",
+    "language": "Idioma del cuaderno",
+    "names": "Nombres de los niños (opcional)",
+    "namesPlaceholder": "Emma, Lars",
+    "namesHint": "Solo se imprimen en el cuaderno, nunca se guardan. Separa los nombres con una coma.",
+    "preview": "Ver una vista previa",
+    "previewing": "Preparando la vista previa…",
+    "previewOf": "Vista previa: {{shown}} de {{total}} páginas",
+    "pageAlt": "Vista previa de la página {{n}}",
+    "download": "Descargar el PDF",
+    "downloading": "Preparando tu cuaderno…",
+    "freePlus": "Gratis con RoamGem Plus.",
+    "printTip": "Imprímelo en A4; en blanco y negro está bien.",
+    "price": "{{price}}, una sola vez, para este viaje",
+    "buy": "Comprar el cuaderno por {{price}}",
+    "plusLink": "Gratis con Plus: ver los planes",
+    "soon": "Los pagos abren pronto. El cuaderno de juegos aún no está a la venta.",
+    "failed": "No ha funcionado. Inténtalo de nuevo.",
+    "paid": "¡Gracias! Tu cuaderno está listo.",
+    "waiting": "¿Ya has pagado? Estamos abriendo tu cuaderno…",
+    "sample": "Ver un cuaderno de ejemplo completo (lago de Garda)"
   }
 }

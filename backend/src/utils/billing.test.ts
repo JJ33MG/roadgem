@@ -137,6 +137,13 @@ describe('Stripe events', () => {
     expect(d.user.update).not.toHaveBeenCalled();
   });
 
+  it('the end of an OLD subscription never ends the new one the user took out since', async () => {
+    const d = db();
+    d.user.findUnique = vi.fn(async () => ({ id: 'u1', plusBonusDays: 0, stripeSubscriptionId: 'sub_new', subscriptionTier: 'premium' })) as never;
+    await applyStripeEvent(d as never, { type: 'customer.subscription.deleted', data: { object: { id: 'sub_old', metadata: { userId: 'u1' } } } } as never, now);
+    expect(d.user.update).not.toHaveBeenCalled();
+  });
+
   it('a renewal moves the end of the period to what Stripe says', async () => {
     const d = db();
     const end = Math.floor(new Date('2027-01-01T12:00:00Z').getTime() / 1000);

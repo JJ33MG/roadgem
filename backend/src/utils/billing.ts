@@ -149,12 +149,15 @@ export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Da
     return;
   }
   if (event.type === 'customer.subscription.deleted') {
-    const userId = (event.data.object as Stripe.Subscription).metadata?.userId;
+    const sub = event.data.object as Stripe.Subscription;
+    const userId = sub.metadata?.userId;
     if (!userId) return;
     // Bonus days earned with invites still count after the paid subscription ends.
     const u = await db.user.findUnique({ where: { id: userId } });
     // Already handled (Stripe retries the event): a second pass would wipe the bonus days given the first time.
     if (!u?.stripeSubscriptionId) return;
+    // The end of an older subscription must never end the one the user took out since.
+    if (sub.id && u.stripeSubscriptionId !== sub.id) return;
     const bonus = u?.plusBonusDays ?? 0;
     await db.user.update({
       where: { id: userId },

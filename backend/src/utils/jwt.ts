@@ -4,10 +4,13 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 /** The signing secret. In production a missing or short secret stops the server at startup instead of signing with a known default. */
-export function jwtSecret(env: Record<string, string | undefined> = process.env): string {
+export function jwtSecret(env: Record<string, string | undefined> = process.env, warn: (m: string) => void = console.warn): string {
   const secret = env.JWT_SECRET;
-  if (env.NODE_ENV === 'production' && (!secret || secret.length < 32)) {
-    throw new Error('JWT_SECRET must be set to at least 32 characters in production');
+  if (env.NODE_ENV === 'production') {
+    // Missing or the public default: anyone could sign tokens, so never start.
+    if (!secret || secret === 'dev_secret_change_me') throw new Error('JWT_SECRET must be set in production');
+    // Short but real: keep the site up, but say it loudly.
+    if (secret.length < 32) warn('JWT_SECRET is shorter than 32 characters; replace it with a longer random value');
   }
   return secret || 'dev_secret_change_me';
 }

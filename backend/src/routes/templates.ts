@@ -1,13 +1,13 @@
 import { Router, Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../utils/prisma';
+import { hasPlus } from '../utils/billing';
 import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
 
 const router = Router();
-const prisma = new PrismaClient();
 
 async function userOwnsTemplate(userId: string, templateId: string): Promise<boolean> {
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (user?.subscriptionTier === 'premium') return true;
+  if (hasPlus(user)) return true;
   const purchase = await prisma.templatePurchase.findUnique({
     where: { userId_templateId: { userId, templateId } },
   });
@@ -43,7 +43,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     let ownedIds = new Set<string>();
     if (userId) {
       const user = await prisma.user.findUnique({ where: { id: userId } });
-      if (user?.subscriptionTier === 'premium') {
+      if (hasPlus(user)) {
         ownedIds = new Set(templates.map((t) => t.id));
       } else {
         const purchases = await prisma.templatePurchase.findMany({ where: { userId } });
@@ -100,6 +100,8 @@ router.post('/:id/use', requireAuth, async (req: AuthRequest, res: Response) => 
         totalCost: template.totalCost,
         totalDistance: template.totalDistance,
         weather: '[]',
+        // A clone, not planned by the AI: the daily trip cap does not count it.
+        fromTemplate: `template:${template.id}`,
       },
     });
 

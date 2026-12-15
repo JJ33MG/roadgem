@@ -102,6 +102,11 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       { ...planner, startDate, endDate },
       lang
     );
+    // A plan with fewer than 2 stops is no road trip: refused like a failed plan, never stored (the slot stays free).
+    if (!Array.isArray(tripData.stops) || tripData.stops.length < 2) {
+      console.error(`[generate] plan came back with ${tripData.stops?.length ?? 0} stops`);
+      return res.status(502).json({ error: 'Trip planning is not available right now. Please try again later.' });
+    }
 
     // The page follows each day's overnight town as the plan names it.
     const editKey = newEditKey();

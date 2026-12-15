@@ -509,6 +509,7 @@
     "passFor": "Trip pass pour ce voyage, {{price}}",
     "passLabel": "Prendre le Trip pass pour ce voyage, {{price}}",
     "openingCheckout": "Ouverture du paiement…",
+    "passPaid": "Paiement reçu, ouverture de ton voyage…",
     "seePlus": "Voir Plus",
     "passSoon": "Les paiements ouvrent bientôt. Le Trip pass n'est pas encore en vente.",
     "staysIn": "Hébergements à {{town}}",

@@ -114,7 +114,8 @@ export function TripResultsPage() {
   const [trip, setTrip] = useState<GeneratedTrip | null>(fromState);
   const [loading, setLoading] = useState(!fromState);
   const [activeDay, setActiveDay] = useState(1);
-  usePurchaseEvent(new URLSearchParams(location.search).get('pass') === 'ok', PRICE_EUR.tripPass);
+  const passReturn = new URLSearchParams(location.search).get('pass') === 'ok';
+  usePurchaseEvent(passReturn, PRICE_EUR.tripPass);
   // Back from paying for the activity book (15 Dec): the book opens by itself.
   const bookPaid = new URLSearchParams(location.search).get('book') === 'ok';
   usePurchaseEvent(bookPaid, PRICE_EUR.kidsBook);
@@ -181,6 +182,35 @@ export function TripResultsPage() {
         .finally(() => setLoading(false));
     }
   }, [tripId]);
+
+  // Back from paying for a Trip pass: Stripe tells us a moment after the payment page closes, so ask again
+  // every 2 s, at most 10 times, until the pass is open (as the activity book does).
+  const hasTrip = !!trip;
+  const [passGaveUp, setPassGaveUp] = useState(false);
+  const passWaiting = passReturn && hasTrip && !isPremium && !passGaveUp;
+  useEffect(() => {
+    if (!passWaiting || !tripId) return;
+    let tries = 10;
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const again = () => {
+      if (--tries > 0) timer = setTimeout(check, 2000);
+      else setPassGaveUp(true);
+    };
+    const check = () => {
+      tripsApi
+        .getById(tripId)
+        .then((res) => {
+          if (stop) return;
+          const next = res.data as unknown as GeneratedTrip;
+          setTrip(next);
+          if (next.planner?.pass !== true) again();
+        })
+        .catch(() => { if (!stop) again(); });
+    };
+    timer = setTimeout(check, 2000);
+    return () => { stop = true; clearTimeout(timer); };
+  }, [passWaiting, tripId]);
 
   // Day by day: the trip opens with its route first and the day texts arrive one by one.
   const planning = trip?.planner?.planning === true;
@@ -684,6 +714,7 @@ export function TripResultsPage() {
                 <section id="trip-pass" className="trip-pass theme-night" aria-labelledby="trip-pass-head">
                   <h3 id="trip-pass-head" className="trip-pass-title">{lockedGems > 0 ? t('trip.gemsWaiting', { count: lockedGems }) : t('trip.everyGemPlus')}</h3>
                   <p className="mt-4 text-home-soft">{t('trip.passBody')}</p>
+                  {passWaiting && <p className="mt-8 text-[16px] text-home-soft" role="status">{t('trip.passPaid')}</p>}
                   <div className="mt-16 grid gap-8 sm:max-w-[440px]">
                     {giftPasses > 0 && trip.tripId && (
                       <Button variant="primary" disabled={passBusy} onClick={() => void spendGiftPass()}>{t('gift.usePass')}</Button>

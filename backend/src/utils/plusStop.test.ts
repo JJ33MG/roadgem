@@ -34,7 +34,7 @@ describe.skipIf(!url)('stop Plus', () => {
   it('a new subscription after stopping clears the stop', async () => {
     const u = await member('sub_old');
     await stopPlus(db, u.id, { cancelAtPeriodEnd: async () => undefined });
-    await applyStripeEvent(db as never, { type: 'checkout.session.completed', data: { object: { mode: 'subscription', subscription: 'sub_new', metadata: { userId: u.id } } } } as never);
+    await applyStripeEvent(db as never, { type: 'checkout.session.completed', data: { object: { payment_status: 'paid', mode: 'subscription', subscription: 'sub_new', metadata: { userId: u.id } } } } as never);
     expect((await db.user.findUniqueOrThrow({ where: { id: u.id } })).plusCancelled).toBe(false);
   });
 });

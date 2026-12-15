@@ -95,8 +95,11 @@ type Db = { user: Pick<PrismaClient['user'], 'update' | 'findUnique'>; trip: Pic
 
 /** What a Stripe event changes in RoamGem. Safe to receive twice (Stripe retries). */
 export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Date()): Promise<void> {
-  if (event.type === 'checkout.session.completed') {
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
     const s = event.data.object as Stripe.Checkout.Session;
+    // A delayed payment method (SEPA, Bancontact later) completes the checkout unpaid: grant only once the money is
+    // in, which Stripe reports with async_payment_succeeded (same grants below, safe to receive twice).
+    if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') return;
     const meta = s.metadata ?? {};
     if (meta.type === 'gift' && meta.giftId) {
       // A gift voucher: paid once, the receiver redeems it later with its code.
@@ -150,6 +153,8 @@ export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Da
     if (!userId) return;
     // Bonus days earned with invites still count after the paid subscription ends.
     const u = await db.user.findUnique({ where: { id: userId } });
+    // Already handled (Stripe retries the event): a second pass would wipe the bonus days given the first time.
+    if (!u?.stripeSubscriptionId) return;
     const bonus = u?.plusBonusDays ?? 0;
     await db.user.update({
       where: { id: userId },

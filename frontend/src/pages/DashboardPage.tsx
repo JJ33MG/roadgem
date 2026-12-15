@@ -10,7 +10,7 @@ import { useManageSubscription } from '@/hooks/useManageSubscription';
 import { SavedTripCard } from '@/components/display/SavedTripCard';
 import { LoadingSpinner } from '@/components/utility/LoadingSpinner';
 import { apiClient } from '@/lib/apiClient';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatDate, formatMoney, formatNumber } from '@/i18n/format';
 import { useTranslation } from 'react-i18next';
 import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
@@ -25,9 +25,20 @@ export function DashboardPage() {
   const [searchParams] = useSearchParams();
   const justUpgraded = searchParams.get('upgraded') === 'true';
   usePurchaseEvent(justUpgraded && searchParams.has('plan'), searchParams.get('plan') === 'yearly' ? PRICE_EUR.plusYearly : PRICE_EUR.plusMonthly);
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { trips, isLoading, error } = useUserTrips();
   const { isPremium, subscriptionExpires } = useSubscription();
+  // Back from paying for Plus: Stripe tells us a moment later, so ask for the account again every 2 s
+  // (at most 10 times) until it shows Plus.
+  const [upgradeTries, setUpgradeTries] = useState(0);
+  useEffect(() => {
+    if (!justUpgraded || isPremium || upgradeTries >= 10) return;
+    const timer = setTimeout(() => {
+      refreshUser().catch(() => undefined).finally(() => setUpgradeTries((n) => n + 1));
+    }, 2000);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [justUpgraded, isPremium, upgradeTries]);
   const { downgrade, isLoading: isSubscriptionLoading } = useManageSubscription();
   const [portalLoading, setPortalLoading] = useState(false);
   // Invoices, card and cancelling in Stripe's customer portal (30 Nov).

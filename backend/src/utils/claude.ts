@@ -8,8 +8,11 @@ import { seasonLine } from './seasonalRoads';
 
 dotenv.config();
 
+// The browser gives up after 90 s: one call may take 45 s and is retried once (the SDK default is 10 minutes, 2 retries).
 const client = new Anthropic({
   apiKey: process.env.CLAUDE_API_KEY,
+  timeout: 45_000,
+  maxRetries: 1,
 });
 
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-4-6';

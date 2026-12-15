@@ -447,12 +447,12 @@ export const MESSAGES: Record<string, Record<Other, string>> = {
     "es": "Usuario no encontrado",
     "it": "Utente non trovato"
   },
-  "You planned 3 trips this hour. Make a free account to plan more, or try again later.": {
-    "nl": "Je plande 3 trips dit uur. Maak een gratis account om meer te plannen, of probeer het later opnieuw.",
-    "fr": "Tu as planifié 3 voyages cette heure-ci. Crée un compte gratuit pour en planifier plus, ou réessaie plus tard.",
-    "de": "Du hast in dieser Stunde 3 Reisen geplant. Erstelle ein kostenloses Konto, um mehr zu planen, oder versuch es später noch einmal.",
-    "es": "Has planeado 3 viajes en esta hora. Crea una cuenta gratis para planear más o inténtalo más tarde.",
-    "it": "Hai pianificato 3 viaggi in quest'ora. Crea un account gratuito per pianificarne altri o riprova più tardi."
+  "You planned 6 trips this hour. Make a free account to plan more, or try again later.": {
+    "nl": "Je plande 6 trips dit uur. Maak een gratis account om meer te plannen, of probeer het later opnieuw.",
+    "fr": "Tu as planifié 6 voyages cette heure-ci. Crée un compte gratuit pour en planifier plus, ou réessaie plus tard.",
+    "de": "Du hast in dieser Stunde 6 Reisen geplant. Erstelle ein kostenloses Konto, um mehr zu planen, oder versuch es später noch einmal.",
+    "es": "Has planeado 6 viajes en esta hora. Crea una cuenta gratis para planear más o inténtalo más tarde.",
+    "it": "Hai pianificato 6 viaggi in quest'ora. Crea un account gratuito per pianificarne altri o riprova più tardi."
   },
   "RoamGem is very busy today. Please try again tomorrow.": {
     "nl": "RoamGem is vandaag erg druk. Probeer het morgen opnieuw.",

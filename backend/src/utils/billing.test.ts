@@ -54,7 +54,7 @@ describe('checkout', () => {
 describe('Stripe events', () => {
   function db() {
     return {
-      user: { update: vi.fn(async (_a: any) => ({})), updateMany: vi.fn(async () => ({ count: 1 })), findUnique: vi.fn(async (_a: any) => ({ id: 'u1', plusBonusDays: 0 })) },
+      user: { update: vi.fn(async (_a: any) => ({})), updateMany: vi.fn(async () => ({ count: 1 })), findUnique: vi.fn(async (_a: any) => ({ id: 'u1', plusBonusDays: 0, stripeSubscriptionId: 'sub_9' })) },
       trip: {
         findUnique: vi.fn(async () => ({ id: 't1', planner: JSON.stringify({ vehicle: 'car' }) })),
         update: vi.fn(async (_a: any) => ({})),
@@ -64,20 +64,20 @@ describe('Stripe events', () => {
   }
   it('a paid gift voucher becomes usable (and only that)', async () => {
     const d = db();
-    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'gift', giftId: 'g1' } } } } as never, now);
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { payment_status: 'paid', mode: 'payment', metadata: { type: 'gift', giftId: 'g1' } } } } as never, now);
     expect(d.gift.updateMany.mock.calls[0][0]).toEqual({ where: { id: 'g1', paidAt: null }, data: { paidAt: now } });
     expect(d.user.update).not.toHaveBeenCalled();
     expect(d.trip.update).not.toHaveBeenCalled();
   });
   it('a paid Trip pass unlocks its trip', async () => {
     const d = db();
-    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1' } } } } as never, now);
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { payment_status: 'paid', mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1' } } } } as never, now);
     expect(JSON.parse(d.trip.update.mock.calls[0][0].data.planner)).toEqual({ vehicle: 'car', pass: true });
   });
 
   it('a paid activity book opens the book of its trip (and nothing else)', async () => {
     const d = db();
-    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'kids_book', tripId: 't1', userId: 'u1' } } } } as never, now);
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { payment_status: 'paid', mode: 'payment', metadata: { type: 'kids_book', tripId: 't1', userId: 'u1' } } } } as never, now);
     expect(JSON.parse(d.trip.update.mock.calls[0][0].data.planner)).toEqual({ vehicle: 'car', kidsBook: true });
     expect(d.trip.update.mock.calls[0][0].data.userId).toBeUndefined();
     expect(d.user.update).not.toHaveBeenCalled();
@@ -85,19 +85,19 @@ describe('Stripe events', () => {
 
   it('a Trip pass bought by a logged-in traveller keeps a trip that was not saved in their account', async () => {
     const d = db();
-    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1', userId: 'u1' } } } } as never, now);
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { payment_status: 'paid', mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1', userId: 'u1' } } } } as never, now);
     expect(d.trip.update.mock.calls[0][0].data.userId).toBe('u1');
   });
   it('a Trip pass never moves a trip that already belongs to someone', async () => {
     const d = db();
     d.trip.findUnique.mockResolvedValueOnce({ id: 't1', planner: '{}', userId: 'owner' } as never);
-    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1', userId: 'u1' } } } } as never, now);
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { payment_status: 'paid', mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1', userId: 'u1' } } } } as never, now);
     expect(d.trip.update.mock.calls[0][0].data.userId).toBeUndefined();
   });
 
   it('a Plus payment sets Plus until the end of the paid period; a cancelled subscription ends it', async () => {
     const d = db();
-    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'subscription', metadata: { type: 'plus', userId: 'u1' } } } } as never, now);
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { payment_status: 'paid', mode: 'subscription', metadata: { type: 'plus', userId: 'u1' } } } } as never, now);
     expect(d.user.update.mock.calls[0][0]).toMatchObject({ where: { id: 'u1' }, data: { subscriptionTier: 'premium' } });
     await applyStripeEvent(d as never, { type: 'customer.subscription.deleted', data: { object: { metadata: { userId: 'u1' } } } } as never, now);
     expect(d.user.update.mock.calls[1][0]).toMatchObject({ where: { id: 'u1' }, data: { subscriptionTier: 'free', subscriptionExpires: null } });
@@ -105,12 +105,36 @@ describe('Stripe events', () => {
 
   it('remembers the Stripe subscription, and a member with bonus days keeps Plus for them after cancelling', async () => {
     const d = db();
-    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'subscription', subscription: 'sub_9', metadata: { type: 'plus', userId: 'u1' } } } } as never, now);
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { payment_status: 'paid', mode: 'subscription', subscription: 'sub_9', metadata: { type: 'plus', userId: 'u1' } } } } as never, now);
     expect(d.user.update.mock.calls[0][0].data.stripeSubscriptionId).toBe('sub_9');
-    d.user.findUnique = vi.fn(async () => ({ id: 'u1', plusBonusDays: 7 })) as never;
+    d.user.findUnique = vi.fn(async () => ({ id: 'u1', plusBonusDays: 7, stripeSubscriptionId: 'sub_9' })) as never;
     await applyStripeEvent(d as never, { type: 'customer.subscription.deleted', data: { object: { metadata: { userId: 'u1' } } } } as never, now);
     expect(d.user.update.mock.calls[1][0].data).toMatchObject({ subscriptionTier: 'premium', plusBonusDays: 0, stripeSubscriptionId: null });
     expect(d.user.update.mock.calls[1][0].data.subscriptionExpires.toISOString()).toBe('2026-12-08T12:00:00.000Z');
+  });
+
+  it('grants nothing while a checkout is still unpaid (a delayed payment method), and grants once it is paid (launch review, 15 Dec)', async () => {
+    const d = db();
+    const pass = { mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1' } };
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { ...pass, payment_status: 'unpaid' } } } as never, now);
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'subscription', payment_status: 'unpaid', metadata: { type: 'plus', userId: 'u1' } } } } as never, now);
+    expect(d.trip.update).not.toHaveBeenCalled();
+    expect(d.user.update).not.toHaveBeenCalled();
+    await applyStripeEvent(d as never, { type: 'checkout.session.async_payment_succeeded', data: { object: { ...pass, payment_status: 'paid' } } } as never, now);
+    expect(JSON.parse(d.trip.update.mock.calls[0][0].data.planner)).toEqual({ vehicle: 'car', pass: true });
+  });
+
+  it('a checkout that needs no payment (a full discount) still grants', async () => {
+    const d = db();
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'subscription', payment_status: 'no_payment_required', metadata: { type: 'plus', userId: 'u1' } } } } as never, now);
+    expect(d.user.update.mock.calls[0][0]).toMatchObject({ where: { id: 'u1' }, data: { subscriptionTier: 'premium' } });
+  });
+
+  it('a retried cancellation does not wipe the invite bonus days a second time', async () => {
+    const d = db();
+    d.user.findUnique = vi.fn(async () => ({ id: 'u1', plusBonusDays: 0, stripeSubscriptionId: null, subscriptionTier: 'premium' })) as never;
+    await applyStripeEvent(d as never, { type: 'customer.subscription.deleted', data: { object: { metadata: { userId: 'u1' } } } } as never, now);
+    expect(d.user.update).not.toHaveBeenCalled();
   });
 
   it('a renewal moves the end of the period to what Stripe says', async () => {

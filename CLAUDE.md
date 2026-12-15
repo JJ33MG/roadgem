@@ -73,6 +73,11 @@ The backend `npm run dev` script now includes `--project tsconfig.json` — this
 | POST | /api/community/gem-ratings/:id/report | — | Report a rating note |
 | GET | /api/community/gem-ratings/flagged | stats token | Gems with >=3 ratings and <=40% recommend (Brain) |
 | POST | /api/community/gem-ratings/:id/hide | stats token | Take a note down |
+| GET | /api/trips/:tripId/kids-book | optional | Activity book (Onderweg-boekje): open for this viewer?, price, pages |
+| POST | /api/trips/:tripId/kids-book/preview | optional | Three marked preview pages (PNG data URLs) for { lang, names } |
+| POST | /api/trips/:tripId/kids-book/pdf | optional | The PDF (Plus, or `planner.kidsBook` after paying); names never stored |
+| POST | /api/stripe/kids-book | optional | Stripe checkout for the book, €3.99 (503 until Stripe keys are set) |
+| GET | /api/kids-book/samples[/:key] | — | The ten sample books (PDF, ?lang=) |
 
 ---
 

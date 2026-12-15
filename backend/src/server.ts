@@ -30,6 +30,7 @@ import { runIndexNow, validKey } from './seo/indexNow';
 import { routeRouter } from './routes/route';
 import playRouter from './routes/play';
 import { gemRatingsRouter } from './routes/gemRatings';
+import { kidsBookRouter } from './routes/kidsBook';
 import { errorHandler, logLine } from './middleware/errors';
 import { writingTrips } from './routes/trips';
 
@@ -89,6 +90,8 @@ app.use('/api/auth/forgot-password', limit('forgot', 5, HOUR, 'Too many requests
 app.use('/api/auth/reset-password', limit('reset', 10, HOUR, 'Too many requests. Try again in an hour.'));
 app.use('/api/auth', authRouter);
 app.use('/api/user', usersRouter);
+// The Onderweg-boekje (15 Dec): /api/trips/:tripId/kids-book… and /api/kids-book/samples.
+app.use('/api', kidsBookRouter());
 app.use('/api/trips', tripsRouter);
 app.use('/api/subscription', subscriptionRouter);
 app.use('/api/photos', limit('photos', 400, HOUR), photosRouter);

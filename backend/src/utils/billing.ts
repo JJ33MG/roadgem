@@ -5,6 +5,8 @@ import type Stripe from 'stripe';
 import type { PrismaClient } from '@prisma/client';
 
 export const TRIP_PASS_CENTS = 499;
+/** The Onderweg-boekje, VAT included (15 Dec). Free with Plus. */
+export const KIDS_BOOK_CENTS = 399;
 /** A renewal can arrive a little late: Plus stays on for a few days after the paid period. */
 const GRACE_DAYS = 3;
 
@@ -25,7 +27,7 @@ export const tripUnlocked = (planner: Record<string, unknown> | null | undefined
 
 type CheckoutInput =
   | { kind: 'plus'; plan: 'monthly' | 'yearly'; frontendUrl: string; email: string; userId: string; lang?: Lang; waiverAt?: string }
-  | { kind: 'pass'; tripId: string; frontendUrl: string; email?: string; userId?: string; lang?: Lang; waiverAt?: string };
+  | { kind: 'pass' | 'kids_book'; tripId: string; frontendUrl: string; email?: string; userId?: string; lang?: Lang; waiverAt?: string };
 
 /** When the buyer asked for the immediate start and accepted the end of the 14-day withdrawal right (kept at Stripe as proof). */
 const waiver = (at?: string): Record<string, string> => (at ? { withdrawalWaiver: at } : {});
@@ -43,6 +45,28 @@ export function checkoutParams(i: CheckoutInput, prices: { monthly?: string; yea
       cancel_url: `${i.frontendUrl}/pricing`,
       metadata: { userId: i.userId, type: 'plus', ...waiver(i.waiverAt) },
       subscription_data: { metadata: { userId: i.userId, ...waiver(i.waiverAt) } },
+    };
+  }
+  if (i.kind === 'kids_book') {
+    // The Onderweg-boekje (15 Dec): a printable activity book for children, made from this trip's route.
+    return {
+      locale: i.lang ?? 'en',
+      mode: 'payment',
+      ...(i.email ? { customer_email: i.email } : {}),
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: 'eur',
+            unit_amount: KIDS_BOOK_CENTS,
+            tax_behavior: 'inclusive',
+            product_data: { name: 'RoamGem activity book for kids', description: 'A printable activity book made from your own route: car bingo, colouring pages, a quiz and more.', tax_code: 'txcd_10103000' },
+          },
+        },
+      ],
+      success_url: `${i.frontendUrl}/trips/${i.tripId}?book=ok#kids-book`,
+      cancel_url: `${i.frontendUrl}/trips/${i.tripId}`,
+      metadata: { type: 'kids_book', tripId: i.tripId, ...(i.userId ? { userId: i.userId } : {}), ...waiver(i.waiverAt) },
     };
   }
   return {
@@ -77,6 +101,14 @@ export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Da
     if (meta.type === 'gift' && meta.giftId) {
       // A gift voucher: paid once, the receiver redeems it later with its code.
       await db.gift.updateMany({ where: { id: meta.giftId, paidAt: null }, data: { paidAt: now } });
+      return;
+    }
+    if (meta.type === 'kids_book' && meta.tripId) {
+      // The book belongs to the trip: whoever opens the trip can download it, like a Trip pass.
+      const trip = await db.trip.findUnique({ where: { id: meta.tripId } });
+      if (!trip) return;
+      const planner = JSON.parse(trip.planner || '{}');
+      await db.trip.update({ where: { id: trip.id }, data: { planner: JSON.stringify({ ...planner, kidsBook: true }) } });
       return;
     }
     if (meta.type === 'trip_pass' && meta.tripId) {

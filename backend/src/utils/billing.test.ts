@@ -38,6 +38,12 @@ describe('checkout', () => {
     expect(p.line_items![0]!.price_data).toMatchObject({ currency: 'eur', unit_amount: 499 });
   });
 
+  it('the activity book for the kids is a one-off €3.99 payment for one trip, back to its book', () => {
+    const b = checkoutParams({ kind: 'kids_book', tripId: 't1', frontendUrl: 'https://routify.test', lang: 'nl', waiverAt: '2026-12-15T10:00:00Z' }, {});
+    expect(b).toMatchObject({ mode: 'payment', locale: 'nl', metadata: { type: 'kids_book', tripId: 't1', withdrawalWaiver: '2026-12-15T10:00:00Z' }, success_url: 'https://routify.test/trips/t1?book=ok#kids-book', cancel_url: 'https://routify.test/trips/t1' });
+    expect(b.line_items![0]!.price_data).toMatchObject({ currency: 'eur', unit_amount: 399, tax_behavior: 'inclusive' });
+  });
+
   it('opens the payment page in the traveller\'s language', () => {
     expect(checkoutParams({ kind: 'plus', plan: 'monthly', ...base, lang: 'fr' }, { monthly: 'price_m' }).locale).toBe('fr');
     expect(checkoutParams({ kind: 'pass', tripId: 't1', frontendUrl: 'https://routify.test', lang: 'de' }, {}).locale).toBe('de');
@@ -67,6 +73,14 @@ describe('Stripe events', () => {
     const d = db();
     await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1' } } } } as never, now);
     expect(JSON.parse(d.trip.update.mock.calls[0][0].data.planner)).toEqual({ vehicle: 'car', pass: true });
+  });
+
+  it('a paid activity book opens the book of its trip (and nothing else)', async () => {
+    const d = db();
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { mode: 'payment', metadata: { type: 'kids_book', tripId: 't1', userId: 'u1' } } } } as never, now);
+    expect(JSON.parse(d.trip.update.mock.calls[0][0].data.planner)).toEqual({ vehicle: 'car', kidsBook: true });
+    expect(d.trip.update.mock.calls[0][0].data.userId).toBeUndefined();
+    expect(d.user.update).not.toHaveBeenCalled();
   });
 
   it('a Trip pass bought by a logged-in traveller keeps a trip that was not saved in their account', async () => {

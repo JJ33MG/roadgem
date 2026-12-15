@@ -105,6 +105,24 @@ router.post('/trip-pass', optionalAuth, async (req: AuthRequest, res: Response, 
   }
 });
 
+// POST /api/stripe/kids-book  { tripId, consent }: the Onderweg-boekje for one trip (15 Dec), €3.99; no account needed.
+router.post('/kids-book', optionalAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const stripe = getStripe();
+    if (req.body?.consent !== true) return res.status(400).json({ error: 'Confirm the immediate start first.' });
+    const trip = await prisma.trip.findUnique({ where: { id: String(req.body?.tripId ?? '') } });
+    if (!trip) return res.status(404).json({ error: 'Trip not found' });
+    const user = req.userId ? await prisma.user.findUnique({ where: { id: req.userId } }) : null;
+    const session = await stripe.checkout.sessions.create(
+      checkoutParams({ kind: 'kids_book', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()),
+    );
+    res.json({ url: session.url });
+  } catch (err: any) {
+    if (/not configured/.test(err.message ?? '')) return res.status(503).json({ error: 'Payments are not open yet.' });
+    next(err);
+  }
+});
+
 // POST /api/stripe/webhook  — registered with express.raw() in server.ts
 // Invoices, card and cancelling, in Stripe's own customer portal (30 Nov). The portal is switched on once in Stripe.
 router.post('/portal', requireAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {

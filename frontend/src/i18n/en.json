@@ -100,6 +100,16 @@
     "gem2Alt": "Château-Chalon on its rock above the Jura vineyards",
     "gem3Alt": "Turquoise Lake Annecy from the viewpoint at the Col de la Forclaz"
   },
+  "home3": {
+    "driven": "Driven",
+    "wheel": "At the wheel",
+    "spent": "Spent so far",
+    "skipStory": "Skip the example trip",
+    "scrollHint": "Scroll to drive the example route",
+    "legendRoute": "Your route",
+    "legendGem": "Checked gem",
+    "legendNight": "Night stop"
+  },
   "meta": {
     "homeTitle": "RoamGem: plan a road trip with the gems on the way"
   },

@@ -100,6 +100,16 @@
     "gem2Alt": "Château-Chalon op zijn rots boven de wijngaarden van de Jura",
     "gem3Alt": "Het turquoise meer van Annecy vanaf het uitzichtpunt op de Col de la Forclaz"
   },
+  "home3": {
+    "driven": "Gereden",
+    "wheel": "Achter het stuur",
+    "spent": "Tot nu toe",
+    "skipStory": "Sla de voorbeeldreis over",
+    "scrollHint": "Scroll en rij de voorbeeldroute",
+    "legendRoute": "Je route",
+    "legendGem": "Gecheckte gem",
+    "legendNight": "Overnachting"
+  },
   "meta": {
     "homeTitle": "RoamGem: plan een roadtrip met de gems onderweg"
   },

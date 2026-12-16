@@ -17,14 +17,10 @@ describe('Header', () => {
     expect(within(screen.getByRole('navigation', { name: 'Footer' })).getByRole('link', { name: 'Community' })).toHaveAttribute('href', '/community');
   });
 
-  it('takes the night ground on the homepage only', () => {
+  it('keeps the same light ground on the homepage as everywhere else (16 Dec)', () => {
     const home = at('/');
-    expect(home.container.querySelector('header')).toHaveClass('theme-night');
-    expect(home.container.querySelector('footer')).toHaveClass('theme-night');
+    expect(home.container.querySelector('header')).not.toHaveClass('theme-night');
+    expect(home.container.querySelector('footer')).not.toHaveClass('theme-night');
     expect(screen.getByRole('link', { name: 'RoamGem' })).toHaveAttribute('href', '/');
-    home.unmount();
-    const other = at('/plan');
-    expect(other.container.querySelector('header')).not.toHaveClass('theme-night');
-    expect(other.container.querySelector('footer')).not.toHaveClass('theme-night');
   });
 });

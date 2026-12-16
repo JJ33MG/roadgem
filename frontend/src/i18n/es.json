@@ -100,6 +100,16 @@
     "gem2Alt": "Château-Chalon sobre su roca, encima de los viñedos del Jura",
     "gem3Alt": "El lago de Annecy, turquesa, desde el mirador del Col de la Forclaz"
   },
+  "home3": {
+    "driven": "Recorrido",
+    "wheel": "Al volante",
+    "spent": "Gastado hasta ahora",
+    "skipStory": "Saltar el viaje de ejemplo",
+    "scrollHint": "Desplázate para conducir la ruta de ejemplo",
+    "legendRoute": "Tu ruta",
+    "legendGem": "Joya comprobada",
+    "legendNight": "Parada para dormir"
+  },
   "meta": {
     "homeTitle": "RoamGem: planea un road trip con las joyas del camino"
   },

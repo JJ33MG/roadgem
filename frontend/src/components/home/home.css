@@ -1,0 +1,169 @@
+/* Homepage (16 Dec): a road atlas you drive with the scroll wheel.
+   The page is the site's own paper and teal; the map brings a cool sea, a pale land and one signal-red route, the way
+   a printed road atlas marks the road you take. Barlow Condensed (cut from road-sign lettering) sets the headings and
+   every number that moves; Figtree stays the body face of the whole site. */
+
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../../assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("../../assets/fonts/barlow-condensed-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2C60-2C7F, U+A720-A7FF; }
+
+.hm {
+  --hm-sea: #c7d5dc; --hm-land: #f7f6f2; --hm-coast: #a9bcc5; --hm-border: #b3aea4; --hm-town: #6c757b;
+  --hm-route: #cf2a1d; --hm-gem: #b7790a; --hm-sign: #1d4e9e; --hm-sign-ink: #ffffff;
+  --hm-cond: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+  --hm-edge: max(16px, calc((100vw - 1240px) / 2 + 40px));
+  background: var(--color-paper);
+  color: var(--color-ink-2);
+  font-size: 18px;
+  line-height: 1.55;
+}
+@media (max-width: 767px) { .hm { --hm-edge: 16px; } }
+.hm-wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 16px; }
+@media (min-width: 768px) { .hm-wrap { padding-inline: 40px; } }
+
+.hm h1, .hm h2, .hm h3 { font-family: var(--hm-cond); font-weight: 600; letter-spacing: -0.005em; color: var(--color-ink); max-width: none; }
+.hm h1 { font-size: clamp(46px, 6.4vw, 84px); line-height: 0.95; }
+.hm h2 { font-size: clamp(36px, 4.4vw, 58px); line-height: 1; }
+.hm h3 { font-size: clamp(26px, 2.2vw, 30px); line-height: 1.05; }
+.hm-num { font-family: var(--hm-cond); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.hm-lead { font-size: clamp(19px, 1.5vw, 21px); line-height: 1.5; max-width: 33em; color: var(--color-ink-2); }
+.hm a:focus-visible, .hm button:focus-visible, .hm input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.hm-link { color: var(--color-accent); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+.hm-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 28px; border-radius: 999px; background: var(--color-accent); color: var(--color-accent-ink); font-weight: 600; font-size: 19px; text-decoration: none; }
+.hm-btn:hover { background: color-mix(in oklab, var(--color-accent) 86%, black); }
+
+/* ------------------------------------------------------------------ the story: map stage + panels */
+.hm-story { position: relative; display: grid; }
+.hm-story > * { grid-area: 1 / 1; min-width: 0; }
+.hm-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--hm-sea); align-self: start; }
+.hm-stage-map { position: absolute; inset: 0; }
+.hm-map { display: block; width: 100%; height: 100%; transform-origin: 62% 58%; will-change: transform; }
+.hm-map .land { fill: var(--hm-land); stroke: var(--hm-coast); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.hm-map .borders { fill: none; stroke: var(--hm-border); stroke-width: 1; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.hm-map .lakes { fill: var(--hm-sea); stroke: var(--hm-coast); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.hm-map .ghost { fill: none; stroke: var(--hm-route); stroke-width: 2; stroke-opacity: 0.35; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.hm-map .case { fill: none; stroke: #fff; stroke-width: 11; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.hm-map .road { fill: none; stroke: var(--hm-route); stroke-width: 5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.hm-map text { font-family: var(--font-body); paint-order: stroke; stroke: var(--hm-land); stroke-width: 4px; stroke-linejoin: round; }
+.hm-map .town text { font-size: 13px; fill: var(--hm-town); font-weight: 500; }
+.hm-map .stop text { font-size: 16px; fill: var(--color-ink); font-weight: 700; }
+.hm-map .gem text { font-size: 14px; fill: var(--color-ink); font-weight: 600; }
+.hm-map.narrow .town, .hm-map.narrow .gem text { display: none; }
+.hm-map .mk { transition: opacity 260ms var(--ease-out); }
+
+/* The trip computer, bottom right of the stage. */
+.hm-instrument { position: absolute; right: var(--hm-edge); bottom: 76px; display: grid; justify-items: end; gap: 8px; }
+.hm-meter { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 28px;
+  padding: 14px 22px 16px; border-radius: 14px; background: var(--color-ink); color: #fff; transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
+.hm-meter[data-on="false"] { opacity: 0; transform: translateY(12px); }
+.hm-meter dt { font-size: 14px; color: #c9cfd3; }
+.hm-meter dd { margin: 0; font-family: var(--hm-cond); font-weight: 600; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; min-width: 4.2ch; }
+.hm-meter dd.spent { color: #ffd3cc; }
+.hm-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 8px 14px; border-radius: 10px;
+  background: color-mix(in oklab, var(--hm-land) 94%, transparent); border: 1px solid var(--hm-coast); font-size: 14px; color: var(--color-ink); }
+.hm-legend li { display: flex; align-items: center; gap: 8px; }
+
+/* Panels scroll over the map, in a column on the left. */
+.hm-track { position: relative; z-index: 2; pointer-events: none; }
+.hm-track > * { pointer-events: auto; }
+.hm-scroll .hm-track { padding-left: var(--hm-edge); }
+.hm-sheet { background: var(--color-paper); border: 1px solid var(--color-rule); border-radius: 18px; box-shadow: 0 1px 0 rgb(0 0 0 / 0.04), 0 24px 48px -24px rgb(20 30 40 / 0.35); }
+.hm-scroll .hm-hero { min-height: calc(100svh - 73px); display: flex; flex-direction: column; justify-content: center; padding-block: 28px 40px; width: min(620px, 47vw); }
+.hm-scroll .hm-hero .hm-hero-in { padding: 30px 32px 28px; }
+.hm-scroll .hm-hero h1 { font-size: clamp(44px, 4.4vw, 64px); }
+.hm-scroll .hm-hero .hm-lead { font-size: 19px; }
+.hm-scroll .hm-step { min-height: 125vh; padding-top: 22vh; width: min(460px, 38vw); }
+.hm-scroll .hm-step:first-child { padding-top: 34vh; }
+.hm-scroll .hm-bill { min-height: 150vh; padding-top: 22vh; width: min(500px, 40vw); }
+.hm-scroll .hm-step > .hm-sheet, .hm-scroll .hm-bill > .hm-sheet { position: sticky; top: 22vh; }
+.hm-scroll .hm-intro { padding-top: 30vh; width: min(520px, 40vw); }
+.hm-hint { display: flex; align-items: center; gap: 12px; margin-top: 28px; font-size: 16px; color: var(--color-muted); }
+.hm-hint::before { content: ""; width: 2px; height: 34px; background: linear-gradient(var(--hm-route) 50%, transparent 50%) 0 0 / 2px 10px; }
+
+/* Still (phones, reduced motion): the same panels, one after the other, with the whole route as one map. */
+.hm-still .hm-hero { padding-block: 32px 48px; }
+.hm-still .hm-step, .hm-still .hm-bill { margin-top: 20px; }
+.hm-still .hm-sheet { box-shadow: none; }
+.hm-figure { position: relative; margin: 28px 0 0; aspect-ratio: 4 / 5; max-height: 640px; width: 100%; border-radius: 18px; overflow: hidden; background: var(--hm-sea); border: 1px solid var(--color-rule); }
+@media (min-width: 640px) { .hm-figure { aspect-ratio: 16 / 11; } }
+
+.hm-day { padding: 22px 24px 24px; }
+.hm-day-n { font-size: 16px; font-weight: 600; color: var(--hm-route); }
+.hm-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 22px; color: var(--color-ink); }
+.hm-photo { margin-top: 16px; border-radius: 10px; aspect-ratio: 16 / 10; width: 100%; object-fit: cover; }
+.hm-gemline { display: flex; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--color-rule); }
+.hm-gemline svg { flex: none; margin-top: 4px; }
+
+/* The bill: a receipt, with the split as one bar. */
+.hm-bill .hm-sheet { padding: 26px 26px 24px; }
+.hm-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 22px; padding-top: 16px; border-top: 2px solid var(--color-ink); }
+.hm-total .hm-num { font-size: 52px; line-height: 1; color: var(--color-ink); }
+.hm-bar { display: flex; gap: 3px; height: 12px; margin: 14px 0 16px; border-radius: 3px; overflow: hidden; }
+.hm-costs { display: grid; gap: 8px; margin: 0; font-size: 18px; }
+.hm-costs div { display: flex; justify-content: space-between; gap: 12px; }
+.hm-costs dd { margin: 0; font-variant-numeric: tabular-nums; }
+.hm-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 10px; vertical-align: -1px; }
+.hm-tollfree { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: var(--color-paper-2); font-size: 16px; }
+
+/* ------------------------------------------------------------------ after the story */
+.hm-section { padding-block: 88px; }
+@media (max-width: 767px) { .hm-section { padding-block: 64px; } }
+.hm-band { background: var(--color-paper-2); }
+
+.hm-checks { display: grid; gap: 28px; margin: 36px 0 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .hm-checks { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hm-checks li { display: grid; grid-template-columns: 34px 1fr; gap: 4px 14px; align-items: start; }
+.hm-checks h3 { font-size: 26px; }
+.hm-checks p { grid-column: 2; }
+.hm-box { width: 30px; height: 30px; border: 2px solid var(--color-ink); border-radius: 5px; display: grid; place-items: center; margin-top: 1px; }
+
+.hm-gems { display: grid; gap: 28px; margin: 56px 0 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .hm-gems { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+.hm-gems img { border-radius: 10px; aspect-ratio: 4 / 3; }
+.hm-gems h3 { margin-top: 14px; font-size: 26px; }
+.hm-meta { margin-top: 4px; font-size: 16px; color: var(--color-muted); }
+.hm-rating { margin-top: 6px; font-size: 16px; color: var(--color-ink); font-weight: 600; }
+
+.hm-vehicles { display: grid; gap: 0 40px; margin: 36px 0 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .hm-vehicles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hm-vehicles li { display: grid; grid-template-columns: 9.5em 1fr; gap: 16px; padding: 18px 0; border-top: 1px solid var(--color-rule); }
+@media (max-width: 479px) { .hm-vehicles li { grid-template-columns: 1fr; gap: 4px; } }
+.hm-vehicles h3 { font-size: 28px; }
+
+.hm-trips { display: grid; gap: 28px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .hm-trips { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+.hm-trips a { display: block; color: inherit; text-decoration: none; }
+.hm-trips img, .hm-trips .hm-noimg { border-radius: 10px; aspect-ratio: 4 / 3; }
+.hm-trips .hm-noimg { background: var(--color-paper-3); }
+.hm-trips h3 { margin-top: 12px; font-size: 26px; hyphens: manual; }
+.hm-trips a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
+
+/* Prices as a toll-gate board: one blue sign, a row per plan. */
+.hm-tariff { margin: 36px 0 0; padding: 8px; border-radius: 16px; background: var(--hm-sign); color: var(--hm-sign-ink); }
+.hm-tariff ul { list-style: none; margin: 0; padding: 6px 28px; border: 2px solid var(--hm-sign-ink); border-radius: 10px; }
+.hm-tariff li { display: grid; grid-template-columns: 12em 1fr auto; gap: 8px 32px; align-items: baseline; padding: 22px 0; }
+.hm-tariff li + li { border-top: 1px solid rgb(255 255 255 / 0.45); }
+.hm-tariff h3 { color: var(--hm-sign-ink); font-size: 34px; }
+.hm-tariff p { color: #e3ebf7; max-width: 36em; }
+.hm-tariff .hm-num { font-size: 52px; line-height: 1; text-align: right; color: var(--hm-sign-ink); }
+.hm-tariff .per { font-family: var(--font-body); font-size: 17px; font-weight: 500; margin-left: 6px; }
+@media (max-width: 767px) {
+  .hm-tariff ul { padding: 4px 18px; }
+  .hm-tariff li { grid-template-columns: 1fr auto; }
+  .hm-tariff li p { grid-column: 1 / -1; grid-row: 2; }
+  .hm-tariff .hm-num { font-size: 40px; }
+}
+
+.hm-end { text-align: center; padding-block: 96px 112px; }
+.hm-end h2 { font-size: clamp(44px, 6.4vw, 88px); max-width: 12em; margin-inline: auto; line-height: 0.95; }
+
+.hm-skip { position: absolute; left: -9999px; }
+.hm-skip:focus { position: static; display: inline-block; margin: 12px 0; padding: 10px 16px; background: var(--color-paper); border-radius: 8px; }
+
+/* Still on a wide screen (reduced motion): the panels keep a readable measure. */
+@media (min-width: 900px) {
+  .hm-still .hm-hero > div, .hm-still .hm-step, .hm-still .hm-bill { max-width: 640px; }
+}

@@ -253,7 +253,9 @@
     "q4": "¿Trip pass o Plus?",
     "a4": "Un road trip al año: el Trip pass lo desbloquea todo para ese viaje, una vez. Varios viajes, o planear y comparar mucho: Plus.",
     "q5": "¿Cómo funciona la ruta más barata?",
-    "a5": "RoamGem también pide a Google la ruta sin peajes y calcula el precio de ambas. Si ahorras, ves cuánto y cuánto tiempo más lleva, y cambias con un toque."
+    "a5": "RoamGem también pide a Google la ruta sin peajes y calcula el precio de ambas. Si ahorras, ves cuánto y cuánto tiempo más lleva, y cambias con un toque.",
+    "resume": "Tu cuenta está lista. Marca la casilla para empezar Plus.",
+    "paymentsSoon": "Los pagos abren pronto. Plus aún no está a la venta."
   },
   "paywall": {
     "from": "Desde {{price}} al mes · cancela cuando quieras",
@@ -538,7 +540,11 @@
     "chooseSleep": "Elegir dónde dormir",
     "dayOrder": "Tu día, en orden",
     "end": "Fin",
-    "tripEnds": "El viaje termina aquí."
+    "tripEnds": "El viaje termina aquí.",
+    "pdfWithPass": "PDF con el Trip pass",
+    "filterWithPass": "Filtra las joyas con el Trip pass",
+    "passPlainTitle": "La ruta más barata y el PDF",
+    "passPlainBody": "La ruta sin peajes y un PDF imprimible de este viaje, solo para este viaje."
   },
   "gemKind": {
     "experience": "Experiencia",
@@ -1060,5 +1066,16 @@
     "paid": "¡Gracias! Tu cuaderno está listo.",
     "waiting": "¿Ya has pagado? Estamos abriendo tu cuaderno…",
     "sample": "Ver un cuaderno de ejemplo completo (lago de Garda)"
+  },
+  "keep": {
+    "title": "Guarda este viaje",
+    "emailLabel": "Envíame este viaje por email",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "sent": "Enviado a {{email}}. Mira tu bandeja de entrada.",
+    "failed": "No se pudo enviar. Inténtalo de nuevo.",
+    "privacy": "Solo usamos tu dirección para enviar este enlace y no la guardamos.",
+    "saveBody": "Guárdalo en una cuenta gratis para encontrarlo en cualquier dispositivo.",
+    "save": "Guardar este viaje"
   }
 }

@@ -166,10 +166,11 @@ export function toGenerateRequest(plan: TripPlan, startDate: Date): TripSearchPa
   };
 }
 
-/** A plan from a link (/plan?from=…&to=…&days=…&vehicle=…), used by the ready-made trips and the cost pages. */
+/** A plan from a link (/plan?from=…&to=…&days=…&vehicle=…), used by the ready-made trips and the cost pages.
+ * `destination=` is read as `to` too: destination pages linked with it (launch review, 16 Dec). */
 export function planFromQuery(search: string): TripPlan | undefined {
   const q = new URLSearchParams(search);
-  const to = q.get('to')?.trim().slice(0, 120);
+  const to = (q.get('to')?.trim() || q.get('destination')?.trim())?.slice(0, 120);
   if (!to) return undefined;
   let plan: TripPlan = { ...DEFAULT_PLAN, to, from: q.get('from')?.trim().slice(0, 120) ?? '' };
   const days = Number(q.get('days'));

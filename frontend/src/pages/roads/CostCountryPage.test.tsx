@@ -35,6 +35,8 @@ describe('a country page (10 Dec): vignette, tolls, rules and fuel from the pric
     expect(screen.getByText(de.costWarning.AT)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'München nach Gardasee' }).getAttribute('href')).toBe('/costs/munich-to-lake-garda');
     expect(screen.getByText(/22\. Nov/)).toBeTruthy();
+    // The planner opens with the country filled in (launch review, 16 Dec), not empty.
+    expect(screen.getByRole('link', { name: de.cp.planGemsAny }).getAttribute('href')).toBe('/plan?from=&to=%C3%96sterreich');
   });
 });
 

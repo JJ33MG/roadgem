@@ -3,6 +3,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import Stripe from 'stripe';
 import { prisma } from '../utils/prisma';
 import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
+import { sendPurchaseMail } from '../utils/tripMail';
 import { PLUS_PRICES, previewPlusForAll, applyStripeEvent, checkoutParams, planPricesFrom, plusPriceParams, yearlyOutdated } from '../utils/billing';
 
 const frontendUrl = () => process.env.FRONTEND_URL || 'http://localhost:5173';
@@ -149,13 +150,16 @@ router.post('/webhook', async (req: Request, res: Response) => {
   } catch {
     return res.status(400).send('Webhook signature verification failed');
   }
+  let grant: Awaited<ReturnType<typeof applyStripeEvent>> = null;
   try {
-    await applyStripeEvent(prisma, event);
+    grant = await applyStripeEvent(prisma, event);
   } catch (err) {
     console.error('Webhook handler error:', err);
     return res.status(500).json({ error: 'Webhook failed' }); // Stripe retries
   }
   res.json({ received: true });
+  // One confirmation mail, only on the first grant; after the answer, so a slow or failed mail never fails the webhook.
+  if (grant) void sendPurchaseMail(grant);
 });
 
 export default router;

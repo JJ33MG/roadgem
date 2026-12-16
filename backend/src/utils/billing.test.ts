@@ -59,7 +59,7 @@ describe('Stripe events', () => {
         findUnique: vi.fn(async () => ({ id: 't1', planner: JSON.stringify({ vehicle: 'car' }) })),
         update: vi.fn(async (_a: any) => ({})),
       },
-      gift: { updateMany: vi.fn(async (_a: any) => ({ count: 1 })) },
+      gift: { updateMany: vi.fn(async (_a: any) => ({ count: 1 })), findUnique: vi.fn(async (_a: any) => ({ id: 'g1', code: 'AB12-CD34' })) },
     };
   }
   it('a paid gift voucher becomes usable (and only that)', async () => {
@@ -226,5 +226,41 @@ describe('withdrawal waiver at checkout (30 Nov)', () => {
     expect(yearlyOutdated({ unit_amount: 3500 })).toBe(false);
     expect(yearlyOutdated(undefined)).toBe(false);
     expect(plusPriceParams('yearly', 'prod_1', true)).toMatchObject({ transfer_lookup_key: true });
+  });
+});
+
+describe('applyStripeEvent: which grant earns a confirmation mail (launch review, 16 Dec)', () => {
+  function db(planner: Record<string, unknown> = {}, user: Record<string, unknown> = { id: 'u1', stripeSubscriptionId: null }) {
+    return {
+      user: { update: vi.fn(async (_a: any) => ({})), findUnique: vi.fn(async (_a: any) => user) },
+      trip: { findUnique: vi.fn(async () => ({ id: 't1', planner: JSON.stringify(planner), userId: null })), update: vi.fn(async (_a: any) => ({})) },
+      gift: { updateMany: vi.fn(async (_a: any) => ({ count: 1 })), findUnique: vi.fn(async (_a: any) => ({ id: 'g1', code: 'AB12-CD34' })) },
+    };
+  }
+  const ev = (o: Record<string, unknown>) => ({ type: 'checkout.session.completed', data: { object: { payment_status: 'paid', mode: 'payment', locale: 'nl', customer_details: { email: 'Ann@Example.com' }, ...o } } }) as never;
+
+  it('the first Trip pass grant returns the mail to send; a retried event returns none', async () => {
+    expect(await applyStripeEvent(db() as never, ev({ metadata: { type: 'trip_pass', tripId: 't1' } }), now)).toEqual({ kind: 'trip_pass', email: 'ann@example.com', tripId: 't1', lang: 'nl' });
+    expect(await applyStripeEvent(db({ pass: true }) as never, ev({ metadata: { type: 'trip_pass', tripId: 't1' } }), now)).toBeNull();
+  });
+  it('the activity book, once', async () => {
+    expect(await applyStripeEvent(db() as never, ev({ metadata: { type: 'kids_book', tripId: 't1' } }), now)).toMatchObject({ kind: 'kids_book', tripId: 't1' });
+    expect(await applyStripeEvent(db({ kidsBook: true }) as never, ev({ metadata: { type: 'kids_book', tripId: 't1' } }), now)).toBeNull();
+  });
+  it('a gift voucher carries its code, once', async () => {
+    const d = db();
+    expect(await applyStripeEvent(d as never, ev({ metadata: { type: 'gift', giftId: 'g1' } }), now)).toMatchObject({ kind: 'gift', giftCode: 'AB12-CD34' });
+    d.gift.updateMany.mockResolvedValueOnce({ count: 0 });
+    expect(await applyStripeEvent(d as never, ev({ metadata: { type: 'gift', giftId: 'g1' } }), now)).toBeNull();
+  });
+  it('Plus: only when this subscription is new for the user', async () => {
+    const sub = { mode: 'subscription', subscription: 'sub_1', metadata: { type: 'plus', userId: 'u1' } };
+    expect(await applyStripeEvent(db() as never, ev(sub), now)).toMatchObject({ kind: 'plus', email: 'ann@example.com' });
+    expect(await applyStripeEvent(db({}, { id: 'u1', stripeSubscriptionId: 'sub_1' }) as never, ev(sub), now)).toBeNull();
+  });
+  it('no address, an unpaid checkout or an unknown locale: no mail, or English', async () => {
+    expect(await applyStripeEvent(db() as never, ev({ customer_details: null, metadata: { type: 'trip_pass', tripId: 't1' } }), now)).toBeNull();
+    expect(await applyStripeEvent(db() as never, ev({ payment_status: 'unpaid', metadata: { type: 'trip_pass', tripId: 't1' } }), now)).toBeNull();
+    expect(await applyStripeEvent(db() as never, ev({ locale: 'auto', metadata: { type: 'trip_pass', tripId: 't1' } }), now)).toMatchObject({ lang: 'en' });
   });
 });

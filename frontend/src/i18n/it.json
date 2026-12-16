@@ -253,7 +253,9 @@
     "q4": "Trip pass o Plus?",
     "a4": "Un road trip all'anno: il Trip pass sblocca tutto per quel viaggio, una volta. Più viaggi, o tanto pianificare e confrontare: Plus.",
     "q5": "Come funziona il percorso più economico?",
-    "a5": "RoamGem chiede a Google anche il percorso senza pedaggi e calcola il prezzo di entrambi. Se risparmi, vedi quanto e quanto tempo in più serve, e cambi con un tocco."
+    "a5": "RoamGem chiede a Google anche il percorso senza pedaggi e calcola il prezzo di entrambi. Se risparmi, vedi quanto e quanto tempo in più serve, e cambi con un tocco.",
+    "resume": "Il tuo account è pronto. Spunta la casella per avviare Plus.",
+    "paymentsSoon": "I pagamenti aprono presto. Plus non è ancora in vendita."
   },
   "paywall": {
     "from": "Da {{price}} al mese · disdici quando vuoi",
@@ -538,7 +540,11 @@
     "chooseSleep": "Scegli dove dormire",
     "dayOrder": "La tua giornata, in ordine",
     "end": "Fine",
-    "tripEnds": "Il viaggio finisce qui."
+    "tripEnds": "Il viaggio finisce qui.",
+    "pdfWithPass": "PDF con il Trip pass",
+    "filterWithPass": "Filtra le gemme con il Trip pass",
+    "passPlainTitle": "Il percorso più economico e il PDF",
+    "passPlainBody": "Il percorso senza pedaggi e un PDF stampabile di questo viaggio, solo per questo viaggio."
   },
   "gemKind": {
     "experience": "Esperienza",
@@ -1060,5 +1066,16 @@
     "paid": "Grazie! Il tuo quaderno è pronto.",
     "waiting": "Hai pagato? Stiamo aprendo il tuo quaderno…",
     "sample": "Vedi un quaderno di esempio completo (lago di Garda)"
+  },
+  "keep": {
+    "title": "Tieni questo viaggio",
+    "emailLabel": "Inviami questo viaggio per email",
+    "send": "Invia",
+    "sending": "Invio…",
+    "sent": "Inviato a {{email}}. Controlla la tua casella.",
+    "failed": "L’invio non è riuscito. Riprova.",
+    "privacy": "Usiamo il tuo indirizzo solo per inviare questo link e non lo conserviamo.",
+    "saveBody": "Salvalo in un account gratuito per ritrovarlo su ogni dispositivo.",
+    "save": "Salva questo viaggio"
   }
 }

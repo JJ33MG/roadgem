@@ -3,6 +3,8 @@ import type { Lang } from '../i18n/lang';
 // who has what, and what Stripe's events change. Stripe itself only runs once the keys are set.
 import type Stripe from 'stripe';
 import type { PrismaClient } from '@prisma/client';
+import { isLang } from '../i18n/lang';
+import { validEmail, type Grant } from './tripMail';
 
 export const TRIP_PASS_CENTS = 499;
 /** The Onderweg-boekje, VAT included (15 Dec). Free with Plus. */
@@ -91,49 +93,65 @@ export function checkoutParams(i: CheckoutInput, prices: { monthly?: string; yea
   };
 }
 
-type Db = { user: Pick<PrismaClient['user'], 'update' | 'findUnique'>; trip: Pick<PrismaClient['trip'], 'findUnique' | 'update'>; gift: Pick<PrismaClient['gift'], 'updateMany'> };
+type Db = {
+  user: Pick<PrismaClient['user'], 'update' | 'findUnique'>;
+  trip: Pick<PrismaClient['trip'], 'findUnique' | 'update'>;
+  gift: Pick<PrismaClient['gift'], 'updateMany' | 'findUnique'>;
+};
 
-/** What a Stripe event changes in RoamGem. Safe to receive twice (Stripe retries). */
-export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Date()): Promise<void> {
+/**
+ * What a Stripe event changes in RoamGem. Safe to receive twice (Stripe retries). Returns the grant when a checkout
+ * granted something for the first time (and the buyer left an address), so exactly one confirmation mail is sent.
+ */
+export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Date()): Promise<Grant | null> {
   if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
     const s = event.data.object as Stripe.Checkout.Session;
     // A delayed payment method (SEPA, Bancontact later) completes the checkout unpaid: grant only once the money is
     // in, which Stripe reports with async_payment_succeeded (same grants below, safe to receive twice).
-    if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') return;
+    if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') return null;
     const meta = s.metadata ?? {};
+    const email = validEmail(s.customer_details?.email);
+    const lang = isLang(s.locale) ? s.locale : 'en';
+    const grant = (first: boolean, g: Omit<Grant, 'email' | 'lang'>): Grant | null => (first && email ? { ...g, email, lang } : null);
     if (meta.type === 'gift' && meta.giftId) {
       // A gift voucher: paid once, the receiver redeems it later with its code.
-      await db.gift.updateMany({ where: { id: meta.giftId, paidAt: null }, data: { paidAt: now } });
-      return;
+      const paid = await db.gift.updateMany({ where: { id: meta.giftId, paidAt: null }, data: { paidAt: now } });
+      if (!paid.count) return null;
+      const gift = await db.gift.findUnique({ where: { id: meta.giftId } });
+      return gift ? grant(true, { kind: 'gift', giftCode: gift.code }) : null;
     }
     if (meta.type === 'kids_book' && meta.tripId) {
       // The book belongs to the trip: whoever opens the trip can download it, like a Trip pass.
       const trip = await db.trip.findUnique({ where: { id: meta.tripId } });
-      if (!trip) return;
+      if (!trip) return null;
       const planner = JSON.parse(trip.planner || '{}');
       await db.trip.update({ where: { id: trip.id }, data: { planner: JSON.stringify({ ...planner, kidsBook: true }) } });
-      return;
+      return grant(planner.kidsBook !== true, { kind: 'kids_book', tripId: trip.id });
     }
     if (meta.type === 'trip_pass' && meta.tripId) {
       const trip = await db.trip.findUnique({ where: { id: meta.tripId } });
-      if (!trip) return;
+      if (!trip) return null;
       const planner = JSON.parse(trip.planner || '{}');
       // A free traveller's extra trip is not kept in their account; the pass keeps it there.
       const keep = !trip.userId && meta.userId ? { userId: meta.userId } : {};
       await db.trip.update({ where: { id: trip.id }, data: { planner: JSON.stringify({ ...planner, pass: true }), ...keep } });
-      return;
+      return grant(planner.pass !== true, { kind: 'trip_pass', tripId: trip.id });
     }
     if (s.mode === 'subscription' && meta.userId) {
       // Until the first invoice tells the real end: a month from now.
       const expires = new Date(now);
       expires.setMonth(expires.getMonth() + 1);
       const subscription = typeof s.subscription === 'string' ? s.subscription : s.subscription?.id;
+      // New for this user (a retried event finds it already stored): only then a welcome mail.
+      const before = subscription ? await db.user.findUnique({ where: { id: meta.userId } }) : null;
+      const first = !!subscription && !!before && before.stripeSubscriptionId !== subscription;
       await db.user.update({
         where: { id: meta.userId },
         data: { subscriptionTier: 'premium', subscriptionExpires: expires, plusCancelled: false, ...(subscription ? { stripeSubscriptionId: subscription } : {}) },
       });
+      return grant(first, { kind: 'plus' });
     }
-    return;
+    return null;
   }
   if (event.type === 'invoice.payment_succeeded') {
     // Older API versions put the subscription's metadata on the invoice; newer ones (2025-03-31 and later) under parent.
@@ -146,18 +164,18 @@ export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Da
     if (userId && end) {
       await db.user.update({ where: { id: userId }, data: { subscriptionTier: 'premium', subscriptionExpires: new Date(end * 1000) } });
     }
-    return;
+    return null;
   }
   if (event.type === 'customer.subscription.deleted') {
     const sub = event.data.object as Stripe.Subscription;
     const userId = sub.metadata?.userId;
-    if (!userId) return;
+    if (!userId) return null;
     // Bonus days earned with invites still count after the paid subscription ends.
     const u = await db.user.findUnique({ where: { id: userId } });
     // Already handled (Stripe retries the event): a second pass would wipe the bonus days given the first time.
-    if (!u?.stripeSubscriptionId) return;
+    if (!u?.stripeSubscriptionId) return null;
     // The end of an older subscription must never end the one the user took out since.
-    if (sub.id && u.stripeSubscriptionId !== sub.id) return;
+    if (sub.id && u.stripeSubscriptionId !== sub.id) return null;
     const bonus = u?.plusBonusDays ?? 0;
     await db.user.update({
       where: { id: userId },
@@ -166,6 +184,7 @@ export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Da
         : { subscriptionTier: 'free', subscriptionExpires: null, stripeSubscriptionId: null, plusCancelled: false },
     });
   }
+  return null;
 }
 
 /** The active monthly and yearly Plus prices among a product's prices (Stripe products hold them). */

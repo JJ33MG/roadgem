@@ -50,3 +50,31 @@ export async function retryDays(tripId: string): Promise<void> {
     throw new Error(msg || i18n.t('errors.restart'));
   }
 }
+
+/** Every trip this browser planned, with its edit key. */
+export function heldEditKeys(): { tripId: string; key: string }[] {
+  const out: { tripId: string; key: string }[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const name = localStorage.key(i);
+      if (!name?.startsWith('routify.edit.')) continue;
+      const key = localStorage.getItem(name);
+      if (key) out.push({ tripId: name.slice('routify.edit.'.length), key });
+    }
+  } catch {
+    // storage blocked: nothing to claim
+  }
+  return out;
+}
+
+/**
+ * After signing up or in (launch review, 16 Dec): the trips this browser planned without an account join it.
+ * The server checks the edit key and only moves trips without an owner. Never throws: signing in must not fail on it.
+ */
+export async function claimHeldTrips(): Promise<void> {
+  await Promise.all(
+    heldEditKeys().slice(0, 20).map(({ tripId, key }) =>
+      apiClient.post(`/trips/${encodeURIComponent(tripId)}/claim`, {}, { headers: { 'x-edit-key': key } }).catch(() => undefined),
+    ),
+  );
+}

@@ -44,6 +44,11 @@ describe('a plan from a link (ready-made trips and cost pages open the planner f
     expect(planFromQuery('?to=Siena&days=99&vehicle=boat')).toEqual({ ...DEFAULT_PLAN, to: 'Siena' });
     expect(planFromQuery('')).toBeUndefined();
   });
+  it('also reads ?destination= (older destination page links, launch review 16 Dec)', async () => {
+    const { planFromQuery, DEFAULT_PLAN } = await import('./tripPlan');
+    expect(planFromQuery('?destination=Annecy%2C%20France')).toEqual({ ...DEFAULT_PLAN, to: 'Annecy, France' });
+    expect(planFromQuery('?to=Lyon&destination=Annecy')!.to).toBe('Lyon');
+  });
 });
 
 describe('rental vehicles in the planner (10 Dec)', () => {

@@ -40,6 +40,7 @@ import { pixelEvent } from '@/lib/pixel';
 import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
 import { CheckoutConsent } from '@/components/checkout/CheckoutConsent';
 import { KidsBook } from '@/components/trip/KidsBook';
+import { KeepTrip } from '@/components/trip/KeepTrip';
 
 const town = (location?: string) => (location ?? '').split(',')[0].trim();
 /** Gem kinds and who they suit, by translation key (gemKind.*, audience.*). */
@@ -459,8 +460,8 @@ export function TripResultsPage() {
                 <p className="text-ink" style={{ fontWeight: 500 }}>{t('trip.notKeptTitle')}</p>
                 <p className="mt-4">{t('trip.notKeptBody')}</p>
                 <p className="mt-8">
-                  {gemsOn && <a href="#trip-pass">{t('trip.notKeptPass', { price: formatMoney(4.99) })}</a>}
-                  {gemsOn && ' · '}
+                  <a href="#trip-pass">{t('trip.notKeptPass', { price: formatMoney(4.99) })}</a>
+                  {' · '}
                   <Link to="/pricing">{t('paywall.seePlans')}</Link>
                 </p>
               </Panel>
@@ -530,10 +531,12 @@ export function TripResultsPage() {
                 {isPremium ? (
                   <Button onClick={exportPdf} disabled={exporting}>{exporting ? t('trip.makingPdf') : t('trip.downloadPdf')}</Button>
                 ) : (
-                  <Link to="/pricing" className="btn-header no-underline">{t('trip.pdfPlus')}</Link>
+                  // The Trip pass on this page opens the PDF too: it is the nearest place to buy it (launch review, 16 Dec).
+                  <a href="#trip-pass" className="btn-header no-underline">{t('trip.pdfWithPass')}</a>
                 )}
                 <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-header no-underline">{t('trip.openRoute')}</a>
               </div>
+              {trip.tripId && !planning && <KeepTrip tripId={trip.tripId} signedIn={!!user || !!getAuthToken()} />}
             </header>
 
             <nav aria-label={t('trip.daysNav')} className="trip-tabs">
@@ -648,7 +651,7 @@ export function TripResultsPage() {
                               );
                             })}
                           </div>
-                          {!isPremium && <Link to="/pricing" className="text-[15px] text-ink">{t('trip.filterWithPlus')}</Link>}
+                          {!isPremium && <a href="#trip-pass" className="text-[15px] text-ink">{t('trip.filterWithPass')}</a>}
                         </div>
                       )}
                       {shownGems.length === 0 && (
@@ -709,11 +712,12 @@ export function TripResultsPage() {
                 </DayBlock>
               )}
 
-              {/* The Trip pass right where the locked gems are (10 Dec): how many wait on this route, and the pass. */}
-              {gemsOn && !isPremium && (
+              {/* The Trip pass right where the locked gems are (10 Dec): how many wait on this route, and the pass.
+                  A trip planned without gems gets it too, for the cheapest route and the PDF (launch review, 16 Dec). */}
+              {!isPremium && (
                 <section id="trip-pass" className="trip-pass theme-night" aria-labelledby="trip-pass-head">
-                  <h3 id="trip-pass-head" className="trip-pass-title">{lockedGems > 0 ? t('trip.gemsWaiting', { count: lockedGems }) : t('trip.everyGemPlus')}</h3>
-                  <p className="mt-4 text-home-soft">{t('trip.passBody')}</p>
+                  <h3 id="trip-pass-head" className="trip-pass-title">{!gemsOn ? t('trip.passPlainTitle') : lockedGems > 0 ? t('trip.gemsWaiting', { count: lockedGems }) : t('trip.everyGemPlus')}</h3>
+                  <p className="mt-4 text-home-soft">{t(gemsOn ? 'trip.passBody' : 'trip.passPlainBody')}</p>
                   {passWaiting && <p className="mt-8 text-[16px] text-home-soft" role="status">{t('trip.passPaid')}</p>}
                   <div className="mt-16 grid gap-8 sm:max-w-[440px]">
                     {giftPasses > 0 && trip.tripId && (

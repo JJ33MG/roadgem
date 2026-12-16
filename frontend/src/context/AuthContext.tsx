@@ -5,6 +5,7 @@ import type { User } from '@/types';
 import { apiClient } from '@/lib/apiClient';
 import { applyAccountLanguage, currentLang, onLanguageChosen } from '@/i18n';
 import { pixelEvent } from '@/lib/pixel';
+import { claimHeldTrips } from '@/lib/tripEdits';
 
 interface AuthContextValue {
   user: User | null;
@@ -49,12 +50,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function login(email: string, password: string) {
     const res = await authApi.login({ email, password });
     setAuthToken(res.data.token);
+    // Trips planned in this browser before signing in join the account (launch review, 16 Dec).
+    await claimHeldTrips();
     setUser(res.data.user);
   }
 
   async function signup(email: string, password: string, name: string, invite?: string) {
     const res = await authApi.signup({ email, password, name, language: currentLang(), ...(invite ? { invite } : {}) });
     setAuthToken(res.data.token);
+    await claimHeldTrips();
     setUser(res.data.user);
     pixelEvent('CompleteRegistration');
   }

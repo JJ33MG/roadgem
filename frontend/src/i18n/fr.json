@@ -253,7 +253,9 @@
     "q4": "Trip pass ou Plus ?",
     "a4": "Un road trip par an : le Trip pass débloque tout pour ce voyage, une fois. Plusieurs voyages, ou beaucoup de planification et de comparaisons : Plus.",
     "q5": "Comment marche l'itinéraire le moins cher ?",
-    "a5": "RoamGem demande aussi à Google l'itinéraire sans péages et chiffre les deux. Si tu économises, tu vois combien et combien de temps en plus, et tu changes en un geste."
+    "a5": "RoamGem demande aussi à Google l'itinéraire sans péages et chiffre les deux. Si tu économises, tu vois combien et combien de temps en plus, et tu changes en un geste.",
+    "resume": "Ton compte est prêt. Coche la case pour démarrer Plus.",
+    "paymentsSoon": "Les paiements ouvrent bientôt. Plus n’est pas encore en vente."
   },
   "paywall": {
     "from": "À partir de {{price}} par mois · sans engagement",
@@ -538,7 +540,11 @@
     "chooseSleep": "Choisir où dormir",
     "dayOrder": "Votre journée, dans l’ordre",
     "end": "Fin",
-    "tripEnds": "Le voyage se termine ici."
+    "tripEnds": "Le voyage se termine ici.",
+    "pdfWithPass": "PDF avec le Trip pass",
+    "filterWithPass": "Filtrer les pépites avec le Trip pass",
+    "passPlainTitle": "L’itinéraire le moins cher et le PDF",
+    "passPlainBody": "L’itinéraire sans péage et un PDF imprimable de ce voyage, pour ce voyage seulement."
   },
   "gemKind": {
     "experience": "Expérience",
@@ -1060,5 +1066,16 @@
     "paid": "Merci ! Ton carnet est prêt.",
     "waiting": "Paiement fait ? Nous ouvrons ton carnet…",
     "sample": "Voir un carnet d'exemple complet (lac de Garde)"
+  },
+  "keep": {
+    "title": "Garder ce voyage",
+    "emailLabel": "M’envoyer ce voyage par e-mail",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "sent": "Envoyé à {{email}}. Regarde ta boîte de réception.",
+    "failed": "L’envoi n’a pas marché. Réessaie.",
+    "privacy": "Ton adresse sert seulement à envoyer ce lien, nous ne la gardons pas.",
+    "saveBody": "Garde-le dans un compte gratuit pour le retrouver sur tous tes appareils.",
+    "save": "Enregistrer ce voyage"
   }
 }

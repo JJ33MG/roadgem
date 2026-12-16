@@ -6,7 +6,7 @@ import { apiClient } from '@/lib/apiClient';
 import { LoadingSpinner } from '@/components/utility/LoadingSpinner';
 import { formatDate, formatMoney } from '@/i18n/format';
 import { DriveCostsTable } from './DriveCostsTable';
-import { VEHICLE_ORDER, type CostCountry } from './roadTypes';
+import { VEHICLE_ORDER, planLink, type CostCountry } from './roadTypes';
 
 const head = { fontWeight: 400, letterSpacing: '-0.035em' } as const;
 
@@ -104,7 +104,7 @@ export function CostCountryPage() {
           </ul>
         </section>
       )}
-      <Link to="/plan" className="btn-primary mt-32 min-h-[48px] no-underline">{t('cp.planGemsAny')}</Link>
+      <Link to={planLink({ from: '', to: c.name })} className="btn-primary mt-32 min-h-[48px] no-underline">{t('cp.planGemsAny')}</Link>
       <p className="mt-32 max-w-[66ch] text-[15px] text-muted">{t('cp.country.estimate', { date: formatDate(c.updated) })}</p>
     </div>
   );

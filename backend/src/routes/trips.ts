@@ -13,7 +13,7 @@ import { getWeather } from '../utils/weather';
 import { findNearbyPlaces } from '../utils/places';
 import { buildBookingUrl } from '../utils/affiliates';
 import { prisma } from '../utils/prisma';
-import { optionalAuth, AuthRequest } from '../middleware/auth';
+import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
 import { dailyTripCap, generateLimit, limit } from '../middleware/limits';
 import { gemsFor } from '../utils/gems';
 import { placeSavedGems } from '../community/adds';
@@ -27,6 +27,10 @@ import { candidatesAt, libraryDeps } from '../gems/library';
 import { newEditKey } from '../utils/edits';
 import { editTrip } from './tripEdits';
 import { copyTrip } from './tripCopy';
+import { claimTrip } from './tripClaim';
+import { rateLimiter } from './track';
+import { emailTrip, mailingOff } from '../utils/tripMail';
+import { sendEmail } from '../utils/email';
 import { fetchGoogleImage, tripMapImage } from './tripMap';
 import { parseGenerateBody } from '../utils/tripRequest';
 
@@ -384,6 +388,35 @@ router.post('/:tripId/copy', optionalAuth, limit('copy', 30, 60 * 60_000), async
   } catch (err) {
     const status = (err as { status?: number }).status;
     if (status === 404 || status === 409) return res.status(status).json({ error: (err as Error).message });
+    next(err);
+  }
+});
+
+// A trip planned before signing in joins the account: the browser that planned it proves it with the edit key.
+router.post('/:tripId/claim', requireAuth, limit('claim', 60, 60 * 60_000), async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const key = typeof req.headers['x-edit-key'] === 'string' ? req.headers['x-edit-key'] : undefined;
+    const out = await claimTrip(prisma, { tripId: req.params.tripId, userId: req.userId!, key });
+    res.status(out.status).json(out.body);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// "Email me this trip": the link goes to the address given; the address is not stored.
+const mailPerIp = rateLimiter(5, 60 * 60_000);
+const mailPerTrip = rateLimiter(10, 24 * 60 * 60_000);
+const mailPerAddress = rateLimiter(3, 24 * 60 * 60_000);
+router.post('/:tripId/email', optionalAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const out = await emailTrip(
+      prisma,
+      { tripId: req.params.tripId, to: req.body?.email, lang: langOf(req.headers['x-lang']), ip: req.ip ?? 'unknown', site: process.env.FRONTEND_URL || 'https://roamgem.com' },
+      (m) => (mailingOff() ? Promise.resolve(false) : sendEmail(m)),
+      { ip: (k) => mailPerIp(`ip:${k}`), trip: (k) => mailPerTrip(`trip:${k}`), to: (k) => mailPerAddress(`to:${k}`) },
+    );
+    res.status(out.status).json(out.body);
+  } catch (err) {
     next(err);
   }
 });

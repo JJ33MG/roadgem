@@ -5,6 +5,7 @@ import { MapPin, Gem, ChevronDown, ArrowRight } from 'lucide-react';
 import { apiClient } from '@/lib/apiClient';
 import { DestinationImage } from '@/components/display/DestinationImage';
 import { LoadingSpinner } from '@/components/utility/LoadingSpinner';
+import { planLink } from './roads/roadTypes';
 
 interface DestinationDetail {
   slug: string;
@@ -121,7 +122,7 @@ export function DestinationDetailPage() {
               className="mt-24"
             >
               <Link
-                to={`/plan?destination=${encodeURIComponent(data.destination)}`}
+                to={planLink({ from: '', to: data.destination })}
                 className="btn-primary inline-flex items-center gap-8"
               >
                 Plan a trip to {data.destination.split(',')[0]} <ArrowRight size={14} />
@@ -269,7 +270,7 @@ export function DestinationDetailPage() {
               <p className="text-body-sm font-w480 text-starlight">Plan your trip to {data.destination.split(',')[0]}</p>
               <p className="mt-6 text-caption text-silver">Full itinerary in 30 seconds, free.</p>
               <Link
-                to={`/plan?destination=${encodeURIComponent(data.destination)}`}
+                to={planLink({ from: '', to: data.destination })}
                 className="btn-primary mt-16 inline-flex w-full items-center justify-center gap-8"
               >
                 Get my itinerary <ArrowRight size={14} />

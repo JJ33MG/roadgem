@@ -253,7 +253,9 @@
     "q4": "Trip pass of Plus?",
     "a4": "Eén roadtrip per jaar: de Trip pass ontgrendelt alles voor die trip, eenmalig. Meerdere trips, of veel plannen en vergelijken: Plus.",
     "q5": "Hoe werkt de goedkoopste route?",
-    "a5": "RoamGem vraagt Google ook de route zonder tolwegen en berekent de prijs van beide. Als het geld bespaart, zie je hoeveel en hoeveel langer het duurt, en wissel je met één tik."
+    "a5": "RoamGem vraagt Google ook de route zonder tolwegen en berekent de prijs van beide. Als het geld bespaart, zie je hoeveel en hoeveel langer het duurt, en wissel je met één tik.",
+    "resume": "Je account is klaar. Vink het vakje aan om Plus te starten.",
+    "paymentsSoon": "Betalen kan binnenkort. Plus is nog niet te koop."
   },
   "paywall": {
     "from": "Vanaf {{price}} per maand · altijd opzegbaar",
@@ -538,7 +540,11 @@
     "chooseSleep": "Kies waar je slaapt",
     "dayOrder": "Je dag, op volgorde",
     "end": "Einde",
-    "tripEnds": "Hier eindigt de reis."
+    "tripEnds": "Hier eindigt de reis.",
+    "pdfWithPass": "Pdf met de Trip pass",
+    "filterWithPass": "Filter gems met de Trip pass",
+    "passPlainTitle": "De goedkoopste route en de pdf",
+    "passPlainBody": "De route zonder tol en een printbare pdf van deze reis, alleen voor deze reis."
   },
   "gemKind": {
     "experience": "Beleving",
@@ -1060,5 +1066,16 @@
     "paid": "Bedankt! Je boekje is klaar.",
     "waiting": "Betaald? We openen je boekje…",
     "sample": "Bekijk een volledig voorbeeldboekje (Gardameer)"
+  },
+  "keep": {
+    "title": "Bewaar deze reis",
+    "emailLabel": "Mail mij deze reis",
+    "send": "Versturen",
+    "sending": "Versturen…",
+    "sent": "Verstuurd naar {{email}}. Kijk in je inbox.",
+    "failed": "Versturen lukte niet. Probeer het opnieuw.",
+    "privacy": "We gebruiken je adres alleen om deze link te sturen en bewaren het niet.",
+    "saveBody": "Bewaar hem in een gratis account en vind hem terug op elk toestel.",
+    "save": "Bewaar deze reis"
   }
 }

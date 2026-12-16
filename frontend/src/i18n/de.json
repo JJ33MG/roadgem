@@ -253,7 +253,9 @@
     "q4": "Trip pass oder Plus?",
     "a4": "Ein Roadtrip im Jahr: Der Trip pass schaltet alles für diese Reise frei, einmalig. Mehrere Reisen oder viel planen und vergleichen: Plus.",
     "q5": "Wie funktioniert die günstigste Route?",
-    "a5": "RoamGem fragt Google auch nach der Route ohne Mautstraßen und berechnet beide. Wenn es Geld spart, siehst du wie viel und wie viel länger es dauert, und wechselst mit einem Tipp."
+    "a5": "RoamGem fragt Google auch nach der Route ohne Mautstraßen und berechnet beide. Wenn es Geld spart, siehst du wie viel und wie viel länger es dauert, und wechselst mit einem Tipp.",
+    "resume": "Dein Konto ist bereit. Setze das Häkchen, um Plus zu starten.",
+    "paymentsSoon": "Bezahlen ist bald möglich. Plus ist noch nicht im Verkauf."
   },
   "paywall": {
     "from": "Ab {{price}} im Monat · jederzeit kündbar",
@@ -538,7 +540,11 @@
     "chooseSleep": "Unterkunft wählen",
     "dayOrder": "Dein Tag, der Reihe nach",
     "end": "Ende",
-    "tripEnds": "Hier endet die Reise."
+    "tripEnds": "Hier endet die Reise.",
+    "pdfWithPass": "PDF mit dem Trip pass",
+    "filterWithPass": "Gems mit dem Trip pass filtern",
+    "passPlainTitle": "Die günstigste Route und das PDF",
+    "passPlainBody": "Die Route ohne Maut und ein druckbares PDF dieser Reise, nur für diese Reise."
   },
   "gemKind": {
     "experience": "Erlebnis",
@@ -1060,5 +1066,16 @@
     "paid": "Danke! Dein Heft ist fertig.",
     "waiting": "Bezahlt? Wir öffnen dein Heft…",
     "sample": "Ein ganzes Beispielheft ansehen (Gardasee)"
+  },
+  "keep": {
+    "title": "Diese Reise behalten",
+    "emailLabel": "Diese Reise per E-Mail senden",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "sent": "An {{email}} gesendet. Schau in dein Postfach.",
+    "failed": "Senden hat nicht geklappt. Bitte versuch es noch einmal.",
+    "privacy": "Wir nutzen deine Adresse nur für diesen Link und speichern sie nicht.",
+    "saveBody": "Speichere sie in einem kostenlosen Konto und finde sie auf jedem Gerät wieder.",
+    "save": "Diese Reise speichern"
   }
 }

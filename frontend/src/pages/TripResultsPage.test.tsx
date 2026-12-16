@@ -111,7 +111,8 @@ describe('TripResultsPage: filter gems by kind and who they suit (Plus, 26 Nov)'
     renderTrip(withGems(false));
     const block = within(screen.getByRole('region', { name: 'Gems on the way' }));
     expect(block.getByRole('button', { name: 'Couples' })).toBeDisabled();
-    expect(block.getByRole('link', { name: 'Filter gems with Plus' })).toHaveAttribute('href', '/pricing');
+    // The Trip pass on this same page opens the filters too (launch review, 16 Dec): the link goes there.
+    expect(block.getByRole('link', { name: 'Filter gems with the Trip pass' })).toHaveAttribute('href', '#trip-pass');
   });
 });
 
@@ -398,7 +399,7 @@ describe('TripResultsPage', () => {
   it('keeps the printable PDF for Plus', () => {
     renderTrip(trip({ ...base }));
     expect(screen.queryByRole('button', { name: 'Download PDF' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'PDF with Plus' })).toHaveAttribute('href', '/pricing');
+    expect(screen.getByRole('link', { name: 'PDF with the Trip pass' })).toHaveAttribute('href', '#trip-pass');
   });
 
   it('offers the Trip pass on a trip, and a trip with a pass shows everything', () => {
@@ -423,6 +424,27 @@ describe('TripResultsPage', () => {
     renderTrip(trip({ ...base, gemsEnabled: false, stayTypes: ['hotel'] }));
     expect(screen.queryByText(/gem/i)).toBeNull();
     expect(screen.queryByRole('heading', { name: 'Every gem with Plus' })).toBeNull();
+  });
+
+  it('still offers the Trip pass, for the route and the PDF, on a trip without gems (launch review, 16 Dec)', () => {
+    renderTrip(trip({ ...base, gemsEnabled: false, stayTypes: ['hotel'] }));
+    const pass = screen.getByRole('region', { name: 'The cheapest route and the PDF' });
+    expect(pass).toHaveAttribute('id', 'trip-pass');
+    expect(within(pass).getByRole('button', { name: 'Get the Trip pass for this trip, €4.99' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'PDF with the Trip pass' })).toHaveAttribute('href', '#trip-pass');
+  });
+
+  it('a trip that is not kept points at the Trip pass on the page, also without gems', () => {
+    const t = trip({ ...base, gemsEnabled: false, stayTypes: ['hotel'] });
+    renderTrip({ ...t, notKept: true });
+    expect(screen.getByRole('link', { name: 'Keep it with a Trip pass (€4.99)' })).toHaveAttribute('href', '#trip-pass');
+  });
+
+  it('offers to email the trip and, without an account, to save it', () => {
+    auth.user = null;
+    renderTrip(trip({ ...base }));
+    expect(screen.getByLabelText('Email me this trip')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Save this trip' })).toHaveAttribute('href', '/signup?next=%2Ftrips%2Ft1');
   });
 
   it('offers one booking button per chosen stay type', () => {

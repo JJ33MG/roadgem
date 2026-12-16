@@ -1,11 +1,11 @@
 import { PRICE_EUR } from '@/hooks/usePurchaseEvent';
 import { usePageTitle } from '@/hooks/usePageTitle';
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
-import { useManageSubscription } from '@/hooks/useManageSubscription';
-import { apiClient } from '@/lib/apiClient';
+import axios from 'axios';
+import { apiClient, apiErrorText } from '@/lib/apiClient';
 import { Button, Panel } from '@/components/ui';
 import { useTranslation } from 'react-i18next';
 import { formatMoney } from '@/i18n/format';
@@ -24,16 +24,25 @@ export function PricingPage() {
   usePageTitle(t('nav.pricing'));
   const { user } = useAuth();
   const { isPremium } = useSubscription();
-  const { upgrade } = useManageSubscription();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // Back from signup with the plan chosen before (launch review, 16 Dec). The consent box is never ticked for the
+  // buyer: the EU withdrawal waiver must be an explicit tick on this page, so it starts unticked and we say so.
+  const returnedPlan = params.get('plan') === 'yearly' ? 'yearly' : params.get('plan') === 'monthly' ? 'monthly' : null;
   const [busy, setBusy] = useState(false);
   const [agree, setAgree] = useState(false);
-  const [plan, setPlan] = useState<'monthly' | 'yearly'>('monthly');
+  const [plan, setPlan] = useState<'monthly' | 'yearly'>(returnedPlan ?? 'monthly');
   const [error, setError] = useState<string | null>(null);
+
+  // On a phone Plus sits below the fold: bring it into view for the tick.
+  const resuming = !!returnedPlan && !!user;
+  useEffect(() => {
+    if (resuming) document.getElementById('plus')?.scrollIntoView?.({ block: 'center' });
+  }, [resuming]);
 
   async function startPlus() {
     if (!user) {
-      navigate('/signup?next=/pricing');
+      navigate(`/signup?next=${encodeURIComponent(`/pricing?plan=${plan}`)}`);
       return;
     }
     setBusy(true);
@@ -42,14 +51,9 @@ export function PricingPage() {
       pixelEvent('InitiateCheckout');
       const res = await apiClient.post<{ url: string }>('/stripe/create-checkout-session', { plan, consent: agree });
       if (res.data.url) window.location.href = res.data.url;
-    } catch {
-      // Stripe is not live yet: the direct upgrade keeps testing possible.
-      try {
-        await upgrade();
-        navigate('/dashboard?upgraded=true');
-      } catch {
-        setError(t('pricing.startFailed'));
-      }
+    } catch (err) {
+      // Never Plus without paying: the real reason is shown (the direct upgrade is gone, launch review 16 Dec).
+      setError(axios.isAxiosError(err) && err.response?.status === 503 ? t('pricing.paymentsSoon') : apiErrorText(err, t('pricing.startFailed')));
     } finally {
       setBusy(false);
     }
@@ -83,7 +87,7 @@ export function PricingPage() {
           <p className="mt-8 text-[15px] text-muted">{t('pricing.passNote')}</p>
         </section>
 
-        <Panel aria-labelledby="plus-head">
+        <Panel id="plus" aria-labelledby="plus-head">
           <h2 id="plus-head" className="text-[20px] text-ink" style={{ fontWeight: 500 }}>Plus</h2>
           <p className="mt-8 text-ink">
             <span className="num font-display text-[56px]" style={head}>{formatMoney(plan === 'yearly' ? PRICE_EUR.plusYearly : PRICE_EUR.plusMonthly, undefined, { whole: true })}</span>
@@ -112,6 +116,7 @@ export function PricingPage() {
             <p className="mt-24 text-ink" style={{ fontWeight: 500 }}>{t('pricing.havePlus')}</p>
           ) : (
             <>
+              {returnedPlan && user && !agree && <p className="mt-16 text-ink" role="status" style={{ fontWeight: 500 }}>{t('pricing.resume')}</p>}
               <CheckoutConsent id="consent-plus" checked={agree} onChange={setAgree} />
               <Button variant="primary" className="mt-16 w-full" onClick={startPlus} disabled={busy || !agree}>
                 {busy ? t('pricing.startingPlus') : t('pricing.startPlus')}

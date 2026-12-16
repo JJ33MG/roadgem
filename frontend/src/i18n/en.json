@@ -253,7 +253,9 @@
     "q4": "Trip pass or Plus?",
     "a4": "One road trip a year: the Trip pass unlocks everything for that trip, once. Several trips, or planning and comparing a lot: Plus.",
     "q5": "How does the cheapest route work?",
-    "a5": "RoamGem also asks Google for the route without toll roads and prices both. When it saves money, you see how much and how much longer it takes, and switch in one tap."
+    "a5": "RoamGem also asks Google for the route without toll roads and prices both. When it saves money, you see how much and how much longer it takes, and switch in one tap.",
+    "resume": "Your account is ready. Tick the box to start Plus.",
+    "paymentsSoon": "Payments open soon. Plus is not for sale yet."
   },
   "paywall": {
     "from": "From {{price}} a month · stop any time",
@@ -538,7 +540,11 @@
     "chooseSleep": "Choose where to sleep",
     "dayOrder": "Your day, in order",
     "end": "End",
-    "tripEnds": "The trip ends here."
+    "tripEnds": "The trip ends here.",
+    "pdfWithPass": "PDF with the Trip pass",
+    "filterWithPass": "Filter gems with the Trip pass",
+    "passPlainTitle": "The cheapest route and the PDF",
+    "passPlainBody": "The toll-free route and a printable PDF of this trip, for this trip only."
   },
   "gemKind": {
     "experience": "Experience",
@@ -1060,5 +1066,16 @@
     "paid": "Thank you! Your book is ready.",
     "waiting": "Payment done? We are opening your book…",
     "sample": "See a whole sample book (Lake Garda)"
+  },
+  "keep": {
+    "title": "Keep this trip",
+    "emailLabel": "Email me this trip",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Sent to {{email}}. Check your inbox.",
+    "failed": "Sending did not work. Please try again.",
+    "privacy": "We only use your address to send this link, and we do not keep it.",
+    "saveBody": "Save it in a free account to find it again on any device.",
+    "save": "Save this trip"
   }
 }

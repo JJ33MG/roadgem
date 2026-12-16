@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -6,34 +6,115 @@ import { PRICE_EUR } from '@/hooks/usePurchaseEvent';
 import { apiClient } from '@/lib/apiClient';
 import { formatMoney, formatNumber } from '@/i18n/format';
 import { HeroPlanner } from '@/components/home/HeroPlanner';
-import { RouteMap } from '@/components/home/RouteMap';
 import { DEMO, TRIP_PHOTOS } from '@/components/home/demoTrip';
+import { STEPS, createClock, meterAt, type TripSource } from '@/components/home/story';
+import type { FocusBox } from '@/components/home/StoryMap';
+import '@/components/home/home.css';
 import type { RoadTripCard } from './roads/roadTypes';
 
-// The same edges as the header.
-const wrap = 'mx-auto w-full max-w-[1240px] px-16 md:px-40';
-const h2 = 'm-0 max-w-none font-home text-[clamp(34px,4.4vw,56px)] font-bold leading-[1.02] tracking-[-0.03em]';
-const VEHICLE_CARDS = ['campervan', 'caravan', 'ev', 'car'] as const;
+// The map and its geography load after the first paint (about 35 kB), on every device.
+const StoryMap = lazy(() => import('@/components/home/StoryMap'));
 
-// Every photo sits in a card a third of the page wide from 768 px (max 1240 px, 40 px edges, 20 px gaps) and full
-// width below; the browser picks the smallest width that is still sharp (12 Dec: 480 and 800 px beside the 1200 px).
-const PHOTO_SIZES = '(min-width: 1240px) 374px, (min-width: 768px) calc((100vw - 120px) / 3), calc(100vw - 32px)';
-const Photo = ({ name, alt, className }: { name: string; alt: string; className: string }) => (
+const VEHICLE_CARDS = ['campervan', 'caravan', 'ev', 'car'] as const;
+const HEADER = 73; // the sticky header's height: the map is framed below it
+
+// Photo widths per place on the page (12 Dec: 480, 800 and 1200 px files; the browser picks the smallest sharp one).
+const SIZES = {
+  day: '(min-width: 640px) 560px, calc(100vw - 82px)',
+  third: '(min-width: 1240px) 374px, (min-width: 768px) calc((100vw - 120px) / 3), calc(100vw - 32px)',
+};
+const Photo = ({ name, alt, className, sizes }: { name: string; alt: string; className: string; sizes: string }) => (
   <img
     src={`/photos/${name}.webp`}
     srcSet={`/photos/${name}-480.webp 480w, /photos/${name}-800.webp 800w, /photos/${name}.webp 1200w`}
-    sizes={PHOTO_SIZES}
-    alt={alt} width={1200} height={800} loading="lazy" decoding="async" className={`w-full object-cover ${className}`}
+    sizes={sizes}
+    alt={alt} width={1200} height={800} loading="lazy" decoding="async" className={`block w-full object-cover ${className}`}
   />
 );
 
-/** The homepage: the planner in the hero, one real plan shown in full, the costs, the checks, the prices. */
+/** The scrolled story on wide screens with motion; phones and reduced motion get the same panels, still. */
+function useScrollStory() {
+  const query = '(min-width: 900px) and (prefers-reduced-motion: no-preference)';
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia(query);
+    const change = () => setOn(mq.matches);
+    mq.addEventListener?.('change', change);
+    return () => mq.removeEventListener?.('change', change);
+  }, []);
+  return on;
+}
+
+/** The map frames the road to the right of the panel column, below the header, above the trip computer. */
+const scrollFocus = (w: number, h: number): FocusBox => {
+  const edge = Math.max(16, (w - 1240) / 2 + 40);
+  const left = edge + Math.min(500, w * 0.4) + 40;
+  const top = HEADER + 20, bottom = h - 230;
+  return { x: left + (w - left) / 2, y: (top + bottom) / 2, size: Math.max(200, Math.min(w - left - 40, bottom - top)) };
+};
+const stillFocus = (w: number, h: number): FocusBox => ({ x: w / 2, y: h / 2, size: Math.min(w, h) * 0.92 });
+
+/** The trip computer: kilometres, hours at the wheel and euros, counted as the route draws. Decoration for eyes only:
+ * every figure is in the panels as text. */
+function TripMeter({ source }: { source: TripSource }) {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLDListElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const [km, time, eur] = [...el.querySelectorAll('dd')];
+    let prev = '';
+    const paint = (T: number) => {
+      const v = meterAt(T);
+      const key = `${v.km}|${v.h}${v.m}|${v.eur}`;
+      el.dataset.on = String(T > 0.2);
+      if (key === prev) return;
+      prev = key;
+      km.textContent = `${formatNumber(v.km)} km`;
+      time.textContent = t('home2.hm', { h: v.h, m: v.m });
+      eur.textContent = formatMoney(v.eur, undefined, { whole: true });
+    };
+    paint(source.get());
+    return source.on(paint);
+  }, [source, t]);
+  return (
+    <div className="hm-instrument">
+      <Legend />
+      <dl ref={ref} className="hm-meter" data-on="false" aria-hidden="true">
+        <dt>{t('home3.driven')}</dt><dt>{t('home3.wheel')}</dt><dt>{t('home3.spent')}</dt>
+        <dd>0 km</dd><dd>{t('home2.hm', { h: 0, m: '00' })}</dd><dd className="spent">{formatMoney(0, undefined, { whole: true })}</dd>
+      </dl>
+    </div>
+  );
+}
+
+const GemMark = () => (
+  <svg width="16" height="18" viewBox="-9 -10 18 20" aria-hidden="true"><path d="M0 -9 L8 0 L0 9 L-8 0 Z" fill="var(--hm-gem)" /></svg>
+);
+
+function Legend() {
+  const { t } = useTranslation();
+  return (
+    <ul className="hm-legend m-0 list-none">
+      <li><svg width="28" height="10" aria-hidden="true"><path d="M2 5 H26" stroke="var(--hm-route)" strokeWidth="5" strokeLinecap="round" /></svg>{t('home3.legendRoute')}</li>
+      <li><svg width="28" height="18" viewBox="-14 -10 28 20" aria-hidden="true"><path d="M0 -8 L7 0 L0 8 L-7 0 Z" fill="var(--hm-gem)" /></svg>{t('home3.legendGem')}</li>
+      <li><svg width="28" height="16" viewBox="-14 -8 28 16" aria-hidden="true"><rect x="-6" y="-6" width="12" height="12" rx="2" fill="var(--color-ink)" /></svg>{t('home3.legendNight')}</li>
+    </ul>
+  );
+}
+
+/** The homepage: the planner, one real plan driven across the map, the bill, the checks, the prices. */
 export function LandingPage() {
   usePageTitle();
   const { t, i18n } = useTranslation();
   const [trips, setTrips] = useState<RoadTripCard[]>([]);
+  const scroll = useScrollStory();
+  const clock = useMemo(() => (scroll ? createClock() : null), [scroll]);
+  const steps = useRef<(HTMLElement | null)[]>([]);
   const whole = (eur: number) => formatMoney(eur, undefined, { whole: true });
   const hm = (h: number, m: string) => t('home2.hm', { h, m });
+  const gemNames = [t('home2.gem1Name'), t('home2.gem2Name'), t('home2.gem3Name')] as const;
 
   useEffect(() => {
     let live = true;
@@ -46,122 +127,152 @@ export function LandingPage() {
     };
   }, [i18n.language]); // the trips come in the traveller's language
 
-  // The ground behind the page (overscroll, the phone's safe areas) is night too while the homepage is open.
+  // Story time from the panels: each one adds 1 while it passes the line at 80% of the screen height.
   useEffect(() => {
-    const root = document.documentElement;
-    const before = root.style.background;
-    root.style.background = 'var(--home-ground)';
-    return () => {
-      root.style.background = before;
+    if (!clock) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.8;
+      let T = 0;
+      for (const el of steps.current) {
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        T += Math.min(1, Math.max(0, (line - r.top) / (r.height || 1)));
+      }
+      clock.set(Math.min(STEPS, T));
     };
-  }, []);
+    const queue = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    measure();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      cancelAnimationFrame(raf);
+      clock.stop();
+    };
+  }, [clock]);
+
+  const stepRef = (i: number) => (el: HTMLElement | null) => { steps.current[i] = el; };
+  const map = (source: TripSource | null) => (
+    <Suspense fallback={null}>
+      <StoryMap source={source} focus={source ? scrollFocus : stillFocus} gemNames={gemNames} label={t('home2.mapAlt')} />
+    </Suspense>
+  );
 
   return (
-    <div className="home bg-home-ground text-[17px] leading-[1.5] text-home-cream">
-      {/* Hero: the promise, the planner, the example route */}
-      <section className={`${wrap} grid items-center gap-40 pb-56 pt-32 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-[48px] lg:pb-72 lg:pt-40`}>
-        <div className="min-w-0">
-          <p className="mb-20 text-[14px] uppercase tracking-[0.14em] text-home-mint">{t('home2.eyebrow')}</p>
-          <h1 className="m-0 max-w-none font-home text-[clamp(40px,5.2vw,72px)] font-bold leading-[0.98] tracking-[-0.035em] text-home-cream">
-            {t('home2.title')} <span className="text-home-gold">{t('home2.titleAccent')}</span>
-          </h1>
-          <p className="mt-24 max-w-[34em] text-[19px] text-home-soft sm:text-[20px]">{t('home2.lead')}</p>
-          <HeroPlanner />
-          <p className="mt-12 text-[15px] text-home-muted">{t('home2.formNote')}</p>
-        </div>
-        <RouteMap />
-      </section>
-
-      {/* One real plan, day by day */}
-      <section className="home-light bg-home-cream text-home-ground" aria-labelledby="home-days">
-        <div className={`${wrap} py-72 lg:py-[88px]`}>
-          <h2 id="home-days" className={`${h2} !max-w-[16em] text-home-ground`}>{t('home2.daysTitle')}</h2>
-          <p className="mb-40 mt-16 max-w-[40em] text-[19px] text-home-ink-soft">{t('home2.daysLead')}</p>
-          <ol className="m-0 grid list-none gap-20 p-0 md:grid-cols-3">
-            {DEMO.days.map((d, i) => (
-              <li key={d.photo} className="flex flex-col overflow-hidden rounded-[24px] border border-home-sand-2 bg-home-cream-2">
-                <Photo name={d.photo} alt={t(`home2.day${i + 1}Alt`)} className="aspect-[16/10]" />
-                <div className="flex flex-col gap-12 p-20 sm:p-24">
-                  <p className="text-[13px] uppercase tracking-[0.12em] text-home-teal" style={{ fontWeight: 600 }}>{t('home2.dayN', { n: i + 1 })}</p>
-                  <h3 className="m-0 max-w-none font-home text-[26px] font-bold leading-[1.1] tracking-[-0.02em] text-home-ground sm:text-[28px]">
-                    {'from' in d ? t('home2.routeTo', { from: d.from, to: d.to }) : t('home2.dayIn', { place: d.to })}
-                  </h3>
-                  <p className="flex flex-wrap gap-8 text-[15px]">
-                    <span className="num rounded-full bg-home-ground px-12 py-[6px] text-home-cream">
-                      {d.km ? `${formatNumber(d.km)} km · ${hm(d.h, d.m)}` : t('home2.noDriving')}
-                    </span>
-                    <span className="num rounded-full bg-home-gold-soft px-12 py-[6px]" style={{ fontWeight: 600 }}>
-                      {d.km ? t('home2.costToday', { price: whole(d.eur) }) : t('home2.costNone', { price: whole(0) })}
-                    </span>
-                  </p>
-                  <p className="border-t border-home-sand-2 pt-12">
-                    <span style={{ fontWeight: 600 }}>{t('home2.gemOnTheWay')}</span> {t(`home2.day${i + 1}Gem`)}
-                  </p>
-                  <p className="text-home-ink-soft">{t(`home2.day${i + 1}Night`)}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* The costs */}
-      <section className={`${wrap} grid items-center gap-40 py-72 lg:grid-cols-2 lg:gap-56 lg:py-[96px]`} aria-labelledby="home-costs">
-        <div className="min-w-0">
-          <h2 id="home-costs" className={`${h2} text-home-cream`}>{t('home2.costsTitle')}</h2>
-          <p className="mt-20 max-w-[30em] text-[19px] text-home-soft">{t('home2.costsLead')}</p>
-          <Link to="/costs" className="mt-20 inline-block text-home-mint" style={{ fontWeight: 600 }}>{t('home2.costsLink')}</Link>
-        </div>
-        <div className="min-w-0 rounded-[28px] border border-home-line bg-home-panel p-20 sm:p-[28px]">
-          <p className="flex flex-wrap items-baseline justify-between gap-12">
-            <span className="text-home-mint">{t('home2.costsTrip')}</span>
-            <span className="num font-home text-[40px] font-bold leading-none text-home-gold">{whole(DEMO.total)}</span>
-          </p>
-          <div className="my-20 flex h-[18px] gap-[3px] overflow-hidden rounded-full" aria-hidden="true">
-            {DEMO.costs.map((c) => <div key={c.key} style={{ flex: c.eur, background: c.colour }} />)}
+    <div className={`hm ${scroll ? 'hm-scroll' : 'hm-still'}`}>
+      <div className="hm-story">
+        {clock && (
+          <div className="hm-stage">
+            <div className="hm-stage-map">{map(clock)}</div>
+            <TripMeter source={clock} />
           </div>
-          <dl className="m-0 grid gap-12 text-[18px]">
-            {DEMO.costs.map((c) => (
-              <div key={c.key} className="flex justify-between gap-12">
-                <dt className="flex items-center gap-[10px]">
-                  <span className="inline-block h-12 w-12 flex-none rounded-[3px]" style={{ background: c.colour }} aria-hidden="true" />
-                  {t(`home2.cost_${c.key}`)}
-                </dt>
-                <dd className="num m-0">{whole(c.eur)}</dd>
+        )}
+
+        <div className={`hm-track ${scroll ? '' : 'hm-wrap'}`}>
+          {/* Hero: the promise and the planner */}
+          <section className="hm-hero" aria-labelledby="home-title">
+            <div className={scroll ? 'hm-sheet hm-hero-in' : ''}>
+              <p className="mb-16 text-[17px] font-medium text-accent">{t('home2.eyebrow')}</p>
+              <h1 id="home-title">{t('home2.title')} {t('home2.titleAccent')}</h1>
+              <p className="hm-lead mt-20">{t('home2.lead')}</p>
+              <HeroPlanner />
+              <p className="mt-12 text-[16px] text-muted">{t('home2.formNote')}</p>
+            </div>
+            {scroll && <p className="hm-hint">{t('home3.scrollHint')}</p>}
+          </section>
+
+          {/* One real plan, driven day by day across the map */}
+          <section aria-labelledby="home-days">
+            <a href="#home-checks" className="hm-skip hm-link">{t('home3.skipStory')}</a>
+            <div className={scroll ? 'hm-intro' : 'mt-8'}>
+              <div className={scroll ? 'hm-sheet p-[26px]' : ''}>
+                <h2 id="home-days">{t('home2.daysTitle')}</h2>
+                <p className="mt-16 max-w-[34em]">{t('home2.daysLead')}</p>
               </div>
-            ))}
-          </dl>
-          <p className="mt-20 rounded-[14px] bg-home-ground px-16 py-12 text-[16px] text-home-soft">
-            {t('home2.tollFreeA')} <span className="text-home-gold" style={{ fontWeight: 600 }}>{t('home2.tollFreeB', { amount: whole(DEMO.tollFreeSaves) })}</span>{t('home2.tollFreeC', { time: hm(2, '10') })}
-          </p>
+            </div>
+            {!scroll && (
+              <>
+                <div className="hm-figure">{map(null)}</div>
+                <div className="mt-12"><Legend /></div>
+              </>
+            )}
+            <ol className="m-0 list-none p-0">
+              {DEMO.days.map((d, i) => (
+                <li key={d.photo} ref={stepRef(i)} className="hm-step">
+                  <article className="hm-sheet hm-day">
+                    <p className="hm-day-n">{t('home2.dayN', { n: i + 1 })}</p>
+                    <h3 className="mt-4">{'from' in d ? t('home2.routeTo', { from: d.from, to: d.to }) : t('home2.dayIn', { place: d.to })}</h3>
+                    <p className="hm-facts hm-num">
+                      {d.km ? <span>{formatNumber(d.km)} km</span> : <span>{t('home2.noDriving')}</span>}
+                      {d.km > 0 && <span>{hm(d.h, d.m)}</span>}
+                      <span>{d.km ? t('home2.costToday', { price: whole(d.eur) }) : t('home2.costNone', { price: whole(0) })}</span>
+                    </p>
+                    <Photo name={d.photo} alt={t(`home2.day${i + 1}Alt`)} className="hm-photo" sizes={SIZES.day} />
+                    <p className="hm-gemline">
+                      <GemMark />
+                      <span><span className="font-semibold text-ink">{t('home2.gemOnTheWay')}</span> {t(`home2.day${i + 1}Gem`)}</span>
+                    </p>
+                    <p className="mt-8 text-muted">{t(`home2.day${i + 1}Night`)}</p>
+                  </article>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {/* The bill */}
+          <section ref={stepRef(3)} className="hm-bill" aria-labelledby="home-costs">
+            <div className="hm-sheet">
+              <h2 id="home-costs">{t('home2.costsTitle')}</h2>
+              <p className="mt-12">{t('home2.costsLead')}</p>
+              <div className="hm-total">
+                <span className="text-[17px] text-ink">{t('home2.costsTrip')}</span>
+                <span className="hm-num">{whole(DEMO.total)}</span>
+              </div>
+              <div className="hm-bar" aria-hidden="true">
+                {DEMO.costs.map((c) => <div key={c.key} style={{ flex: c.eur, background: BILL_COLOUR[c.key] }} />)}
+              </div>
+              <dl className="hm-costs">
+                {DEMO.costs.map((c) => (
+                  <div key={c.key}>
+                    <dt><span className="hm-swatch" style={{ background: BILL_COLOUR[c.key] }} aria-hidden="true" />{t(`home2.cost_${c.key}`)}</dt>
+                    <dd>{whole(c.eur)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="hm-tollfree">
+                {t('home2.tollFreeA')} <strong className="text-ink">{t('home2.tollFreeB', { amount: whole(DEMO.tollFreeSaves) })}</strong>{t('home2.tollFreeC', { time: hm(2, '10') })}
+              </p>
+              <Link to="/costs" className="hm-link mt-16 inline-block">{t('home2.costsLink')}</Link>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
 
       {/* Checked gems */}
-      <section className="bg-home-panel" aria-labelledby="home-checks">
-        <div className={`${wrap} py-72 lg:py-[96px]`}>
-          <h2 id="home-checks" className={`${h2} text-home-cream`}>
-            {t('home2.checksTitle')} <span className="text-home-gold">{t('home2.checksTitleAccent')}</span>
-          </h2>
-          <ol className="m-0 mt-40 grid list-none gap-20 p-0 md:grid-cols-3">
+      <section id="home-checks" className="hm-band hm-section" aria-labelledby="home-checks-title">
+        <div className="hm-wrap">
+          <h2 id="home-checks-title" className="max-w-[16em]">{t('home2.checksTitle')} {t('home2.checksTitleAccent')}</h2>
+          <ul className="hm-checks">
             {[1, 2, 3].map((n) => (
-              <li key={n} className="border-t-2 border-home-gold pt-16">
-                <h3 className="m-0 max-w-none font-home text-[24px] font-bold leading-[1.15] tracking-[-0.01em] text-home-cream">{t(`home2.check${n}Title`)}</h3>
-                <p className="mt-8 text-home-soft">{t(`home2.check${n}Body`)}</p>
+              <li key={n}>
+                <span className="hm-box" aria-hidden="true">
+                  <svg width="18" height="14" viewBox="0 0 18 14"><path d="M1.5 7.5 L6.5 12 L16.5 1.5" fill="none" stroke="var(--color-accent)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
+                <h3>{t(`home2.check${n}Title`)}</h3>
+                <p>{t(`home2.check${n}Body`)}</p>
               </li>
             ))}
-          </ol>
-          <ul className="m-0 mt-[48px] grid list-none gap-20 p-0 md:grid-cols-3">
+          </ul>
+          <ul className="hm-gems">
             {DEMO.gemCards.map((g, i) => (
-              <li key={g.photo} className="overflow-hidden rounded-[24px] border border-home-line bg-home-ground">
-                <Photo name={g.photo} alt={t(`home2.gem${i + 1}Alt`)} className="aspect-[4/3]" />
-                <div className="p-20">
-                  <h3 className="m-0 max-w-none font-home text-[22px] font-bold leading-[1.15] tracking-[-0.01em] text-home-cream">{t(`home2.gem${i + 1}Name`)}</h3>
-                  <p className="mt-8 text-[15px] text-home-mint">{t(`home2.gem${i + 1}Meta`)}</p>
-                  <p className="num mt-12 inline-block rounded-full bg-home-gold px-12 py-4 text-[14px] text-home-ground" style={{ fontWeight: 600 }}>
-                    {t('home2.onGoogle', { rating: formatNumber(g.rating) })}
-                  </p>
-                </div>
+              <li key={g.photo}>
+                <Photo name={g.photo} alt={t(`home2.gem${i + 1}Alt`)} className="" sizes={SIZES.third} />
+                <h3>{t(`home2.gem${i + 1}Name`)}</h3>
+                <p className="hm-meta">{t(`home2.gem${i + 1}Meta`)}</p>
+                <p className="hm-rating num">{t('home2.onGoogle', { rating: formatNumber(g.rating) })}</p>
               </li>
             ))}
           </ul>
@@ -169,41 +280,41 @@ export function LandingPage() {
       </section>
 
       {/* Vehicles */}
-      <section className={`${wrap} py-72 lg:py-[96px]`} aria-labelledby="home-vehicles">
-        <h2 id="home-vehicles" className={`${h2} mb-40 !max-w-[14em] text-home-cream`}>{t('home2.vehiclesTitle')}</h2>
-        <ul className="m-0 grid list-none gap-16 p-0 sm:grid-cols-2 lg:grid-cols-4">
-          {VEHICLE_CARDS.map((v) => (
-            <li key={v} className="rounded-[24px] bg-home-panel p-24">
-              <h3 className="m-0 max-w-none font-home text-[26px] font-bold leading-[1.1] tracking-[-0.01em] text-home-gold">{t(`vehicle.${v}`)}</h3>
-              <p className="mt-[10px] text-home-soft">{t(`home2.vehicle_${v}`)}</p>
-            </li>
-          ))}
-        </ul>
+      <section className="hm-section" aria-labelledby="home-vehicles">
+        <div className="hm-wrap">
+          <h2 id="home-vehicles">{t('home2.vehiclesTitle')}</h2>
+          <ul className="hm-vehicles">
+            {VEHICLE_CARDS.map((v) => (
+              <li key={v}>
+                <h3>{t(`vehicle.${v}`)}</h3>
+                <p>{t(`home2.vehicle_${v}`)}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {/* Ready-made road trips */}
-      <section className="home-light bg-home-cream text-home-ground" aria-labelledby="home-trips">
-        <div className={`${wrap} py-72 lg:py-[88px]`}>
+      <section className="hm-band hm-section" aria-labelledby="home-trips">
+        <div className="hm-wrap">
           <div className="mb-32 flex flex-wrap items-end justify-between gap-16">
-            <h2 id="home-trips" className={`${h2} text-home-ground`}>{t('home2.tripsTitle')}</h2>
-            <Link to="/road-trips" className="text-home-teal" style={{ fontWeight: 600 }}>{t('home2.tripsAll')}</Link>
+            <h2 id="home-trips">{t('home2.tripsTitle')}</h2>
+            <Link to="/road-trips" className="hm-link">{t('home2.tripsAll')}</Link>
           </div>
           {trips.length > 0 && (
-            <ul className="m-0 grid list-none gap-20 p-0 md:grid-cols-3">
+            <ul className="hm-trips">
               {trips.map((x) => (
-                <li key={x.slug} className="flex">
-                  <Link to={`/road-trips/${x.slug}`} className="flex w-full flex-col overflow-hidden rounded-[24px] border border-home-sand-2 bg-home-cream-2 text-home-ground no-underline">
+                <li key={x.slug}>
+                  <Link to={`/road-trips/${x.slug}`}>
                     {TRIP_PHOTOS[x.slug] ? (
-                      <Photo name={TRIP_PHOTOS[x.slug]} alt="" className="aspect-[4/3]" />
+                      <Photo name={TRIP_PHOTOS[x.slug]} alt="" className="" sizes={SIZES.third} />
                     ) : (
-                      <div className="aspect-[4/3] w-full bg-home-sand-2" aria-hidden="true" />
+                      <div className="hm-noimg" aria-hidden="true" />
                     )}
-                    <div className="flex-1 p-20">
-                      <p className="num text-[14px] text-home-teal" style={{ fontWeight: 600 }}>
-                        {t('rt.days', { count: x.days })} · {formatNumber(x.km)} km · {t(`vehicle.${x.vehicle}`).toLowerCase()}
-                      </p>
-                      <h3 className="m-0 mt-4 max-w-none font-home text-[24px] font-bold leading-[1.1] tracking-[-0.01em] text-home-ground" style={{ hyphens: 'manual' }}>{x.title}</h3>
-                    </div>
+                    <h3>{x.title}</h3>
+                    <p className="hm-meta num">
+                      {t('rt.days', { count: x.days })} · {formatNumber(x.km)} km · {t(`vehicle.${x.vehicle}`).toLowerCase()}
+                    </p>
                   </Link>
                 </li>
               ))}
@@ -212,38 +323,40 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Prices and the last call */}
-      <section className={`${wrap} py-72 lg:py-[96px]`} aria-labelledby="home-pricing">
-        <div className="mb-40 flex flex-wrap items-end justify-between gap-16">
-          <h2 id="home-pricing" className={`${h2} text-home-cream`}>{t('home2.pricingTitle')}</h2>
-          <Link to="/pricing" className="text-home-mint" style={{ fontWeight: 600 }}>{t('home2.pricingLink')}</Link>
+      {/* Prices, as the board at a toll gate */}
+      <section className="hm-section" aria-labelledby="home-pricing">
+        <div className="hm-wrap">
+          <div className="flex flex-wrap items-end justify-between gap-16">
+            <h2 id="home-pricing">{t('home2.pricingTitle')}</h2>
+            <Link to="/pricing" className="hm-link">{t('home2.pricingLink')}</Link>
+          </div>
+          <div className="hm-tariff">
+            <ul>
+              <li>
+                <h3>{t('pricing.free')}</h3>
+                <p>{t('home2.priceFree')}</p>
+                <p className="hm-num">{whole(0)}</p>
+              </li>
+              <li>
+                <h3>Trip pass</h3>
+                <p>{t('home2.pricePass')}</p>
+                <p className="hm-num">{formatMoney(PRICE_EUR.tripPass)}</p>
+              </li>
+              <li>
+                <h3>Plus</h3>
+                <p>{t('home2.pricePlus')}</p>
+                <p className="hm-num"><span>{whole(PRICE_EUR.plusMonthly)}</span><span className="per">{t('pricing.aMonth')}</span></p>
+              </li>
+            </ul>
+          </div>
         </div>
-        <ul className="m-0 grid list-none gap-20 p-0 md:grid-cols-3">
-          <li className="rounded-[24px] bg-home-panel p-24 sm:p-[28px]">
-            <h3 className="m-0 max-w-none font-body text-[17px] font-normal tracking-normal text-home-mint">{t('pricing.free')}</h3>
-            <p className="num font-home text-[44px] font-bold leading-[1.2] text-home-cream">{whole(0)}</p>
-            <p className="mt-8 text-home-soft">{t('home2.priceFree')}</p>
-          </li>
-          <li className="rounded-[24px] bg-home-gold p-24 text-home-ground sm:p-[28px]">
-            <h3 className="m-0 max-w-none font-body text-[17px] tracking-normal text-home-ground" style={{ fontWeight: 600 }}>Trip pass</h3>
-            <p className="num font-home text-[44px] font-bold leading-[1.2]">{formatMoney(PRICE_EUR.tripPass)}</p>
-            <p className="mt-8">{t('home2.pricePass')}</p>
-          </li>
-          <li className="rounded-[24px] bg-home-panel p-24 sm:p-[28px]">
-            <h3 className="m-0 max-w-none font-body text-[17px] font-normal tracking-normal text-home-mint">Plus</h3>
-            <p className="font-home text-[44px] font-bold leading-[1.2] text-home-cream">
-              <span className="num">{whole(PRICE_EUR.plusMonthly)}</span> <span className="font-body text-[18px]" style={{ fontWeight: 500 }}>{t('pricing.aMonth')}</span>
-            </p>
-            <p className="mt-8 text-home-soft">{t('home2.pricePlus')}</p>
-          </li>
-        </ul>
-        <div className="mt-72 text-center">
-          <h2 className="m-0 mx-auto max-w-none font-home text-[clamp(38px,5.6vw,76px)] font-bold leading-none tracking-[-0.035em] text-home-cream">{t('home2.ctaTitle')}</h2>
-          <a href="#plan" className="mt-[28px] inline-flex min-h-[56px] items-center rounded-full bg-home-gold px-32 text-[19px] text-home-ground no-underline" style={{ fontWeight: 600 }}>
-            {t('home2.cta')}
-          </a>
+        <div className="hm-end hm-wrap">
+          <h2>{t('home2.ctaTitle')}</h2>
+          <a href="#plan" className="hm-btn mt-32">{t('home2.cta')}</a>
         </div>
       </section>
     </div>
   );
 }
+
+const BILL_COLOUR: Record<string, string> = { diesel: 'var(--hm-route)', tolls: 'var(--hm-sign)', nights: 'var(--color-ink)' };

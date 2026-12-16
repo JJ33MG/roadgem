@@ -111,8 +111,9 @@ describe('LandingPage', () => {
 });
 
 describe('LandingPage photos (12 Dec: lighter photos)', () => {
-  // The cards are a third of the page from 768 px (max 1240 px, 40 px edges, 20 px gaps) and full width below.
-  const SIZES = '(min-width: 1240px) 374px, (min-width: 768px) calc((100vw - 120px) / 3), calc(100vw - 32px)';
+  // The days sit in the story's narrow panels; the gems and trips are a third of the page from 768 px.
+  const DAY = '(min-width: 640px) 560px, calc(100vw - 82px)';
+  const THIRD = '(min-width: 1240px) 374px, (min-width: 768px) calc((100vw - 120px) / 3), calc(100vw - 32px)';
 
   it('offers each photo in three widths, keeping the same photo, its size and lazy loading', async () => {
     page();
@@ -123,12 +124,12 @@ describe('LandingPage photos (12 Dec: lighter photos)', () => {
       '/photos/gem-verzy.webp', '/photos/gem-chateau-chalon.webp', '/photos/gem-annecy.webp',
       '/photos/trip-fjord.webp', '/photos/trip-tuscany.webp',
     ]);
-    for (const img of imgs) {
+    imgs.forEach((img, i) => {
       const name = img.getAttribute('src')!.replace(/\.webp$/, '');
       expect(img.getAttribute('srcset')).toBe(`${name}-480.webp 480w, ${name}-800.webp 800w, ${name}.webp 1200w`);
-      expect(img.getAttribute('sizes')).toBe(SIZES);
+      expect(img.getAttribute('sizes')).toBe(i < 3 ? DAY : THIRD);
       expect([img.getAttribute('width'), img.getAttribute('height'), img.getAttribute('loading'), img.getAttribute('decoding')]).toEqual(['1200', '800', 'lazy', 'async']);
-    }
+    });
   });
 
   it('has every width of every homepage photo in public/photos', async () => {

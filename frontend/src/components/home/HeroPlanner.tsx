@@ -27,7 +27,7 @@ export function HeroPlanner() {
       role="radio"
       aria-checked={vehicle === v}
       onClick={() => setVehicle(v)}
-      className={`min-h-[44px] rounded-full border px-[14px] text-[15px] ${vehicle === v ? 'border-home-teal bg-home-teal text-home-cream-2' : 'border-home-sand bg-home-cream-2 text-home-ground'}`}
+      className={`min-h-[44px] rounded-full border px-[14px] text-[16px] ${vehicle === v ? 'border-ink bg-ink text-paper' : 'border-rule bg-paper text-ink hover:border-ink'}`}
       style={{ fontWeight: 600 }}
     >
       {t(`vehicle.${v}`)}
@@ -50,7 +50,7 @@ export function HeroPlanner() {
       aria-label={t('planner.form')}
       onSubmit={submit}
       noValidate
-      className="theme-cream mt-32 scroll-mt-[96px] rounded-[24px] bg-home-cream p-16 text-home-ground shadow-[0_30px_80px_rgba(0,0,0,0.45)] sm:p-20"
+      className="mt-[28px] scroll-mt-[96px] rounded-[14px] border border-rule bg-paper-2 p-16 text-ink sm:p-20"
     >
       <div className="grid grid-cols-1 gap-12 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_104px]">
         <CityField id={ids.from} label={t('planner.from')} value={from} placeholder="Utrecht" onChange={setFrom} />
@@ -76,10 +76,10 @@ export function HeroPlanner() {
         </div>
         {/* "I'll rent" (10 Dec): its own row on the hero, so the own vehicles keep one line. */}
         <div role="radiogroup" aria-label={t('planner.illRent')} className="flex flex-wrap items-center gap-8">
-          <span aria-hidden="true" className="text-[15px] text-home-ground opacity-70" style={{ fontWeight: 600 }}>{t('planner.illRent')}</span>
+          <span aria-hidden="true" className="text-[15px] text-muted" style={{ fontWeight: 600 }}>{t('planner.illRent')}</span>
           {RENTAL_CHOICES.map((v) => pill(v))}
         </div>
-        <button type="submit" className="ml-auto min-h-[52px] w-full rounded-full bg-home-ground px-24 text-[17px] text-home-cream sm:w-auto" style={{ fontWeight: 600 }}>
+        <button type="submit" className="hm-btn ml-auto w-full sm:w-auto" style={{ fontWeight: 600 }}>
           {t('planner.planMyTrip')}
         </button>
       </div>

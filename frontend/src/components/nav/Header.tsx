@@ -1,4 +1,4 @@
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -14,19 +14,18 @@ export const NAV_LINKS = [
   { to: '/pricing', label: 'nav.pricing' },
 ];
 
-/** Edge-aligned: the wordmark, four links, one action. On the homepage it takes the night ground. */
+/** Edge-aligned: the wordmark, four links, one action. The same light ground on every page (16 Dec). */
 export function Header() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const home = useLocation().pathname === '/';
 
   return (
-    <header className={`sticky top-0 z-50 border-b border-rule bg-paper ${home ? 'theme-night' : ''}`}>
+    <header className="sticky top-0 z-50 border-b border-rule bg-paper">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-24 px-16 py-12 md:px-40">
         <Link to="/" aria-label="RoamGem" className="font-display text-[24px] text-ink no-underline" style={{ fontWeight: 500, letterSpacing: '-0.02em' }}>
-          Roam<span className={home ? 'text-accent' : undefined}>Gem</span>
+          RoamGem
         </Link>
         <nav aria-label={t('nav.main')} className="hidden items-center gap-[28px] lg:flex">
           {NAV_LINKS.map((l) => (

@@ -310,7 +310,9 @@
    "who8": "TikTok Technology Limited (Ireland): the TikTok Pixel, only after you say yes to marketing cookies. TikTok and RoamGem are jointly responsible for collecting this data; what TikTok does with it afterwards falls under TikTok's privacy policy.",
    "ageTitle": "Age",
    "age": "Accounts are for people aged 16 or older. Younger travellers can plan a trip without an account, or use a parent's account.",
-   "collect9": "Gem ratings you give after a visit: thumbs up or down and an optional short note. Notes are checked automatically before others see them; others only see totals and notes, never who wrote them."
+   "collect9": "Gem ratings you give after a visit: thumbs up or down and an optional short note. Notes are checked automatically before others see them; others only see totals and notes, never who wrote them.",
+   "collect10": "How you found RoamGem: the kind of site or link you came from (for example a search engine, YouTube or one of our campaign links) and the first page you opened, stored with your account, trips and purchases. It holds no other details about you and is not shared, so we can see which channels help travellers find us.",
+   "cookiesSource": "Your browser also remembers where you first came from and the latest site you came from (such as Google or YouTube), without any identifier, and sends it to RoamGem only. It is not shared with anyone else."
   },
   "terms": {
    "title": "Terms",
@@ -770,7 +772,9 @@
    "who8": "TikTok Technology Limited (Ierland): de TikTok Pixel, alleen nadat je ja zegt tegen marketingcookies. TikTok en RoamGem zijn samen verantwoordelijk voor het verzamelen van deze gegevens; wat TikTok er daarna mee doet, valt onder het privacybeleid van TikTok.",
    "ageTitle": "Leeftijd",
    "age": "Accounts zijn voor mensen van 16 jaar of ouder. Jongere reizigers kunnen een trip plannen zonder account, of het account van een ouder gebruiken.",
-   "collect9": "Beoordelingen van gems na je bezoek: duim omhoog of omlaag en een optionele korte notitie. Notities worden automatisch gecontroleerd voor anderen ze zien; anderen zien alleen totalen en notities, nooit wie ze schreef."
+   "collect9": "Beoordelingen van gems na je bezoek: duim omhoog of omlaag en een optionele korte notitie. Notities worden automatisch gecontroleerd voor anderen ze zien; anderen zien alleen totalen en notities, nooit wie ze schreef.",
+   "collect10": "Hoe je RoamGem vond: het soort site of link waarvan je kwam (bijvoorbeeld een zoekmachine, YouTube of een van onze campagnelinks) en de eerste pagina die je opende, bewaard bij je account, reizen en aankopen. Er staan geen andere gegevens over jou in en het wordt niet gedeeld, zodat we zien via welke kanalen reizigers ons vinden.",
+   "cookiesSource": "Je browser onthoudt ook waar je de eerste keer vandaan kwam en van welke site je het laatst kwam (zoals Google of YouTube), zonder enige identificatie, en stuurt dat alleen naar RoamGem. Het wordt met niemand anders gedeeld."
   },
   "terms": {
    "title": "Voorwaarden",
@@ -1230,7 +1234,9 @@
    "who8": "TikTok Technology Limited (Irlande) : le Pixel TikTok, uniquement après votre accord aux cookies marketing. TikTok et RoamGem sont conjointement responsables de la collecte de ces données ; ce que TikTok en fait ensuite relève de la politique de confidentialité de TikTok.",
    "ageTitle": "Âge",
    "age": "Les comptes sont réservés aux personnes de 16 ans ou plus. Les voyageurs plus jeunes peuvent planifier un voyage sans compte, ou utiliser le compte d'un parent.",
-   "collect9": "Les avis que tu donnes sur une pépite après ta visite : pouce levé ou baissé et une courte note facultative. Les notes sont vérifiées automatiquement avant d'être visibles ; les autres ne voient que les totaux et les notes, jamais qui les a écrites."
+   "collect9": "Les avis que tu donnes sur une pépite après ta visite : pouce levé ou baissé et une courte note facultative. Les notes sont vérifiées automatiquement avant d'être visibles ; les autres ne voient que les totaux et les notes, jamais qui les a écrites.",
+   "collect10": "Comment vous avez trouvé RoamGem : le type de site ou de lien d'où vous venez (par exemple un moteur de recherche, YouTube ou l'un de nos liens de campagne) et la première page ouverte, conservés avec votre compte, vos voyages et vos achats. Cela ne contient aucune autre donnée vous concernant et n'est pas partagé ; nous voyons ainsi quels canaux aident les voyageurs à nous trouver.",
+   "cookiesSource": "Votre navigateur retient aussi d'où vous êtes venu la première fois et le dernier site d'où vous venez (comme Google ou YouTube), sans aucun identifiant, et ne l'envoie qu'à RoamGem. Ce n'est partagé avec personne d'autre."
   },
   "terms": {
    "title": "Conditions d'utilisation",
@@ -1690,7 +1696,9 @@
    "who8": "TikTok Technology Limited (Irland): das TikTok-Pixel, nur nachdem du Marketing-Cookies zugestimmt hast. Für die Erhebung dieser Daten sind TikTok und RoamGem gemeinsam verantwortlich; was TikTok danach damit macht, regelt die Datenschutzrichtlinie von TikTok.",
    "ageTitle": "Alter",
    "age": "Konten sind für Personen ab 16 Jahren. Jüngere Reisende können eine Reise ohne Konto planen oder das Konto eines Elternteils nutzen.",
-   "collect9": "Bewertungen von Gems nach deinem Besuch: Daumen hoch oder runter und eine optionale kurze Notiz. Notizen werden automatisch geprüft, bevor andere sie sehen; andere sehen nur Summen und Notizen, nie, wer sie geschrieben hat."
+   "collect9": "Bewertungen von Gems nach deinem Besuch: Daumen hoch oder runter und eine optionale kurze Notiz. Notizen werden automatisch geprüft, bevor andere sie sehen; andere sehen nur Summen und Notizen, nie, wer sie geschrieben hat.",
+   "collect10": "Wie du RoamGem gefunden hast: die Art der Website oder des Links, von dem du kamst (zum Beispiel eine Suchmaschine, YouTube oder einer unserer Kampagnenlinks), und die erste geöffnete Seite, gespeichert bei deinem Konto, deinen Reisen und Käufen. Es enthält keine weiteren Angaben über dich und wird nicht weitergegeben; so sehen wir, über welche Kanäle Reisende uns finden.",
+   "cookiesSource": "Dein Browser merkt sich außerdem, woher du beim ersten Mal kamst und von welcher Website du zuletzt kamst (etwa Google oder YouTube), ohne jede Kennung, und sendet das nur an RoamGem. Es wird mit niemandem sonst geteilt."
   },
   "terms": {
    "title": "Nutzungsbedingungen",
@@ -2150,7 +2158,9 @@
    "who8": "TikTok Technology Limited (Irlanda): el Píxel de TikTok, solo después de que aceptes las cookies de marketing. TikTok y RoamGem son corresponsables de la recogida de estos datos; lo que TikTok haga después con ellos se rige por la política de privacidad de TikTok.",
    "ageTitle": "Edad",
    "age": "Las cuentas son para personas de 16 años o más. Los viajeros más jóvenes pueden planificar un viaje sin cuenta o usar la cuenta de un padre o madre.",
-   "collect9": "Las valoraciones que das a una joya tras tu visita: pulgar arriba o abajo y una nota corta opcional. Las notas se revisan automáticamente antes de que otros las vean; los demás solo ven totales y notas, nunca quién las escribió."
+   "collect9": "Las valoraciones que das a una joya tras tu visita: pulgar arriba o abajo y una nota corta opcional. Las notas se revisan automáticamente antes de que otros las vean; los demás solo ven totales y notas, nunca quién las escribió.",
+   "collect10": "Cómo encontraste RoamGem: el tipo de sitio o enlace del que llegaste (por ejemplo un buscador, YouTube o uno de nuestros enlaces de campaña) y la primera página que abriste, guardados con tu cuenta, tus viajes y tus compras. No contiene ningún otro dato sobre ti y no se comparte; así vemos qué canales ayudan a los viajeros a encontrarnos.",
+   "cookiesSource": "Tu navegador también recuerda de dónde llegaste la primera vez y el último sitio del que llegaste (como Google o YouTube), sin ningún identificador, y solo lo envía a RoamGem. No se comparte con nadie más."
   },
   "terms": {
    "title": "Condiciones",
@@ -2610,7 +2620,9 @@
    "who8": "TikTok Technology Limited (Irlanda): il Pixel di TikTok, solo dopo che hai accettato i cookie di marketing. TikTok e RoamGem sono contitolari della raccolta di questi dati; ciò che TikTok ne fa in seguito è regolato dall'informativa privacy di TikTok.",
    "ageTitle": "Età",
    "age": "Gli account sono per persone dai 16 anni in su. I viaggiatori più giovani possono pianificare un viaggio senza account o usare l'account di un genitore.",
-   "collect9": "Le valutazioni che dai a una gemma dopo la visita: pollice su o giù e una breve nota facoltativa. Le note vengono controllate automaticamente prima che altri le vedano; gli altri vedono solo totali e note, mai chi le ha scritte."
+   "collect9": "Le valutazioni che dai a una gemma dopo la visita: pollice su o giù e una breve nota facoltativa. Le note vengono controllate automaticamente prima che altri le vedano; gli altri vedono solo totali e note, mai chi le ha scritte.",
+   "collect10": "Come hai trovato RoamGem: il tipo di sito o link da cui sei arrivato (per esempio un motore di ricerca, YouTube o uno dei nostri link di campagna) e la prima pagina aperta, salvati con il tuo account, i tuoi viaggi e i tuoi acquisti. Non contiene altri dati su di te e non viene condiviso; così vediamo quali canali aiutano i viaggiatori a trovarci.",
+   "cookiesSource": "Il tuo browser ricorda anche da dove sei arrivato la prima volta e l'ultimo sito da cui sei arrivato (come Google o YouTube), senza alcun identificativo, e lo invia solo a RoamGem. Non viene condiviso con nessun altro."
   },
   "terms": {
    "title": "Termini",

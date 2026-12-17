@@ -13,6 +13,7 @@ import { checkSignup, normEmail, makeResetToken, hashResetToken, resetLink } fro
 import { sendEmail } from '../utils/email';
 import { resetEmail } from '../utils/resetEmail';
 import { isLang as isLanguage } from '../i18n/lang';
+import { attributionFields, readAttribution } from '../utils/attribution';
 
 const router = Router();
 
@@ -38,7 +39,8 @@ router.post('/signup', async (req: Request, res: Response, next: NextFunction) =
     const hashed = await bcrypt.hash(password, 10);
     let user = await prisma.user.create({
       // The language the site showed at sign-up; null when unknown (then the app sets it on first visit).
-      data: { email, password: hashed, name, language: isLang(req.body?.language) ? req.body.language : null },
+      // Where this traveller came from (first and latest outside source), when the site sent it (17 Dec).
+      data: { email, password: hashed, name, language: isLang(req.body?.language) ? req.body.language : null, ...attributionFields(readAttribution(req)) },
     });
     // Signed up through a friend's link: both get Plus time (never blocks the sign-up).
     if (typeof invite === 'string' && invite.trim()) {

@@ -10,7 +10,7 @@ function fakeDb(o: { found?: boolean; userId?: string | null; owned?: number; ti
   return {
     db: {
       trip: { findUnique: vi.fn(async () => (o.found === false ? null : trip)), updateMany, count: vi.fn(async () => o.owned ?? 0) },
-      user: { findUnique: vi.fn(async () => ({ id: 'u1', subscriptionTier: o.tier ?? 'free', subscriptionExpires: null })) },
+      user: { findUnique: vi.fn(async () => ({ id: 'u1', subscriptionTier: o.tier ?? 'free', subscriptionExpires: null })), updateMany: vi.fn(async (_a: unknown) => ({ count: 1 })) },
     },
     updateMany,
   };
@@ -40,5 +40,18 @@ describe('claimTrip: a trip planned before signing in joins the new account (lau
     expect(full.updateMany).not.toHaveBeenCalled();
     expect((await claimTrip(fakeDb({ owned: 3, tier: 'premium' }).db as never, { tripId: 't1', userId: 'u1', key })).body).toEqual({ claimed: true });
     expect((await claimTrip(fakeDb({ owned: 1, planner: { pass: true } }).db as never, { tripId: 't1', userId: 'u1', key })).body).toEqual({ claimed: true });
+  });
+  it('fills in where the traveller came from, only where nothing is stored yet (17 Dec)', async () => {
+    const { db, updateMany } = fakeDb();
+    const attribution = { first: { source: 'youtube', medium: 'shorts', campaign: 'launch' }, last: { source: 'google', medium: 'organic' } };
+    expect((await claimTrip(db as never, { tripId: 't1', userId: 'u1', key, attribution })).body).toEqual({ claimed: true });
+    const data = { firstSource: 'youtube', firstMedium: 'shorts', firstCampaign: 'launch', lastSource: 'google', lastMedium: 'organic' };
+    expect(updateMany.mock.calls[1][0]).toEqual({ where: { id: 't1', firstSource: null }, data });
+    expect(db.user.updateMany.mock.calls[0][0]).toEqual({ where: { id: 'u1', firstSource: null }, data });
+  });
+  it('stores no source when the claim did not move the trip', async () => {
+    const { db } = fakeDb({ raced: true });
+    await claimTrip(db as never, { tripId: 't1', userId: 'u1', key, attribution: { first: { source: 'reddit' }, last: { source: 'reddit' } } });
+    expect(db.user.updateMany).not.toHaveBeenCalled();
   });
 });

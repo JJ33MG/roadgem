@@ -182,7 +182,9 @@
     "who8": "TikTok Technology Limited (Ireland): the TikTok Pixel, only after you say yes to marketing cookies. TikTok and RoamGem are jointly responsible for collecting this data; what TikTok does with it afterwards falls under TikTok's privacy policy.",
     "ageTitle": "Age",
     "age": "Accounts are for people aged 16 or older. Younger travellers can plan a trip without an account, or use a parent's account.",
-    "collect9": "Gem ratings you give after a visit: thumbs up or down and an optional short note. Notes are checked automatically before others see them; others only see totals and notes, never who wrote them."
+    "collect9": "Gem ratings you give after a visit: thumbs up or down and an optional short note. Notes are checked automatically before others see them; others only see totals and notes, never who wrote them.",
+    "collect10": "How you found RoamGem: the kind of site or link you came from (for example a search engine, YouTube or one of our campaign links) and the first page you opened, stored with your account, trips and purchases. It holds no other details about you and is not shared, so we can see which channels help travellers find us.",
+    "cookiesSource": "Your browser also remembers where you first came from and the latest site you came from (such as Google or YouTube), without any identifier, and sends it to RoamGem only. It is not shared with anyone else."
   },
   "terms": {
     "title": "Terms",

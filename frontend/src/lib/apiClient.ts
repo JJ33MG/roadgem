@@ -1,5 +1,6 @@
 import { currentLang } from '@/i18n';
 import axios from 'axios';
+import { attributionHeader } from './attribution';
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
 const apiVersion = import.meta.env.VITE_API_VERSION;
@@ -24,6 +25,10 @@ apiClient.interceptors.request.use((config) => {
   }
   // The server answers in the traveller's language and writes trips in it.
   config.headers['x-lang'] = currentLang();
+  // Where this visitor came from (first and latest source), so sign-ups, trips and purchases can be counted per
+  // channel (17 Dec). Only same-site API calls; never sent to anyone else.
+  const src = attributionHeader();
+  if (src) config.headers['x-rg-src'] = src;
   return config;
 });
 

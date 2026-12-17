@@ -26,6 +26,12 @@ describe('legal pages', () => {
     expect(screen.getByText(/Download my data/)).toBeInTheDocument();
   });
 
+  it('privacy says how we learn where visitors come from, kept first-party and not shared (17 Dec)', () => {
+    wrap(<PrivacyPage />);
+    expect(screen.getByText(/How you found RoamGem/)).toHaveTextContent(/is not shared/);
+    expect(screen.getByText(/remembers where you first came from/)).toHaveTextContent(/without any identifier/);
+  });
+
   it('privacy lists gem ratings and that others never see who rated (12 Dec)', () => {
     wrap(<PrivacyPage />);
     expect(screen.getByText(/Gem ratings you give after a visit/)).toHaveTextContent(/never who wrote them/);

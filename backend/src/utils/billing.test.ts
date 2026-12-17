@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { applyStripeEvent, checkoutParams, hasPlus, tripUnlocked } from './billing';
+import { applyStripeEvent, checkoutParams, hasPlus, tripUnlocked, withAttribution } from './billing';
 
 const now = new Date('2026-12-01T12:00:00Z');
 
@@ -262,5 +262,47 @@ describe('applyStripeEvent: which grant earns a confirmation mail (launch review
     expect(await applyStripeEvent(db() as never, ev({ customer_details: null, metadata: { type: 'trip_pass', tripId: 't1' } }), now)).toBeNull();
     expect(await applyStripeEvent(db() as never, ev({ payment_status: 'unpaid', metadata: { type: 'trip_pass', tripId: 't1' } }), now)).toBeNull();
     expect(await applyStripeEvent(db() as never, ev({ locale: 'auto', metadata: { type: 'trip_pass', tripId: 't1' } }), now)).toMatchObject({ lang: 'en' });
+  });
+});
+
+describe('purchases per channel (17 Dec)', () => {
+  const a = { first: { source: 'youtube', medium: 'shorts', campaign: 'launch', landing: '/' }, last: { source: 'google', medium: 'organic' } };
+  const fakeDb = () => ({
+    user: { findUnique: vi.fn(async (_a: any) => ({ id: 'u1', stripeSubscriptionId: null })), update: vi.fn(async (_a: any) => ({})) },
+    trip: { findUnique: vi.fn(async (_a: any) => ({ id: 't1', userId: null, planner: '{}' })), update: vi.fn(async (_a: any) => ({})) },
+    gift: { updateMany: vi.fn(async (_a: any) => ({ count: 1 })), findUnique: vi.fn(async (_a: any) => ({ id: 'g1', code: 'X' })) },
+    purchase: { create: vi.fn(async (_a: any) => ({})) },
+  });
+
+  it('puts the source on the checkout metadata, keeping what was there', () => {
+    const p = withAttribution(checkoutParams({ kind: 'pass', tripId: 't1', frontendUrl: 'https://roamgem.com' }, {}), a);
+    expect(p.metadata).toMatchObject({ type: 'trip_pass', tripId: 't1', firstSource: 'youtube', firstMedium: 'shorts', firstCampaign: 'launch', firstLanding: '/', lastSource: 'google', lastMedium: 'organic' });
+    const plain = checkoutParams({ kind: 'pass', tripId: 't1', frontendUrl: 'x' }, {});
+    expect(withAttribution(plain, null)).toBe(plain);
+  });
+
+  it('records one Purchase with its kind, amount and source for a paid checkout', async () => {
+    const d = fakeDb();
+    const meta = { type: 'trip_pass', tripId: 't1', firstSource: 'youtube', firstMedium: 'shorts', lastSource: 'google' };
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { id: 'cs_1', amount_total: 499, payment_status: 'paid', mode: 'payment', metadata: meta } } } as never, now);
+    expect(d.purchase.create.mock.calls[0][0]).toEqual({
+      data: { stripeSessionId: 'cs_1', kind: 'trip_pass', amountCents: 499, userId: null, tripId: 't1', firstSource: 'youtube', firstMedium: 'shorts', lastSource: 'google' },
+    });
+  });
+
+  it('counts Plus by its subscription mode, and nothing for an unpaid checkout', async () => {
+    const d = fakeDb();
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { id: 'cs_2', amount_total: 900, payment_status: 'paid', mode: 'subscription', subscription: 'sub_1', metadata: { userId: 'u1', type: 'plus' } } } } as never, now);
+    expect(d.purchase.create.mock.calls[0][0].data).toMatchObject({ kind: 'plus', userId: 'u1', amountCents: 900 });
+    const u = fakeDb();
+    await applyStripeEvent(u as never, { type: 'checkout.session.completed', data: { object: { id: 'cs_3', payment_status: 'unpaid', mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1' } } } } as never, now);
+    expect(u.purchase.create).not.toHaveBeenCalled();
+  });
+
+  it('still grants when the Purchase was already recorded (Stripe retries)', async () => {
+    const d = fakeDb();
+    d.purchase.create.mockRejectedValueOnce(new Error('Unique constraint failed'));
+    await applyStripeEvent(d as never, { type: 'checkout.session.completed', data: { object: { id: 'cs_1', payment_status: 'paid', mode: 'payment', metadata: { type: 'trip_pass', tripId: 't1' } } } } as never, now);
+    expect(d.trip.update).toHaveBeenCalled();
   });
 });

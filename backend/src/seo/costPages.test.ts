@@ -68,7 +68,8 @@ describe('a route page in English, Dutch and German, per vehicle', () => {
   it('asks the question the way a Dutch camper owner types it', () => {
     const t = costRouteText(utrecht, 'campervan', 'nl');
     expect(t.h1).toBe('Wat kost de rit van Utrecht naar het Gardameer met de camper?');
-    expect(t.title).toBe(t.h1);
+    // The title is the short form (17 Dec: at most 65 characters with the brand); the H1 asks the question.
+    expect(t.title).toBe('Utrecht naar het Gardameer met de camper: kosten en tol');
     expect(costRouteText(utrecht, null, 'nl').h1).toBe('Wat kost de rit van Utrecht naar het Gardameer?');
     expect(costRouteText(findCostRoute('cologne-to-lake-garda')!, 'caravan', 'nl').h1).toBe('Wat kost de rit van Keulen naar het Gardameer met de caravan?');
   });
@@ -92,7 +93,9 @@ describe('a route page in English, Dutch and German, per vehicle', () => {
     const de = costRouteText(munich, 'campervan', 'de');
     expect(de.description).toContain(eurDe(costRouteView(munich).byVehicle.campervan.total));
     const overview = costRouteText(utrecht, null, 'nl');
-    for (const veh of ['car', 'ev', 'campervan', 'caravan'] as const) expect(overview.description).toContain(eurNl(v.byVehicle[veh].total));
+    // At most 160 characters (17 Dec): the car and the campervan always, the others when they fit; the intro has car and campervan too.
+    for (const veh of ['car', 'campervan'] as const) expect(overview.description).toContain(eurNl(v.byVehicle[veh].total));
+    for (const veh of ['car', 'campervan'] as const) expect(overview.intro.join(' ')).toContain(eurNl(v.byVehicle[veh].total));
   });
 
   it('calls every price an estimate and dates it with the price tables', () => {
@@ -100,7 +103,8 @@ describe('a route page in English, Dutch and German, per vehicle', () => {
     expect(TABLES.updated).toBe('2026-11-22');
     for (const lang of COST_LANGS) for (const veh of [null, 'car', 'ev', 'campervan', 'caravan'] as const) {
       const t = costRouteText(utrecht, veh, lang);
-      expect(t.description).toContain(date[lang]);
+      // The date is in the description when it fits within 160 characters, and always in the intro.
+      expect(t.description.length).toBeLessThanOrEqual(160);
       expect(t.intro.join(' ')).toContain(date[lang]);
       expect(t.intro.join(' ').toLowerCase()).toMatch(/schatting|schätzung|estimate|estimation|estimación|stima/);
     }
@@ -158,9 +162,10 @@ describe('a page per country', () => {
   });
 
   it('writes its title and description in the language, with the prices and their date', () => {
-    expect(countryText('AT', 'nl').title).toBe('Vignet en brandstofprijzen in Oostenrijk: wat kost rijden?');
-    expect(countryText('DE', 'de').title).toBe('Umweltzonen und Spritpreise in Deutschland: was kostet das Autofahren?');
-    expect(countryText('FR', 'en').title).toBe('Tolls, low-emission zones and fuel prices in France: what driving costs');
+    expect(countryText('AT', 'nl').h1).toBe('Vignet en brandstofprijzen in Oostenrijk: wat kost rijden?');
+    expect(countryText('AT', 'nl').title).toBe('Vignet en brandstofprijzen in Oostenrijk');
+    expect(countryText('DE', 'de').title).toBe('Umweltzonen und Spritpreise in Deutschland');
+    expect(countryText('FR', 'en').title).toBe('Tolls, low-emission zones and fuel prices in France');
     expect(countryText('AT', 'nl').description.replace(/\s/g, ' ')).toContain('€ 12,80');
     expect(countryText('AT', 'de').description.replace(/\s/g, ' ')).toContain('12,80 €');
     for (const lang of COST_LANGS) expect(countryText('CH', lang).description).toMatch(/2026/);
@@ -199,8 +204,8 @@ describe('a cost page in French, Spanish and Italian (12 Dec)', () => {
     expect(costRouteText(findCostRoute('frankfurt-to-tuscany')!, 'ev', 'es').h1).toBe('¿Cuánto cuesta el trayecto de Fráncfort a la Toscana en coche eléctrico?');
     expect(costRouteText(munich, 'campervan', 'it').h1).toBe('Quanto costa il viaggio da Monaco di Baviera al lago di Garda in camper?');
     expect(costRouteText(findCostRoute('frankfurt-to-tuscany')!, 'caravan', 'it').h1).toBe('Quanto costa il viaggio da Francoforte in Toscana con la roulotte?');
-    expect(costRouteText(utrecht, null, 'it').title).toMatch(/Pedaggi, vignette e carburante$/);
-    expect(costRouteText(utrecht, null, 'es').title).toMatch(/Peajes, viñetas y combustible$/);
+    expect(costRouteText(utrecht, null, 'it').title).toBe('Da Utrecht al lago di Garda: costi, pedaggi e vignette');
+    expect(costRouteText(utrecht, null, 'es').title).toBe('De Utrecht al lago de Garda: coste, peajes y viñetas');
   });
 
   it('takes every number from the cost engine, in each locale\'s own format', () => {
@@ -212,7 +217,7 @@ describe('a cost page in French, Spanish and Italian (12 Dec)', () => {
       expect(t.description).toContain(new Intl.NumberFormat({ fr: 'fr-FR', es: 'es-ES', it: 'it-IT' }[l]).format(utrecht.leg.km));
       expect(t.intro.join(' ')).toContain(EUR[l](v.byVehicle.campervan.total));
       const overview = costRouteText(utrecht, null, l);
-      for (const veh of ['car', 'ev', 'campervan', 'caravan'] as const) expect(overview.description).toContain(EUR[l](v.byVehicle[veh].total));
+      for (const veh of ['car', 'campervan'] as const) expect(overview.description).toContain(EUR[l](v.byVehicle[veh].total));
     }
     // The vignettes with their cents: Munich to Istria crosses Austria and Slovenia.
     const istria = costRouteView(findCostRoute('munich-to-istria')!).byVehicle.car;
@@ -244,20 +249,24 @@ describe('a cost page in French, Spanish and Italian (12 Dec)', () => {
   });
 
   it('writes each country page in the language, with the right preposition', () => {
-    expect(countryText('AT', 'fr').title).toBe('Vignette et prix des carburants en Autriche : combien coûte la route ?');
+    expect(countryText('AT', 'fr').h1).toBe('Vignette et prix des carburants en Autriche : combien coûte la route ?');
+    expect(countryText('AT', 'fr').title).toBe('Vignette et prix des carburants en Autriche');
     expect(countryText('PT', 'fr').title).toMatch(/au Portugal/);
     expect(countryText('NL', 'fr').title).toMatch(/aux Pays-Bas/);
     expect(countryText('DK', 'fr').title).toMatch(/au Danemark/);
-    expect(countryText('FR', 'es').title).toBe('Peajes, zonas de bajas emisiones y precios del combustible en Francia: ¿cuánto cuesta conducir?');
+    expect(countryText('FR', 'es').h1).toBe('Peajes, zonas de bajas emisiones y precios del combustible en Francia: ¿cuánto cuesta conducir?');
+    expect(countryText('FR', 'es').title).toBe('Peajes y zonas de bajas emisiones en Francia');
     expect(countryText('NL', 'es').title).toMatch(/en los Países Bajos/);
-    expect(countryText('IT', 'it').title).toBe('Pedaggi, zone ZTL e prezzi del carburante in Italia: quanto costa guidare?');
+    expect(countryText('IT', 'it').h1).toBe('Pedaggi, zone ZTL e prezzi del carburante in Italia: quanto costa guidare?');
     expect(countryText('NL', 'it').title).toMatch(/nei Paesi Bassi/);
     expect(countryView('AT', 'fr').vignette!.label).toBe('Vignette autrichienne 10 jours');
     expect(countryView('CH', 'it').vignette!.label).toBe('Vignetta svizzera annuale');
     for (const l of ['fr', 'es', 'it'] as const) {
       expect(countryText('AT', l).description).toContain(EUR2[l](TABLES.vignettes.AT.price));
-      expect(countryText('AT', l).description).toContain(EUR2[l](TABLES.fuel.AT.petrol));
-      expect(countryText('CH', l).description).toMatch(/2026/);
+      // The fuel prices and the date are dropped from the meta description first when it passes 160 characters
+      // (17 Dec); the page itself always shows them (ssrBody.test.ts).
+      expect(countryText('AT', l).description.length).toBeLessThanOrEqual(160);
+      expect(countryText('CH', l).intro.join(' ')).toMatch(/2026/);
     }
   });
 });
@@ -267,13 +276,13 @@ describe('what Google sees', () => {
 
   it('serves each route, vehicle and country page with its own title per language', () => {
     const nl = pageMeta('/costs/utrecht-to-lake-garda/campervan', 'nl')!;
-    expect(nl.title).toBe('Wat kost de rit van Utrecht naar het Gardameer met de camper? | RoamGem');
+    expect(nl.title).toBe('Utrecht naar het Gardameer met de camper: kosten en tol | RoamGem');
     expect(nl.canonical).toBe('https://roamgem.com/costs/utrecht-to-lake-garda/campervan?lang=nl');
     expect(nl.index).toBe(true);
-    expect(pageMeta('/costs/munich-to-lake-garda/campervan', 'de')!.title).toMatch(/^Was kostet die Fahrt von München zum Gardasee mit dem Wohnmobil\?/);
-    expect(pageMeta('/costs/utrecht-to-lake-garda/campervan')!.title).toMatch(/^What does the drive from Utrecht to Lake Garda cost by campervan\?/);
+    expect(pageMeta('/costs/munich-to-lake-garda/campervan', 'de')!.title).toBe('München zum Gardasee mit dem Wohnmobil: Kosten und Maut | RoamGem');
+    expect(pageMeta('/costs/utrecht-to-lake-garda/campervan')!.title).toBe('Utrecht – Lake Garda by campervan: drive cost and tolls | RoamGem');
     expect(pageMeta('/costs/country/austria', 'de')!.title).toMatch(/Vignette/);
-    expect(pageMeta('/costs/utrecht-to-lake-garda', 'nl')!.title).toMatch(/^Wat kost de rit van Utrecht naar het Gardameer\?/);
+    expect(pageMeta('/costs/utrecht-to-lake-garda', 'nl')!.title).toBe('Utrecht naar het Gardameer: kosten, tol en vignetten | RoamGem');
   });
 
   it('404s an unknown route, vehicle or country', () => {
@@ -294,9 +303,9 @@ describe('what Google sees', () => {
   it('gives a French, Spanish and Italian cost page its own title and canonical', () => {
     const fr = pageMeta('/costs/utrecht-to-lake-garda', 'fr')!;
     expect(fr.canonical).toBe('https://roamgem.com/costs/utrecht-to-lake-garda?lang=fr');
-    expect(fr.title).toMatch(/^Combien coûte le trajet d'Utrecht au lac de Garde\u00a0\?/);
-    expect(pageMeta('/costs/brussels-to-barcelona/car', 'es')!.title).toBe('¿Cuánto cuesta el trayecto de Bruselas a Barcelona en coche? | RoamGem');
-    expect(pageMeta('/costs/munich-to-lake-garda/campervan', 'it')!.title).toBe('Quanto costa il viaggio da Monaco di Baviera al lago di Garda in camper? | RoamGem');
+    expect(fr.title).toBe('D\'Utrecht au lac de Garde\u00a0: coût, péages et vignettes | RoamGem');
+    expect(pageMeta('/costs/brussels-to-barcelona/car', 'es')!.title).toBe('Bruselas – Barcelona en coche: coste, peajes y viñetas | RoamGem');
+    expect(pageMeta('/costs/munich-to-lake-garda/campervan', 'it')!.title).toBe('Da Monaco di Baviera al lago di Garda in camper: costi | RoamGem');
     expect(pageMeta('/costs/country/austria', 'it')!.title).toMatch(/^Vignetta e prezzi del carburante in Austria/);
     const out = renderIndex(HTML, pageMeta('/costs/country/austria', 'es')!);
     expect(out).toContain('<html lang="es">');

@@ -17,7 +17,7 @@ const route = (lang: string, vehicle: string | null) => ({
   extraTolls: ['brenner'],
   vehicleSlugs: { car: 'car', ev: 'electric-car', campervan: 'campervan', caravan: 'caravan' },
   text: lang === 'nl'
-    ? { title: 'Wat kost de rit van Utrecht naar het Gardameer met de camper?', h1: 'Wat kost de rit van Utrecht naar het Gardameer met de camper?', description: 'd', intro: ['Met de camper rijd je … naar schatting € 254.', 'Een schatting, met prijzen van 22 november 2026.'] }
+    ? { title: 'Utrecht naar het Gardameer met de camper: kosten en tol', h1: 'Wat kost de rit van Utrecht naar het Gardameer met de camper?', description: 'd', intro: ['Met de camper rijd je … naar schatting € 254.', 'Een schatting, met prijzen van 22 november 2026.'] }
     : null,
 });
 const get = vi.fn(async (url: string) => ({ data: route(i18n.language, url.includes('vehicle=campervan') ? 'campervan' : null) }));
@@ -46,7 +46,8 @@ describe('a cost page per vehicle in Dutch (10 Dec)', () => {
     expect(get).toHaveBeenCalledWith('/road-costs/utrecht-to-lake-garda?vehicle=campervan');
     expect(screen.getByText(/naar schatting € 254/)).toBeTruthy();
     expect(screen.getByText(nl.cp.extraToll.brenner)).toBeTruthy();
-    expect(document.title).toBe('Wat kost de rit van Utrecht naar het Gardameer met de camper? | RoamGem');
+    // The server's short title (17 Dec: at most 65 characters with the brand).
+    expect(document.title).toBe('Utrecht naar het Gardameer met de camper: kosten en tol | RoamGem');
   });
 
   it('plans the trip with nights and gems, from the planner\'s names and with the vehicle', async () => {

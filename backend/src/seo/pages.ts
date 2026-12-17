@@ -8,6 +8,7 @@ import { COST_LANGS, costPagePaths, costPageText, isCostLang } from './costPages
 import { TABLES } from '../costs/tables';
 import { localizeRoadTrip } from './roadTripsI18n';
 import { LANGS, isLang, type Lang } from '../i18n/lang';
+import { fitDescription, fitTitle, fullTitle } from './fit';
 
 export const SITE = 'https://roamgem.com';
 
@@ -54,13 +55,13 @@ const ROUTES: Route[] = [
   { re: /^\/destinations$/, title: () => `Road trip destinations in Europe | ${BRAND}`, description: 'Road trip ideas across Europe, with the checked gems, the nights and the costs for each route.', index: true },
   { re: /^\/destinations\/([a-z0-9-]+)$/, title: (m) => `${titleCase(m[1])} road trip | ${BRAND}`, description: undefined, index: true },
   { re: /^\/community$/, title: () => `Moments from the road | ${BRAND} community`, description: 'Photos from travellers at the gems along Europe\'s roads. Add a gem you like to your own trip.', index: true },
-  { re: /^\/community\/explorers$/, title: () => `Top explorers | ${BRAND} community`, description: 'The travellers who share the most moments at the gems of Europe.', index: true },
+  { re: /^\/community\/explorers$/, title: () => `Top explorers | ${BRAND} community`, description: 'The travellers who share the most moments at the gems along Europe\'s roads, in the RoamGem community.', index: true },
   { re: /^\/road-trips$/, title: () => `Ready-made road trips in Europe | ${BRAND}`, description: 'Road trips planned day by day, with the gems at every stop and the driving costs. Open for everyone; plan one as your own trip.', index: true },
   { re: /^\/costs$/, title: () => `What does the drive cost? Tolls, vignettes and fuel | ${BRAND}`, description: 'Tolls, vignettes and fuel for popular road trips from the Netherlands, Belgium and Germany, by car, electric car, campervan and caravan.', index: true },
   { re: /^\/gift$/, title: () => `Give a road trip: a RoamGem gift voucher | ${BRAND}`, description: 'Give a year of RoamGem Plus or a Trip pass: pay once, print the voucher, and the receiver plans their road trip with every gem.', index: true },
   { re: /^\/gift\/[A-Za-z0-9-]+$/, title: () => `A RoamGem gift voucher`, index: false },
-  { re: /^\/privacy$/, title: () => `Privacy | ${BRAND}`, index: true },
-  { re: /^\/terms$/, title: () => `Terms | ${BRAND}`, index: true },
+  { re: /^\/privacy$/, title: () => `Privacy policy | ${BRAND}`, description: 'What RoamGem keeps about you when you plan a road trip, who processes it, how long we keep it and your rights. We never sell it.', index: true },
+  { re: /^\/terms$/, title: () => `Terms of use | ${BRAND}`, description: 'The terms for using RoamGem: AI-planned trips, cost estimates, partner links, Plus and the Trip pass, community photos and liability.', index: true },
   { re: /^\/trips\/[A-Za-z0-9_-]+$/, title: () => `A road trip planned with ${BRAND}`, index: false },
   { re: /^\/(login|signup|dashboard)$/, title: () => BRAND, index: false },
   { re: /^\/community\/(post|suggest|moderate)$/, title: () => `${BRAND} community`, index: false },
@@ -78,11 +79,11 @@ const COSTS_META: Record<Exclude<Lang, 'en'>, { title: string; description: stri
   },
   fr: {
     title: 'Combien coûte le trajet\u00a0? Péages, vignettes et carburant',
-    description: "Péages, vignettes et carburant pour des road trips populaires au départ des Pays-Bas, de la Belgique et de l'Allemagne, en voiture, en voiture électrique, en camping-car et avec une caravane.",
+    description: "Péages, vignettes et carburant pour des road trips populaires depuis les Pays-Bas, la Belgique et l'Allemagne, en voiture, électrique, camping-car ou caravane.",
   },
   es: {
     title: '¿Cuánto cuesta el trayecto? Peajes, viñetas y combustible',
-    description: 'Peajes, viñetas y combustible para road trips populares desde los Países Bajos, Bélgica y Alemania, en coche, en coche eléctrico, en autocaravana y con caravana.',
+    description: 'Peajes, viñetas y combustible para road trips populares desde los Países Bajos, Bélgica y Alemania, en coche, eléctrico, autocaravana o caravana.',
   },
   it: {
     title: 'Quanto costa il viaggio? Pedaggi, vignette e carburante',
@@ -107,16 +108,17 @@ function pageMetaFor(rawPath: string, lang?: Lang): PageMeta | null {
   if (trip) {
     const found = findRoadTrip(trip[1]);
     const t = found && localizeRoadTrip(found, lang ?? 'en');
-    return t ? { title: `${t.title} | ${BRAND}`, description: t.tagline, canonical: `${SITE}${path}`, index: true } : null;
+    // A long translated title keeps its part before the colon (17 Dec: at most 65 characters).
+    return t ? { title: fullTitle(fitTitle([t.title, t.title.split(':')[0]])), description: fitDescription([t.tagline, `${t.tagline} ${t.intro}`]), canonical: `${SITE}${path}`, index: true } : null;
   }
   // Cost pages (10 Dec): each route, each route per vehicle, each country; written in English, Dutch and German,
   // and since 12 Dec in French, Spanish and Italian too.
   if (/^\/costs\/.+/.test(path)) {
     const text = costPageText(path, isCostLang(lang) ? lang : 'en');
-    return text ? { title: `${text.title} | ${BRAND}`, description: text.description, canonical: `${SITE}${path}`, index: true, langs: COST_LANGS } : null;
+    return text ? { title: fullTitle(text.title), description: text.description, canonical: `${SITE}${path}`, index: true, langs: COST_LANGS } : null;
   }
   const costs = lang && lang !== 'en' ? COSTS_META[lang] : undefined;
-  if (path === '/costs' && costs) return { title: `${costs.title} | ${BRAND}`, description: costs.description, canonical: `${SITE}/costs`, index: true };
+  if (path === '/costs' && costs) return { title: fullTitle(costs.title), description: costs.description, canonical: `${SITE}/costs`, index: true };
   for (const r of ROUTES) {
     const m = path.match(r.re);
     if (m) {

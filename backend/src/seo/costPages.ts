@@ -11,6 +11,8 @@ import type { Lang } from '../i18n/lang';
 import { COST_ROUTES, type CostRoute } from './costRoutes';
 import { costRouteView, sumCosts } from './roadTrips';
 
+import { fitDescription, fitTitle } from './fit';
+
 export type CostLang = 'en' | 'nl' | 'de' | 'fr' | 'es' | 'it';
 export const COST_LANGS: readonly CostLang[] = ['en', 'nl', 'de', 'fr', 'es', 'it'];
 /** A no-break space: French puts one before : ; ? ! so the sign never starts a line. */
@@ -132,6 +134,40 @@ const ENERGY_OF: Record<'fr' | 'es' | 'it', Record<Vehicle, string>> = {
   it: { car: 'di benzina', ev: 'di ricarica', campervan: 'di gasolio', caravan: 'di gasolio' },
 };
 
+/** Short title words, longest first (17 Dec: titles of at most 65 characters). */
+const COST_WORDS: Record<CostLang, [string, string, string]> = {
+  en: ['drive cost, tolls & vignettes', 'drive cost and tolls', 'drive cost'],
+  nl: ['kosten, tol en vignetten', 'kosten en tol', 'kosten'],
+  de: ['Kosten, Maut und Vignetten', 'Kosten und Maut', 'Kosten'],
+  fr: ['coût, péages et vignettes', 'coût et péages', 'coût'],
+  es: ['coste, peajes y viñetas', 'coste y peajes', 'coste'],
+  it: ['costi, pedaggi e vignette', 'costi e pedaggi', 'costi'],
+};
+const colon = (lang: CostLang) => (lang === 'fr' ? `${NB}: ` : ': ');
+
+/** "Utrecht to Lake Garda", "D'Utrecht au lac de Garde". */
+function routeName(r: CostRoute, lang: CostLang): string {
+  const from = placeName(r.from, lang);
+  const to = toPhrase(r.to, lang);
+  return { en: `${from} ${to}`, nl: `${from} ${to}`, de: `${from} ${to}`, fr: cap(`${fromPhrase(r.from, 'fr')} ${to}`), es: cap(`${fromPhrase(r.from, 'es')} ${to}`), it: cap(`${fromPhrase(r.from, 'it')} ${to}`) }[lang];
+}
+/** A description that starts with the route, so no two routes with the same numbers read the same. */
+const withRoute = (r: CostRoute, lang: CostLang, text: string) => `${routeName(r, lang)}. ${text}`;
+
+/** "Utrecht to Lake Garda: drive cost, tolls & vignettes", shortened step by step until it fits. */
+function routeTitle(r: CostRoute, vehicle: Vehicle | null, lang: CostLang): string {
+  const from = placeName(r.from, lang);
+  const named = routeName(r, lang);
+  const dash = `${from} – ${placeName(r.to, lang)}`;
+  const by = vehicle ? ` ${WITH[lang][vehicle]}` : '';
+  const words = COST_WORDS[lang];
+  return fitTitle([named, dash].flatMap((route) => words.map((w) => `${route}${by}${colon(lang)}${w}`)).sort((a, b) => {
+    // Keep the natural phrase before the dashed one at the same length of cost words.
+    const rank = (x: string) => words.findIndex((w) => x.endsWith(w)) * 2 + (x.includes(' – ') ? 1 : 0);
+    return rank(a) - rank(b);
+  }));
+}
+
 export interface PageText { title: string; h1: string; description: string; intro: string[] }
 
 /** What the drive costs, in the language: for one vehicle, or (vehicle null) the overview of all four. */
@@ -178,17 +214,24 @@ export function costRouteText(r: CostRoute, vehicle: Vehicle | null, lang: CostL
   if (!vehicle) {
     const b = v.byVehicle;
     const all = VEHICLES.map((x) => `${WITH[lang][x]} ${eur(b[x].total, lang)}`);
+    const DESC_ALL = (parts: string[], d: string | null) => ({
+      en: `Estimate for ${km} km one way: ${list(parts, lang)}. Fuel, tolls and vignettes${d ? `; prices from ${d}` : ''}.`,
+      nl: `Schatting voor ${km} km enkele reis: ${list(parts, lang)}. Brandstof, tol en vignetten${d ? `; prijzen van ${d}` : ''}.`,
+      de: `Schätzung für ${km} km einfache Strecke: ${list(parts, lang)}. Sprit, Maut und Vignetten${d ? `; Preise vom ${d}` : ''}.`,
+      fr: `Estimation pour ${km} km en aller simple${NB}: ${list(parts, lang)}. Carburant, péages et vignettes${d ? `${NB}; prix du ${d}` : ''}.`,
+      es: `Estimación para ${km} km solo ida: ${list(parts, lang)}. Combustible, peajes y viñetas${d ? `; precios del ${d}` : ''}.`,
+      it: `Stima per ${km} km di sola andata: ${list(parts, lang)}. Carburante, pedaggi e vignette${d ? `; prezzi del ${d}` : ''}.`,
+    }[lang]);
     return {
-      title: `${q} ${{ en: 'Tolls, vignettes, fuel', nl: 'Tol, vignet en brandstof', de: 'Maut, Vignette und Sprit', fr: 'Péages, vignettes et carburant', es: 'Peajes, viñetas y combustible', it: 'Pedaggi, vignette e carburante' }[lang]}`,
+      title: routeTitle(r, null, lang),
       h1: q,
-      description: {
-        en: `Estimate for ${km} km one way: ${list(all, lang)}. Fuel, tolls and vignettes; prices from ${day}.`,
-        nl: `Schatting voor ${km} km enkele reis: ${list(all, lang)}. Brandstof, tol en vignetten; prijzen van ${day}.`,
-        de: `Schätzung für ${km} km einfache Strecke: ${list(all, lang)}. Sprit, Maut und Vignetten; Preise vom ${day}.`,
-        fr: `Estimation pour ${km} km en aller simple${NB}: ${list(all, lang)}. Carburant, péages et vignettes${NB}; prix du ${day}.`,
-        es: `Estimación para ${km} km solo ida: ${list(all, lang)}. Combustible, peajes y viñetas; precios del ${day}.`,
-        it: `Stima per ${km} km di sola andata: ${list(all, lang)}. Carburante, pedaggi e vignette; prezzi del ${day}.`,
-      }[lang],
+      // Too long with all four vehicles and the date (17 Dec): then without the date, then car and campervan only.
+      description: fitDescription([
+        DESC_ALL(all, day),
+        DESC_ALL(all, null),
+        DESC_ALL([all[0], all[2]], day),
+        DESC_ALL([all[0], all[2]], null),
+      ].map((d) => withRoute(r, lang, d))),
       intro: [
         {
           en: `From ${from} ${to}${town} is about ${km} km one way, some ${hours} hours at the wheel. ${cap(WITH.en.car)} the drive costs about ${eur(b.car.total, lang)}, ${WITH.en.campervan} about ${eur(b.campervan.total, lang)}: fuel, tolls and vignettes together.`,
@@ -243,16 +286,20 @@ export function costRouteText(r: CostRoute, vehicle: Vehicle | null, lang: CostL
     ...(c.vignettes.length ? [vignetteWord + ` ${eur2(c.vignettes.reduce((n, x) => n + x.price, 0), lang)}`] : []),
   ].join(', ');
   return {
-    title: q,
+    title: routeTitle(r, vehicle, lang),
     h1: q,
-    description: {
-      en: `Estimate ${WITH.en[vehicle]}: about ${eur(c.total, lang)} one way for ${km} km (${breakdown}). Prices from ${day}.`,
-      nl: `Schatting ${WITH.nl[vehicle]}: ca. ${eur(c.total, lang)} enkele reis voor ${km} km (${breakdown}). Prijzen van ${day}.`,
-      de: `Schätzung ${WITH.de[vehicle]}: ca. ${eur(c.total, lang)} für ${km} km einfache Strecke (${breakdown}). Preise vom ${day}.`,
-      fr: `Estimation ${WITH.fr[vehicle]}${NB}: environ ${eur(c.total, lang)} l'aller simple pour ${km} km (${breakdown}). Prix du ${day}.`,
-      es: `Estimación ${WITH.es[vehicle]}: unos ${eur(c.total, lang)} solo ida para ${km} km (${breakdown}). Precios del ${day}.`,
-      it: `Stima ${WITH.it[vehicle]}: circa ${eur(c.total, lang)} di sola andata per ${km} km (${breakdown}). Prezzi del ${day}.`,
-    }[lang],
+    // Without the price date when it does not fit (17 Dec).
+    description: fitDescription([0, 1].map((short) => withRoute(r, lang, (() => {
+      const d = short ? '' : ` ${{ en: 'Prices from', nl: 'Prijzen van', de: 'Preise vom', fr: 'Prix du', es: 'Precios del', it: 'Prezzi del' }[lang]} ${day}.`;
+      return {
+        en: `Estimate ${WITH.en[vehicle]}: about ${eur(c.total, lang)} one way for ${km} km (${breakdown}).${d}`,
+        nl: `Schatting ${WITH.nl[vehicle]}: ca. ${eur(c.total, lang)} enkele reis voor ${km} km (${breakdown}).${d}`,
+        de: `Schätzung ${WITH.de[vehicle]}: ca. ${eur(c.total, lang)} für ${km} km einfache Strecke (${breakdown}).${d}`,
+        fr: `Estimation ${WITH.fr[vehicle]}${NB}: environ ${eur(c.total, lang)} l'aller simple pour ${km} km (${breakdown}).${d}`,
+        es: `Estimación ${WITH.es[vehicle]}: unos ${eur(c.total, lang)} solo ida para ${km} km (${breakdown}).${d}`,
+        it: `Stima ${WITH.it[vehicle]}: circa ${eur(c.total, lang)} di sola andata per ${km} km (${breakdown}).${d}`,
+      }[lang];
+    })()))),
     intro: [
       {
         en: `${cap(WITH.en[vehicle])}, ${from} ${to}${town} is about ${km} km one way, some ${hours} hours at the wheel. Count on about ${list(parts, lang)}: together about ${eur(c.total, lang)}.`,
@@ -362,10 +409,16 @@ export function countryText(code: string, lang: CostLang): PageText {
     en: `Estimates, prices from ${day}.`, nl: `Schattingen, prijzen van ${day}.`, de: `Schätzungen, Preise vom ${day}.`,
     fr: `Estimations, prix du ${day}.`, es: `Estimaciones, precios del ${day}.`, it: `Stime, prezzi del ${day}.`,
   }[lang]);
+  const short = cap(list(topics.slice(0, 2), lang));
   return {
-    title: h1,
+    // At most 65 characters (17 Dec): the topics and the country first, the question only when it fits.
+    title: fitTitle([h1, `${t} ${where}`, `${short} ${where}`, `${cap(topics[0] ?? '')} ${where}`]),
     h1,
-    description: facts.join(' '),
+    // At most 160 characters: the facts in order of weight, the fuel prices dropped first when it is too long.
+    // Starts with the topics and the country, so two countries with the same prices never read the same.
+    description: fitDescription([
+      facts, facts.filter((_, i) => i !== facts.length - 2 || !view.fuel), facts.slice(0, 1).concat(facts.slice(-1)), facts.slice(0, 1),
+    ].map((f) => `${t} ${where}. ${f.join(' ')}`)),
     intro: [{
       en: `What a road trip pays ${where}, from the price tables RoamGem estimates every trip with: averages, rounded. Prices from ${day}; plan your trip for the exact route.`,
       nl: `Wat je op een roadtrip ${where} betaalt, uit de prijstabellen waarmee RoamGem elke trip schat: gemiddelden, afgerond. Prijzen van ${day}; plan je trip voor de precieze route.`,

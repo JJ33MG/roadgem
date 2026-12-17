@@ -25,7 +25,8 @@ import { limit } from './middleware/limits';
 const HOUR = 60 * 60_000;
 import path from 'path';
 import fs from 'fs';
-import { NOT_FOUND, pageMeta, renderIndex, tripMeta, sitemapXml } from './seo/pages';
+import { sitemapXml } from './seo/pages';
+import { prismaSiteDb, siteHandler } from './seo/site';
 import { runIndexNow, validKey } from './seo/indexNow';
 import { routeRouter } from './routes/route';
 import playRouter from './routes/play';
@@ -130,21 +131,9 @@ app.use('/api', (_req: Request, res: Response) => res.status(404).json({ error: 
 if (process.env.SERVE_FRONTEND === 'true') {
   const site = path.resolve(__dirname, '../public');
   app.use(express.static(site, { index: false, setHeaders: (res, file) => res.setHeader('Cache-Control', cacheFor('/' + path.relative(site, file).split(path.sep).join('/'))) }));
-  // Each page gets its own title, description and canonical; unknown addresses get a real 404 (the app still shows its page).
+  // Each page gets its own title, description, canonical and server-written content (seo/site.ts); unknown addresses get a real 404.
   const indexHtml = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
-  app.get(/^\/(?!api\/).*/, async (req: Request, res: Response) => {
-    // ?lang=xx: the page in that language (the app reads it too); road trips get their own title in it.
-    let meta = pageMeta(req.path, req.query.lang);
-    // A shared trip: its own title and route map for link previews (falls back to the general one).
-    const shared = req.path.match(/^\/trips\/([A-Za-z0-9_-]+)$/);
-    if (shared) {
-      const trip = await prisma.trip
-        .findUnique({ where: { id: shared[1] }, select: { id: true, startLocation: true, destination: true, days: true, totalDistance: true } })
-        .catch(() => null);
-      if (trip) meta = tripMeta({ id: trip.id, from: trip.startLocation, to: trip.destination, days: trip.days, km: trip.totalDistance });
-    }
-    res.status(meta ? 200 : 404).type('html').send(renderIndex(indexHtml, meta ?? NOT_FOUND));
-  });
+  app.get(/^\/(?!api\/).*/, siteHandler(indexHtml, prismaSiteDb(prisma)));
 }
 
 // Error handling middleware (must be registered after routes)

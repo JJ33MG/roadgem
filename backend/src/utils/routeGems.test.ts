@@ -121,3 +121,44 @@ describe('countries and ferries in other languages (QA 9 Dec)', () => {
     expect(ferriesFromSteps([{ distanceKm: 50, instruction: 'Continue on A1' }])).toBe(0);
   });
 });
+
+// Routes API mocked: the trip's road comes back without any border crossing.
+import { vi } from 'vitest';
+import { routeLine } from './routeGems';
+import { costsForLegs } from '../costs/costs';
+import { TABLES } from '../costs/tables';
+import type { GRoute } from './google';
+const mockRoute = vi.hoisted(() => ({ next: null as GRoute | null }));
+vi.mock('./google', async (orig) => ({ ...(await orig<typeof import('./google')>()), computeRoute: async () => mockRoute.next }));
+
+describe('a trip inside one country, stops named without the country (17 Dec)', () => {
+  const ljubljana = { lat: 46.0569, lng: 14.5058, label: 'Ljubljana' };
+  const postojna = { lat: 45.7743, lng: 14.2153, label: 'Postojna' };
+  const piran = { lat: 45.5283, lng: 13.5683, label: 'Piran' };
+  const leg = (km: number, instructions: string[] = ['Head west on <b>A1</b>']) =>
+    ({ meters: km * 1000, seconds: km * 50, steps: instructions.map((instruction) => ({ meters: (km * 1000) / instructions.length, instruction })) });
+
+  it('takes the country from the stop\'s coordinates: Slovenian vignette and fuel price for Ljubljana -> Piran', async () => {
+    process.env.GOOGLE_MAPS_API_KEY = 'test';
+    mockRoute.next = { encoded: '_p~iF~ps|U', legs: [leg(53), leg(72)] };
+    const road = await routeLine([ljubljana, postojna, piran]);
+    expect(road.legs.map((l) => l.countries)).toEqual([[{ code: 'SI', km: 53 }], [{ code: 'SI', km: 72 }]]);
+    const c = costsForLegs({ vehicle: 'car', legs: road.legs, stayTypes: ['hotel'] });
+    expect(c.legs[0].vignettes).toEqual([{ country: 'SI', label: TABLES.vignettes.SI.label, price: TABLES.vignettes.SI.price }]);
+    expect(c.legs[0].fuel).toBe(Math.round(53 * (TABLES.use.car / 100) * TABLES.fuel.SI.petrol * 100) / 100);
+  });
+
+  it('keeps the country named in the label, and the border crossing Google names', async () => {
+    process.env.GOOGLE_MAPS_API_KEY = 'test';
+    mockRoute.next = { encoded: '_p~iF~ps|U', legs: [leg(140, ['Head east on <b>A2</b>', 'Continue<div>Entering Croatia</div>'])] };
+    const road = await routeLine([{ ...ljubljana, label: 'Ljubljana, Slovenia' }, { lat: 45.815, lng: 15.9819, label: 'Zagreb' }]);
+    expect(road.legs[0].countries).toEqual([{ code: 'SI', km: 70 }, { code: 'HR', km: 70 }]);
+  });
+
+  it('a label with a country wins over the coordinates', async () => {
+    process.env.GOOGLE_MAPS_API_KEY = 'test';
+    mockRoute.next = { encoded: '_p~iF~ps|U', legs: [leg(10)] };
+    const road = await routeLine([{ ...piran, label: 'Piran, Croatia' }, { ...piran, label: 'Piran' }]);
+    expect(road.legs[0].countries).toEqual([{ code: 'HR', km: 10 }]);
+  });
+});

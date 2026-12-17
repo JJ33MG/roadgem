@@ -4,6 +4,7 @@
 // rating and Maps link, so a traveller can check it.
 import { computeRoute, searchNearby } from './google';
 import { embarrassingGem } from './gemFilter';
+import { iso1A2Code } from '@rapideditor/country-coder';
 
 export type LatLng = { lat: number; lng: number };
 
@@ -237,6 +238,19 @@ export function countryOfAddress(address: string): string | null {
   return codeOf(parts[parts.length - 1] ?? '');
 }
 
+/** The country at a point, from borders shipped with the app (no API call); null at sea or when unknown. */
+export function countryAt(p: LatLng): string | null {
+  if (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) return null;
+  return iso1A2Code([p.lng, p.lat]) ?? null;
+}
+
+/** The country a stop is in: the one its name gives ("Kotor, Montenegro"), else the one at its coordinates
+ * (17 Dec: "Ljubljana" -> "Piran" named no country, so the trip had no Slovenian vignette or fuel price). */
+export function countryOfStop(stop: Stop | undefined): string | null {
+  if (!stop) return null;
+  return countryOfAddress(stop.label ?? '') ?? countryAt(stop);
+}
+
 /** Kilometres per country along one leg, split where Google's step says "Entering <country>". */
 export function countriesFromSteps(steps: { distanceKm: number; instruction: string }[], startCode: string): { code: string; km: number }[] {
   const out: { code: string; km: number }[] = [];
@@ -278,8 +292,8 @@ async function directions(stops: Stop[], key: string, avoidTolls = false): Promi
     if (route) {
       let lastCode = 'XX';
       const legs: RoadLeg[] = route.legs.map((leg, i) => {
-        // The new Routes API gives no addresses: the stop's own name ("Kotor, Montenegro") says where a leg starts.
-        const start = countryOfAddress(stops[i]?.label ?? '') ?? lastCode;
+        // The new Routes API gives no addresses: the stop's own name ("Kotor, Montenegro") or else its coordinates say where a leg starts.
+        const start = countryOfStop(stops[i]) ?? lastCode;
         const countries = countriesFromSteps(leg.steps.map((st) => ({ distanceKm: st.meters / 1000, instruction: st.instruction })), start);
         lastCode = countries[countries.length - 1]?.code ?? start;
         const ferries = ferriesFromSteps(leg.steps.map((st) => ({ distanceKm: st.meters / 1000, instruction: st.instruction })));

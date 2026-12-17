@@ -8,8 +8,10 @@ import { buildStats, statsRouter } from './stats';
 function fakePrisma() {
   const since = (where: any) => Boolean(where?.createdAt?.gte);
   return {
-    user: { count: vi.fn(async ({ where }: any = {}) => (where?.subscriptionTier === 'premium' ? 2 : since(where) ? 5 : 40)), findMany: vi.fn(async () => [{ email: 'a@b.com', isTeam: false, subscriptionTier: 'free', createdAt: new Date('2026-11-18T10:00:00Z'), _count: { trips: 3 } }]) },
-    trip: { count: vi.fn(async ({ where }: any = {}) => (since(where) ? 12 : 90)) },
+    visit: { groupBy: vi.fn(async () => []) },
+    purchase: { groupBy: vi.fn(async () => []) },
+    user: { groupBy: vi.fn(async () => []), count: vi.fn(async ({ where }: any = {}) => (where?.subscriptionTier === 'premium' ? 2 : since(where) ? 5 : 40)), findMany: vi.fn(async () => [{ email: 'a@b.com', isTeam: false, subscriptionTier: 'free', createdAt: new Date('2026-11-18T10:00:00Z'), _count: { trips: 3 } }]) },
+    trip: { groupBy: vi.fn(async () => []), count: vi.fn(async ({ where }: any = {}) => (since(where) ? 12 : 90)) },
     affiliateClick: {
       count: vi.fn(async () => 7),
       groupBy: vi.fn(async () => [{ partner: 'booking', _count: { _all: 5 } }, { partner: 'airbnb', _count: { _all: 2 } }]),
@@ -38,6 +40,7 @@ describe('buildStats', () => {
       gems: { library: 1234, seedSearches: 210, seedBudget: 600 },
       setup: { mapsStatic: 'unknown', stripe: false, partners: ['booking', 'tiqets', 'klook', 'localrent', 'getrentacar', 'airalo'], adminEmails: false },
       health: { errors24h: 0, lastError: null },
+      channels: { model: 'first-touch', last7d: {}, last30d: {}, lastTouch: { last7d: {}, last30d: {} }, campaigns30d: [] },
     });
     expect(p.trip.count.mock.calls[1][0].where.createdAt.gte.toISOString()).toBe('2026-11-12T12:00:00.000Z');
   });

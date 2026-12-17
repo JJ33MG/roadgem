@@ -70,6 +70,7 @@ export async function deleteAccount(db: PrismaClient, userId: string, o: { cance
     db.templatePurchase.deleteMany({ where: { userId } }),
     db.invite.deleteMany({ where: { OR: [{ inviterId: userId }, { inviteeId: userId }] } }),
     db.feedback.updateMany({ where: { userId }, data: { userId: null, email: '' } }),
+    db.purchase.updateMany({ where: { userId }, data: { userId: null } }), // counts per channel stay, without the person
     db.gift.updateMany({ where: { buyerUserId: userId }, data: { buyerUserId: null } }),
     db.gift.updateMany({ where: { redeemedById: userId }, data: { redeemedById: null } }),
     db.user.updateMany({ where: { invitedById: userId }, data: { invitedById: null } }),

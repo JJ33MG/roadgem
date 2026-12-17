@@ -78,6 +78,13 @@ The backend `npm run dev` script now includes `--project tsconfig.json` — this
 | POST | /api/trips/:tripId/kids-book/pdf | optional | The PDF (Plus, or `planner.kidsBook` after paying); names never stored |
 | POST | /api/stripe/kids-book | optional | Stripe checkout for the book, €3.99 (503 until Stripe keys are set) |
 | GET | /api/kids-book/samples[/:key] | — | The ten sample books (PDF, ?lang=) |
+| POST | /api/track/visit | — | Visit from a new source { first, touch } (no IP/id; bots ignored) |
+| GET | /api/stats | stats token | Numbers for the Brain, incl. `channels` (per-source visits, sign-ups, trips, purchases; 7/30 days) |
+
+**Attribution (17 Dec)**: `frontend/src/lib/attribution.ts` keeps the first and latest source in localStorage
+(`roamgem_src`) and `apiClient` sends it as `x-rg-src`; signup, trip generation, trip claim and every Stripe checkout
+store it (User/Trip `first*`/`last*` columns, Stripe metadata → `Purchase` rows). UTM links per channel:
+`docs/roamgem-launch/utm-links.md`.
 
 ---
 

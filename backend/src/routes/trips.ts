@@ -28,6 +28,7 @@ import { newEditKey } from '../utils/edits';
 import { editTrip } from './tripEdits';
 import { copyTrip } from './tripCopy';
 import { claimTrip } from './tripClaim';
+import { attributionFields, readAttribution } from '../utils/attribution';
 import { rateLimiter } from './track';
 import { emailTrip, mailingOff } from '../utils/tripMail';
 import { sendEmail } from '../utils/email';
@@ -163,6 +164,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
         weather: JSON.stringify(weather),
         hiddenGems: JSON.stringify(hiddenGems),
         planner: JSON.stringify({ ...savedPlanner, editKeyHash: editKey.hash }),
+        ...attributionFields(readAttribution(req)),
       },
     });
     // Gems this traveller saved from the community join the trip when the road passes within 15 km
@@ -396,7 +398,7 @@ router.post('/:tripId/copy', optionalAuth, limit('copy', 30, 60 * 60_000), async
 router.post('/:tripId/claim', requireAuth, limit('claim', 60, 60 * 60_000), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const key = typeof req.headers['x-edit-key'] === 'string' ? req.headers['x-edit-key'] : undefined;
-    const out = await claimTrip(prisma, { tripId: req.params.tripId, userId: req.userId!, key });
+    const out = await claimTrip(prisma, { tripId: req.params.tripId, userId: req.userId!, key, attribution: readAttribution(req) });
     res.status(out.status).json(out.body);
   } catch (err) {
     next(err);

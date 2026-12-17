@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { editKeyMatches } from '../utils/edits';
 import { hasPlus } from '../utils/billing';
+import { attributionFields, type Attribution } from '../utils/attribution';
 
 /**
  * A trip planned before signing up or in joins the account (launch review, 16 Dec). Proof is the trip's edit key,
@@ -9,7 +10,7 @@ import { hasPlus } from '../utils/billing';
  */
 export async function claimTrip(
   db: Pick<PrismaClient, 'trip' | 'user'>,
-  { tripId, userId, key }: { tripId: string; userId: string; key: string | undefined },
+  { tripId, userId, key, attribution = null }: { tripId: string; userId: string; key: string | undefined; attribution?: Attribution | null },
 ): Promise<{ status: number; body: Record<string, unknown> }> {
   const trip = await db.trip.findUnique({ where: { id: tripId } });
   if (!trip) return { status: 404, body: { error: 'Trip not found' } };
@@ -23,5 +24,19 @@ export async function claimTrip(
     if (!hasPlus(user as never) && (await db.trip.count({ where: { userId } })) >= 1) return { status: 200, body: { claimed: false, reason: 'limit' } };
   }
   const moved = await db.trip.updateMany({ where: { id: tripId, userId: null }, data: { userId } });
+  if (moved.count) await fillAttribution(db, { tripId, userId, attribution });
   return { status: 200, body: moved.count ? { claimed: true } : { claimed: false, reason: 'owned' } };
+}
+
+/**
+ * Where the traveller came from (17 Dec), filled in only where nothing is known yet: a trip planned before this was
+ * measured, or an account made before it. Never overwrites a stored source; never fails the claim.
+ */
+async function fillAttribution(db: Pick<PrismaClient, 'trip' | 'user'>, { tripId, userId, attribution }: { tripId: string; userId: string; attribution: Attribution | null }) {
+  const data = attributionFields(attribution);
+  if (!data.firstSource) return;
+  await Promise.all([
+    db.trip.updateMany({ where: { id: tripId, firstSource: null }, data }),
+    db.user.updateMany({ where: { id: userId, firstSource: null }, data }),
+  ]).catch(() => undefined);
 }

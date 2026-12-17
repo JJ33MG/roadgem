@@ -5,6 +5,7 @@ import type Stripe from 'stripe';
 import type { PrismaClient } from '@prisma/client';
 import { isLang } from '../i18n/lang';
 import { validEmail, type Grant } from './tripMail';
+import { attributionFromMetadata, attributionMetadata, type Attribution } from './attribution';
 
 export const TRIP_PASS_CENTS = 499;
 /** The Onderweg-boekje, VAT included (15 Dec). Free with Plus. */
@@ -97,7 +98,38 @@ type Db = {
   user: Pick<PrismaClient['user'], 'update' | 'findUnique'>;
   trip: Pick<PrismaClient['trip'], 'findUnique' | 'update'>;
   gift: Pick<PrismaClient['gift'], 'updateMany' | 'findUnique'>;
+  /** Optional so older callers and tests keep working; the webhook passes the real client. */
+  purchase?: Pick<PrismaClient['purchase'], 'create'>;
 };
+
+/** A checkout's params with where the buyer came from added to its metadata (17 Dec; read back by the webhook). */
+export function withAttribution<T extends { metadata?: Stripe.MetadataParam }>(params: T, a: Attribution | null): T {
+  const extra = attributionMetadata(a);
+  return Object.keys(extra).length ? { ...params, metadata: { ...(params.metadata ?? {}), ...extra } } : params;
+}
+
+const PURCHASE_KINDS: Record<string, string> = { plus: 'plus', trip_pass: 'trip_pass', kids_book: 'kids_book', gift: 'gift' };
+
+/** One Purchase row per paid checkout session, with its channel (a retried event finds it stored). Never throws. */
+async function recordPurchase(db: Db, s: Stripe.Checkout.Session): Promise<void> {
+  const meta = s.metadata ?? {};
+  const kind = PURCHASE_KINDS[meta.type ?? ''] ?? (s.mode === 'subscription' ? 'plus' : null);
+  if (!db.purchase || !kind || !s.id) return;
+  try {
+    await db.purchase.create({
+      data: {
+        stripeSessionId: s.id,
+        kind,
+        amountCents: typeof s.amount_total === 'number' ? s.amount_total : 0,
+        userId: meta.userId || null,
+        tripId: meta.tripId || null,
+        ...attributionFromMetadata(meta),
+      },
+    });
+  } catch {
+    // Already recorded (unique session id), or counting failed: the grant itself must still go through.
+  }
+}
 
 /**
  * What a Stripe event changes in RoamGem. Safe to receive twice (Stripe retries). Returns the grant when a checkout
@@ -110,6 +142,7 @@ export async function applyStripeEvent(db: Db, event: Stripe.Event, now = new Da
     // in, which Stripe reports with async_payment_succeeded (same grants below, safe to receive twice).
     if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') return null;
     const meta = s.metadata ?? {};
+    await recordPurchase(db, s);
     const email = validEmail(s.customer_details?.email);
     const lang = isLang(s.locale) ? s.locale : 'en';
     const grant = (first: boolean, g: Omit<Grant, 'email' | 'lang'>): Grant | null => (first && email ? { ...g, email, lang } : null);

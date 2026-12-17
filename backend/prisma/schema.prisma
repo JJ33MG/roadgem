@@ -36,6 +36,20 @@ model User {
   /// Password reset: the hash of the emailed token and when it stops working (1 hour).
   resetTokenHash      String?   @unique
   resetTokenExpires   DateTime?
+  /// Where this visitor first came from and the latest outside source before this (17 Dec, first-party attribution).
+  firstSource   String?
+  firstMedium   String?
+  firstCampaign String?
+  firstContent  String?
+  firstReferrer String?
+  firstLanding  String?
+  firstSeenAt   DateTime?
+  lastSource    String?
+  lastMedium    String?
+  lastCampaign  String?
+  lastContent   String?
+  lastReferrer  String?
+  lastLanding   String?
 
   trips         Trip[]
   communityGems CommunityGem[]
@@ -70,6 +84,20 @@ model Trip {
   /// Routify planner choices as JSON: { kmPerDay, gemsPerDay, gemsEnabled, stayTypes, filters }.
   planner       String   @default("{}")
   createdAt     DateTime @default(now())
+  /// Where this visitor first came from and the latest outside source before this (17 Dec, first-party attribution).
+  firstSource   String?
+  firstMedium   String?
+  firstCampaign String?
+  firstContent  String?
+  firstReferrer String?
+  firstLanding  String?
+  firstSeenAt   DateTime?
+  lastSource    String?
+  lastMedium    String?
+  lastCampaign  String?
+  lastContent   String?
+  lastReferrer  String?
+  lastLanding   String?
 
   itineraryDays TripDay[]
   bookings      Booking[]
@@ -463,4 +491,43 @@ model GemRating {
   @@unique([userId, placeId])
   @@index([placeId])
   @@index([noteStatus, updatedAt])
+}
+
+/// A first-party visit from a new source (17 Dec): the visitor's first page view (first = true) or a later return
+/// from another outside source. No IP, no user, no identifier: only where the visit came from.
+model Visit {
+  id        String   @id @default(cuid())
+  first     Boolean  @default(false)
+  source    String
+  medium    String?
+  campaign  String?
+  content   String?
+  referrer  String?
+  landing   String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// A paid Stripe checkout (Plus, Trip pass, activity book, gift), once per checkout session, with where the buyer
+/// came from (17 Dec): so purchases can be counted per channel.
+model Purchase {
+  id              String   @id @default(cuid())
+  stripeSessionId String   @unique
+  kind            String
+  amountCents     Int      @default(0)
+  userId          String?
+  tripId          String?
+  firstSource     String?
+  firstMedium     String?
+  firstCampaign   String?
+  firstContent    String?
+  firstLanding    String?
+  lastSource      String?
+  lastMedium      String?
+  lastCampaign    String?
+  lastContent     String?
+  createdAt       DateTime @default(now())
+
+  @@index([createdAt])
 }

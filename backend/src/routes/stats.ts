@@ -8,6 +8,7 @@ import { PARTNERS } from '../utils/partners';
 import { recentErrors } from '../middleware/errors';
 import { mapStatus, type MapStatus } from './tripMap';
 import { userBreakdown } from './userBreakdown';
+import { buildChannelStats, type ChannelStats } from './channelStats';
 
 export interface RoutifyStats {
   generatedAt: string;
@@ -24,13 +25,15 @@ export interface RoutifyStats {
   setup: { mapsStatic: MapStatus; stripe: boolean; partners: string[]; adminEmails: boolean };
   /** Server errors (5xx) in the last 24 hours, and the latest one. */
   health: { errors24h: number; lastError: { at: string; message: string } | null };
+  /** 17 Dec: visits, sign-ups, trips and purchases per channel (first touch, with last touch beside it). */
+  channels: ChannelStats;
 }
 
 const WEEK_MS = 7 * 86_400_000;
 
 export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifyStats> {
   const since = { createdAt: { gte: new Date(now.getTime() - WEEK_MS) } };
-  const [users, users7, trips, trips7, plus, clicks7, byPartner, pending, approved, library, seedSearches, accounts] = await Promise.all([
+  const [users, users7, trips, trips7, plus, clicks7, byPartner, pending, approved, library, seedSearches, accounts, channels] = await Promise.all([
     db.user.count(),
     db.user.count({ where: since }),
     db.trip.count(),
@@ -43,6 +46,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     db.placeGem.count(),
     db.gemSearch.count({ where: { source: 'seed' } }),
     db.user.findMany({ orderBy: { createdAt: 'desc' }, take: 50, select: { email: true, isTeam: true, subscriptionTier: true, createdAt: true, _count: { select: { trips: true } } } }),
+    buildChannelStats(db, now),
   ]);
   const env = process.env;
   const set = (v?: string) => Boolean(v && !/YOUR_|^$/.test(v));
@@ -64,6 +68,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
       adminEmails: set(env.ADMIN_EMAILS),
     },
     health: recentErrors(now.getTime()),
+    channels,
   };
 }
 

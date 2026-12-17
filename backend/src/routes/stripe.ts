@@ -4,7 +4,8 @@ import Stripe from 'stripe';
 import { prisma } from '../utils/prisma';
 import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
 import { sendPurchaseMail } from '../utils/tripMail';
-import { PLUS_PRICES, previewPlusForAll, applyStripeEvent, checkoutParams, planPricesFrom, plusPriceParams, yearlyOutdated } from '../utils/billing';
+import { PLUS_PRICES, previewPlusForAll, applyStripeEvent, checkoutParams, planPricesFrom, plusPriceParams, yearlyOutdated, withAttribution } from '../utils/billing';
+import { readAttribution } from '../utils/attribution';
 
 const frontendUrl = () => process.env.FRONTEND_URL || 'http://localhost:5173';
 const set = (v?: string) => (v && !/YOUR/.test(v) ? v : undefined);
@@ -79,7 +80,7 @@ router.post('/create-checkout-session', requireAuth, async (req: AuthRequest, re
     if (req.body?.consent !== true) return res.status(400).json({ error: 'Confirm the immediate start first.' });
     const plan = req.body?.plan === 'yearly' ? 'yearly' : 'monthly';
     const session = await stripe.checkout.sessions.create(
-      checkoutParams({ kind: 'plus', plan, frontendUrl: frontendUrl(), email: user.email, userId: user.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, await prices(stripe)),
+      withAttribution(checkoutParams({ kind: 'plus', plan, frontendUrl: frontendUrl(), email: user.email, userId: user.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, await prices(stripe)), readAttribution(req)),
     );
     res.json({ url: session.url });
   } catch (err: any) {
@@ -97,7 +98,7 @@ router.post('/trip-pass', optionalAuth, async (req: AuthRequest, res: Response, 
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
     const user = req.userId ? await prisma.user.findUnique({ where: { id: req.userId } }) : null;
     const session = await stripe.checkout.sessions.create(
-      checkoutParams({ kind: 'pass', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()),
+      withAttribution(checkoutParams({ kind: 'pass', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()), readAttribution(req)),
     );
     res.json({ url: session.url });
   } catch (err: any) {
@@ -115,7 +116,7 @@ router.post('/kids-book', optionalAuth, async (req: AuthRequest, res: Response, 
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
     const user = req.userId ? await prisma.user.findUnique({ where: { id: req.userId } }) : null;
     const session = await stripe.checkout.sessions.create(
-      checkoutParams({ kind: 'kids_book', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()),
+      withAttribution(checkoutParams({ kind: 'kids_book', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()), readAttribution(req)),
     );
     res.json({ url: session.url });
   } catch (err: any) {

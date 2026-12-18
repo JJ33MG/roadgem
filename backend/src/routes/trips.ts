@@ -135,7 +135,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     const [free, hiddenGems, weather] = await Promise.all([
       paysTolls ? routeLine(roadStops, { avoidTolls: true }).catch(() => null) : Promise.resolve(null),
       gemsEnabled
-        ? findDayGems({ road, stops: roadStops, nights: nightIndexes(tripData.stops || [], tripData.overnights || [], days), perDay: Math.max(1, gemsPerDay), at: gemSource, photo: (c) => commonsPhotoNear(c.lat, c.lng, c.name) })
+        ? findDayGems({ road, stops: roadStops, nights: nightIndexes(tripData.stops || [], tripData.overnights || [], days), perDay: Math.max(1, gemsPerDay), at: gemSource, photo: (c) => commonsPhotoNear(c.lat, c.lng, c.name, c.address) })
             // No gems on a mountain road that is closed on the trip's dates (QA 9 Dec, S11).
             .then((g) => dropClosedRoadGems(g, startDate, endDate))
             .catch(() => [])
@@ -245,7 +245,7 @@ export async function addExperiences(tripId: string): Promise<void> {
         const gem = verifiedExperience(e, matches, point, days[out.length % days.length]);
         if (!gem) continue;
         if (!gem.photoUrl) {
-          const photo = await commonsPhotoNear(gem.latitude, gem.longitude, gem.name);
+          const photo = await commonsPhotoNear(gem.latitude, gem.longitude, gem.name, gem.address);
           if (!photo) continue; // a gem always has a photo
           Object.assign(gem, photo);
         }

@@ -53,3 +53,14 @@ export function embarrassingGem(p: { name: string; types?: string[] }): boolean 
   // Only generic words (and numbers) left: no real name.
   return name.split(/[^a-z]+/).filter(Boolean).every((w) => GENERIC.has(w));
 }
+
+// 18 Dec: "Les Cèdres - Bertrand Frères", a starred restaurant Google also calls a tourist attraction, came up as a
+// "viewpoint" with a photo of its kitchen. A place that serves food or drink, sleeps or sells is no road gem unless
+// it is first of all a sight (a museum or castle with a café stays one).
+const SERVES = /(^|_)(restaurant|food|cafe|coffee_shop|bar|pub|bakery|meal_takeaway|meal_delivery|diner|bistro|brasserie|steak_house|pizzeria|ice_cream_shop|confectionery|wine_bar|lodging|hotel|motel|hostel|guest_house|bed_and_breakfast|store|shop|market|supermarket)$/;
+const SIGHT = new Set(['museum', 'art_gallery', 'church', 'place_of_worship', 'historical_landmark', 'historical_place', 'monument', 'castle', 'cultural_landmark', 'zoo', 'aquarium', 'national_park', 'hiking_area']);
+
+/** True when a place is a restaurant, café, bar, hotel or shop rather than a sight (its own Google types say so). */
+export function servesRatherThanSight(types: string[]): boolean {
+  return types.some((t) => SERVES.test(t)) && !types.some((t) => SIGHT.has(t));
+}

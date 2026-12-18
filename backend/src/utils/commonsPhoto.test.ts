@@ -116,3 +116,38 @@ describe('fixGemPhoto: gems saved before 9 Dec', () => {
     expect(fixGemPhoto(g)).toBe(g);
   });
 });
+
+// 18 Dec: "Le Suquet, quartier historique de Cannes" showed "Akira Kurosawa handprint in Cannes": the town's
+// name in the place's name matched every photo of the town.
+describe('pickCommonsPhoto: a photo of the town is not a photo of the place (18 Dec)', () => {
+  const name = 'Le Suquet, quartier historique de Cannes';
+  const town = '16 Rue Saint-Dizier, Cannes';
+  it('the town\'s name alone proves nothing', () => {
+    expect(pickCommonsPhoto([page('File:Akira Kurosawa handprint in Cannes.JPG', 1)], name, town)).toBeNull();
+    expect(pickCommonsPhoto([page('File:Cannes beach 2019.jpg', 1)], name, town)).toBeNull();
+  });
+  it('a word of the place\'s own name does, and is preferred over a nearer photo', () => {
+    const pages = [page('File:Cannes - la Croisette.jpg', 1), page('File:Cannes - le Suquet 18.jpg', 2)];
+    expect(pickCommonsPhoto(pages, name, town)?.file).toBe('Cannes - le Suquet 18.jpg');
+  });
+  it('never a handprint, portrait, logo or poster, also when the title names the place', () => {
+    expect(pickCommonsPhoto([page('File:Handprint of a director, le Suquet.jpg', 1)], name, town)).toBeNull();
+    expect(pickCommonsPhoto([page('File:Le Suquet poster 1950.jpg', 1)], name, town)).toBeNull();
+  });
+  it('reads the file\'s categories: one that points elsewhere refuses it, one that names the place takes it', () => {
+    const cat = (title: string, index: number, cats: string[]) => ({ ...page(title, index), categories: cats.map((c) => ({ title: `Category:${c}` })) });
+    expect(pickCommonsPhoto([cat('File:IMG 2041 Suquet.jpg', 1, ['Handprints in Cannes'])], name, town)).toBeNull();
+    expect(pickCommonsPhoto([cat('File:IMG 2041.jpg', 1, ['Le Suquet', 'Streets in Cannes'])], name, town)?.file).toBe('IMG 2041.jpg');
+  });
+  it('a name that is nothing but its town still needs the whole name in the title', () => {
+    expect(pickCommonsPhoto([page('File:Camera in Monaco.jpg', 1)], 'Panoramic view of Monaco', 'Monaco')).toBeNull();
+    expect(pickCommonsPhoto([page('File:Panoramic view of Monaco from the Rock.jpg', 1)], 'Panoramic view of Monaco', 'Monaco')?.file).toBe('Panoramic view of Monaco from the Rock.jpg');
+  });
+  it('asks Commons for the categories in the same call (no extra request)', async () => {
+    get.mockReset();
+    get.mockResolvedValueOnce({ data: { query: { pages: { 1: page('File:Cannes - le Suquet 18.jpg', 1) } } } });
+    expect((await commonsPhotoNear(43.551, 7.0105, name, town))?.photoUrl).toBe('/api/photos/commons/Cannes%20-%20le%20Suquet%2018.jpg');
+    expect(get).toHaveBeenCalledTimes(1);
+    expect(get.mock.calls[0][1].params.prop).toBe('imageinfo|categories');
+  });
+});

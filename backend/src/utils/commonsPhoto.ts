@@ -5,7 +5,7 @@
 import axios from 'axios';
 
 type Meta = Record<string, { value?: string } | undefined>;
-type CommonsPage = { title: string; index?: number; imageinfo?: { mime?: string; extmetadata?: Meta }[] };
+type CommonsPage = { title: string; index?: number; imageinfo?: { mime?: string; extmetadata?: Meta }[]; categories?: { title: string }[] };
 
 /** Who made a photo and under which licence, for the credit line under it. */
 export type Attribution = { author?: string; authorUrl?: string; licence?: string; pageUrl?: string };
@@ -15,7 +15,9 @@ export type CommonsPhoto = { photoUrl: string; photoCredit: 'Wikimedia Commons';
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const words = (s: string) => fold(s).split(/[^a-z0-9]+/).filter((w) => w.length > 3);
 // Words many places share: on their own they do not prove a photo shows this place (27 Nov: a tree for a castle).
-const COMMON = new Set(['castle', 'museum', 'church', 'park', 'garden', 'gardens', 'cathedral', 'tower', 'bridge', 'square', 'lake', 'national', 'town', 'gallery', 'original', 'house', 'hall', 'abbey', 'chapel', 'palace', 'monument', 'viewpoint', 'cave', 'caves', 'under', 'with', 'from', 'saint', 'river', 'forest', 'mountain', 'hill', 'beach', 'nature', 'reserve', 'protected', 'landscape', 'area', 'center', 'centre', 'market', 'street', 'place', 'spa', 'beer', 'restaurant', 'cafe', 'hotel', 'camping', 'city', 'center', 'historic', 'historical', 'memorial', 'ruins', 'view', 'trail', 'path']);
+const COMMON = new Set(['castle', 'museum', 'church', 'park', 'garden', 'gardens', 'cathedral', 'tower', 'bridge', 'square', 'lake', 'national', 'town', 'gallery', 'original', 'house', 'hall', 'abbey', 'chapel', 'palace', 'monument', 'viewpoint', 'cave', 'caves', 'under', 'with', 'from', 'saint', 'river', 'forest', 'mountain', 'hill', 'beach', 'nature', 'reserve', 'protected', 'landscape', 'area', 'center', 'centre', 'market', 'street', 'place', 'spa', 'beer', 'restaurant', 'cafe', 'hotel', 'camping', 'city', 'center', 'historic', 'historical', 'memorial', 'ruins', 'view', 'trail', 'path',
+  // The same in the languages of Europe's roads, and view words (18 Dec: "Le Suquet, quartier historique de Cannes").
+  'quartier', 'historique', 'vieille', 'ville', 'altstadt', 'historische', 'storico', 'centro', 'casco', 'antiguo', 'panoramic', 'panorama', 'vista', 'point', 'aussicht', 'belvedere', 'mirador', 'lookout', 'overlook']);
 
 // Kinds of building, in the languages of Europe's roads. A file named for one kind does not show a place of
 // another (9 Dec: "Manoir de Verzy – Veuve Clicquot" showed "Mairie de Verzy", the town hall).
@@ -44,17 +46,30 @@ const kindsOf = (s: string) => {
   return new Set(KINDS.flatMap((group, i) => (group.some((k) => t.includes(` ${k} `)) ? [i] : [])));
 };
 
-/** True when a title names the place: one of its distinctive words, or the whole name when it has none. */
-function names(title: string, name: string): boolean {
+/** The words of the town in a Google address ("16 Rue Saint-Dizier, Cannes" -> cannes): a photo of the town is no
+ * photo of the place (18 Dec: "Le Suquet, quartier historique de Cannes" showed a film director's handprint in Cannes). */
+const townWords = (address?: string) => {
+  const parts = (address ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  // "06400 Cannes", "Würzburg-Altstadt": the town is the last part, its postcode aside.
+  return new Set(parts.length > 1 || !/\d/.test(parts[0] ?? '') ? words(parts[parts.length - 1] ?? '') : []);
+};
+
+/** What a photo shows that is never the place itself, whatever its title names (18 Dec). */
+const NOT_THE_PLACE = /\b(hand ?prints?|empreintes?|handabdr(u|ue)ck\w*|footprints?|portrait\w*|autograph\w*|signature|logo|posters?|affiches?|plakat\w*|menu|dish|kitchen|cuisine|selfie|wedding|mariage|hochzeit|cctv)\b/;
+
+/** How strongly a title names the place: 0 when it does not; else the number of the place's own words it has. */
+function names(title: string, name: string, address?: string): number {
   // A title naming a kind of building the place is not (and none it is) shows something else.
   const theirs = kindsOf(title);
   const ours = kindsOf(name);
-  if (theirs.size && ![...theirs].some((k) => ours.has(k))) return false;
+  if (theirs.size && ![...theirs].some((k) => ours.has(k))) return 0;
   const t = fold(title);
-  const distinct = words(name).filter((w) => !COMMON.has(w));
-  if (distinct.length) return distinct.some((w) => t.includes(w));
+  const town = townWords(address);
+  const distinct = words(name).filter((w) => !COMMON.has(w) && !town.has(w));
+  if (distinct.length) return distinct.filter((w) => t.includes(w)).length;
+  // Only common words and the town: the whole name, in order, must be in the title.
   const whole = words(name).join(' ');
-  return !!whole && t.replace(/[^a-z0-9]+/g, ' ').includes(whole);
+  return whole && words(title).join(' ').includes(whole) ? 1 : 0;
 }
 
 const plain = (html: string) =>
@@ -74,12 +89,20 @@ export function artistOf(html: string): string {
 
 const licenceOf = (meta: Meta) => plain(meta.LicenseShortName?.value ?? '').slice(0, 40);
 
-/** A photo (not a map or drawing) with a licence whose title names the place; null when none does. */
-export function pickCommonsPhoto(pages: CommonsPage[], name: string): { file: string; author?: string; licence: string } | null {
-  const photos = pages
+/** A photo (not a map or drawing) with a licence whose title (or one of its categories) names the place; the one
+ * naming it best, nearest first; never one whose title or categories show something else. null when none does. */
+export function pickCommonsPhoto(pages: CommonsPage[], name: string, address?: string): { file: string; author?: string; licence: string } | null {
+  const scored = pages
     .filter((p) => /^image\/(jpeg|png|webp)$/.test(p.imageinfo?.[0]?.mime ?? '') && licenceOf(p.imageinfo?.[0]?.extmetadata ?? {}))
-    .sort((a, b) => (a.index ?? 99) - (b.index ?? 99));
-  const hit = photos.find((p) => names(p.title.replace(/^File:/i, ''), name));
+    .map((p) => {
+      const title = p.title.replace(/^File:/i, '');
+      const cats = (p.categories ?? []).map((c) => c.title.replace(/^Category:/i, ''));
+      if ([title, ...cats].some((x) => NOT_THE_PLACE.test(fold(x)))) return { p, score: 0 };
+      return { p, score: Math.max(names(title, name, address), ...cats.map((c) => names(c, name, address))) };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || (a.p.index ?? 99) - (b.p.index ?? 99));
+  const hit = scored[0]?.p;
   if (!hit) return null;
   const meta = hit.imageinfo?.[0]?.extmetadata ?? {};
   const author = artistOf(meta.Artist?.value ?? '');
@@ -87,8 +110,8 @@ export function pickCommonsPhoto(pages: CommonsPage[], name: string): { file: st
 }
 
 /** The lead image of a nearby Wikipedia article about the place; null when no article names it. */
-export function pickWikipediaPhoto(pages: { title: string; thumbnail?: { source?: string } }[], name: string): string | null {
-  return pages.find((p) => p.thumbnail?.source && names(p.title, name))?.thumbnail?.source ?? null;
+export function pickWikipediaPhoto(pages: { title: string; thumbnail?: { source?: string } }[], name: string, address?: string): string | null {
+  return pages.find((p) => p.thumbnail?.source && names(p.title, name, address) > 0)?.thumbnail?.source ?? null;
 }
 
 /** The file name behind an upload.wikimedia.org address (full upload or thumbnail), and its wiki. */
@@ -164,21 +187,23 @@ export async function commonsImage(file: string): Promise<{ bytes: Buffer; type:
 }
 
 /** Up to 30 geotagged Commons photos within 400 m, nearest first; else the photo of a Wikipedia article about it. */
-export async function commonsPhotoNear(lat: number, lng: number, name: string): Promise<CommonsPhoto | null> {
-  const key = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+export async function commonsPhotoNear(lat: number, lng: number, name: string, address?: string): Promise<CommonsPhoto | null> {
+  const key = `${lat.toFixed(4)},${lng.toFixed(4)},${name}`;
   const hit = cache.get(key);
   if (hit) return hit;
   try {
     const res = await axios.get(COMMONS_API, {
       params: {
         action: 'query', format: 'json', generator: 'geosearch', ggsnamespace: 6, ggsradius: 400, ggslimit: 30,
-        ggscoord: `${lat}|${lng}`, prop: 'imageinfo', iiprop: 'mime|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName',
+        ggscoord: `${lat}|${lng}`, prop: 'imageinfo|categories', iiprop: 'mime|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName',
+        // The files' visible categories in the same answer (18 Dec): they say what a photo shows.
+        clshow: '!hidden', cllimit: 'max',
       },
       headers: UA,
       timeout: 6000,
     });
     const pages = Object.values((res.data?.query?.pages ?? {}) as Record<string, CommonsPage>);
-    const pick = pickCommonsPhoto(pages, name);
+    const pick = pickCommonsPhoto(pages, name, address);
     let found: { file: string; by: Attribution } | null = pick ? { file: pick.file, by: credit(pick.file, pick.author, pick.licence) } : null;
     if (!found) {
       // No photo that names the place: the lead image of the Wikipedia article about it, if it is on Commons.
@@ -187,7 +212,7 @@ export async function commonsPhotoNear(lat: number, lng: number, name: string): 
         headers: UA,
         timeout: 6000,
       }).catch(() => null);
-      const src = pickWikipediaPhoto(Object.values((wiki?.data?.query?.pages ?? {}) as Record<string, { title: string; thumbnail?: { source?: string } }>), name);
+      const src = pickWikipediaPhoto(Object.values((wiki?.data?.query?.pages ?? {}) as Record<string, { title: string; thumbnail?: { source?: string } }>), name, address);
       const f = src ? fileOf(src) : null;
       // A file only on English Wikipedia is often not free to reuse: only Commons files.
       const by = f?.wiki === 'commons' ? await commonsCredit(f.file) : null;
@@ -210,7 +235,7 @@ type GemPhoto = { name: string; placeId?: string; photoUrl?: string; photoCredit
 export function fixGemPhoto<T extends GemPhoto>(gem: T): T {
   const f = gem.photoUrl ? fileOf(gem.photoUrl) : null;
   if (!f) return gem;
-  if (f.wiki === 'commons' && names(f.file.replace(/\.[a-z]+$/i, '').replace(/_/g, ' '), gem.name)) return { ...gem, photoUrl: commonsPath(f.file) };
+  if (f.wiki === 'commons' && names(f.file.replace(/\.[a-z]+$/i, '').replace(/_/g, ' '), gem.name) > 0) return { ...gem, photoUrl: commonsPath(f.file) };
   const { photoUrl: _url, photoCredit: _credit, photoAttribution: _by, ...rest } = gem;
   return (gem.placeId ? { ...rest, photoUrl: `/api/photos/place/${encodeURIComponent(gem.placeId)}` } : rest) as T;
 }

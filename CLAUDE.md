@@ -168,6 +168,7 @@ Planned:
 - **Never cache empty results** — photo and nearby-place caches only store successful responses
 - **Always use `VITE_BACKEND_URL`** (not `baseURL`) for constructing image URLs in frontend — baseURL already contains `/api`, photo paths start with `/api/...`, combining them creates double `/api/api/`
 - **Claude prompt location constraint** — every itinerary prompt explicitly states activities must be in the destination city, not mixed from other locations
+- **Gem truth (18 Dec)** — `backend/src/utils/gemTruth.ts` + `gemFilter.ts`: a restaurant/café/bar/hotel/shop is no road gem unless it is first a sight; a gem's category comes only from its own Google types (plain `tourist_attraction` is "viewpoint" only when its name says view); a gem must lie in a country the trip passes through (legs + stops, `countryAt`, address, and no name about another country); hidden places (outside 1.5 km of a stop centre, under the area's review ceiling of 1,000-2,500, not an old town or named after the stop town) rank before famous sights, which only fill up. Commons photos: the town's name never counts as a match, handprints/portraits/posters are refused, file categories (same API call) count.
 - **Premium gates** — hidden gems are blurred/locked for free users in `TripResultsPage.tsx`
 - **Backend CWD matters** — start backend from `roadgem/backend/` directory for dotenv to load `.env`
 

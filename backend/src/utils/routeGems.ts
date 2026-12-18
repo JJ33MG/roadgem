@@ -3,7 +3,7 @@
 // mass-tourism hotspots are kept. Every gem is a real Google place with its own coordinates,
 // rating and Maps link, so a traveller can check it.
 import { computeRoute, searchNearby } from './google';
-import { embarrassingGem } from './gemFilter';
+import { embarrassingGem, servesRatherThanSight } from './gemFilter';
 import { iso1A2Code } from '@rapideditor/country-coder';
 
 export type LatLng = { lat: number; lng: number };
@@ -130,6 +130,7 @@ export function qualifies(c: PlaceCandidate, allowFamous = false): boolean {
     (allowFamous || c.reviews <= MAX_REVIEWS) &&
     c.types.some((t) => ALLOWED.has(t)) &&
     !c.types.some((t) => BLOCKED.has(t)) &&
+    !servesRatherThanSight(c.types) &&
     !embarrassingGem(c)
   );
 }
@@ -147,13 +148,19 @@ export function pickGems(cands: PlaceCandidate[], limit: number, allowFamous = f
     .slice(0, limit);
 }
 
+// Each label only where the place's own Google types support it (18 Dec: a restaurant and an old town quarter came up
+// as "viewpoint" because "tourist_attraction" was read as a view).
 const CATEGORY: [string, string][] = [
-  ['hiking_area', 'hike'], ['national_park', 'nature'], ['observation_deck', 'viewpoint'], ['beach', 'nature'], ['botanical_garden', 'nature'],
-  ['amusement_park', 'family'], ['zoo', 'family'], ['aquarium', 'family'], ['historical_landmark', 'historic'],
-  ['natural_feature', 'nature'], ['park', 'nature'], ['campground', 'nature'], ['museum', 'culture'],
-  ['art_gallery', 'culture'], ['church', 'historic'], ['place_of_worship', 'historic'], ['tourist_attraction', 'viewpoint'],
+  ['hiking_area', 'hike'], ['national_park', 'nature'], ['observation_deck', 'viewpoint'], ['scenic_spot', 'viewpoint'], ['beach', 'nature'], ['botanical_garden', 'nature'],
+  ['amusement_park', 'family'], ['zoo', 'family'], ['aquarium', 'family'], ['historical_landmark', 'historic'], ['historical_place', 'historic'],
+  ['castle', 'historic'], ['monument', 'historic'], ['cultural_landmark', 'historic'],
+  ['natural_feature', 'nature'], ['park', 'nature'], ['garden', 'nature'], ['campground', 'nature'], ['museum', 'culture'],
+  ['art_gallery', 'culture'], ['church', 'historic'], ['place_of_worship', 'historic'],
 ];
-const categoryOf = (types: string[]) => CATEGORY.find(([t]) => types.includes(t))?.[1] ?? 'other';
+/** A name that says the place is a view, in the languages of Europe's roads. */
+const VIEW_NAME = /\b(view ?point|viewpoint|lookout|overlook|panoram\w*|belv[eé]d[eè]re|aussicht\w*|aussichtspunkt|utsikt\w*|uitzicht\w*|mirador|miradouro|punto panoramico|vista)\b/i;
+const categoryOf = (types: string[], name = '') =>
+  CATEGORY.find(([t]) => types.includes(t))?.[1] ?? (VIEW_NAME.test(name.normalize('NFC')) ? 'viewpoint' : 'other');
 
 export function toGem(c: PlaceCandidate): RouteGem {
   return {
@@ -162,7 +169,7 @@ export function toGem(c: PlaceCandidate): RouteGem {
     address: c.address,
     latitude: c.lat,
     longitude: c.lng,
-    category: categoryOf(c.types),
+    category: categoryOf(c.types, c.name),
     // New photo names stream directly; older saved references are looked up again by place (Places New).
     photoUrl: c.photoRef?.startsWith('places/') ? `/api/photos/image/${encodeURIComponent(c.photoRef)}` : c.photoRef ? `/api/photos/place/${encodeURIComponent(c.placeId)}` : undefined,
     placeId: c.placeId,
@@ -231,6 +238,12 @@ const COUNTRY_CODES: Record<string, string> = {
   'verenigd koninkrijk': 'GB', 'royaume-uni': 'GB', 'vereinigtes königreich': 'GB', 'reino unido': 'GB', 'regno unito': 'GB',
 };
 const codeOf = (name: string) => COUNTRY_CODES[name.trim().toLowerCase()] ?? null;
+
+/** The countries a text names as a whole word ("Panoramic view of Monaco" -> MC); names of 5 letters or more only. */
+export function countriesNamed(text: string): string[] {
+  const t = ` ${text.toLowerCase().replace(/[^\p{L}]+/gu, ' ').trim()} `;
+  return [...new Set(Object.entries(COUNTRY_CODES).filter(([n]) => n.length >= 5 && t.includes(` ${n} `)).map(([, c]) => c))];
+}
 
 /** The country of a Google address ("…, Brussels, Belgium" → BE); null when unknown. */
 export function countryOfAddress(address: string): string | null {

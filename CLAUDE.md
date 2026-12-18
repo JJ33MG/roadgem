@@ -48,6 +48,11 @@ The backend `npm run dev` script now includes `--project tsconfig.json` — this
 
 **Important**: Backend must be started from the `backend/` directory so `dotenv` finds `.env`.
 
+**Backend tests**: `cd backend && TEST_DATABASE_URL=postgresql://postgres@localhost:5433/roamgem_test npx vitest run`
+(database tests are skipped without it). `vitest.setup-db.ts` first runs `prisma db push` against that database, so it
+always has the current schema. Test fixtures for gems need real names: the gem filter drops names made only of generic
+words ("Place 1", "Viewpoint").
+
 ---
 
 ## Backend API Routes

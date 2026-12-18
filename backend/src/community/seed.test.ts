@@ -15,8 +15,10 @@ describe('team captions', () => {
 describe.skipIf(!url)('filling the feed with team moments', () => {
   const db = url ? new PrismaClient({ datasources: { db: { url } } }) : (undefined as unknown as PrismaClient);
   const photo = async () => ({ bytes: Buffer.from([0xff, 0xd8, 0xff]), type: 'image/jpeg', credit: 'Photo: Wikimedia Commons' });
+  // A real-sounding name: since the gem filter of 9 Dec (b497175) a name made only of generic words ("Place 1")
+  // is no gem, so the old "Place N" fixtures were all filtered out and these tests found nothing to post.
   const place = (i: number, country: string) =>
-    db.placeGem.create({ data: { placeId: `seed-${i}`, name: `Place ${i}`, lat: 46 + i / 10, lng: 11, rating: 4.7, reviews: 500, address: `Road ${i}, ${country}`, types: 'park' } });
+    db.placeGem.create({ data: { placeId: `seed-${i}`, name: `Lago Verde ${i}`, lat: 46 + i / 10, lng: 11, rating: 4.7, reviews: 500, address: `Road ${i}, ${country}`, types: 'park' } });
 
   beforeEach(async () => {
     await db.gemAdd.deleteMany();

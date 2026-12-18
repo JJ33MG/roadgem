@@ -47,7 +47,8 @@ export function creditFrom(meta: Meta): string | null {
 }
 
 export const commonsPhoto: FetchPhoto = async (place) => {
-  const found = await commonsPhotoNear(place.lat, place.lng, place.name);
+  // With the address (18 Dec): the town's name in the place's name is no proof a photo shows the place.
+  const found = await commonsPhotoNear(place.lat, place.lng, place.name, place.address);
   const by = found?.photoAttribution;
   if (!found || !by?.author || !by.licence) return null;
   const file = decodeURIComponent(found.photoUrl.replace('/api/photos/commons/', ''));

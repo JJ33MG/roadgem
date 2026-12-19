@@ -64,3 +64,41 @@ const SIGHT = new Set(['museum', 'art_gallery', 'church', 'place_of_worship', 'h
 export function servesRatherThanSight(types: string[]): boolean {
   return types.some((t) => SERVES.test(t)) && !types.some((t) => SIGHT.has(t));
 }
+
+// 19 Dec: "Řehenický Dvorek" (5.0, 47 reviews) came up as "nature" on a Prague -> Český Krumlov day: a private
+// garden with a sauna, yurts and a tipi, i.e. a glamping/wellness stay and event venue Google files under park or
+// garden. A place to sleep, a spa or sauna, a farmstead or a venue for hire is no road gem unless it is first a sight.
+const STAY_TYPES = new Set([
+  'campground', 'rv_park', 'camping_cabin', 'mobile_home_park', 'cottage', 'farmstay', 'resort_hotel', 'inn', 'extended_stay_hotel',
+  'private_guest_room', 'japanese_inn', 'budget_japanese_inn',
+  'spa', 'sauna', 'wellness_center', 'massage', 'yoga_studio',
+  'event_venue', 'wedding_venue', 'banquet_hall', 'community_center', 'farm', 'ranch', 'summer_camp_organizer', 'childrens_camp',
+]);
+/** Names that say stay, wellness, farmstead or venue, in the languages of RoamGem's roads (on folded names). */
+const STAY_NAME = new RegExp(
+  [
+    // camping and glamping
+    'glamping', 'camping\\w*', 'campsite', 'campground', 'caravan\\w*', '(auto)?kemp(ink)?', 'minicamping', 'vakantiepark', 'ferienpark',
+    'jurt[ay]?', 'yurts?', 'tipi', 'typi', 'tiny ?house', 'treehouse', 'baumhaus',
+    // rooms and holiday homes (a French "Hôtel de Sully" or "Hôtel-Dieu" is a mansion or hospital, a sight)
+    'hotel(?!\\s+(de|du|des|d)\\b|-?dieu)\\w*', 'motel', 'hostel', 'pension', 'penzion', 'guest ?house', 'gasthof', 'gasthaus', 'b ?& ?b', 'bed and breakfast', 'chambres? d.?hotes?', 'gites?',
+    'apartma\\w*', 'apartments?', 'appartement\\w*', 'ferien(wohnung|haus|hof)\\w*', 'vakantie(huis|woning)\\w*', 'chalets?', 'lodge', 'resort', 'retreat',
+    'agriturismo', 'agroturyst\\w*', 'farmstay', 'chalupa', 'roubenka',
+    // wellness
+    'wellness', 'sauna', 'spa', 'therme', 'massage',
+    // farmsteads and venues for hire
+    'dvorek', 'statek', 'farma', 'ranc', 'ranch', '(bauern|reiter|erlebnis|bio|pony|ziegen|alpaka)hof', 'boerderij', 'zorgboerderij',
+    'event\\w*', 'wedding\\w*', 'hochzeit\\w*', 'svateb\\w*', 'svatby', 'komunitni', 'community cent(er|re)', 'festsaal',
+  ]
+    .map((w) => `\\b${w}\\b`)
+    .join('|'),
+);
+
+/** True when a place is a stay (glamping, holiday home, guesthouse), a spa or sauna, a farmstead or a venue for hire
+ * rather than a sight, by its own Google types or its name. A castle, museum or national park that also sleeps or
+ * holds weddings stays a gem. */
+export function stayRatherThanSight(p: { name: string; types?: string[] }): boolean {
+  const types = p.types ?? [];
+  if (types.some((t) => SIGHT.has(t))) return false;
+  return types.some((t) => STAY_TYPES.has(t)) || STAY_NAME.test(foldName(p.name));
+}

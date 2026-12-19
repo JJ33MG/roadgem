@@ -3,7 +3,7 @@
 // mass-tourism hotspots are kept. Every gem is a real Google place with its own coordinates,
 // rating and Maps link, so a traveller can check it.
 import { computeRoute, searchNearby } from './google';
-import { embarrassingGem, servesRatherThanSight } from './gemFilter';
+import { embarrassingGem, servesRatherThanSight, stayRatherThanSight } from './gemFilter';
 import { iso1A2Code } from '@rapideditor/country-coder';
 
 export type LatLng = { lat: number; lng: number };
@@ -131,6 +131,7 @@ export function qualifies(c: PlaceCandidate, allowFamous = false): boolean {
     c.types.some((t) => ALLOWED.has(t)) &&
     !c.types.some((t) => BLOCKED.has(t)) &&
     !servesRatherThanSight(c.types) &&
+    !stayRatherThanSight(c) &&
     !embarrassingGem(c)
   );
 }

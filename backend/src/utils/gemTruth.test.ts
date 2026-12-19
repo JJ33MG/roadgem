@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { famousGem, outsideTrip, tripCountries } from './gemTruth';
+import { servesRatherThanSight, stayRatherThanSight } from './gemFilter';
 import { findDayGems } from './dayGems';
 import { pickGems, qualifies, toGem, type PlaceCandidate } from './routeGems';
 
@@ -133,5 +134,43 @@ describe('hiddenness: lesser-known places nearby before the famous sights in tow
   });
   it('pickGems alone still picks by rating (the library and other callers are unchanged)', () => {
     expect(pickGems([detwang, spitalGate], 2).map((c) => c.placeId)).toEqual(['spital', 'detwang']);
+  });
+});
+
+describe('stays and private venues are no road gems (19 Dec: "Řehenický Dvorek", a glamping garden with a sauna, as "nature")', () => {
+  // Day 1 of Prague -> Český Krumlov. Google files it as a park/garden; its name and photo say farmstead and stay.
+  const dvorek = place({
+    placeId: 'dvorek', name: 'Řehenický Dvorek', rating: 5.0, reviews: 47, address: 'Řehenice, Czechia',
+    lat: 49.8794, lng: 14.6567, types: ['park', 'tourist_attraction', 'point_of_interest', 'establishment'],
+  });
+  it('the case itself: refused by its name, and by its Google types when they say stay, sauna or venue', () => {
+    expect(stayRatherThanSight(dvorek)).toBe(true);
+    expect(qualifies(dvorek)).toBe(false);
+    for (const t of ['campground', 'rv_park', 'spa', 'sauna', 'wellness_center', 'event_venue', 'farm', 'cottage', 'farmstay']) {
+      expect(qualifies({ ...dvorek, name: 'Zahrada u lesa', types: [t, 'park', 'tourist_attraction'] }), t).toBe(false);
+    }
+  });
+  it('the same kind of place under other names and languages', () => {
+    for (const name of [
+      'Glamping Šumava', 'Ferienwohnung Am Moorsee', 'Erlebnishof Sonnenwiese', 'Wellness & Sauna Resort Lipno', 'Penzion U Vltavy',
+      'Apartmány Pod Hradem', 'Chambres d\'hôtes Le Clos Fleuri', 'Agriturismo Il Poggio', 'Jurta pod Kletí', 'Svatební statek Hořice',
+      'Boerderij De Hoeve B&B', 'Forest Retreat & Yurts', 'Hotel Krumlov Garden',
+    ]) {
+      expect(qualifies(place({ placeId: name, name, types: ['park', 'tourist_attraction'] })), name).toBe(false);
+    }
+  });
+  it('real sights still pass: a nature reserve, a castle with a hotel, a public park, a French "hôtel" mansion', () => {
+    const reserve = place({ placeId: 'reserve', name: 'Přírodní rezervace Žofínský prales', types: ['park', 'natural_feature', 'tourist_attraction'] });
+    expect(qualifies(reserve)).toBe(true);
+    expect(toGem(reserve).category).toBe('nature');
+    const castleHotel = place({ placeId: 'castle', name: 'Zámek Hrubá Skála', types: ['castle', 'historical_landmark', 'resort_hotel', 'tourist_attraction'] });
+    expect(stayRatherThanSight(castleHotel)).toBe(false);
+    expect(servesRatherThanSight(castleHotel.types)).toBe(false);
+    expect(qualifies(castleHotel)).toBe(true);
+    expect(qualifies({ ...castleHotel, name: 'Schlosshotel Hrubá Skála' })).toBe(true);
+    const park = place({ placeId: 'park', name: 'Stromovka', types: ['park', 'tourist_attraction'] });
+    expect(qualifies(park)).toBe(true);
+    expect(qualifies(place({ placeId: 'sully', name: 'Hôtel de Sully', types: ['tourist_attraction'] }))).toBe(true);
+    expect(qualifies(place({ placeId: 'dieu', name: 'Hôtel-Dieu de Beaune', types: ['tourist_attraction'] }))).toBe(true);
   });
 });

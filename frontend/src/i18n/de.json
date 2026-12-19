@@ -973,7 +973,8 @@
     "extraToll": {
       "brenner": "Nicht eingerechnet: die Sondermaut für die Brennerautobahn (A13), zusätzlich zur österreichischen Vignette.",
       "tauern": "Nicht eingerechnet: die Sondermaut für den Tauern- und Katschbergtunnel (A10), zusätzlich zur österreichischen Vignette.",
-      "karawanken": "Nicht eingerechnet: die Sondermaut für den Karawankentunnel (A11)."
+      "karawanken": "Nicht eingerechnet: die Sondermaut für den Karawankentunnel (A11).",
+      "channel": "Nicht eingerechnet: die Überfahrt über den Ärmelkanal von Folkestone oder Dover nach Calais (Eurotunnel Le Shuttle oder Fähre); im Sommer früh buchen."
     },
     "country": {
       "h1": "{{country}}: Vignette, Maut und Sprit",

@@ -973,7 +973,8 @@
     "extraToll": {
       "brenner": "No incluido: el peaje adicional de la autopista del Brennero (A13), además de la viñeta austriaca.",
       "tauern": "No incluido: el peaje adicional de los túneles de Tauern y Katschberg (A10), además de la viñeta austriaca.",
-      "karawanken": "No incluido: el peaje adicional del túnel de Karawanken (A11)."
+      "karawanken": "No incluido: el peaje adicional del túnel de Karawanken (A11).",
+      "channel": "No incluido: la travesía del canal de la Mancha de Folkestone o Dover a Calais (Eurotunnel Le Shuttle o ferri); reserva con antelación en verano."
     },
     "country": {
       "h1": "{{country}}: viñeta, peajes y combustible",

@@ -23,7 +23,7 @@ export interface CostRoute {
   fromName?: string; toName?: string; townName?: string;
   plan?: { from: string; to: string };
   countries?: CountryLink[];
-  extraTolls?: ('brenner' | 'tauern' | 'karawanken')[];
+  extraTolls?: ('brenner' | 'tauern' | 'karawanken' | 'channel')[];
   vehicleSlugs?: Record<Vehicle, string>;
   text?: CostText | null;
 }

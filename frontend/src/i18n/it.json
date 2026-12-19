@@ -973,7 +973,8 @@
     "extraToll": {
       "brenner": "Non incluso: il pedaggio aggiuntivo dell'autostrada del Brennero (A13), oltre alla vignetta austriaca.",
       "tauern": "Non incluso: il pedaggio aggiuntivo dei trafori dei Tauri e del Katschberg (A10), oltre alla vignetta austriaca.",
-      "karawanken": "Non incluso: il pedaggio aggiuntivo del traforo delle Caravanche (A11)."
+      "karawanken": "Non incluso: il pedaggio aggiuntivo del traforo delle Caravanche (A11).",
+      "channel": "Non incluso: l'attraversamento della Manica da Folkestone o Dover a Calais (Eurotunnel Le Shuttle o traghetto); in estate prenota per tempo."
     },
     "country": {
       "h1": "{{country}}: vignetta, pedaggi e carburante",

@@ -973,7 +973,8 @@
     "extraToll": {
       "brenner": "Niet meegerekend: de extra tol voor de Brennerautosnelweg (A13), bovenop het Oostenrijkse vignet.",
       "tauern": "Niet meegerekend: de extra tol voor de Tauern- en Katschbergtunnel (A10), bovenop het Oostenrijkse vignet.",
-      "karawanken": "Niet meegerekend: de extra tol voor de Karawankentunnel (A11)."
+      "karawanken": "Niet meegerekend: de extra tol voor de Karawankentunnel (A11).",
+      "channel": "Niet meegerekend: de overtocht over het Kanaal van Folkestone of Dover naar Calais (Eurotunnel Le Shuttle of een veerboot); boek in de zomer op tijd."
     },
     "country": {
       "h1": "{{country}}: vignet, tol en brandstof",

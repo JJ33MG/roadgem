@@ -8,7 +8,7 @@ type Km = [string, number][];
 
 /** Tolls the price tables do not hold (a tunnel or motorway with its own toll on top of the vignette): the page names
  * them as not included, without a price. */
-export type ExtraToll = 'brenner' | 'tauern' | 'karawanken';
+export type ExtraToll = 'brenner' | 'tauern' | 'karawanken' | 'channel';
 
 export interface CostRoute {
   slug: string;
@@ -58,6 +58,9 @@ const TO_COLOGNE: Record<string, Km> = {
   Antwerp: [['BE', 120], ['NL', 40], ['DE', 75]], // via Maastricht and Aachen
   Düsseldorf: [['DE', 40]],
   Cologne: [],
+  // 19 Dec: via Liège and Aachen.
+  Brussels: [['BE', 130], ['DE', 85]],
+  Ghent: [['BE', 185], ['DE', 85]],
 };
 const TO_MUNICH: Record<string, Km> = {
   ...Object.fromEntries(Object.entries(TO_COLOGNE).map(([k, v]) => [k, [...v, ['DE', 585] as [string, number]]])), // via Frankfurt, Würzburg, Nuremberg
@@ -67,9 +70,16 @@ const TO_MUNICH: Record<string, Km> = {
   Munich: [],
 };
 const TO_BASEL: Record<string, Km> = {
-  Amsterdam: [...TO_COLOGNE.Amsterdam, ['DE', 520]],
-  Cologne: [['DE', 520]],
+  // Down the Rhine (A61/A5) from Cologne; the same km as the first Basel routes of 10 Dec.
+  ...Object.fromEntries(Object.entries(TO_COLOGNE).map(([k, v]) => [k, [...v, ['DE', 520] as [string, number]]])),
   Frankfurt: [['DE', 330]],
+  Hamburg: [['DE', 810]],
+};
+/** To Freiburg im Breisgau, the gateway of the Black Forest (19 Dec): 60 km before Basel on the A5. */
+const TO_FREIBURG: Record<string, Km> = {
+  ...Object.fromEntries(Object.entries(TO_COLOGNE).map(([k, v]) => [k, [...v, ['DE', 460] as [string, number]]])),
+  Hamburg: [['DE', 800]],
+  Berlin: [['DE', 810]],
 };
 /** To the French border south of Luxembourg (the usual way south from the Benelux). */
 const TO_LUXEMBOURG: Record<string, Km> = {
@@ -77,6 +87,7 @@ const TO_LUXEMBOURG: Record<string, Km> = {
   Utrecht: [['NL', 170], ['BE', 150], ['LU', 30]],
   Antwerp: [['BE', 235], ['LU', 30]],
   Ghent: [['BE', 245], ['LU', 30]],
+  Brussels: [['BE', 190], ['LU', 30]], // via Namur and Arlon
 };
 const TO_LYON: Record<string, Km> = {
   ...Object.fromEntries(Object.entries(TO_LUXEMBOURG).map(([k, v]) => [k, [...v, ['FR', 520] as [string, number]]])), // Metz, Nancy, Dijon
@@ -90,7 +101,7 @@ const TO_LILLE: Record<string, Km> = {
   Brussels: [['BE', 110]],
   Ghent: [['BE', 60]],
 };
-const TO_HAMBURG: Record<string, Km> = { Amsterdam: [['NL', 150], ['DE', 310]], Hamburg: [] };
+const TO_HAMBURG: Record<string, Km> = { Amsterdam: [['NL', 150], ['DE', 310]], Hamburg: [], Berlin: [['DE', 290]] };
 
 interface Destination { name: string; slug: string; town?: string; extraTolls?: ExtraToll[]; via: Record<string, Km>; then: Km }
 const DESTINATIONS: Destination[] = [
@@ -106,6 +117,12 @@ const DESTINATIONS: Destination[] = [
   { name: 'Normandy', slug: 'normandy', town: 'Bayeux', via: TO_LILLE, then: [['FR', 420]] },
   { name: 'Brittany', slug: 'brittany', town: 'Saint-Malo', via: TO_LILLE, then: [['FR', 580]] },
   { name: 'Norway', slug: 'norway', town: 'Oslo', via: TO_HAMBURG, then: [['DE', 160], ['DK', 320], ['SE', 490], ['NO', 120]] }, // over the Great Belt and Øresund bridges
+  // 19 Dec: the classic road-trip regions the first pages did not reach yet.
+  { name: 'Dolomites', slug: 'dolomites', town: 'Bolzano', via: TO_MUNICH, then: [['DE', 90], ['AT', 110], ['IT', 85]], extraTolls: ['brenner'] }, // over the Brenner
+  { name: 'Lake Como', slug: 'lake-como', town: 'Como', via: TO_BASEL, then: [['CH', 315], ['IT', 5]] }, // through the Gotthard tunnel
+  { name: 'Black Forest', slug: 'black-forest', town: 'Freiburg', via: TO_FREIBURG, then: [] },
+  { name: 'Split', slug: 'split', via: TO_MUNICH, then: [['DE', 130], ['AT', 220], ['SI', 180], ['HR', 410]], extraTolls: ['tauern', 'karawanken'] }, // Salzburg, Ljubljana, Zagreb
+  { name: 'Norwegian fjords', slug: 'norwegian-fjords', town: 'Bergen', via: TO_HAMBURG, then: [['DE', 160], ['DK', 320], ['SE', 490], ['NO', 585]] }, // the Oslo route, then the E16 to Bergen
 ];
 
 const ORIGIN_SLUG: Record<string, string> = {
@@ -115,18 +132,25 @@ const ORIGIN_SLUG: Record<string, string> = {
 
 /** Which origins get a page for which destination (10 Dec): the drives NL/BE/DE campers and caravans make most. */
 const PAIRS: Record<string, string[]> = {
-  'Lake Garda': ['Utrecht', 'Rotterdam', 'Antwerp', 'Cologne', 'Düsseldorf', 'Munich', 'Frankfurt', 'Hamburg', 'Berlin'],
-  Tuscany: ['Utrecht', 'Munich', 'Frankfurt'],
-  'Côte d\'Azur': ['Amsterdam', 'Antwerp'],
-  Provence: ['Amsterdam', 'Utrecht', 'Frankfurt'],
-  'Costa Brava': ['Amsterdam', 'Utrecht', 'Cologne'],
-  Tyrol: ['Utrecht', 'Hamburg', 'Berlin'],
+  'Lake Garda': ['Utrecht', 'Rotterdam', 'Antwerp', 'Cologne', 'Düsseldorf', 'Munich', 'Frankfurt', 'Hamburg', 'Berlin', 'Brussels', 'Ghent'],
+  Tuscany: ['Utrecht', 'Munich', 'Frankfurt', 'Amsterdam', 'Antwerp', 'Hamburg'],
+  'Côte d\'Azur': ['Amsterdam', 'Antwerp', 'Utrecht', 'Ghent'],
+  Provence: ['Amsterdam', 'Utrecht', 'Frankfurt', 'Antwerp', 'Brussels', 'Ghent'],
+  'Costa Brava': ['Amsterdam', 'Utrecht', 'Cologne', 'Antwerp', 'Brussels'],
+  Tyrol: ['Utrecht', 'Hamburg', 'Berlin', 'Antwerp', 'Rotterdam', 'Cologne', 'Frankfurt'],
   Switzerland: ['Amsterdam', 'Cologne', 'Frankfurt'],
   Istria: ['Utrecht', 'Munich'],
   Brittany: ['Amsterdam', 'Ghent'],
   Normandy: ['Amsterdam', 'Antwerp', 'Brussels'],
   Norway: ['Hamburg', 'Amsterdam'],
   Slovenia: ['Munich', 'Utrecht'],
+  // 19 Dec (pages 2): the Dutch, Belgian and German drives to the regions added that day. Not where a first route
+  // already covers the same drive (Amsterdam–Split, Brussels–Nice, Cologne–Avignon, Amsterdam–Innsbruck).
+  Dolomites: ['Amsterdam', 'Utrecht', 'Antwerp', 'Brussels', 'Cologne', 'Frankfurt', 'Hamburg', 'Berlin'],
+  'Lake Como': ['Amsterdam', 'Utrecht', 'Antwerp', 'Brussels', 'Cologne', 'Frankfurt', 'Hamburg'],
+  'Black Forest': ['Amsterdam', 'Utrecht', 'Rotterdam', 'Antwerp', 'Brussels', 'Hamburg', 'Berlin'],
+  Split: ['Utrecht', 'Antwerp', 'Cologne', 'Munich', 'Frankfurt', 'Hamburg'],
+  'Norwegian fjords': ['Hamburg', 'Berlin'],
 };
 
 const MORE: CostRoute[] = DESTINATIONS.flatMap((d) => PAIRS[d.name].map((from): CostRoute => {
@@ -142,5 +166,25 @@ const MORE: CostRoute[] = DESTINATIONS.flatMap((d) => PAIRS[d.name].map((from): 
   };
 }));
 
-export const COST_ROUTES: CostRoute[] = [...FIRST, ...MORE];
+// From Britain (19 Dec): London over the Channel to Calais (Eurotunnel or the Dover ferry, named as not included),
+// then down France; and the British drives to the Scottish Highlands.
+const CHANNEL: Km = [['GB', 115]]; // London to Folkestone or Dover; the crossing itself is not driven
+const VIA_REIMS_TO_BASEL: Km = [['FR', 720]]; // Calais, Reims, Metz, Strasbourg, Mulhouse
+const london = (to: string, slug: string, town: string | undefined, then: Km): CostRoute => ({
+  slug: `london-to-${slug}`, from: 'London', to, ...(town ? { town } : {}), leg: leg([...CHANNEL, ...then]), extraTolls: ['channel'],
+});
+const BRITAIN: CostRoute[] = [
+  london('Lake Garda', 'lake-garda', undefined, [...VIA_REIMS_TO_BASEL, ['CH', 320], ['IT', 190]]), // Gotthard, Milan
+  london('Lake Como', 'lake-como', 'Como', [...VIA_REIMS_TO_BASEL, ['CH', 315], ['IT', 5]]),
+  london('Tuscany', 'tuscany', 'Florence', [...VIA_REIMS_TO_BASEL, ['CH', 320], ['IT', 350]]),
+  london('Switzerland', 'switzerland', 'Lucerne', [...VIA_REIMS_TO_BASEL, ['CH', 100]]),
+  london('Black Forest', 'black-forest', 'Freiburg', [['FR', 620], ['DE', 85]]), // over the Rhine at Strasbourg
+  london('Provence', 'provence', 'Avignon', [['FR', 980]]), // Reims, Dijon, Lyon
+  london('Côte d\'Azur', 'cote-d-azur', 'Nice', [['FR', 1220]]),
+  route('London', 'Scottish Highlands', 'london-to-scottish-highlands', [['GB', 910]]),
+  route('Manchester', 'Scottish Highlands', 'manchester-to-scottish-highlands', [['GB', 560]]),
+  route('Birmingham', 'Scottish Highlands', 'birmingham-to-scottish-highlands', [['GB', 700]]),
+].map((r) => (r.to === 'Scottish Highlands' ? { ...r, town: 'Inverness' } : r));
+
+export const COST_ROUTES: CostRoute[] = [...FIRST, ...MORE, ...BRITAIN];
 export const findCostRoute = (slug: string) => COST_ROUTES.find((r) => r.slug === slug);

@@ -973,7 +973,8 @@
     "extraToll": {
       "brenner": "Not included: the extra toll for the Brenner motorway (A13), on top of the Austrian vignette.",
       "tauern": "Not included: the extra toll for the Tauern and Katschberg tunnels (A10), on top of the Austrian vignette.",
-      "karawanken": "Not included: the extra toll for the Karawanken tunnel (A11)."
+      "karawanken": "Not included: the extra toll for the Karawanken tunnel (A11).",
+      "channel": "Not included: the Channel crossing from Folkestone or Dover to Calais (Eurotunnel Le Shuttle or a ferry); book ahead in summer."
     },
     "country": {
       "h1": "{{country}}: vignette, tolls and fuel",

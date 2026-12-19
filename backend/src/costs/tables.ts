@@ -23,6 +23,8 @@ export const TABLES = {
     PL: { petrol: 1.45, diesel: 1.45, kwh: 0.45 },
     HR: { petrol: 1.5, diesel: 1.45, kwh: 0.45 },
     DK: { petrol: 1.9, diesel: 1.72, kwh: 0.55 },
+    // 19 Dec, for the drives from Britain: the pound prices of November 2026 in euros, rounded.
+    GB: { petrol: 1.58, diesel: 1.66, kwh: 0.65 },
   } as Record<string, { petrol: number; diesel: number; kwh: number }>,
   /** Average motorway toll per km driven in the country (part of the km is toll-free; class 1 car). */
   tollPerKm: { FR: 0.07, IT: 0.06, ES: 0.02, PT: 0.07, HR: 0.06, PL: 0.01, GR: 0.04 } as Record<string, number>,

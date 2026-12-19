@@ -53,6 +53,15 @@ const PLACES: Record<string, Place> = {
   Brittany: { country: 'FR', nl: 'Bretagne', de: 'Bretagne', fr: 'Bretagne', es: 'Bretaña', it: 'Bretagna', to: { en: 'to Brittany', nl: 'naar Bretagne', de: 'in die Bretagne', fr: 'en Bretagne', es: 'a Bretaña', it: 'in Bretagna' } },
   Normandy: { country: 'FR', nl: 'Normandië', de: 'Normandie', fr: 'Normandie', es: 'Normandía', it: 'Normandia', to: { en: 'to Normandy', nl: 'naar Normandië', de: 'in die Normandie', fr: 'en Normandie', es: 'a Normandía', it: 'in Normandia' } },
   Norway: { country: 'NO', nl: 'Noorwegen', de: 'Norwegen', fr: 'Norvège', es: 'Noruega', it: 'Norvegia', to: { en: 'to Norway', nl: 'naar Noorwegen', de: 'nach Norwegen', fr: 'en Norvège', es: 'a Noruega', it: 'in Norvegia' } },
+  // 19 Dec: the regions, towns and British cities of the second set of routes.
+  London: { country: 'GB', nl: 'Londen', fr: 'Londres', es: 'Londres', it: 'Londra' }, Manchester: { country: 'GB' }, Birmingham: { country: 'GB' },
+  Bolzano: { country: 'IT', de: 'Bozen' }, Como: { country: 'IT', fr: 'Côme' }, Freiburg: { country: 'DE', fr: 'Fribourg-en-Brisgau', es: 'Friburgo', it: 'Friburgo' },
+  Inverness: { country: 'GB' }, Bergen: { country: 'NO' },
+  Dolomites: { country: 'IT', nl: 'Dolomieten', de: 'Dolomiten', fr: 'Dolomites', es: 'Dolomitas', it: 'Dolomiti', to: { en: 'to the Dolomites', nl: 'naar de Dolomieten', de: 'in die Dolomiten', fr: 'dans les Dolomites', es: 'a los Dolomitas', it: 'sulle Dolomiti' } },
+  'Lake Como': { country: 'IT', nl: 'Comomeer', de: 'Comer See', fr: 'Lac de Côme', es: 'Lago de Como', it: 'Lago di Como', to: { en: 'to Lake Como', nl: 'naar het Comomeer', de: 'an den Comer See', fr: 'au lac de Côme', es: 'al lago de Como', it: 'al lago di Como' } },
+  'Black Forest': { country: 'DE', nl: 'Zwarte Woud', de: 'Schwarzwald', fr: 'Forêt-Noire', es: 'Selva Negra', it: 'Foresta Nera', to: { en: 'to the Black Forest', nl: 'naar het Zwarte Woud', de: 'in den Schwarzwald', fr: 'en Forêt-Noire', es: 'a la Selva Negra', it: 'nella Foresta Nera' } },
+  'Norwegian fjords': { country: 'NO', nl: 'Noorse fjorden', de: 'Norwegische Fjorde', fr: 'Fjords de Norvège', es: 'Fiordos noruegos', it: 'Fiordi norvegesi', to: { en: 'to the Norwegian fjords', nl: 'naar de Noorse fjorden', de: 'zu den norwegischen Fjorden', fr: 'vers les fjords de Norvège', es: 'a los fiordos noruegos', it: 'ai fiordi norvegesi' } },
+  'Scottish Highlands': { country: 'GB', nl: 'Schotse Hooglanden', de: 'Schottische Highlands', fr: 'Highlands écossais', es: 'Tierras Altas de Escocia', it: 'Highlands scozzesi', to: { en: 'to the Scottish Highlands', nl: 'naar de Schotse Hooglanden', de: 'in die schottischen Highlands', fr: 'dans les Highlands écossais', es: 'a las Tierras Altas de Escocia', it: 'nelle Highlands scozzesi' } },
   Slovenia: { country: 'SI', nl: 'Slovenië', de: 'Slowenien', fr: 'Slovénie', es: 'Eslovenia', it: 'Slovenia', to: { en: 'to Slovenia', nl: 'naar Slovenië', de: 'nach Slowenien', fr: 'en Slovénie', es: 'a Eslovenia', it: 'in Slovenia' } },
 };
 
@@ -85,12 +94,13 @@ export const countryName = (code: string, lang: CostLang | Lang): string => {
 };
 /** "in" with a country's name, with the article some names need ("in der Schweiz", "in the Netherlands"). */
 const IN_ARTICLE: Partial<Record<CostLang, Record<string, string>>> = {
-  en: { NL: 'in the Netherlands', CZ: 'in Czechia' },
-  de: { CH: 'in der Schweiz', NL: 'in den Niederlanden', SK: 'in der Slowakei' },
+  en: { NL: 'in the Netherlands', CZ: 'in Czechia', GB: 'in the United Kingdom' },
+  nl: { GB: 'in het Verenigd Koninkrijk' },
+  de: { CH: 'in der Schweiz', NL: 'in den Niederlanden', SK: 'in der Slowakei', GB: 'im Vereinigten Königreich' },
   // French: "au" for the masculine names, "aux" for the plural, "en" for the rest.
-  fr: { PT: 'au Portugal', DK: 'au Danemark', NL: 'aux Pays-Bas', LU: 'au Luxembourg' },
-  es: { NL: 'en los Países Bajos' },
-  it: { NL: 'nei Paesi Bassi' },
+  fr: { PT: 'au Portugal', DK: 'au Danemark', NL: 'aux Pays-Bas', LU: 'au Luxembourg', GB: 'au Royaume-Uni' },
+  es: { NL: 'en los Países Bajos', GB: 'en el Reino Unido' },
+  it: { NL: 'nei Paesi Bassi', GB: 'nel Regno Unito' },
 };
 const IN: Record<CostLang, string> = { en: 'in', nl: 'in', de: 'in', fr: 'en', es: 'en', it: 'in' };
 export const inCountry = (code: string, lang: CostLang) => IN_ARTICLE[lang]?.[code] ?? `${IN[lang]} ${countryName(code, lang)}`;
@@ -150,6 +160,15 @@ function routeName(r: CostRoute, lang: CostLang): string {
   const from = placeName(r.from, lang);
   const to = toPhrase(r.to, lang);
   return { en: `${from} ${to}`, nl: `${from} ${to}`, de: `${from} ${to}`, fr: cap(`${fromPhrase(r.from, 'fr')} ${to}`), es: cap(`${fromPhrase(r.from, 'es')} ${to}`), it: cap(`${fromPhrase(r.from, 'it')} ${to}`) }[lang];
+}
+/** The km per country of the usual route (19 Dec): the line that makes each route's page its own, straight from the
+ * route's data ("On the usual route: 200 km in the Netherlands, 650 km in Germany and 110 km in Austria."). */
+function wayLine(r: CostRoute, lang: CostLang): string {
+  const parts = list(r.leg.countries.map((c) => `${num(c.km, lang)} km ${inCountry(c.code, lang)}`), lang);
+  return {
+    en: `On the usual route: ${parts}.`, nl: `Over de gebruikelijke route: ${parts}.`, de: `Auf der üblichen Route: ${parts}.`,
+    fr: `Sur l'itinéraire habituel${NB}: ${parts}.`, es: `En la ruta habitual: ${parts}.`, it: `Sul percorso abituale: ${parts}.`,
+  }[lang];
 }
 /** A description that starts with the route, so no two routes with the same numbers read the same. */
 const withRoute = (r: CostRoute, lang: CostLang, text: string) => `${routeName(r, lang)}. ${text}`;
@@ -241,7 +260,7 @@ export function costRouteText(r: CostRoute, vehicle: Vehicle | null, lang: CostL
           es: `${cap(fromEs)} ${to}${town} hay unos ${km} km solo ida, unas ${hours} horas al volante. ${cap(WITH.es.car)}, el trayecto cuesta unos ${eur(b.car.total, lang)}; ${WITH.es.campervan}, unos ${eur(b.campervan.total, lang)}: combustible, peajes y viñetas incluidos.`,
           it: `${cap(fromIt)} ${to}${town} sono circa ${km} km di sola andata, più o meno ${hours} ore di guida. ${cap(WITH.it.car)} il viaggio costa circa ${eur(b.car.total, lang)}, ${WITH.it.campervan} circa ${eur(b.campervan.total, lang)}: carburante, pedaggi e vignette compresi.`,
         }[lang],
-        [notIncluded, estimate].filter(Boolean).join(' '),
+        [wayLine(r, lang), notIncluded, estimate].filter(Boolean).join(' '),
       ],
     };
   }
@@ -309,7 +328,7 @@ export function costRouteText(r: CostRoute, vehicle: Vehicle | null, lang: CostL
         es: `${cap(WITH.es[vehicle])}, ${fromEs} ${to}${town} hay unos ${km} km solo ida, unas ${hours} horas al volante. Cuenta con unos ${list(parts, lang)}: en total, unos ${eur(c.total, lang)}.`,
         it: `${cap(WITH.it[vehicle])}, ${fromIt} ${to}${town} sono circa ${km} km di sola andata, più o meno ${hours} ore di guida. Metti in conto circa ${list(parts, lang)}: in tutto circa ${eur(c.total, lang)}.`,
       }[lang],
-      [basis, notIncluded, estimate].filter(Boolean).join(' '),
+      [wayLine(r, lang), basis, notIncluded, estimate].filter(Boolean).join(' '),
     ],
   };
 }

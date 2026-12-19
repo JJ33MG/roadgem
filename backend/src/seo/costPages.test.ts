@@ -6,7 +6,7 @@ import { costsForLegs } from '../costs/costs';
 import { TABLES } from '../costs/tables';
 import { COST_ROUTES, costRouteView, findCostRoute } from './roadTrips';
 import {
-  COST_COUNTRIES, COST_LANGS, VEHICLE_SLUGS, costPagePaths, costRouteText, countryText, countryView, findCostCountry, placeName, vehicleFromSlug,
+  COST_COUNTRIES, COST_LANGS, VEHICLE_SLUGS, costPagePaths, costRouteText, countryText, countryView, findCostCountry, placeName, planName, vehicleFromSlug,
 } from './costPages';
 import { pageMeta, renderIndex, sitemapXml } from './pages';
 
@@ -341,5 +341,94 @@ describe('what Google sees', () => {
     const costLocs = [...xml.matchAll(/<loc>(https:\/\/roamgem\.com\/costs\/[^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(costLocs).toHaveLength(paths.length * 7);
     expect(new Set(costLocs).size).toBe(costLocs.length);
+  });
+});
+
+// 19 Dec: 56 more routes for the drives people search most: the Dolomites, Lake Como, the Black Forest, Split and the
+// Norwegian fjords from the Netherlands, Belgium and Germany, more origins for the first regions, and Britain (London
+// over the Channel, and the Scottish Highlands).
+describe('the routes of 19 Dec', () => {
+  const NEW = [
+    'brussels-to-lake-garda', 'ghent-to-lake-garda', 'amsterdam-to-tuscany', 'antwerp-to-tuscany', 'hamburg-to-tuscany',
+    'antwerp-to-tyrol', 'rotterdam-to-tyrol', 'cologne-to-tyrol', 'frankfurt-to-tyrol', 'antwerp-to-provence', 'brussels-to-provence',
+    'ghent-to-provence', 'utrecht-to-cote-d-azur', 'ghent-to-cote-d-azur', 'antwerp-to-costa-brava', 'brussels-to-costa-brava',
+    ...['amsterdam', 'utrecht', 'antwerp', 'brussels', 'cologne', 'frankfurt', 'hamburg', 'berlin'].map((o) => `${o}-to-dolomites`),
+    ...['amsterdam', 'utrecht', 'antwerp', 'brussels', 'cologne', 'frankfurt', 'hamburg'].map((o) => `${o}-to-lake-como`),
+    ...['amsterdam', 'utrecht', 'rotterdam', 'antwerp', 'brussels', 'hamburg', 'berlin'].map((o) => `${o}-to-black-forest`),
+    ...['utrecht', 'antwerp', 'cologne', 'munich', 'frankfurt', 'hamburg'].map((o) => `${o}-to-split`),
+    'hamburg-to-norwegian-fjords', 'berlin-to-norwegian-fjords',
+    ...['lake-garda', 'lake-como', 'tuscany', 'switzerland', 'black-forest', 'provence', 'cote-d-azur'].map((d) => `london-to-${d}`),
+    'london-to-scottish-highlands', 'manchester-to-scottish-highlands', 'birmingham-to-scottish-highlands',
+  ];
+  const routes = NEW.map((s) => findCostRoute(s)!);
+
+  it('has all 56, each with real data: km per country, no empty stretch, a known place at both ends', () => {
+    expect(NEW).toHaveLength(56);
+    expect(routes.every(Boolean)).toBe(true);
+    expect(COST_ROUTES.length).toBe(103);
+    for (const r of routes) {
+      expect(r.leg.km).toBeGreaterThan(300);
+      expect(r.leg.hours).toBeGreaterThan(0);
+      expect(r.leg.countries.length).toBeGreaterThan(0);
+      for (const c of r.leg.countries) { expect(c.code).toMatch(/^[A-Z]{2}$/); expect(c.km).toBeGreaterThan(0); }
+      for (const p of [r.from, r.to, ...(r.town ? [r.town] : [])]) expect(planName(p)).toMatch(/, /);
+      const v = costRouteView(r);
+      for (const veh of ['car', 'ev', 'campervan', 'caravan'] as const) { expect(v.byVehicle[veh].fuel).toBeGreaterThan(0); expect(v.byVehicle[veh].total).toBeGreaterThan(0); }
+    }
+  });
+
+  it('crosses the right countries and names what it leaves out', () => {
+    const codes = (s: string) => findCostRoute(s)!.leg.countries.map((c) => c.code);
+    expect(codes('amsterdam-to-dolomites')).toEqual(['NL', 'DE', 'AT', 'IT']);
+    expect(findCostRoute('amsterdam-to-dolomites')!.extraTolls).toEqual(['brenner']);
+    expect(codes('cologne-to-lake-como')).toEqual(['DE', 'CH', 'IT']);
+    expect(codes('munich-to-split')).toEqual(['DE', 'AT', 'SI', 'HR']);
+    expect(codes('hamburg-to-norwegian-fjords')).toEqual(['DE', 'DK', 'SE', 'NO']);
+    expect(codes('london-to-lake-garda')).toEqual(['GB', 'FR', 'CH', 'IT']);
+    expect(codes('london-to-scottish-highlands')).toEqual(['GB']);
+    // Over the Channel: the crossing is named as not included; Britain's own drives have no crossing.
+    for (const r of routes.filter((x) => x.from === 'London' && x.to !== 'Scottish Highlands')) expect(r.extraTolls).toEqual(['channel']);
+    expect(findCostRoute('london-to-scottish-highlands')!.extraTolls).toBeUndefined();
+    // A vignette where the route needs one: Switzerland on the Gotthard routes, Austria and Slovenia on the way to Split.
+    expect(costRouteView(findCostRoute('london-to-lake-como')!).byVehicle.car.vignettes.map((x) => x.country)).toEqual(['CH']);
+    expect(costRouteView(findCostRoute('utrecht-to-split')!).byVehicle.car.vignettes.map((x) => x.country)).toEqual(['AT', 'SI']);
+  });
+
+  it('keeps the first routes\' numbers (the shared stretches only gained origins)', () => {
+    expect(findCostRoute('amsterdam-to-switzerland')!.leg.km).toBe(880);
+    expect(findCostRoute('cologne-to-switzerland')!.leg.km).toBe(620);
+    expect(findCostRoute('utrecht-to-lake-garda')!.leg.km).toBe(1215);
+  });
+
+  it('says on every page which countries the route crosses, in the page\'s language', () => {
+    expect(costRouteText(findCostRoute('amsterdam-to-dolomites')!, null, 'en').intro.join(' ')).toContain('On the usual route: 130 km in the Netherlands, 805 km in Germany, 110 km in Austria and 85 km in Italy.');
+    expect(costRouteText(findCostRoute('amsterdam-to-dolomites')!, 'campervan', 'nl').intro.join(' ')).toContain('Over de gebruikelijke route: 130 km in Nederland, 805 km in Duitsland, 110 km in Oostenrijk en 85 km in Italië.');
+    expect(costRouteText(findCostRoute('london-to-provence')!, null, 'fr').intro.join(' ')).toContain('115 km au Royaume-Uni et 980 km en France');
+    expect(costRouteText(findCostRoute('london-to-tuscany')!, 'car', 'de').h1).toBe('Was kostet die Fahrt von London in die Toskana mit dem Auto?');
+    expect(costRouteText(findCostRoute('brussels-to-black-forest')!, null, 'nl').h1).toBe('Wat kost de rit van Brussel naar het Zwarte Woud?');
+    expect(costRouteText(findCostRoute('cologne-to-lake-como')!, null, 'de').h1).toBe('Was kostet die Fahrt von Köln an den Comer See?');
+  });
+
+  it('gives every page its own title (with the brand at most 65 characters) and description (70-160), in every language', () => {
+    const titles = new Set<string>();
+    const descs = new Set<string>();
+    for (const r of COST_ROUTES) for (const veh of ['', '/car', '/electric-car', '/campervan', '/caravan']) for (const l of COST_LANGS) {
+      const m = pageMeta(`/costs/${r.slug}${veh}`, l)!;
+      expect(m.title.length).toBeLessThanOrEqual(65);
+      expect(m.description.length).toBeGreaterThanOrEqual(70);
+      expect(m.description.length).toBeLessThanOrEqual(160);
+      expect(titles.has(m.title)).toBe(false);
+      expect(descs.has(m.description)).toBe(false);
+      titles.add(m.title);
+      descs.add(m.description);
+    }
+  });
+
+  it('puts the new pages in the sitemap', () => {
+    const xml = sitemapXml([]);
+    for (const s of NEW) for (const v of ['', '/campervan', '/electric-car']) {
+      expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}</loc>`);
+      expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}?lang=de</loc>`);
+    }
   });
 });

@@ -264,7 +264,8 @@
    "extraToll": {
     "brenner": "Not included: the extra toll for the Brenner motorway (A13), on top of the Austrian vignette.",
     "tauern": "Not included: the extra toll for the Tauern and Katschberg tunnels (A10), on top of the Austrian vignette.",
-    "karawanken": "Not included: the extra toll for the Karawanken tunnel (A11)."
+    "karawanken": "Not included: the extra toll for the Karawanken tunnel (A11).",
+    "channel": "Not included: the Channel crossing from Folkestone or Dover to Calais (Eurotunnel Le Shuttle or a ferry); book ahead in summer."
    },
    "country": {
     "h1": "{{country}}: vignette, tolls and fuel",
@@ -727,7 +728,8 @@
    "extraToll": {
     "brenner": "Niet meegerekend: de extra tol voor de Brennerautosnelweg (A13), bovenop het Oostenrijkse vignet.",
     "tauern": "Niet meegerekend: de extra tol voor de Tauern- en Katschbergtunnel (A10), bovenop het Oostenrijkse vignet.",
-    "karawanken": "Niet meegerekend: de extra tol voor de Karawankentunnel (A11)."
+    "karawanken": "Niet meegerekend: de extra tol voor de Karawankentunnel (A11).",
+    "channel": "Niet meegerekend: de overtocht over het Kanaal van Folkestone of Dover naar Calais (Eurotunnel Le Shuttle of een veerboot); boek in de zomer op tijd."
    },
    "country": {
     "h1": "{{country}}: vignet, tol en brandstof",
@@ -1190,7 +1192,8 @@
    "extraToll": {
     "brenner": "Non inclus : le péage supplémentaire de l'autoroute du Brenner (A13), en plus de la vignette autrichienne.",
     "tauern": "Non inclus : le péage supplémentaire des tunnels des Tauern et du Katschberg (A10), en plus de la vignette autrichienne.",
-    "karawanken": "Non inclus : le péage supplémentaire du tunnel des Karawanken (A11)."
+    "karawanken": "Non inclus : le péage supplémentaire du tunnel des Karawanken (A11).",
+    "channel": "Non inclus : la traversée de la Manche de Folkestone ou Douvres à Calais (Eurotunnel Le Shuttle ou ferry) ; réservez tôt en été."
    },
    "country": {
     "h1": "{{country}} : vignette, péages et carburant",
@@ -1653,7 +1656,8 @@
    "extraToll": {
     "brenner": "Nicht eingerechnet: die Sondermaut für die Brennerautobahn (A13), zusätzlich zur österreichischen Vignette.",
     "tauern": "Nicht eingerechnet: die Sondermaut für den Tauern- und Katschbergtunnel (A10), zusätzlich zur österreichischen Vignette.",
-    "karawanken": "Nicht eingerechnet: die Sondermaut für den Karawankentunnel (A11)."
+    "karawanken": "Nicht eingerechnet: die Sondermaut für den Karawankentunnel (A11).",
+    "channel": "Nicht eingerechnet: die Überfahrt über den Ärmelkanal von Folkestone oder Dover nach Calais (Eurotunnel Le Shuttle oder Fähre); im Sommer früh buchen."
    },
    "country": {
     "h1": "{{country}}: Vignette, Maut und Sprit",
@@ -2116,7 +2120,8 @@
    "extraToll": {
     "brenner": "No incluido: el peaje adicional de la autopista del Brennero (A13), además de la viñeta austriaca.",
     "tauern": "No incluido: el peaje adicional de los túneles de Tauern y Katschberg (A10), además de la viñeta austriaca.",
-    "karawanken": "No incluido: el peaje adicional del túnel de Karawanken (A11)."
+    "karawanken": "No incluido: el peaje adicional del túnel de Karawanken (A11).",
+    "channel": "No incluido: la travesía del canal de la Mancha de Folkestone o Dover a Calais (Eurotunnel Le Shuttle o ferri); reserva con antelación en verano."
    },
    "country": {
     "h1": "{{country}}: viñeta, peajes y combustible",
@@ -2579,7 +2584,8 @@
    "extraToll": {
     "brenner": "Non incluso: il pedaggio aggiuntivo dell'autostrada del Brennero (A13), oltre alla vignetta austriaca.",
     "tauern": "Non incluso: il pedaggio aggiuntivo dei trafori dei Tauri e del Katschberg (A10), oltre alla vignetta austriaca.",
-    "karawanken": "Non incluso: il pedaggio aggiuntivo del traforo delle Caravanche (A11)."
+    "karawanken": "Non incluso: il pedaggio aggiuntivo del traforo delle Caravanche (A11).",
+    "channel": "Non incluso: l'attraversamento della Manica da Folkestone o Dover a Calais (Eurotunnel Le Shuttle o traghetto); in estate prenota per tempo."
    },
    "country": {
     "h1": "{{country}}: vignetta, pedaggi e carburante",

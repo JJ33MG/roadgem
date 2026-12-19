@@ -87,6 +87,8 @@ describe('server-written content for crawlers that do not run JavaScript (17 Dec
     expect(body(html)).toContain('Tol');
     expect(hrefs(html)).toContain('/costs/utrecht-to-lake-garda/caravan?lang=nl');
     expect(hrefs(html).some((h) => h.startsWith('/plan?') && h.includes('vehicle=campervan') && h.endsWith('&lang=nl'))).toBe(true);
+    // 19 Dec (SEO proposal): a text link to the planner right under the costs.
+    expect(body(html)).toContain('Plan deze route in de RoamGem-planner');
     expect(words(html)).toBeGreaterThan(150);
   });
 

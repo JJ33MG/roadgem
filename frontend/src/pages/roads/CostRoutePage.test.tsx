@@ -69,6 +69,19 @@ describe('a cost page per vehicle in Dutch (10 Dec)', () => {
   });
 });
 
+describe('a text link to the planner right under the costs (19 Dec, SEO proposal)', () => {
+  it('links the route with its vehicle to the planner below the cost tables', async () => {
+    await i18n.changeLanguage('nl');
+    show('/costs/utrecht-to-lake-garda/campervan');
+    const link = await screen.findByRole('link', { name: nl.cp.planRoute });
+    const q = new URLSearchParams(link.getAttribute('href')!.split('?')[1]);
+    expect(link.getAttribute('href')!.startsWith('/plan?')).toBe(true);
+    expect([q.get('from'), q.get('to'), q.get('vehicle')]).toEqual(['Utrecht, Netherlands', 'Lake Garda, Italy', 'campervan']);
+    const table = screen.getByRole('heading', { level: 2, name: nl.vehicle.campervan });
+    expect(table.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
 describe('when the server sends no text of its own', () => {
   it('uses the app\'s texts and plans without a vehicle on the overview', async () => {
     await i18n.changeLanguage('fr');

@@ -70,6 +70,7 @@ export function CostRoutePage() {
           </section>
         ))}
       </div>
+      <p className="mt-16 text-[17px]"><Link to={plan}>{t('cp.planRoute')}</Link></p>
       {(route.extraTolls ?? []).length > 0 && (
         <ul className="mt-24 grid gap-8 pl-24 text-[17px]">{route.extraTolls!.map((k) => <li key={k}>{t(`cp.extraToll.${k}`)}</li>)}</ul>
       )}

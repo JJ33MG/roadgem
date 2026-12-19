@@ -962,6 +962,7 @@
     "byCar": "mit dem Auto etwa {{price}}",
     "notFound": "Wir finden diese Route nicht.",
     "planGems": "Plane diesen Trip mit Übernachtungen und Gems",
+    "planRoute": "Plane diese Route im RoamGem-Planer",
     "planGemsAny": "Plane einen Trip mit Übernachtungen und Gems",
     "h1Vehicle": "{{from}} nach {{to}}: was die Fahrt kostet ({{vehicle}})",
     "allVehicles": "Alle Fahrzeuge",

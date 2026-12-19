@@ -139,6 +139,7 @@ function costRoutePage(p: Page, slug: string, vehicleSlug?: string): SsrPage | n
     + `</ul></nav>`
     + `<div class="mt-24 grid gap-16 md:grid-cols-2">${order.map((x) => `<section class="rounded-card border bg-paper p-24 ${x === vehicle ? 'border-ink md:col-span-2' : 'border-rule'}">`
       + `<h2 class="text-[21px] text-ink" style="font-weight:500">${escHtml(p.t(`vehicle.${x}`))}</h2><div class="mt-8">${costTable(p, v.byVehicle[x])}</div></section>`).join('')}</div>`
+    + `<p class="mt-16 text-[17px]">${p.a(plan, p.t('cp.planRoute'))}</p>`
     + ((r.extraTolls ?? []).length ? ul(r.extraTolls!.map((k) => escHtml(p.t(`cp.extraToll.${k}`))), 'mt-24 grid gap-8 pl-24 text-[17px]') : '')
     + (warnings.length ? `<section class="mt-40">${h2(p.t('rt.before'))}${ul(warnings.map((w, i) => warning(p, w, v.byVehicle.car.warningCountries[i])))}</section>` : '')
     + (countries.length ? `<section class="mt-40">${h2(p.t('cp.countries'))}<ul class="mt-12 flex flex-wrap gap-x-24 gap-y-8 p-0" style="list-style:none">${countries.map((c) => `<li>${p.a(`/costs/country/${c.slug}`, countryName(c.code, p.l), 'text-[17px]')}</li>`).join('')}</ul></section>` : '')

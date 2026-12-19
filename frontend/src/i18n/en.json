@@ -962,6 +962,7 @@
     "byCar": "by car about {{price}}",
     "notFound": "We could not find this route.",
     "planGems": "Plan this trip with overnight stops and gems",
+    "planRoute": "Plan this route in the RoamGem planner",
     "planGemsAny": "Plan a trip with overnight stops and gems",
     "h1Vehicle": "{{from}} to {{to}}: what the drive costs ({{vehicle}})",
     "allVehicles": "All vehicles",

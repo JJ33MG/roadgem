@@ -952,7 +952,7 @@
   },
   "cp": {
     "title": "Was kostet die Fahrt?",
-    "lead": "Maut, Vignetten und Sprit für beliebte Roadtrips aus Deutschland, den Niederlanden und Belgien, für jedes Fahrzeug.",
+    "lead": "Maut, Vignetten und Sprit für beliebte Roadtrips aus Deutschland, den Niederlanden, Belgien und dem Vereinigten Königreich, für jedes Fahrzeug.",
     "route": "{{from}} nach {{to}}",
     "h1": "{{from}} nach {{to}}: was die Fahrt kostet",
     "oneWay": "Einfache Fahrt, {{km}} km, etwa {{hours}} Stunden Fahrzeit",

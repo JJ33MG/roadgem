@@ -952,7 +952,7 @@
   },
   "cp": {
     "title": "Quanto costa il viaggio?",
-    "lead": "Pedaggi, vignette e carburante per road trip popolari da Paesi Bassi, Belgio e Germania, per ogni veicolo.",
+    "lead": "Pedaggi, vignette e carburante per road trip popolari da Paesi Bassi, Belgio, Germania e Regno Unito, per ogni veicolo.",
     "route": "{{from}} – {{to}}",
     "h1": "{{from}} – {{to}}: quanto costa il viaggio",
     "oneWay": "Solo andata, {{km}} km, circa {{hours}} ore di guida",

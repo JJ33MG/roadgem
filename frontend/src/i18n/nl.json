@@ -952,7 +952,7 @@
   },
   "cp": {
     "title": "Wat kost de rit?",
-    "lead": "Tol, vignetten en brandstof voor populaire roadtrips vanuit Nederland, België en Duitsland, voor elk soort voertuig.",
+    "lead": "Tol, vignetten en brandstof voor populaire roadtrips vanuit Nederland, België, Duitsland en het Verenigd Koninkrijk, voor elk soort voertuig.",
     "route": "{{from}} naar {{to}}",
     "h1": "{{from}} naar {{to}}: wat de rit kost",
     "oneWay": "Enkele reis, {{km}} km, ongeveer {{hours}} uur rijden",

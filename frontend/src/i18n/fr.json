@@ -952,7 +952,7 @@
   },
   "cp": {
     "title": "Combien coûte le trajet ?",
-    "lead": "Péages, vignettes et carburant pour des road trips populaires depuis les Pays-Bas, la Belgique et l'Allemagne, pour chaque véhicule.",
+    "lead": "Péages, vignettes et carburant pour des road trips populaires depuis les Pays-Bas, la Belgique, l'Allemagne et le Royaume-Uni, pour chaque véhicule.",
     "route": "{{from}} – {{to}}",
     "h1": "{{from}} – {{to}} : combien coûte le trajet",
     "oneWay": "Aller simple, {{km}} km, environ {{hours}} heures de route",

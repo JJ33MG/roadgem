@@ -243,7 +243,7 @@
   },
   "cp": {
    "title": "What does the drive cost?",
-   "lead": "Tolls, vignettes and fuel for popular road trips from the Netherlands, Belgium and Germany, for every kind of vehicle.",
+   "lead": "Tolls, vignettes and fuel for popular road trips from the Netherlands, Belgium, Germany and the United Kingdom, for every kind of vehicle.",
    "route": "{{from}} to {{to}}",
    "h1": "{{from}} to {{to}}: what the drive costs",
    "oneWay": "One way, {{km}} km, about {{hours}} hours of driving",
@@ -707,7 +707,7 @@
   },
   "cp": {
    "title": "Wat kost de rit?",
-   "lead": "Tol, vignetten en brandstof voor populaire roadtrips vanuit Nederland, België en Duitsland, voor elk soort voertuig.",
+   "lead": "Tol, vignetten en brandstof voor populaire roadtrips vanuit Nederland, België, Duitsland en het Verenigd Koninkrijk, voor elk soort voertuig.",
    "route": "{{from}} naar {{to}}",
    "h1": "{{from}} naar {{to}}: wat de rit kost",
    "oneWay": "Enkele reis, {{km}} km, ongeveer {{hours}} uur rijden",
@@ -1171,7 +1171,7 @@
   },
   "cp": {
    "title": "Combien coûte le trajet ?",
-   "lead": "Péages, vignettes et carburant pour des road trips populaires depuis les Pays-Bas, la Belgique et l'Allemagne, pour chaque véhicule.",
+   "lead": "Péages, vignettes et carburant pour des road trips populaires depuis les Pays-Bas, la Belgique, l'Allemagne et le Royaume-Uni, pour chaque véhicule.",
    "route": "{{from}} – {{to}}",
    "h1": "{{from}} – {{to}} : combien coûte le trajet",
    "oneWay": "Aller simple, {{km}} km, environ {{hours}} heures de route",
@@ -1635,7 +1635,7 @@
   },
   "cp": {
    "title": "Was kostet die Fahrt?",
-   "lead": "Maut, Vignetten und Sprit für beliebte Roadtrips aus Deutschland, den Niederlanden und Belgien, für jedes Fahrzeug.",
+   "lead": "Maut, Vignetten und Sprit für beliebte Roadtrips aus Deutschland, den Niederlanden, Belgien und dem Vereinigten Königreich, für jedes Fahrzeug.",
    "route": "{{from}} nach {{to}}",
    "h1": "{{from}} nach {{to}}: was die Fahrt kostet",
    "oneWay": "Einfache Fahrt, {{km}} km, etwa {{hours}} Stunden Fahrzeit",
@@ -2099,7 +2099,7 @@
   },
   "cp": {
    "title": "¿Cuánto cuesta el trayecto?",
-   "lead": "Peajes, viñetas y combustible para road trips populares desde los Países Bajos, Bélgica y Alemania, para cada vehículo.",
+   "lead": "Peajes, viñetas y combustible para road trips populares desde los Países Bajos, Bélgica, Alemania y el Reino Unido, para cada vehículo.",
    "route": "{{from}} a {{to}}",
    "h1": "{{from}} a {{to}}: cuánto cuesta el trayecto",
    "oneWay": "Solo ida, {{km}} km, unas {{hours}} horas de conducción",
@@ -2563,7 +2563,7 @@
   },
   "cp": {
    "title": "Quanto costa il viaggio?",
-   "lead": "Pedaggi, vignette e carburante per road trip popolari da Paesi Bassi, Belgio e Germania, per ogni veicolo.",
+   "lead": "Pedaggi, vignette e carburante per road trip popolari da Paesi Bassi, Belgio, Germania e Regno Unito, per ogni veicolo.",
    "route": "{{from}} – {{to}}",
    "h1": "{{from}} – {{to}}: quanto costa il viaggio",
    "oneWay": "Solo andata, {{km}} km, circa {{hours}} ore di guida",

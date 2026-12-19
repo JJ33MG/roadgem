@@ -78,6 +78,11 @@ describe('server-written content for crawlers that do not run JavaScript (17 Dec
     expect(body(html)).toMatch(/estimate/i);
   });
 
+  it('the cost overview names the countries the routes start in, Britain too (19 Dec)', async () => {
+    const { html } = await page('/costs?lang=nl');
+    expect(body(html)).toContain('Verenigd Koninkrijk');
+  });
+
   it('a cost page per vehicle in Dutch: the Dutch text and euro format, links that stay in Dutch', async () => {
     const { html } = await page('/costs/utrecht-to-lake-garda/campervan?lang=nl');
     const data = await api('/road-costs/utrecht-to-lake-garda?vehicle=campervan', 'nl');

@@ -952,7 +952,7 @@
   },
   "cp": {
     "title": "¿Cuánto cuesta el trayecto?",
-    "lead": "Peajes, viñetas y combustible para road trips populares desde los Países Bajos, Bélgica y Alemania, para cada vehículo.",
+    "lead": "Peajes, viñetas y combustible para road trips populares desde los Países Bajos, Bélgica, Alemania y el Reino Unido, para cada vehículo.",
     "route": "{{from}} a {{to}}",
     "h1": "{{from}} a {{to}}: cuánto cuesta el trayecto",
     "oneWay": "Solo ida, {{km}} km, unas {{hours}} horas de conducción",

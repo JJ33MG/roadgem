@@ -952,7 +952,7 @@
   },
   "cp": {
     "title": "What does the drive cost?",
-    "lead": "Tolls, vignettes and fuel for popular road trips from the Netherlands, Belgium and Germany, for every kind of vehicle.",
+    "lead": "Tolls, vignettes and fuel for popular road trips from the Netherlands, Belgium, Germany and the United Kingdom, for every kind of vehicle.",
     "route": "{{from}} to {{to}}",
     "h1": "{{from}} to {{to}}: what the drive costs",
     "oneWay": "One way, {{km}} km, about {{hours}} hours of driving",

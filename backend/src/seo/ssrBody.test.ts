@@ -105,8 +105,22 @@ describe('server-written content for crawlers that do not run JavaScript (17 Dec
     expect(body(html)).toContain(money(data.fuel.diesel, 'fr-FR'));
     expect(body(html)).toContain(money(data.per100.car.total, 'fr-FR'));
     expect(words(html)).toBeGreaterThan(150);
-    expect(types(html)).toEqual(['BreadcrumbList']);
+    expect(types(html)).toEqual(['BreadcrumbList', 'FAQPage']);
     expect(hrefs(html).some((h) => h.startsWith('/plan?'))).toBe(true);
+  });
+
+  // 20 Dec: "Do you need a vignette in X?" is RoamGem's best question on YouTube; the country pages answer it for
+  // search and AI answers, only with what the page itself shows.
+  it('a country page answers the vignette and toll questions as an FAQ, only where the tables have them', async () => {
+    const faq = (html: string) => jsonLd(html).find((x) => x['@type'] === 'FAQPage') as
+      { mainEntity: { name: string; acceptedAnswer: { text: string } }[] } | undefined;
+    const sk = faq((await page('/costs/country/slovakia')).html);
+    expect(sk?.mainEntity.map((q) => q.name)).toEqual(['Do you need a vignette in Slovakia?']);
+    expect(sk?.mainEntity[0].acceptedAnswer.text).toMatch(/^Yes\. Slovak 10-day vignette: €12/);
+    const fr = faq((await page('/costs/country/france?lang=nl')).html);
+    expect(fr?.mainEntity.map((q) => q.name)).toEqual(['Betaal je tol in Frankrijk?']);
+    expect(fr?.mainEntity[0].acceptedAnswer.text).toMatch(/^Ja\. Tol op de snelweg/);
+    expect(faq((await page('/costs/country/germany')).html)).toBeUndefined();
   });
 
   it('a ready-made road trip: stops, gems, nights included in the whole-trip price, TouristTrip', async () => {

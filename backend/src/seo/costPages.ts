@@ -381,6 +381,38 @@ export function countryView(code: string, lang: CostLang | Lang) {
   };
 }
 
+/** The vignette and toll sentences of a country page, as the page shows them (also its FAQ answers). */
+function countryFacts(code: string, lang: CostLang): { vignette?: string; tolls?: string } {
+  const view = countryView(code, lang);
+  const tolls = (): string => {
+    const car = eur2(view.per100.car.tolls, lang);
+    const camper = eur2(view.per100.campervan.tolls, lang);
+    return {
+      en: `Motorway tolls: about ${car} per 100 km by car, ${camper} by campervan or with a caravan.`,
+      nl: `Tol op de snelweg: gemiddeld ca. ${car} per 100 km met de auto, ${camper} met camper of caravan.`,
+      de: `Autobahnmaut: im Schnitt ca. ${car} pro 100 km mit dem Auto, ${camper} mit Wohnmobil oder Wohnwagen.`,
+      fr: `Péages d'autoroute${NB}: en moyenne environ ${car} aux 100 km en voiture, ${camper} en camping-car ou avec une caravane.`,
+      es: `Peajes de autopista: de media unos ${car} cada 100 km en coche, ${camper} en autocaravana o con caravana.`,
+      it: `Pedaggi autostradali: in media circa ${car} ogni 100 km in auto, ${camper} in camper o con la roulotte.`,
+    }[lang];
+  };
+  return {
+    ...(view.vignette ? { vignette: `${view.vignette.label}${lang === 'fr' ? NB : ''}: ${eur2(view.vignette.price, lang)}.` } : {}),
+    ...(view.tollPerKm ? { tolls: tolls() } : {}),
+  };
+}
+
+/** 20 Dec: the questions people ask ("Do you need a vignette in Slovakia?"), answered only where the tables have them. */
+export function countryFaq(code: string, lang: CostLang): { question: string; answer: string }[] {
+  const f = countryFacts(code, lang);
+  const where = inCountry(code, lang);
+  const yes = { en: 'Yes.', nl: 'Ja.', de: 'Ja.', fr: 'Oui.', es: 'Sí.', it: 'Sì.' }[lang];
+  const out: { question: string; answer: string }[] = [];
+  if (f.vignette) out.push({ question: { en: `Do you need a vignette ${where}?`, nl: `Heb je een vignet nodig ${where}?`, de: `Braucht man ${where} eine Vignette?`, fr: `Faut-il une vignette ${where}${NB}?`, es: `¿Hace falta una viñeta ${where}?`, it: `Serve una vignetta ${where}?` }[lang], answer: `${yes} ${f.vignette}` });
+  if (f.tolls) out.push({ question: { en: `Do you pay tolls ${where}?`, nl: `Betaal je tol ${where}?`, de: `Zahlt man ${where} Maut?`, fr: `Y a-t-il des péages ${where}${NB}?`, es: `¿Se pagan peajes ${where}?`, it: `Si pagano pedaggi ${where}?` }[lang], answer: `${yes} ${f.tolls}` });
+  return out;
+}
+
 export function countryText(code: string, lang: CostLang): PageText {
   const name = countryName(code, lang);
   const view = countryView(code, lang);
@@ -400,19 +432,9 @@ export function countryText(code: string, lang: CostLang): PageText {
     fr: `${t} ${where}${NB}: combien coûte la route${NB}?`, es: `${t} ${where}: ¿cuánto cuesta conducir?`, it: `${t} ${where}: quanto costa guidare?`,
   }[lang];
   const facts: string[] = [];
-  if (view.vignette) facts.push(`${view.vignette.label}${lang === 'fr' ? NB : ''}: ${eur2(view.vignette.price, lang)}.`);
-  if (view.tollPerKm) {
-    const car = eur2(view.per100.car.tolls, lang);
-    const camper = eur2(view.per100.campervan.tolls, lang);
-    facts.push({
-      en: `Motorway tolls: about ${car} per 100 km by car, ${camper} by campervan or with a caravan.`,
-      nl: `Tol op de snelweg: gemiddeld ca. ${car} per 100 km met de auto, ${camper} met camper of caravan.`,
-      de: `Autobahnmaut: im Schnitt ca. ${car} pro 100 km mit dem Auto, ${camper} mit Wohnmobil oder Wohnwagen.`,
-      fr: `Péages d'autoroute${NB}: en moyenne environ ${car} aux 100 km en voiture, ${camper} en camping-car ou avec une caravane.`,
-      es: `Peajes de autopista: de media unos ${car} cada 100 km en coche, ${camper} en autocaravana o con caravana.`,
-      it: `Pedaggi autostradali: in media circa ${car} ogni 100 km in auto, ${camper} in camper o con la roulotte.`,
-    }[lang]);
-  }
+  const known = countryFacts(code, lang);
+  if (known.vignette) facts.push(known.vignette);
+  if (known.tolls) facts.push(known.tolls);
   if (view.fuel) {
     const f = view.fuel;
     facts.push({

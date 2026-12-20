@@ -7,7 +7,7 @@
 // word from the app's own translations (ssrTextData.json), the destinations from the database; nothing is invented here.
 import { COST_ROUTES, ROAD_TRIPS, costRouteView, findCostRoute, findRoadTrip, roadTripView } from './roadTrips';
 import {
-  COST_COUNTRIES, VEHICLE_SLUGS, costRouteText, countryName, countryText, countryView, findCostCountry, inCountry, placeName, planName,
+  COST_COUNTRIES, VEHICLE_SLUGS, costRouteText, countryFaq, countryName, countryText, countryView, findCostCountry, inCountry, placeName, planName,
   vehicleFromSlug,
 } from './costPages';
 import type { Vehicle } from '../costs/costs';
@@ -178,7 +178,10 @@ function costCountryPage(p: Page, slug: string): SsrPage | null {
     + p.a(planHref({ from: '', to: name }), p.t('cp.planGemsAny'), 'btn-primary mt-32 min-h-[48px] no-underline')
     + para(p.t('cp.country.estimate', { date: day(c.updated, p.l) }), 'mt-32 max-w-[66ch] text-[15px] text-muted')
     + `</div>`;
-  return { html, jsonLd: [crumbs([[p.t('cp.title'), '/costs'], [name, `/costs/country/${slug}`]])] };
+  const faq = countryFaq(found.code, p.l);
+  const ld: Record<string, unknown>[] = [crumbs([[p.t('cp.title'), '/costs'], [name, `/costs/country/${slug}`]])];
+  if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) });
+  return { html, jsonLd: ld };
 }
 
 function costsOverview(p: Page): SsrPage {

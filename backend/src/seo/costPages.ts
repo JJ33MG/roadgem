@@ -62,6 +62,13 @@ const PLACES: Record<string, Place> = {
   'Black Forest': { country: 'DE', nl: 'Zwarte Woud', de: 'Schwarzwald', fr: 'Forêt-Noire', es: 'Selva Negra', it: 'Foresta Nera', to: { en: 'to the Black Forest', nl: 'naar het Zwarte Woud', de: 'in den Schwarzwald', fr: 'en Forêt-Noire', es: 'a la Selva Negra', it: 'nella Foresta Nera' } },
   'Norwegian fjords': { country: 'NO', nl: 'Noorse fjorden', de: 'Norwegische Fjorde', fr: 'Fjords de Norvège', es: 'Fiordos noruegos', it: 'Fiordi norvegesi', to: { en: 'to the Norwegian fjords', nl: 'naar de Noorse fjorden', de: 'zu den norwegischen Fjorden', fr: 'vers les fjords de Norvège', es: 'a los fiordos noruegos', it: 'ai fiordi norvegesi' } },
   'Scottish Highlands': { country: 'GB', nl: 'Schotse Hooglanden', de: 'Schottische Highlands', fr: 'Highlands écossais', es: 'Tierras Altas de Escocia', it: 'Highlands scozzesi', to: { en: 'to the Scottish Highlands', nl: 'naar de Schotse Hooglanden', de: 'in die schottischen Highlands', fr: 'dans les Highlands écossais', es: 'a las Tierras Altas de Escocia', it: 'nelle Highlands scozzesi' } },
+  // 21 Dec: the cities of the city-to-city routes.
+  Paris: { country: 'FR', nl: 'Parijs', es: 'París', it: 'Parigi' },
+  Venice: { country: 'IT', nl: 'Venetië', de: 'Venedig', fr: 'Venise', es: 'Venecia', it: 'Venezia' },
+  Rome: { country: 'IT', de: 'Rom', es: 'Roma', it: 'Roma' },
+  Vienna: { country: 'AT', nl: 'Wenen', de: 'Wien', fr: 'Vienne', es: 'Viena', it: 'Vienna' },
+  Dubrovnik: { country: 'HR' },
+  Edinburgh: { country: 'GB', fr: 'Édimbourg', es: 'Edimburgo', it: 'Edimburgo' },
   Slovenia: { country: 'SI', nl: 'Slovenië', de: 'Slowenien', fr: 'Slovénie', es: 'Eslovenia', it: 'Slovenia', to: { en: 'to Slovenia', nl: 'naar Slovenië', de: 'nach Slowenien', fr: 'en Slovénie', es: 'a Eslovenia', it: 'in Slovenia' } },
 };
 

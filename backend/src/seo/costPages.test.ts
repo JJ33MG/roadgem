@@ -365,7 +365,7 @@ describe('the routes of 19 Dec', () => {
   it('has all 56, each with real data: km per country, no empty stretch, a known place at both ends', () => {
     expect(NEW).toHaveLength(56);
     expect(routes.every(Boolean)).toBe(true);
-    expect(COST_ROUTES.length).toBe(103);
+    expect(COST_ROUTES.length).toBe(103 + 12); // + the 12 city routes of 21 Dec
     for (const r of routes) {
       expect(r.leg.km).toBeGreaterThan(300);
       expect(r.leg.hours).toBeGreaterThan(0);
@@ -429,6 +429,81 @@ describe('the routes of 19 Dec', () => {
     for (const s of NEW) for (const v of ['', '/campervan', '/electric-car']) {
       expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}</loc>`);
       expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}?lang=de</loc>`);
+    }
+  });
+});
+
+
+// 21 Dec: twelve city-to-city drives that travellers from Britain, the Benelux, Germany, France and the US search for
+// ("London to Paris drive", "Munich to Venice by car", "Amsterdam to Prague drive", "München Wien Vignette"), with
+// km per country checked against a routing service's totals (within 3%).
+describe('the routes of 21 Dec', () => {
+  const NEW: [string, string[], number][] = [
+    ['london-to-paris', ['GB', 'FR'], 459],
+    ['amsterdam-to-paris', ['NL', 'BE', 'FR'], 503],
+    ['brussels-to-paris', ['BE', 'FR'], 308],
+    ['paris-to-barcelona', ['FR', 'ES'], 1036],
+    ['munich-to-venice', ['DE', 'AT', 'IT'], 543],
+    ['munich-to-rome', ['DE', 'AT', 'IT'], 917],
+    ['munich-to-vienna', ['DE', 'AT'], 433],
+    ['munich-to-prague', ['DE', 'CZ'], 381],
+    ['berlin-to-prague', ['DE', 'CZ'], 347],
+    ['amsterdam-to-prague', ['NL', 'DE', 'CZ'], 883],
+    ['munich-to-dubrovnik', ['DE', 'AT', 'SI', 'HR'], 1053],
+    ['london-to-edinburgh', ['GB'], 648],
+  ];
+
+  it('has all twelve, crossing the right countries, each within 10% of the routed distance', () => {
+    for (const [slug, codes, routed] of NEW) {
+      const r = findCostRoute(slug);
+      expect(r, slug).toBeTruthy();
+      expect(r!.leg.countries.map((c) => c.code), slug).toEqual(codes);
+      // London's routed distance includes the 50 km of the Channel Tunnel, which is not driven.
+      const driven = slug === 'london-to-paris' ? routed - 50 : routed;
+      expect(Math.abs(r!.leg.km - driven) / driven, slug).toBeLessThan(0.1);
+      for (const p of [r!.from, r!.to, ...(r!.town ? [r!.town] : [])]) expect(planName(p)).toMatch(/, /);
+      const v = costRouteView(r!);
+      for (const veh of ['car', 'ev', 'campervan', 'caravan'] as const) expect(v.byVehicle[veh].total).toBeGreaterThan(0);
+    }
+  });
+
+  it('names the tunnels and the Channel it leaves out, and the vignettes it needs', () => {
+    expect(findCostRoute('london-to-paris')!.extraTolls).toEqual(['channel']);
+    expect(findCostRoute('london-to-edinburgh')!.extraTolls).toBeUndefined();
+    expect(findCostRoute('munich-to-venice')!.extraTolls).toEqual(['brenner']);
+    expect(findCostRoute('munich-to-rome')!.extraTolls).toEqual(['brenner']);
+    expect(findCostRoute('munich-to-dubrovnik')!.extraTolls).toEqual(['tauern', 'karawanken']);
+    const vig = (s: string) => costRouteView(findCostRoute(s)!).byVehicle.car.vignettes.map((x) => x.country);
+    expect(vig('munich-to-vienna')).toEqual(['AT']);
+    expect(vig('berlin-to-prague')).toEqual(['CZ']);
+    expect(vig('munich-to-dubrovnik')).toEqual(['AT', 'SI']);
+    expect(costRouteView(findCostRoute('paris-to-barcelona')!).byVehicle.car.tolls).toBeGreaterThan(0);
+  });
+
+  it('shares the road with the older routes: Munich to Venice is Munich to Lake Garda over the Brenner, then on', () => {
+    const at = (s: string) => findCostRoute(s)!.leg.countries.slice(0, 2);
+    expect(at('munich-to-venice')).toEqual(at('munich-to-lake-garda'));
+    expect(at('munich-to-rome')).toEqual(at('munich-to-lake-garda'));
+    expect(findCostRoute('munich-to-dubrovnik')!.leg.countries.slice(0, 3)).toEqual(findCostRoute('munich-to-split')!.leg.countries.slice(0, 3));
+    // Both Prague drives from the north end on the same Dresden–Prague stretch.
+    expect(findCostRoute('amsterdam-to-prague')!.leg.countries.at(-1)).toEqual(findCostRoute('berlin-to-prague')!.leg.countries.at(-1));
+  });
+
+  it('asks the question in each language', () => {
+    expect(costRouteText(findCostRoute('munich-to-venice')!, 'car', 'de').h1).toBe('Was kostet die Fahrt von München nach Venedig mit dem Auto?');
+    expect(costRouteText(findCostRoute('amsterdam-to-paris')!, null, 'nl').h1).toBe('Wat kost de rit van Amsterdam naar Parijs?');
+    expect(costRouteText(findCostRoute('amsterdam-to-paris')!, null, 'fr').h1).toBe("Combien coûte le trajet d'Amsterdam à Paris\u00a0?");
+    expect(costRouteText(findCostRoute('munich-to-vienna')!, 'campervan', 'it').h1).toBe('Quanto costa il viaggio da Monaco di Baviera a Vienna in camper?');
+    expect(costRouteText(findCostRoute('paris-to-barcelona')!, 'car', 'es').h1).toBe('¿Cuánto cuesta el trayecto de París a Barcelona en coche?');
+    expect(costRouteText(findCostRoute('london-to-edinburgh')!, null, 'fr').h1).toBe('Combien coûte le trajet de Londres à Édimbourg\u00a0?');
+    expect(costRouteText(findCostRoute('london-to-paris')!, null, 'en').intro.join(' ')).toContain('115 km in the United Kingdom and 295 km in France');
+  });
+
+  it('puts the new pages in the sitemap', () => {
+    const xml = sitemapXml([]);
+    for (const [s] of NEW) for (const v of ['', '/car', '/caravan']) {
+      expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}</loc>`);
+      expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}?lang=fr</loc>`);
     }
   });
 });

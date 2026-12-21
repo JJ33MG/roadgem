@@ -103,6 +103,11 @@ const TO_LILLE: Record<string, Km> = {
 };
 const TO_HAMBURG: Record<string, Km> = { Amsterdam: [['NL', 150], ['DE', 310]], Hamburg: [], Berlin: [['DE', 290]] };
 
+/** Munich over the Brenner (A93, Inn valley, Brenner pass): the same km as the Lake Garda, Tuscany and Dolomites routes. */
+const OVER_BRENNER: Km = [['DE', 90], ['AT', 110]];
+/** Munich over the Tauern and the Karawanken to the Croatian border near Zagreb (Salzburg, Villach, Ljubljana). */
+const OVER_TAUERN: Km = [['DE', 130], ['AT', 220], ['SI', 180]];
+
 interface Destination { name: string; slug: string; town?: string; extraTolls?: ExtraToll[]; via: Record<string, Km>; then: Km }
 const DESTINATIONS: Destination[] = [
   { name: 'Lake Garda', slug: 'lake-garda', via: TO_MUNICH, then: [['DE', 90], ['AT', 110], ['IT', 200]], extraTolls: ['brenner'] },
@@ -121,7 +126,9 @@ const DESTINATIONS: Destination[] = [
   { name: 'Dolomites', slug: 'dolomites', town: 'Bolzano', via: TO_MUNICH, then: [['DE', 90], ['AT', 110], ['IT', 85]], extraTolls: ['brenner'] }, // over the Brenner
   { name: 'Lake Como', slug: 'lake-como', town: 'Como', via: TO_BASEL, then: [['CH', 315], ['IT', 5]] }, // through the Gotthard tunnel
   { name: 'Black Forest', slug: 'black-forest', town: 'Freiburg', via: TO_FREIBURG, then: [] },
-  { name: 'Split', slug: 'split', via: TO_MUNICH, then: [['DE', 130], ['AT', 220], ['SI', 180], ['HR', 410]], extraTolls: ['tauern', 'karawanken'] }, // Salzburg, Ljubljana, Zagreb
+  { name: 'Split', slug: 'split', via: TO_MUNICH, then: [...OVER_TAUERN, ['HR', 410]], extraTolls: ['tauern', 'karawanken'] }, // Salzburg, Ljubljana, Zagreb
+  // 21 Dec: the Split route to Dugopolje, then on the A1 to Ploče and over the Pelješac bridge (no Bosnian border at Neum).
+  { name: 'Dubrovnik', slug: 'dubrovnik', via: TO_MUNICH, then: [...OVER_TAUERN, ['HR', 550]], extraTolls: ['tauern', 'karawanken'] },
   { name: 'Norwegian fjords', slug: 'norwegian-fjords', town: 'Bergen', via: TO_HAMBURG, then: [['DE', 160], ['DK', 320], ['SE', 490], ['NO', 585]] }, // the Oslo route, then the E16 to Bergen
 ];
 
@@ -151,6 +158,7 @@ const PAIRS: Record<string, string[]> = {
   'Black Forest': ['Amsterdam', 'Utrecht', 'Rotterdam', 'Antwerp', 'Brussels', 'Hamburg', 'Berlin'],
   Split: ['Utrecht', 'Antwerp', 'Cologne', 'Munich', 'Frankfurt', 'Hamburg'],
   'Norwegian fjords': ['Hamburg', 'Berlin'],
+  Dubrovnik: ['Munich'],
 };
 
 const MORE: CostRoute[] = DESTINATIONS.flatMap((d) => PAIRS[d.name].map((from): CostRoute => {
@@ -186,5 +194,25 @@ const BRITAIN: CostRoute[] = [
   route('Birmingham', 'Scottish Highlands', 'birmingham-to-scottish-highlands', [['GB', 700]]),
 ].map((r) => (r.to === 'Scottish Highlands' ? { ...r, town: 'Inverness' } : r));
 
-export const COST_ROUTES: CostRoute[] = [...FIRST, ...MORE, ...BRITAIN];
+// City to city (21 Dec): the drives travellers from Britain, the Benelux, Germany, France and the US search for by
+// name ("London to Paris drive", "Munich to Venice by car", "Amsterdam to Prague drive", "München Wien Vignette").
+// Km per country by hand along the usual motorway route; each total is within 3% of a routing service's distance.
+/** Dresden to Prague on the A17 and D8 (the way to Prague from northern Germany and the Netherlands). */
+const DRESDEN_TO_PRAGUE: Km = [['DE', 45], ['CZ', 110]];
+const withTolls = (r: CostRoute, extraTolls: ExtraToll[]): CostRoute => ({ ...r, extraTolls });
+const CITIES: CostRoute[] = [
+  london('Paris', 'paris', undefined, [['FR', 295]]), // Calais, A26 and A1
+  route('Amsterdam', 'Paris', 'amsterdam-to-paris', [['NL', 120], ['BE', 140], ['FR', 245]]), // Breda, Antwerp, Ghent, Lille, A1
+  route('Brussels', 'Paris', 'brussels-to-paris', [['BE', 80], ['FR', 230]]), // Mons, Valenciennes, A2 and A1
+  route('Paris', 'Barcelona', 'paris-to-barcelona', [['FR', 875], ['ES', 160]]), // A71, A75 over the Millau viaduct, A9, La Jonquera
+  withTolls(route('Munich', 'Venice', 'munich-to-venice', [...OVER_BRENNER, ['IT', 340]]), ['brenner']), // Verona, A4
+  withTolls(route('Munich', 'Rome', 'munich-to-rome', [...OVER_BRENNER, ['IT', 715]]), ['brenner']), // Verona, Modena, A1 via Florence
+  route('Munich', 'Vienna', 'munich-to-vienna', [['DE', 135], ['AT', 300]]), // A8 to Salzburg, the Westautobahn
+  route('Munich', 'Prague', 'munich-to-prague', [['DE', 230], ['CZ', 150]]), // Regensburg, A93 and A6 to Waidhaus, D5
+  route('Berlin', 'Prague', 'berlin-to-prague', [['DE', 195], ...DRESDEN_TO_PRAGUE]), // A13 to Dresden
+  route('Amsterdam', 'Prague', 'amsterdam-to-prague', [['NL', 160], ['DE', 570], ...DRESDEN_TO_PRAGUE]), // Hengelo, Hanover, Magdeburg, Leipzig, Dresden
+  route('London', 'Edinburgh', 'london-to-edinburgh', [['GB', 650]]), // M1 and A1(M)
+];
+
+export const COST_ROUTES: CostRoute[] = [...FIRST, ...MORE, ...BRITAIN, ...CITIES];
 export const findCostRoute = (slug: string) => COST_ROUTES.find((r) => r.slug === slug);

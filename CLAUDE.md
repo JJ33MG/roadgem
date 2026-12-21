@@ -190,3 +190,5 @@ Planned:
 - [ ] Multi-language support (NL, EN, FR, DE)
 - [ ] Mobile app (React Native)
 - [ ] SEO / blog content
+
+- **RoamGem videos (Jarne, 21 Dec)**: show and explain concretely (how, not only that), put the real app/page on screen, make it feel interesting; a new video format is a pilot for Jarne first, daily only after his yes.

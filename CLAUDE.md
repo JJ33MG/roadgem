@@ -192,3 +192,4 @@ Planned:
 - [ ] SEO / blog content
 
 - **RoamGem videos (Jarne, 21 Dec)**: show and explain concretely (how, not only that), put the real app/page on screen, make it feel interesting; a new video format is a pilot for Jarne first, daily only after his yes.
+- **RoamGem video format (Jarne, 21 Dec)**: a mix of the three approved pilot concepts (app plans my trip / how to skip the tolls / famous place → nearby gem); A with voice for YouTube, B without voice for Instagram/Facebook; paid ads only after Jarne's approval.

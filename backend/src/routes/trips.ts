@@ -9,7 +9,7 @@ import { logLine } from '../middleware/errors';
 import { alertError } from '../utils/brain';
 import { missingDays } from '../utils/dayByDay';
 import { calculateRoute } from '../utils/googleMaps';
-import { getWeather } from '../utils/weather';
+import { getWeather, weatherForTrip } from '../utils/weather';
 import { findNearbyPlaces } from '../utils/places';
 import { buildBookingUrl } from '../utils/affiliates';
 import { prisma } from '../utils/prisma';
@@ -355,7 +355,7 @@ async function readTrip(tripId: string, userId?: string) {
     totalDistance: trip.totalDistance,
     highlights: JSON.parse(trip.highlights),
     tips: JSON.parse(trip.tips),
-    weather: JSON.parse(trip.weather),
+    weather: weatherForTrip(JSON.parse(trip.weather || '[]'), trip.startDate, trip.createdAt),
     // Gems saved before 9 Dec hotlink Wikimedia: through our proxy, or Google's photo when the file shows another place.
     ...gemsFor((trip.hiddenGems ? JSON.parse(trip.hiddenGems) : []).map(fixGemPhoto), viewerIsPremium),
     planner,

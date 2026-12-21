@@ -441,6 +441,7 @@
     "noLongDrive": "Geen lange rit",
     "time": "Tijd",
     "weather": "Weer",
+    "weatherLater": "Weersverwachting volgt dichter bij de datum",
     "costToday": "Kosten vandaag",
     "jumpTo": "Ga naar",
     "gemsCount_one": "{{count}} gem",

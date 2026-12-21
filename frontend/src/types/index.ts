@@ -210,6 +210,8 @@ export interface GeneratedItineraryDay {
 
 export interface GeneratedWeatherDay {
   day: number;
+  /** YYYY-MM-DD the forecast is for (trips planned from 21 Dec on). */
+  date?: string;
   temp: number;
   condition: string;
 }

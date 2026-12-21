@@ -441,6 +441,7 @@
     "noLongDrive": "Nessun viaggio lungo",
     "time": "Tempo",
     "weather": "Meteo",
+    "weatherLater": "Previsioni disponibili più vicino alla data",
     "costToday": "Costo di oggi",
     "jumpTo": "Vai a",
     "gemsCount_one": "{{count}} gemma",

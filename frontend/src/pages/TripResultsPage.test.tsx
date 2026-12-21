@@ -64,6 +64,23 @@ describe('TripResultsPage: each day in clear blocks (Jarne, 26 Nov: the day felt
     expect(glance).toHaveTextContent('€76');
   });
 
+  it('never shows another date\'s forecast on a day (bug 21 Dec: December snow on a June trip)', () => {
+    const t = costed();
+    t.startDate = '2099-06-04'; t.endDate = '2099-06-06';
+    t.weather = [{ day: 1, date: '2026-12-21', condition: 'Snow', temp: -5 }];
+    renderTrip(t);
+    const glance = screen.getByRole('region', { name: 'Day 1 at a glance' });
+    expect(glance).not.toHaveTextContent('Snow');
+    expect(glance).toHaveTextContent('Forecast available closer to the date');
+  });
+
+  it('shows the forecast dated for that day', () => {
+    const t = costed();
+    t.weather = [{ day: 1, date: '2026-06-04', condition: 'Clouds', temp: 18 }];
+    renderTrip(t);
+    expect(screen.getByRole('region', { name: 'Day 1 at a glance' })).toHaveTextContent('18°');
+  });
+
   it('splits the day into labelled blocks, each reachable from a jump link', () => {
     renderTrip(costed());
     for (const name of ['The drive', 'Gems on the way', 'The day', 'Costs today', 'Sleep in Burgos']) {

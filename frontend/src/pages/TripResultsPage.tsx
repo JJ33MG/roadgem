@@ -344,7 +344,10 @@ export function TripResultsPage() {
   const rental = rentalPlan({ from, to, startDate: trip.startDate, days: dayCount, travellers, vehicle: planner?.vehicle, rental: planner?.rental });
   // The three best-rated real places to sleep tonight (searches like "Airbnb stays in" stay in the full list).
   const tonight = accommodations.filter((o) => o.type !== 'airbnb').sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 3);
-  const weather = trip.weather?.find((w) => w.day === activeDay);
+  // Only a forecast for this day's own date (bug 21 Dec: a June trip showed December snow); a day still in the
+  // future without one says the forecast comes closer to the date.
+  const weather = trip.weather?.find((w) => w.day === activeDay && (!w.date || !dayDate || w.date === dayDate));
+  const weatherLater = !weather && !!dayDate && dayDate > format(new Date(), 'yyyy-MM-dd');
   // This day's road: the legs from last night's stop to tonight's.
   const dayLegs = planner?.legs?.slice(fromIdx, Math.max(fromIdx, toIdx)) ?? [];
   const dayKm = dayLegs.reduce((n, l) => n + l.km, 0);
@@ -569,7 +572,7 @@ export function TripResultsPage() {
                 <div className="day-glance" role="region" aria-label={t('trip.glance', { n: activeDay })}>
                   <div><span className="day-glance-k">{t('trip.drive')}</span><span className="day-glance-v">{!onRoad ? t('trip.noLongDrive') : dayKm > 0 ? `${formatNumber(Math.round(dayKm))} km` : '–'}</span></div>
                   <div><span className="day-glance-k">{t('trip.time')}</span><span className="day-glance-v">{onRoad && dayHours > 0 ? hoursLabel(dayHours) : '–'}</span></div>
-                  <div><span className="day-glance-k">{t('trip.weather')}</span><span className="day-glance-v">{weather ? `${Math.round(weather.temp)}°, ${t(`weather.${weather.condition}`, { defaultValue: weather.condition })}` : '–'}</span></div>
+                  <div><span className="day-glance-k">{t('trip.weather')}</span><span className="day-glance-v">{weather ? `${Math.round(weather.temp)}°, ${t(`weather.${weather.condition}`, { defaultValue: weather.condition })}` : weatherLater ? t('trip.weatherLater') : '–'}</span></div>
                   <div className="is-cost"><span className="day-glance-k">{t('trip.costToday')}</span><span className="day-glance-v">{costToday !== null ? euros(costToday) : '–'}</span></div>
                 </div>
                 <nav className="day-jump" aria-label={t('trip.jumpTo')}>

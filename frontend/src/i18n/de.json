@@ -441,6 +441,7 @@
     "noLongDrive": "Keine lange Fahrt",
     "time": "Zeit",
     "weather": "Wetter",
+    "weatherLater": "Wettervorhersage kurz vor dem Datum",
     "costToday": "Kosten heute",
     "jumpTo": "Springe zu",
     "gemsCount_one": "{{count}} Gem",

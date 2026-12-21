@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import { newEditKey } from '../utils/edits';
 import { hasPlus } from '../utils/billing';
+import { weatherForTrip } from '../utils/weather';
 
 /** "Copy this trip" (10 Dec): someone opens a shared trip and makes it their own, to change it. */
 export async function copyTrip(
@@ -42,7 +43,8 @@ export async function copyTrip(
       stops: src.stops,
       highlights: src.highlights,
       tips: src.tips,
-      weather: src.weather,
+      // Dated, so the copy keeps only the days the forecast was for (weatherForTrip).
+      weather: JSON.stringify(weatherForTrip(JSON.parse(src.weather || '[]'), src.startDate, src.createdAt)),
       hiddenGems: src.hiddenGems,
       fromTemplate: `copy:${src.id}`,
       planner: JSON.stringify({ ...rest, editKeyHash: hash }),

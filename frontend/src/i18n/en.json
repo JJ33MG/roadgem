@@ -441,6 +441,7 @@
     "noLongDrive": "No long drive",
     "time": "Time",
     "weather": "Weather",
+    "weatherLater": "Forecast available closer to the date",
     "costToday": "Cost today",
     "jumpTo": "Jump to",
     "gemsCount_one": "{{count}} gem",

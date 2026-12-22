@@ -257,6 +257,22 @@ export function TripResultsPage() {
     }, 2500);
     return () => { stop = true; clearInterval(tick); };
   }, [planning, tripId]);
+  // Gems are still being added in the background (town experiences): ask again every 10 s, for at most 3 minutes,
+  // so the gem count and "more gems waiting" are right without a reload (live check 22 Dec: 9 on the page, 18 later).
+  const gemsFilling = !planning && trip?.gemsFilling === true;
+  useEffect(() => {
+    if (!gemsFilling || !tripId) return;
+    let stop = false;
+    let left = 18;
+    const tick = setInterval(() => {
+      if (left-- <= 0) return clearInterval(tick);
+      tripsApi
+        .getById(tripId)
+        .then((res) => { if (!stop) setTrip(res.data as unknown as GeneratedTrip); })
+        .catch(() => undefined);
+    }, 10_000);
+    return () => { stop = true; clearInterval(tick); };
+  }, [gemsFilling, tripId]);
   async function retry() {
     if (!tripId || !trip) return;
     setEditError(null);

@@ -86,3 +86,15 @@ export function planningState(s: { planning?: boolean; createdAt: Date; now: Dat
   if (s.now.getTime() - s.createdAt.getTime() < STALE_MS) return { planning: true, failedDays: [] };
   return { planning: false, failedDays: missingDays(s.days, s.have) };
 }
+
+const GEMS_FILL_MS = 10 * 60_000;
+
+/** True while gems are still being added in the background (the town experiences, looked up while the days are
+ * written), so the open trip page keeps its gem count fresh (live check 22 Dec: 9 gems on the page, 18 after a
+ * reload). Done when the writer marked `gemsDone`; a trip older than 10 minutes without that mark is done too. */
+export function gemsFilling(s: { planning: boolean; gemsEnabled?: boolean; gemsDone?: boolean; createdAt: Date; now: Date }): boolean {
+  if (s.gemsEnabled === false) return false;
+  if (s.planning) return true;
+  if (s.gemsDone === true) return false;
+  return s.now.getTime() - s.createdAt.getTime() < GEMS_FILL_MS;
+}

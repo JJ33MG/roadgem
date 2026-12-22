@@ -64,3 +64,20 @@ describe('planningState: a plan cut short by a server restart does not spin fore
     expect(planningState({ planning: false, createdAt: new Date('2026-11-26T12:00:00Z'), now, days: 3, have: [1, 3], failed: [2] })).toEqual({ planning: false, failedDays: [2] });
   });
 });
+
+// Live check 22 Dec: the owner's page said 9 gems ("6 more waiting"), a reload minutes later 18.
+import { gemsFilling } from './dayByDay';
+describe('gemsFilling: the trip page keeps asking for gems until the background fill is done', () => {
+  const now = new Date('2026-12-22T12:10:00Z');
+  const young = new Date('2026-12-22T12:06:00Z');
+  const old = new Date('2026-12-22T11:00:00Z');
+  it('is filling while the plan is written, and after it until the gems are marked done', () => {
+    expect(gemsFilling({ planning: true, gemsEnabled: true, createdAt: young, now })).toBe(true);
+    expect(gemsFilling({ planning: false, gemsEnabled: true, createdAt: young, now })).toBe(true);
+    expect(gemsFilling({ planning: false, gemsEnabled: true, gemsDone: true, createdAt: young, now })).toBe(false);
+  });
+  it('a trip without gems, or older than 10 minutes, is not filling', () => {
+    expect(gemsFilling({ planning: false, gemsEnabled: false, createdAt: young, now })).toBe(false);
+    expect(gemsFilling({ planning: false, gemsEnabled: true, createdAt: old, now })).toBe(false);
+  });
+});

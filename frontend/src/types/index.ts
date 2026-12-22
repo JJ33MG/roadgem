@@ -329,6 +329,8 @@ export interface GeneratedTrip {
   hiddenGems: HiddenGem[];
   /** Gems held back from the free plan (the server sends the first three). */
   lockedGems?: number;
+  /** Gems are still being added in the background: the page asks again (22 Dec). */
+  gemsFilling?: boolean;
   /** The viewer sees everything Plus gives on this trip (Plus, a Trip pass, or the preview). */
   viewerPlus?: boolean;
   /** Free plan, second trip: shown but not kept in the account (a Trip pass keeps it). */

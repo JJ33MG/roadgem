@@ -16,6 +16,8 @@ vi.mock('@/lib/tripEdits', () => ({ editKeyFor: () => edits.key, sendEdit: edits
 const stays = vi.hoisted(() => ({ list: [] as unknown[] }));
 const ratings = vi.hoisted(() => ({ getGemRatings: vi.fn(async (..._a: unknown[]) => ({}) as Record<string, unknown>), rateGem: vi.fn(), removeGemRating: vi.fn() }));
 vi.mock('@/lib/ratings', () => ratings);
+const tripsGet = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/api', async (orig) => { const m = await orig<typeof import('@/lib/api')>(); return { ...m, tripsApi: { ...m.tripsApi, getById: tripsGet } }; });
 vi.mock('@/hooks/useAccommodations', () => ({ useAccommodations: () => ({ accommodations: stays.list, isLoading: false }) }));
 
 const slot = (activity: string, location: string) => ({ time: '10:00', activity, location, description: 'A short visit.', estimatedCost: 10, notes: '' });
@@ -680,5 +682,42 @@ describe('TripResultsPage: rating gems after the visit (12 Dec)', () => {
     expect(fresh.queryByText(/travellers:/)).toBeNull();
     expect(fresh.queryByRole('group', { name: /Been there/ })).toBeNull();
     ratings.getGemRatings.mockResolvedValue({});
+  });
+});
+
+// Live check 22 Dec: the owner's page said 9 gems ("6 more waiting"); a reload minutes later said 18.
+describe('TripResultsPage keeps the gem count fresh while gems are still being added', () => {
+  it('asks again every 10 s until the server says the gems are in, then stops', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = { ...trip({ ...base, planning: false } as never), lockedGems: 6, gemsFilling: true } as GeneratedTrip;
+      tripsGet.mockReset();
+      tripsGet.mockResolvedValueOnce({ data: { ...t, lockedGems: 9, gemsFilling: true } }).mockResolvedValue({ data: { ...t, lockedGems: 15, gemsFilling: false } });
+      renderTrip(t);
+      expect(screen.getByText('6 more gems are waiting on this route')).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(tripsGet).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('9 more gems are waiting on this route')).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(screen.getByText('15 more gems are waiting on this route')).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(tripsGet).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('gives up after 3 minutes', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = { ...trip({ ...base, planning: false } as never), lockedGems: 6, gemsFilling: true } as GeneratedTrip;
+      tripsGet.mockReset();
+      tripsGet.mockResolvedValue({ data: t });
+      renderTrip(t);
+      await vi.advanceTimersByTimeAsync(10 * 60_000);
+      expect(tripsGet).toHaveBeenCalledTimes(18);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

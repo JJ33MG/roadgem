@@ -5,7 +5,7 @@ import { generateExperiences, generateTripDay, generateTripSkeleton } from '../u
 import { verifiedExperience, type ExperienceGem } from '../utils/experiences';
 import { searchText } from '../utils/google';
 import { editKeyMatches } from '../utils/edits';
-import { planningState } from '../utils/dayByDay';
+import { gemsFilling, planningState } from '../utils/dayByDay';
 import { logLine } from '../middleware/errors';
 import { alertError } from '../utils/brain';
 import { missingDays } from '../utils/dayByDay';
@@ -208,6 +208,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       planner: savedPlanner,
       costs: costsOfPlanner(savedPlanner),
       roadClosures: closedRoadsOnTrip({ startDate, endDate, texts: planTexts(tripData), points: road.points }),
+      gemsFilling: gemsEnabled,
       // Handed out once: the browser keeps it to change this trip later without an account.
       editKey: editKey.key,
       // Free plan, second trip: shown but not kept in the account (a Trip pass keeps it).
@@ -323,7 +324,8 @@ export async function fillDays(tripId: string): Promise<void> {
   await Promise.all([...Array.from({ length: Math.min(4, todo.length) }, work), addExperiences(tripId).catch((err) => console.error(`[experiences] trip ${tripId}`, logLine(err)))]);
   const fresh = await prisma.trip.findUnique({ where: { id: tripId } });
   const p = JSON.parse(fresh?.planner || '{}');
-  await prisma.trip.update({ where: { id: tripId }, data: { planner: JSON.stringify({ ...p, planning: false, failedDays: failed }) } });
+  // The experiences are in too (awaited above): the page may stop asking for new gems.
+  await prisma.trip.update({ where: { id: tripId }, data: { planner: JSON.stringify({ ...p, planning: false, failedDays: failed, gemsDone: true }) } });
 }
 
 async function readTrip(tripId: string, userId?: string) {
@@ -378,6 +380,8 @@ async function readTrip(tripId: string, userId?: string) {
       texts: planTexts({ stops: JSON.parse(trip.stops), overnights: stored.overnights, itinerary, highlights: JSON.parse(trip.highlights), tips: JSON.parse(trip.tips) }),
       points: typeof stored.route === 'string' && stored.route ? decodePolyline(stored.route) : [],
     }),
+    // Gems still being added in the background: the page asks again every 10 s (live check 22 Dec).
+    gemsFilling: gemsFilling({ planning: planner.planning === true, gemsEnabled: stored.gemsEnabled, gemsDone: stored.gemsDone, createdAt: trip.createdAt, now: new Date() }),
     yours: Boolean(trip.userId && userId && trip.userId === userId),
     /** Whoever opens this trip sees everything Plus gives (Plus, a Trip pass, or the preview). */
     viewerPlus: viewerIsPremium,

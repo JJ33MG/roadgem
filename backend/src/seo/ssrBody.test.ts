@@ -10,6 +10,7 @@ import { ssrPage } from './ssrBody';
 import { pageMeta, sitemapXml } from './pages';
 import { COST_LANGS, costPagePaths } from './costPages';
 import { ROAD_TRIPS } from './roadTrips';
+import { trainPagePaths } from './trainPages';
 import { DESC_MAX, DESC_MIN, TITLE_MAX } from './fit';
 import { LANGS } from '../i18n/lang';
 
@@ -185,6 +186,34 @@ describe('server-written content for crawlers that do not run JavaScript (17 Dec
     expect(dash.html).toContain('noindex');
   });
 
+  it('a train page (22 Dec): its H1, every option and price of the API with its source, the planner by car, 300+ words', async () => {
+    const { status, html, cache } = await page('/trains/amsterdam-to-rome');
+    const data = await api('/train-routes/amsterdam-to-rome');
+    expect(status).toBe(200);
+    expect(h1s(html)).toEqual([data.h1]);
+    expect(words(html)).toBeGreaterThan(300);
+    for (const o of data.options) expect(body(html)).toContain(o.time);
+    for (const t of data.tickets) expect(body(html)).toContain(t.value);
+    expect(body(html)).toContain(money(283, 'en-GB', 0));
+    for (const s of data.sources) expect(hrefs(html)).toContain(s.url);
+    expect(body(html)).toContain('Boboli Gardens');
+    expect(hrefs(html)).toContain(`/plan?${new URLSearchParams({ from: 'Amsterdam, Netherlands', to: 'Rome, Italy' })}`);
+    expect(body(html)).toContain(data.text.ctaTitle);
+    expect(body(html)).toContain('22 December 2026');
+    expect(types(html)).toContain('BreadcrumbList');
+    expect(cache).toBeNull();
+    expect((await page('/trains/nowhere')).status).toBe(404);
+    expect((await fetch(`${base}/api/train-routes/nowhere`)).status).toBe(404);
+  });
+
+  it('the train overview links every train page', async () => {
+    const { status, html } = await page('/trains');
+    expect(status).toBe(200);
+    for (const p of trainPagePaths().slice(1)) expect(hrefs(html)).toContain(p);
+    const list = await api('/train-routes');
+    expect(list.routes.map((r: { slug: string }) => `/trains/${r.slug}`)).toEqual(trainPagePaths().slice(1));
+  });
+
   it('JSON-LD cannot be closed by a text in it', async () => {
     const out = await ssrPage('/destinations/lake-garda', undefined, { ...db, destination: async () => ({ ...LAKE, metaDescription: '</script><script>alert(1)</script>' }) });
     expect(JSON.stringify(out!.jsonLd).replace(/</g, '\\u003c')).not.toContain('</script>');
@@ -202,7 +231,7 @@ describe('server-written content for crawlers that do not run JavaScript (17 Dec
 describe('titles and descriptions that fit Google (17 Dec: 20 of 25 titles were cut off)', () => {
   const paths = [
     '/', '/plan', '/pricing', '/destinations', '/road-trips', '/costs', '/gift', '/community', '/community/explorers', '/privacy', '/terms',
-    '/destinations/lake-garda', ...ROAD_TRIPS.map((t) => `/road-trips/${t.slug}`), ...costPagePaths(),
+    '/destinations/lake-garda', ...ROAD_TRIPS.map((t) => `/road-trips/${t.slug}`), ...costPagePaths(), ...trainPagePaths(),
   ];
 
   it('keeps every title at most 65 characters and every description 70-160, in every language', () => {
@@ -228,8 +257,8 @@ describe('titles and descriptions that fit Google (17 Dec: 20 of 25 titles were 
     }
   });
 
-  it('lists the same pages in the sitemap as before', () => {
-    expect(sitemapXml([{ slug: 'lake-garda', updatedAt: new Date('2026-12-01') }]).match(/<loc>/g)!.length).toBe(11 + 1 + ROAD_TRIPS.length + costPagePaths().length * 7);
+  it('lists the same pages in the sitemap as before, plus the train pages (22 Dec)', () => {
+    expect(sitemapXml([{ slug: 'lake-garda', updatedAt: new Date('2026-12-01') }]).match(/<loc>/g)!.length).toBe(11 + 1 + ROAD_TRIPS.length + costPagePaths().length * 7 + trainPagePaths().length);
     expect(LANGS).toHaveLength(6);
   });
 });

@@ -34,6 +34,8 @@ const GiftVoucherPage = lazy(() => import('@/pages/gift/GiftVoucherPage').then((
 const RoadTripsPage = lazy(() => import('@/pages/roads/RoadTripsPage').then((m) => ({ default: m.RoadTripsPage })));
 const RoadTripPage = lazy(() => import('@/pages/roads/RoadTripPage').then((m) => ({ default: m.RoadTripPage })));
 const CostRoutePage = lazy(() => import('@/pages/roads/CostRoutePage').then((m) => ({ default: m.CostRoutePage })));
+const TrainsPage = lazy(() => import('@/pages/trains/TrainsPage').then((m) => ({ default: m.TrainsPage })));
+const TrainRoutePage = lazy(() => import('@/pages/trains/TrainRoutePage').then((m) => ({ default: m.TrainRoutePage })));
 const CostCountryPage = lazy(() => import('@/pages/roads/CostCountryPage').then((m) => ({ default: m.CostCountryPage })));
 
 // Pages change without a transition: Ribbon keeps motion for state, not navigation.
@@ -60,6 +62,8 @@ function AnimatedRoutes() {
           <Route path="/costs/country/:country" element={<CostCountryPage />} />
           <Route path="/costs/:slug" element={<CostRoutePage />} />
           <Route path="/costs/:slug/:vehicle" element={<CostRoutePage />} />
+          <Route path="/trains" element={<TrainsPage />} />
+          <Route path="/trains/:slug" element={<TrainRoutePage />} />
           <Route path="/gift" element={<GiftPage />} />
           <Route path="/gift/:code" element={<GiftVoucherPage />} />
 

@@ -5,6 +5,7 @@ import { langOf } from '../i18n/lang';
 import {
   COST_COUNTRIES, VEHICLE_SLUGS, costRouteText, countryName, countryText, inCountry, countryView, findCostCountry, isCostLang, placeName, planName, vehicleFromSlug,
 } from '../seo/costPages';
+import { TRAINS_OVERVIEW, TRAIN_ROUTES, findTrainRoute, trainRouteView } from '../seo/trainPages';
 
 const router = Router();
 
@@ -70,6 +71,18 @@ router.get('/road-costs/:slug', (req, res) => {
     vehicleSlugs: VEHICLE_SLUGS,
     text: l ? costRouteText(r, vehicle, l) : null,
   });
+});
+
+// Train trip test pages (22 Dec): English only, written from the sourced table in seo/trainPages.ts.
+router.get('/train-routes', (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.json({ ...TRAINS_OVERVIEW, routes: TRAIN_ROUTES.map((r) => ({ slug: r.slug, from: r.from, to: r.to, title: r.title, description: r.description, time: r.options.map((o) => o.time) })) });
+});
+router.get('/train-routes/:slug', (req, res) => {
+  const r = findTrainRoute(req.params.slug);
+  if (!r) return res.status(404).json({ error: 'Not found' });
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.json(trainRouteView(r));
 });
 
 export default router;

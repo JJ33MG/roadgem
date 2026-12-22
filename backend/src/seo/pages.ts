@@ -6,6 +6,7 @@
 import { ROAD_TRIPS, findRoadTrip } from './roadTrips';
 import { COST_LANGS, costPagePaths, costPageText, isCostLang } from './costPages';
 import { TABLES } from '../costs/tables';
+import { TRAINS_CHECKED, TRAINS_OVERVIEW, findTrainRoute, trainPagePaths } from './trainPages';
 import { localizeRoadTrip } from './roadTripsI18n';
 import { LANGS, isLang, type Lang } from '../i18n/lang';
 import { fitDescription, fitTitle, fullTitle } from './fit';
@@ -117,6 +118,13 @@ function pageMetaFor(rawPath: string, lang?: Lang): PageMeta | null {
     const text = costPageText(path, isCostLang(lang) ? lang : 'en');
     return text ? { title: fullTitle(text.title), description: text.description, canonical: `${SITE}${path}`, index: true, langs: COST_LANGS } : null;
   }
+  // Train trip test pages (22 Dec): English only, so ?lang= keeps the English canonical.
+  if (path === '/trains') return { title: fullTitle(fitTitle([TRAINS_OVERVIEW.title])), description: fitDescription([TRAINS_OVERVIEW.description]), canonical: `${SITE}/trains`, index: true, langs: ['en'] };
+  const train = path.match(/^\/trains\/([a-z0-9-]+)$/);
+  if (train) {
+    const r = findTrainRoute(train[1]);
+    return r ? { title: fullTitle(fitTitle([r.title])), description: fitDescription([r.description]), canonical: `${SITE}${path}`, index: true, langs: ['en'] } : null;
+  }
   const costs = lang && lang !== 'en' ? COSTS_META[lang] : undefined;
   if (path === '/costs' && costs) return { title: fullTitle(costs.title), description: costs.description, canonical: `${SITE}/costs`, index: true };
   for (const r of ROUTES) {
@@ -187,6 +195,8 @@ export function sitemapXml(destinations: { slug: string; updatedAt: Date }[], no
       const alternates = link('x-default', base) + COST_LANGS.map((l) => link(l, `${base}?lang=${l}`)).join('');
       return [base, ...COST_LANGS.map((l) => `${base}?lang=${l}`)].map((loc) => ({ loc, lastmod: TABLES.updated, priority: '0.6', alternates }));
     }),
+    // Train trip test pages (22 Dec): English only, dated with the day their sources were checked.
+    ...trainPagePaths().map((p) => ({ loc: `${SITE}${p}`, lastmod: TRAINS_CHECKED, priority: '0.6', alternates: `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${p}" />\n    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${p}?lang=en" />` })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

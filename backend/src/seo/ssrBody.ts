@@ -13,6 +13,7 @@ import {
 import type { Vehicle } from '../costs/costs';
 import type { Lang } from '../i18n/lang';
 import { PRICES, has, tr } from './ssrText';
+import { TRAINS_OVERVIEW, TRAIN_ROUTES, findTrainRoute, trainRouteView } from './trainPages';
 
 const SITE = 'https://roamgem.com';
 const VEHICLES: Vehicle[] = ['car', 'ev', 'campervan', 'caravan'];
@@ -109,6 +110,58 @@ function costTable(p: Page, c: Drive): string {
 }
 
 const warning = (p: Page, w: string, code?: string) => escHtml(code && has(p.l, `costWarning.${code}`) ? p.t(`costWarning.${code}`) : w);
+
+// ---------- train trip test pages (22 Dec, English only; TrainRoutePage.tsx) ----------
+
+const refs = (_p: Page, ns: number[]) => ns.map((n) => `<sup><a href="#src-${n}" class="text-muted no-underline">[${n}]</a></sup>`).join('');
+
+function trainRoutePage(p: Page, slug: string): SsrPage | null {
+  const r = findTrainRoute(slug);
+  if (!r) return null;
+  const v = trainRouteView(r);
+  const x = v.text;
+  const plan = planHref(v.plan);
+  const fact = (label: string, value: string) => `<div class="flex items-baseline justify-between gap-12 border-b border-rule pb-8 sm:block sm:border-0 sm:pb-0"><dt class="shrink-0 text-[15px] text-muted">${escHtml(label)}</dt><dd class="text-right text-[18px] text-ink sm:text-left">${escHtml(value)}</dd></div>`;
+  const html = `<div lang="en" class="mx-auto max-w-[1040px] px-16 py-40 md:py-[64px]">`
+    + `<p class="text-[16px] text-muted">${p.a('/trains', x.all)}</p>`
+    + h1(v.h1, 'mt-12 font-display text-[34px] leading-[1.08] text-ink md:text-[50px]')
+    + `<div class="mt-16 grid max-w-[68ch] gap-12 text-[19px]">${v.intro.map((t) => para(t)).join('')}</div>`
+    + `<section class="mt-40">${h2(x.options)}<div class="mt-16 grid gap-16 md:grid-cols-2">${v.options.map((o) => `<article class="rounded-card border border-rule bg-paper p-24">`
+      + `<h3 class="text-[21px] text-ink" style="font-weight:500">${escHtml(o.title)}${refs(p, o.refs)}</h3>`
+      + `<dl class="mt-12 grid gap-8 sm:grid-cols-3 sm:gap-12">${fact(x.time, o.time)}${fact(x.changes, o.changes)}${fact(x.nights, o.nights)}</dl>`
+      + para(o.summary, 'mt-12 text-[17px]') + `</article>`).join('')}</div></section>`
+    + `<section class="mt-40">${h2(x.stops)}<ul class="mt-12 grid gap-16 p-0" style="list-style:none">${v.stops.map((s) => `<li class="border-t border-rule pt-12">`
+      + `<p class="text-[19px] text-ink" style="font-weight:500">${escHtml(s.town)}${refs(p, s.refs)}</p>${para(s.why, 'mt-4 text-[17px]')}`
+      + (s.gems.length ? `<p class="mt-8 text-[15px] text-muted">${escHtml(x.gems)}</p><ul class="mt-4 grid gap-4 pl-24 text-[17px]">${s.gems.map((g) => `<li><strong style="font-weight:500">${escHtml(g.name)}</strong>: ${escHtml(g.why)} ${p.a(`/road-trips/${g.trip}`, g.tripTitle, 'text-[15px]')}</li>`).join('')}</ul>` : '')
+      + `</li>`).join('')}</ul></section>`
+    + `<section class="mt-40">${h2(x.prices)}`
+      + ul(v.tickets.map((t) => `<strong style="font-weight:500">${escHtml(t.label)}</strong>: ${escHtml(t.value)}${refs(p, t.refs)}`), 'mt-12 grid gap-8 pl-24 text-[17px]')
+      + `<div class="mt-16 overflow-x-auto"><table class="w-full max-w-[640px] text-[17px]"><caption class="pb-8 text-left text-ink" style="font-weight:500">${escHtml(x.passTitle)}${refs(p, v.pass.refs)}</caption>`
+      + `<thead><tr><th scope="col" class="py-8 pr-16 text-left" style="font-weight:400"><span class="sr-only">Pass</span></th><th scope="col" class="py-8 text-right" style="font-weight:400">${escHtml(x.adult)}</th><th scope="col" class="py-8 text-right" style="font-weight:400">${escHtml(x.youth)}</th><th scope="col" class="py-8 text-right" style="font-weight:400">${escHtml(x.senior)}</th></tr></thead>`
+      + `<tbody>${v.pass.rows.map((row) => `<tr class="border-t border-rule"><th scope="row" class="py-8 pr-16 text-left" style="font-weight:400">${escHtml(row.label)}</th>${[row.adult, row.youth, row.senior].map((n) => `<td class="num py-8 text-right text-ink">${escHtml(money(n, 'en', true))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+      + para(v.pass.note, 'mt-8 max-w-[66ch] text-[15px] text-muted').replace('</p>', `${refs(p, v.pass.noteRefs)}</p>`)
+      + para(v.passVerdict, 'mt-16 max-w-[68ch] text-[19px]')
+    + `</section>`
+    + `<section class="mt-40 rounded-card border border-ink bg-paper p-24">${h2(x.ctaTitle, 'font-display text-[26px] text-ink md:text-[30px]')}${para(x.ctaBody, 'mt-12 max-w-[66ch] text-[17px]')}`
+      // The answer form as the app draws it (it works once the app has started).
+      + `<form class="mt-16 grid max-w-[560px] gap-12"><label class="grid gap-6 text-[16px] text-muted" style="font-weight:500">${escHtml(x.ctaEmail)}<input type="email" autocomplete="email" class="h-[48px] rounded-input border border-rule bg-paper px-12 text-[17px] text-ink" /></label>`
+      + `<button type="submit" class="btn-primary min-h-[48px]">${escHtml(x.ctaButton)}</button></form>`
+      + `<div class="mt-24 flex flex-wrap items-center gap-16">${p.a(plan, x.plan, 'btn-header min-h-[48px] no-underline')}${v.costSlug ? p.a(`/costs/${v.costSlug}`, x.costs, 'text-[17px]') : ''}</div></section>`
+    + `<section class="mt-40">${h2(x.sources, 'font-display text-[24px] text-ink')}<ol class="mt-12 grid gap-6 pl-24 text-[15px] text-muted" style="list-style:decimal">${v.sources.map((s) => `<li id="src-${s.n}"><a href="${escHtml(s.url)}" rel="nofollow noopener" target="_blank">${escHtml(s.label)}</a></li>`).join('')}</ol>`
+      + para(x.checked, 'mt-16 max-w-[66ch] text-[15px] text-muted') + `</section>`
+    + `</div>`;
+  return { html, jsonLd: [crumbs([[TRAINS_OVERVIEW.h1, '/trains'], [`${v.from} to ${v.to} by train`, `/trains/${v.slug}`]])] };
+}
+
+function trainsOverview(p: Page): SsrPage {
+  const html = `<div lang="en" class="mx-auto max-w-[1040px] px-16 py-40 md:py-[64px]">`
+    + h1(TRAINS_OVERVIEW.h1, 'font-display text-[40px] leading-[1.05] text-ink md:text-[56px]')
+    + para(TRAINS_OVERVIEW.intro, 'mt-16 max-w-[68ch] text-[19px]')
+    + `<ul class="mt-32 grid gap-16 p-0 md:grid-cols-2" style="list-style:none">${TRAIN_ROUTES.map((r) => `<li class="rounded-card border border-rule bg-paper p-24">`
+      + `<h2 class="text-[21px] text-ink" style="font-weight:500">${p.a(`/trains/${r.slug}`, `${r.from} to ${r.to} by train`, 'no-underline')}</h2>${para(r.description, 'mt-8 text-[17px]')}</li>`).join('')}</ul>`
+    + `</div>`;
+  return { html, jsonLd: [crumbs([[TRAINS_OVERVIEW.h1, '/trains']])] };
+}
 
 // ---------- cost pages ----------
 
@@ -459,6 +512,8 @@ export async function ssrPage(rawPath: string, lang: Lang | undefined, db: SsrDb
   if ((m = path.match(/^\/costs\/country\/([a-z0-9-]+)$/))) return costCountryPage(p, m[1]);
   if ((m = path.match(/^\/costs\/([a-z0-9-]+)(?:\/([a-z-]+))?$/))) return costRoutePage(p, m[1], m[2]);
   if ((m = path.match(/^\/road-trips\/([a-z0-9-]+)$/))) return roadTripPage(p, m[1]);
+  if ((m = path.match(/^\/trains\/([a-z0-9-]+)$/))) return trainRoutePage(p, m[1]);
+  if (path === '/trains') return trainsOverview(p);
   if ((m = path.match(/^\/destinations\/([a-z0-9-]+)$/))) return destinationPage(p, m[1], db);
   switch (path) {
     case '/': return homePage(p);

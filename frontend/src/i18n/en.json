@@ -150,7 +150,9 @@
   },
   "legal": {
     "updated": "Last updated {{date}}",
-    "englishApplies": "If the translations differ, the English version applies."
+    "englishApplies": "If the translations differ, the English version applies.",
+    "country": "the Czech Republic",
+    "address": "Prague, Czech Republic"
   },
   "privacy": {
     "title": "Privacy",

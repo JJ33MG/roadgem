@@ -5,7 +5,7 @@ export function TermsPage() {
   const { t } = useTranslation();
   return (
     <LegalLayout title={t('terms.title')}>
-      <p className="mt-24 text-[19px]">{t('terms.intro', { name: OPERATOR.name, address: OPERATOR.address })}</p>
+      <p className="mt-24 text-[19px]">{t('terms.intro', { name: OPERATOR.name, address: t('legal.address') })}</p>
 
       <Section title={t('terms.whatTitle')}>
         <p>{t('terms.what')}</p>
@@ -42,7 +42,7 @@ export function TermsPage() {
       </Section>
 
       <Section title={t('terms.changesTitle')}>
-        <p>{t('terms.changes', { country: OPERATOR.country, email: OPERATOR.email })}</p>
+        <p>{t('terms.changes', { country: t('legal.country'), email: OPERATOR.email })}</p>
       </Section>
     </LegalLayout>
   );

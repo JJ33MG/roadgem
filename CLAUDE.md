@@ -190,7 +190,7 @@ Updated 22 Dec (checked against the code):
 - [ ] GetYourGuide: integrated in code (trip page "things to do" link, `partner_id`), earns only once
   `GETYOURGUIDE_AFFILIATE_ID` is set in Railway (not verifiable from the repo).
 - [ ] TheFork: `buildTheForkUrl` exists in `backend/src/utils/affiliates.ts` but nothing links to it yet.
-- [ ] Legal pages: the operator details are placeholders until Jarne gives them.
+- [ ] Legal pages: operator "Mignon" (Jarne, 22 Dec), Prague, Czech Republic, hello@roamgem.com; the street address of a virtual office in Prague and the IČO (after the živnost) still to add in `frontend/src/pages/legal/LegalLayout.tsx` and the `legal.address` translations.
 - [ ] Mobile app (React Native): not started (the site installs as a PWA).
 - SEO content runs as the ready-made road trips (/road-trips) and drive-cost pages (/costs).
 

@@ -150,7 +150,9 @@
   },
   "legal": {
     "updated": "Laatst bijgewerkt op {{date}}",
-    "englishApplies": "Deze vertaling is er voor het gemak. Als ze verschilt van de Engelse versie, geldt de Engelse versie."
+    "englishApplies": "Deze vertaling is er voor het gemak. Als ze verschilt van de Engelse versie, geldt de Engelse versie.",
+    "country": "Tsjechië",
+    "address": "Praag, Tsjechië"
   },
   "privacy": {
     "title": "Privacy",

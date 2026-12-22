@@ -150,7 +150,9 @@
   },
   "legal": {
     "updated": "Ultimo aggiornamento: {{date}}",
-    "englishApplies": "Questa traduzione è solo per comodità. Se differisce dalla versione inglese, vale la versione inglese."
+    "englishApplies": "Questa traduzione è solo per comodità. Se differisce dalla versione inglese, vale la versione inglese.",
+    "country": "Cechia",
+    "address": "Praga, Cechia"
   },
   "privacy": {
     "title": "Privacy",

@@ -3,15 +3,18 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useTranslation } from 'react-i18next';
 import { formatDate } from '@/i18n/format';
 
-/** Who runs RoamGem. Filled in before launch; until then the placeholders show plainly. */
+/**
+ * Who runs RoamGem (Jarne, 22 Dec: name "Mignon", country Czech Republic, hello@roamgem.com). The street address of a
+ * virtual office in Prague follows once it is rented; until then the city. The IČO is added after the živnost.
+ */
 export const OPERATOR = {
-  name: '[Company name]',
-  address: '[Registered address]',
-  email: '[Contact email]',
-  country: '[Country of registration]',
+  name: 'Mignon',
+  address: 'Prague, Czech Republic',
+  email: 'hello@roamgem.com',
+  country: 'the Czech Republic',
 };
 
-export const UPDATED = '2026-12-17';
+export const UPDATED = '2026-12-22';
 
 export function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
   usePageTitle(title);

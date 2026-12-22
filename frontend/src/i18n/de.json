@@ -150,7 +150,9 @@
   },
   "legal": {
     "updated": "Zuletzt aktualisiert am {{date}}",
-    "englishApplies": "Diese Übersetzung dient nur dem Verständnis. Weicht sie von der englischen Fassung ab, gilt die englische Fassung."
+    "englishApplies": "Diese Übersetzung dient nur dem Verständnis. Weicht sie von der englischen Fassung ab, gilt die englische Fassung.",
+    "country": "Tschechien",
+    "address": "Prag, Tschechien"
   },
   "privacy": {
     "title": "Datenschutz",

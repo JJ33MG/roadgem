@@ -150,7 +150,9 @@
   },
   "legal": {
     "updated": "Última actualización: {{date}}",
-    "englishApplies": "Esta traducción es solo para tu comodidad. Si difiere de la versión en inglés, se aplica la versión en inglés."
+    "englishApplies": "Esta traducción es solo para tu comodidad. Si difiere de la versión en inglés, se aplica la versión en inglés.",
+    "country": "Chequia",
+    "address": "Praga, Chequia"
   },
   "privacy": {
     "title": "Privacidad",

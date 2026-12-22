@@ -150,7 +150,9 @@
   },
   "legal": {
     "updated": "Dernière mise à jour : {{date}}",
-    "englishApplies": "Cette traduction est là pour t'aider. Si elle diffère de la version anglaise, c'est la version anglaise qui s'applique."
+    "englishApplies": "Cette traduction est là pour t'aider. Si elle diffère de la version anglaise, c'est la version anglaise qui s'applique.",
+    "country": "la Tchéquie",
+    "address": "Prague, Tchéquie"
   },
   "privacy": {
     "title": "Confidentialité",

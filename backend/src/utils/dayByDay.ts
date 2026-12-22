@@ -58,11 +58,14 @@ export function parseSkeleton(text: string, days: number): Skeleton {
   };
 }
 
-export function dayPrompt(i: { day: number; from: string; to: string; destination: string; rules: string; style: string; priorities: string[]; lang?: Lang }): string {
+/** `road`: the day's routed corridor (dayCorridor.ts corridorPrompt); `fix`: why an earlier version was refused. */
+export function dayPrompt(i: { day: number; from: string; to: string; destination: string; rules: string; style: string; priorities: string[]; lang?: Lang; road?: string; fix?: string }): string {
   const drive = i.from === i.to ? `stays around ${i.to} (no long drive)` : `drives from ${i.from} to ${i.to}`;
   return (
     `You plan Day ${i.day} of a road trip towards ${i.destination}. On this day the traveller ${drive} and sleeps in ${i.to}. ` +
     `Travel style: ${i.style}. Priorities: ${i.priorities.join(', ') || 'none given'}.\n\n${i.rules}\n\n` +
+    (i.road ? `${i.road}\n\n` : '') +
+    (i.fix ? `${i.fix}\n\n` : '') +
     'Keep text short: each "description" one sentence under 25 words, "notes" under 15 words or empty. ' +
     'Respond with ONLY one JSON object: {"morning": slot, "afternoon": slot, "evening": slot} where slot is ' +
     '{"time": string, "activity": string, "location": string, "description": string, "estimatedCost": number, "notes": string}. ' +

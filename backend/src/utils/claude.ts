@@ -191,7 +191,7 @@ Every place must be in or near "${destination}" or on the way from "${startLocat
 ${areaLine(destination) ? `${areaLine(destination)}\n` : ''}
 ${plannerPrompt(planner, transportType)}
 
-Give ONLY the route now (the day-by-day texts are written later). Keep text short: "reason" and "description" under 20 words, at most 3 "activities" and 3 "localSpecialties", "highlights" and "tips" at most 5 items under 15 words.
+Give ONLY the route now (the day-by-day texts are written later). The road is routed by Google afterwards, so "highlights" and "tips" name no mountain pass, tunnel or motorway number (the days that follow the road name them). Keep text short: "reason" and "description" under 20 words, at most 3 "activities" and 3 "localSpecialties", "highlights" and "tips" at most 5 items under 15 words.
 
 Respond with ONLY one JSON object:
 {
@@ -217,12 +217,16 @@ export async function generateTripDay(i: {
   transportType: string;
   planner: PlannerOptions;
   lang?: Lang;
+  /** The day's routed corridor (countries, towns, passes), so the text follows the real road. */
+  road?: string;
+  /** Why the previous version was refused (it named places off the road). */
+  fix?: string;
 }): Promise<PlannedDay> {
   const rules = `${transportNoteFor(i.transportType)}\n${plannerPrompt(i.planner, i.transportType)}`;
   const message = await client.messages.create({
     model: MODEL,
     max_tokens: 1500,
-    messages: [{ role: 'user', content: dayPrompt({ day: i.day, from: i.from, to: i.to, destination: i.destination, rules, style: i.travelStyle, priorities: i.priorities, lang: i.lang }) }],
+    messages: [{ role: 'user', content: dayPrompt({ day: i.day, from: i.from, to: i.to, destination: i.destination, rules, style: i.travelStyle, priorities: i.priorities, lang: i.lang, road: i.road, fix: i.fix }) }],
   });
   const content = message.content[0];
   return parseDay(content.type === 'text' ? content.text : '', i.day, i.to);

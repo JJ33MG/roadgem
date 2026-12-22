@@ -38,6 +38,7 @@ import { emailTrip, mailingOff } from '../utils/tripMail';
 import { sendEmail } from '../utils/email';
 import { fetchGoogleImage, tripMapImage } from './tripMap';
 import { parseGenerateBody } from '../utils/tripRequest';
+import { corridorPrompt, dayRoads, keepOnRoad, locateWith, townsAlong, writeDayOnRoad, type DayRoad } from '../utils/dayCorridor';
 
 const HOTEL_PRICE_BY_LEVEL = [45, 70, 110, 170, 260];
 const RESTAURANT_PRICE_LEVEL_DEFAULT = 2;
@@ -154,6 +155,11 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     }
     savedPlanner.route = road.encoded;
     savedPlanner.legs = road.legs;
+    // Highlights and tips were written with the stops, before the road: those naming a pass it does not take go.
+    if (road.encoded && (transportType || 'own_car') !== 'public') {
+      tripData.highlights = keepOnRoad(tripData.highlights || [], road.points);
+      tripData.tips = keepOnRoad(tripData.tips || [], road.points);
+    }
     let totalDistance = road.legs.reduce((n, l) => n + l.km, 0);
     if (!totalDistance && Array.isArray(tripData.stops) && tripData.stops.length > 1) {
       totalDistance = (await calculateRoute(tripData.stops).catch(() => ({ totalDistance: 0 }))).totalDistance;
@@ -303,23 +309,47 @@ export async function fillDays(tripId: string): Promise<void> {
   const trip = await prisma.trip.findUnique({ where: { id: tripId }, include: { itineraryDays: { select: { day: true } } } });
   if (!trip) return;
   const planner = JSON.parse(trip.planner || '{}');
-  const stops = JSON.parse(trip.stops || '[]') as { location: string }[];
+  const stops = JSON.parse(trip.stops || '[]') as { location: string; latitude?: number; longitude?: number }[];
   const overnights: string[] = planner.overnights ?? [];
   const todo = missingDays(trip.days, trip.itineraryDays.map((d) => d.day));
   const failed: number[] = [];
   const queue = [...todo];
+  // Each day's part of the routed road: its text is written along it and checked against it (live check 22 Dec:
+  // Munich → Como routed over the Arlberg and through Switzerland, but day 2 said "via Brenner Pass").
+  const roads = followsRoad(planner, stops, trip.days);
+  const key = process.env.GOOGLE_MAPS_API_KEY;
+  const locate = locateWith((q) => (key ? searchText(q, key, { europe: true, max: 3 }) : Promise.resolve([])));
+  const known = stops.filter((s) => Number.isFinite(s.latitude) && Number.isFinite(s.longitude)).map((s) => ({ name: s.location, at: { lat: Number(s.latitude), lng: Number(s.longitude) } }));
+  const offRoad: Record<number, string[]> = {};
   const work = async () => {
     for (let d = queue.shift(); d !== undefined; d = queue.shift()) {
       const from = d === 1 ? stops[0]?.location ?? trip.destination : overnights[d - 2] ?? trip.destination;
       const to = overnights[d - 1] ?? trip.destination;
       try {
-        const day = await generateTripDay({
-          day: d, from, to, destination: trip.destination, travelStyle: trip.travelStyle,
-          priorities: JSON.parse(trip.priorities || '[]'), transportType: planner.transportType ?? 'own_car',
-          planner: { ...planner, startDate: trip.startDate, endDate: trip.endDate },
-          // A trip stays in the language it was planned in.
-          lang: isLang(planner.language) ? planner.language : 'en',
-        });
+        const dayRoad = roads?.[d - 1];
+        const road = dayRoad ? corridorPrompt(dayRoad, await townsAlong(dayRoad.line, googleTownNear, [from, to])) : '';
+        const write = (fix?: string) =>
+          generateTripDay({
+            day: d, from, to, destination: trip.destination, travelStyle: trip.travelStyle,
+            priorities: JSON.parse(trip.priorities || '[]'), transportType: planner.transportType ?? 'own_car',
+            planner: { ...planner, startDate: trip.startDate, endDate: trip.endDate },
+            // A trip stays in the language it was planned in.
+            lang: isLang(planner.language) ? planner.language : 'en',
+            ...(road ? { road } : {}),
+            ...(fix ? { fix } : {}),
+          });
+        let day: Awaited<ReturnType<typeof write>>;
+        if (dayRoad) {
+          const checked = await writeDayOnRoad({ write, road: dayRoad, locate, known });
+          day = checked.day;
+          if (checked.rewritten) console.log(`[fillDays] trip ${tripId} day ${d} written again: it left the road`);
+          if (checked.offRoad.length) {
+            offRoad[d] = checked.offRoad;
+            console.warn(`[fillDays] trip ${tripId} day ${d} still names places off its road: ${checked.offRoad.join(', ')}`);
+          }
+        } else {
+          day = await write();
+        }
         await prisma.tripDay.create({
           data: {
             tripId,
@@ -351,7 +381,16 @@ export async function fillDays(tripId: string): Promise<void> {
   const fresh = await prisma.trip.findUnique({ where: { id: tripId } });
   const p = JSON.parse(fresh?.planner || '{}');
   // The experiences are in too (awaited above): the page may stop asking for new gems.
-  await prisma.trip.update({ where: { id: tripId }, data: { planner: JSON.stringify({ ...p, planning: false, failedDays: failed, gemsDone: true }) } });
+  await prisma.trip.update({ where: { id: tripId }, data: { planner: JSON.stringify({ ...p, planning: false, failedDays: failed, gemsDone: true, ...(Object.keys(offRoad).length ? { offRoad } : {}) }) } });
+}
+
+/** Each day's part of the routed road, or null when there is no road to follow (public transport, or Google gave no
+ * road and only straight lines between the stops are known). */
+function followsRoad(planner: { route?: unknown; legs?: unknown; overnights?: string[]; transportType?: string }, stops: { location: string; latitude?: number; longitude?: number }[], days: number): DayRoad[] | null {
+  if (planner.transportType === 'public' || typeof planner.route !== 'string' || !planner.route) return null;
+  const at = stops.map((s) => ({ lat: Number(s.latitude), lng: Number(s.longitude) }));
+  if (at.some((p) => !Number.isFinite(p.lat) || !Number.isFinite(p.lng))) return null;
+  return dayRoads({ points: decodePolyline(planner.route), stops: at, legs: Array.isArray(planner.legs) ? (planner.legs as RoadLeg[]) : [], nights: nightIndexes(stops, planner.overnights ?? [], days) });
 }
 
 async function readTrip(tripId: string, userId?: string) {

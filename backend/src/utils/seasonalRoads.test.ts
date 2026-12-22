@@ -81,6 +81,29 @@ describe('dropClosedRoadGems', () => {
     const gems = [gem('Gamle Strynefjellsvegen'), gem('Stelvio Pass summit', 46.5286, 10.4531), gem('Briksdalsbreen')];
     expect(dropClosedRoadGems(gems, '2026-12-12', '2026-12-18').map((g) => g.name)).toEqual(['Briksdalsbreen']);
   });
+  // Live check 22 Dec: a January trip suggested "Grand Tour of Switzerland - Foto Spot Furka".
+  it('drops a photo spot on a closed pass named only by the pass itself, and any gem at a closed summit', () => {
+    const gems = [
+      gem('Grand Tour of Switzerland - Foto Spot Furka', 46.5763, 8.3809),
+      gem('Hotel Belvédère viewpoint', 46.5753, 8.3788),
+      gem('Grimsel Hospiz lookout', 46.5614, 8.3378),
+      gem('Susten summit view', 46.7297, 8.4469),
+      gem('Nufenen pass top', 46.4775, 8.3869),
+      gem('Hochtor tunnel view', 47.0835, 12.8423),
+      gem('Furka Base Tunnel car train, Realp', 46.5983, 8.5029),
+      gem('Lake Lucerne', 47.0, 8.4),
+    ];
+    expect(dropClosedRoadGems(gems, '2027-01-10', '2027-01-14').map((g) => g.name)).toEqual(['Furka Base Tunnel car train, Realp', 'Lake Lucerne']);
+    expect(dropClosedRoadGems(gems, '2027-07-10', '2027-07-14')).toHaveLength(gems.length);
+  });
+  it('knows every pass of the live check list by its summit, closed in January', () => {
+    const closed = closedRoadsBetween('2027-01-10', '2027-01-14').map((r) => r.id);
+    for (const id of ['furka', 'grimsel', 'susten', 'nufenen', 'stelvio', 'gavia', 'grossglockner', 'transfagarasan', 'timmelsjoch']) {
+      expect(closed).toContain(id);
+      const r = SEASONAL_ROADS.find((x) => x.id === id)!;
+      expect(r.summits?.length || r.at).toBeTruthy();
+    }
+  });
   it('keeps them when the road is open', () => {
     const gems = [gem('Gamle Strynefjellsvegen'), gem('Briksdalsbreen')];
     expect(dropClosedRoadGems(gems, '2026-07-12', '2026-07-18')).toHaveLength(2);

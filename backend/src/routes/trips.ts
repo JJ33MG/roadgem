@@ -367,7 +367,8 @@ async function readTrip(tripId: string, userId?: string) {
     tips: JSON.parse(trip.tips),
     weather: weatherForTrip(JSON.parse(trip.weather || '[]'), trip.startDate, trip.createdAt),
     // Gems saved before 9 Dec hotlink Wikimedia: through our proxy, or Google's photo when the file shows another place.
-    ...gemsFor((trip.hiddenGems ? JSON.parse(trip.hiddenGems) : []).map(fixGemPhoto), viewerIsPremium),
+    // Gems added later (saved, edited, filled in) or stored before a pass joined the list: a closed pass is left out here too (22 Dec).
+    ...gemsFor(dropClosedRoadGems((trip.hiddenGems ? JSON.parse(trip.hiddenGems) : []).map(fixGemPhoto), trip.startDate, trip.endDate), viewerIsPremium),
     planner,
     costs: costsOfPlanner(planner),
     // A seasonal road the plan names or drives over, closed on the trip's dates (QA 9 Dec, S11).

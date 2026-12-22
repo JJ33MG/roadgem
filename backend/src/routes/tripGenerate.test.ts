@@ -15,7 +15,7 @@ const ext = vi.hoisted(() => ({
   getWeather: vi.fn(async (..._a: unknown[]) => []),
   routeLine: vi.fn(async (..._a: unknown[]) => ({ points: [], encoded: '', legs: [] as { km: number; hours: number; countries: { code: string; km: number }[] }[] })),
 }));
-vi.mock('../utils/weather', () => ({ getWeather: ext.getWeather }));
+vi.mock('../utils/weather', () => ({ getWeather: ext.getWeather, weatherForTrip: () => [] }));
 vi.mock('../utils/routeGems', async (orig) => ({ ...(await orig<object>()), routeLine: ext.routeLine }));
 vi.mock('../utils/googleMaps', () => ({ calculateRoute: vi.fn(async () => ({ totalDistance: 300 })) }));
 vi.mock('../utils/dayGems', async (orig) => ({ ...(await orig<object>()), findDayGems: vi.fn(async () => []) }));
@@ -76,5 +76,40 @@ describe('POST /api/trips/generate', () => {
     expect(stored.data.destination).toBe('Cinque Terre, Italy');
     expect(stored.data.totalDistance).toBe(1180);
     expect(JSON.parse(stored.data.stops)[1]).toMatchObject({ location: 'Cinque Terre', latitude: 44.1025, longitude: 9.8241 });
+  });
+});
+
+// Live check 22 Dec: a January trip showed "Grand Tour of Switzerland - Foto Spot Furka" (the Furka pass is closed then).
+describe('GET /api/trips/:id leaves out gems on a closed pass', () => {
+  let server: ReturnType<express.Express['listen']>;
+  let base = '';
+  beforeEach(() => {
+    const app = express();
+    app.use('/api/trips', tripsRouter);
+    server = app.listen(0);
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/trips`;
+  });
+  afterEach(() => server.close());
+
+  const tripOn = (startDate: string, endDate: string) => ({
+    id: 't-furka', userId: null, destination: 'Lake Como', startDate, endDate, days: 3, totalCost: 0, totalDistance: 1000, createdAt: new Date('2026-12-20'),
+    stops: JSON.stringify([{ location: 'Amsterdam', latitude: 52.37, longitude: 4.9 }, { location: 'Como', latitude: 45.81, longitude: 9.08 }]),
+    highlights: '[]', tips: '[]', weather: '[]', planner: JSON.stringify({ planning: false, gemsEnabled: true }), itineraryDays: [],
+    hiddenGems: JSON.stringify([
+      { name: 'Grand Tour of Switzerland - Foto Spot Furka', latitude: 46.5763, longitude: 8.3809, category: 'viewpoint', day: 2 },
+      { name: 'Rheinfall', latitude: 47.6779, longitude: 8.6155, category: 'nature', day: 1 },
+    ]),
+  });
+
+  it('in January the Furka photo spot is gone, in July it is there', async () => {
+    db.trip.findUnique.mockResolvedValueOnce(tripOn('2027-01-12', '2027-01-15') as never);
+    const wr = await fetch(`${base}/t-furka`); if (!wr.ok) throw new Error(await wr.text());
+    const winter = (await wr.json()) as { hiddenGems: { name: string }[]; lockedGems?: number };
+    const names = JSON.stringify(winter);
+    expect(names).not.toContain('Furka');
+    db.trip.findUnique.mockResolvedValueOnce(tripOn('2027-07-12', '2027-07-15') as never);
+    const summer = JSON.stringify(await (await fetch(`${base}/t-furka`)).json());
+    expect(summer).toContain('Rheinfall');
+    expect(summer.includes('Furka') || /"lockedGems":2/.test(summer)).toBe(true);
   });
 });

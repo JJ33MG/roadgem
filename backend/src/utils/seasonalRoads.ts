@@ -17,6 +17,9 @@ export interface SeasonalRoad {
   /** Usually open from month [0] to month [1] (1 = January), both included. */
   open: [number, number];
   at?: LatLng;
+  /** Points on the closed stretch used only to leave out gems there (the summit, a famous stop on the pass road), for
+   * a pass whose `at` is left out because a year-round tunnel runs close by. */
+  summits?: LatLng[];
 }
 
 export const SEASONAL_ROADS: SeasonalRoad[] = [
@@ -32,7 +35,10 @@ export const SEASONAL_ROADS: SeasonalRoad[] = [
   { id: 'timmelsjoch', name: 'Timmelsjoch High Alpine Road', aliases: ['timmelsjoch', 'passo del rombo'], open: [6, 10], at: { lat: 46.9067, lng: 11.0967 } },
   { id: 'stelvio', name: 'Stelvio Pass', aliases: ['stelvio pass', 'passo dello stelvio', 'passo stelvio', 'stilfser joch', 'stelvio road'], open: [6, 10], at: { lat: 46.5285, lng: 10.4528 } },
   { id: 'gavia', name: 'Gavia Pass', aliases: ['gavia pass', 'passo di gavia', 'passo gavia'], open: [6, 10], at: { lat: 46.3436, lng: 10.4875 } },
-  { id: 'furka', name: 'Furka Pass', aliases: ['furkapass', 'furka pass', 'passo della furka', 'col de la furka'], open: [6, 10] },
+  // The Furka base tunnel (car train Oberwald–Realp) runs year round under the pass: no `at`, so a winter route through
+  // the tunnel is no closure; gems up on the pass road (the summit, Belvédère at the Rhône Glacier) are left out by
+  // their place, and "Foto Spot Furka" by name (live check 22 Dec).
+  { id: 'furka', name: 'Furka Pass', aliases: ['furkapass', 'furka pass', 'passo della furka', 'col de la furka', /(^|[^a-z0-9])furka($|[^a-z0-9])(?!.{0,24}(base|basis|tunnel|autoverlad|car train|autozug))/], open: [6, 10], summits: [{ lat: 46.5725, lng: 8.415 }, { lat: 46.5757, lng: 8.3775 }] },
   { id: 'grimsel', name: 'Grimsel Pass', aliases: ['grimselpass', 'grimsel pass', 'grimsel hospiz', 'grimselhospiz'], open: [6, 10], at: { lat: 46.5614, lng: 8.3378 } },
   { id: 'susten', name: 'Susten Pass', aliases: ['sustenpass', 'susten pass'], open: [6, 10], at: { lat: 46.7297, lng: 8.4469 } },
   { id: 'nufenen', name: 'Nufenen Pass', aliases: ['nufenenpass', 'nufenen pass', 'passo della novena'], open: [6, 10], at: { lat: 46.4775, lng: 8.3869 } },
@@ -95,7 +101,8 @@ export function dropClosedRoadGems<T extends { name: string; description?: strin
   if (!closed.size) return gems;
   return gems.filter((g) => {
     if (roadsIn(`${g.name}\n${g.description ?? ''}`).some((r) => closed.has(r.id))) return false;
-    return !SEASONAL_ROADS.some((r) => closed.has(r.id) && r.at && nearLine([r.at], [{ lat: g.latitude, lng: g.longitude }], NEAR_KM).length > 0);
+    const spot = [{ lat: g.latitude, lng: g.longitude }];
+    return !SEASONAL_ROADS.some((r) => closed.has(r.id) && [...(r.at ? [r.at] : []), ...(r.summits ?? [])].some((p) => nearLine([p], spot, NEAR_KM).length > 0));
   });
 }
 

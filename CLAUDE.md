@@ -181,15 +181,23 @@ Planned:
 
 ## Known Pending Items
 
-- [ ] Stripe keys (waiting for company verification)
-- [ ] Booking.com + Airbnb affiliate IDs (sign up at their partner programs)
-- [ ] GetYourGuide affiliate integration
-- [ ] TheFork restaurant reservation links
-- [ ] Deploy to Vercel + Railway
-- [ ] PostgreSQL migration for production
-- [ ] Multi-language support (NL, EN, FR, DE)
-- [ ] Mobile app (React Native)
-- [ ] SEO / blog content
+Updated 22 Dec (checked against the code):
+- Done: Stripe keys live since 27 Nov; deployed on Railway; PostgreSQL in production; 6 languages (EN, NL, FR, DE, ES, IT).
+- Airbnb: its affiliate programme is closed. Dropped as an earning partner; `airbnb` in `backend/src/utils/partners.ts`
+  stays a plain (unpaid) link.
+- [ ] Booking.com through CJ: links go through Stay22 until `BOOKING_DEEPLINK` (CJ) or `BOOKING_AFFILIATE_ID` is set in
+  Railway (`backend/src/utils/partners.ts`).
+- [ ] GetYourGuide: integrated in code (trip page "things to do" link, `partner_id`), earns only once
+  `GETYOURGUIDE_AFFILIATE_ID` is set in Railway (not verifiable from the repo).
+- [ ] TheFork: `buildTheForkUrl` exists in `backend/src/utils/affiliates.ts` but nothing links to it yet.
+- [ ] Legal pages: the operator details are placeholders until Jarne gives them.
+- [ ] Mobile app (React Native): not started (the site installs as a PWA).
+- SEO content runs as the ready-made road trips (/road-trips) and drive-cost pages (/costs).
+
+- **Daily distance (live check 22 Dec)**: the planner prompt's cap (1.2x the daily km) is checked on the routed road
+  in `backend/src/utils/dayDistance.ts` (`rebalanceTrip`): a too-long day moves its night along the road (a plan stop
+  near the right kilometre, or a town on the road), otherwise it is flagged in `planner.longDays`. A stop's `reason`
+  is never kept (it carried the model's scratch notes).
 
 - **RoamGem videos (Jarne, 21 Dec)**: show and explain concretely (how, not only that), put the real app/page on screen, make it feel interesting; a new video format is a pilot for Jarne first, daily only after his yes.
 - **RoamGem video format (Jarne, 21 Dec)**: a mix of the three approved pilot concepts (app plans my trip / how to skip the tolls / famous place → nearby gem); A with voice for YouTube, B without voice for Instagram/Facebook; paid ads only after Jarne's approval.

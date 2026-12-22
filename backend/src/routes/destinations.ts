@@ -2,6 +2,7 @@ import { langOf } from '../i18n/lang';
 import { sitemapXml } from '../seo/pages';
 import { Router, Request, Response, NextFunction } from 'express';
 import { autocompleteCities } from '../utils/google';
+import { matchAreas } from '../utils/europeDestinations';
 import dotenv from 'dotenv';
 import { prisma } from '../utils/prisma';
 
@@ -9,26 +10,39 @@ dotenv.config();
 
 const router = Router();
 
-const EUROPE_BOUNDS = {
-  south: 34.5,
-  west: -25,
-  north: 71,
-  east: 45,
-};
+const MAX_SUGGESTIONS = 5;
+/** At most this many famous areas, so Google's towns still show. */
+const MAX_AREAS = 3;
 
+// Google's answers per text and language: the same text typed again (or by the next visitor) costs no new call.
+// Only answers with suggestions are kept (never cache empty results).
+const googleCache = new Map<string, string[]>();
+async function googleSuggestions(query: string, key: string, lang: string): Promise<string[]> {
+  const id = `${lang}|${query.toLowerCase()}`;
+  const hit = googleCache.get(id);
+  if (hit) return hit;
+  const found = await autocompleteCities(query, key, lang).catch(() => [] as string[]);
+  if (found.length) {
+    if (googleCache.size > 5000) googleCache.clear();
+    googleCache.set(id, found);
+  }
+  return found;
+}
+
+// 22 Dec: the famous European areas (Lake Como, Cinque Terre, the Dolomites) first, then Google's towns,
+// European ones before American ones.
 router.get('/suggestions', async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const query = String(req.query.query || '').trim();
+    const query = String(req.query.query || '').trim().slice(0, 100);
     if (!query) {
       return res.json([]);
     }
 
+    const areas = matchAreas(query, MAX_AREAS);
     const apiKey = process.env.GOOGLE_MAPS_API_KEY;
-    if (!apiKey) {
-      return res.json([]);
-    }
-
-    const suggestions = (await autocompleteCities(query, apiKey, langOf(req.headers['x-lang']))).slice(0, 5);
+    const towns = apiKey ? await googleSuggestions(query, apiKey, langOf(req.headers['x-lang'])) : [];
+    const seen = new Set(areas.map((a) => a.toLowerCase()));
+    const suggestions = [...areas, ...towns.filter((t) => !seen.has(t.toLowerCase()))].slice(0, MAX_SUGGESTIONS);
 
     res.json(suggestions);
   } catch (err) {

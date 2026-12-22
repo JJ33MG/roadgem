@@ -1,5 +1,6 @@
 // A quick distance check before planning: locate both ends, straight line × 1.25 for the road.
 import { autocompleteCities, searchText } from '../utils/google';
+import { areaOf } from '../utils/europeDestinations';
 import { Router, Request, Response } from 'express';
 
 type LatLng = { lat: number; lng: number };
@@ -20,6 +21,9 @@ export const inEurope = (p: LatLng) => p.lat >= 34 && p.lat <= 72 && p.lng >= -2
 export async function geocode(place: string): Promise<LatLng | null> {
   const key = place.toLowerCase().trim();
   if (cache.has(key)) return cache.get(key)!;
+  // A famous area chosen from the suggestions ("Lake Como, Italy") is its town: no Google call (22 Dec).
+  const area = areaOf(place);
+  if (area) return { lat: area.lat, lng: area.lng };
   const apiKey = process.env.GOOGLE_MAPS_API_KEY;
   if (!apiKey) return null;
   // Places text search (new service) instead of the Geocoding API, which this key does not have.

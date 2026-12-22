@@ -1,3 +1,4 @@
+import { areaOf, routingStop, weatherPlace } from '../utils/europeDestinations';
 import { isLang, langOf } from '../i18n/lang';
 import { Router, Response, NextFunction } from 'express';
 import { generateExperiences, generateTripDay, generateTripSkeleton } from '../utils/claude';
@@ -93,7 +94,8 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     // Weather needs only the destination and dates: fetched while Claude writes the plan.
     const t0 = Date.now();
     const lang = langOf(req.headers['x-lang']);
-    const weatherP = getWeather(destination, startDate, endDate).catch(() => []);
+    // An area ("Cinque Terre, Italy") has no weather of its own: its town's (22 Dec).
+    const weatherP = getWeather(weatherPlace(destination), startDate, endDate).catch(() => []);
     // First only the route (stops and where each night is): the trip page opens in seconds and the
     // day texts are written afterwards, one per day, in parallel (fillDays below).
     const tripData = await generateTripSkeleton(
@@ -120,7 +122,14 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     const tPlan = Date.now();
 
     // The real road (also drawn on the trip map); its legs give the distance, so no second route call.
-    const roadStops = (tripData.stops || []).map((st: any) => ({ lat: Number(st.latitude), lng: Number(st.longitude), label: String(st.location ?? '') }));
+    // A stop named after an area (a lake, a coast, a region) drives to that area's town and is shown there (22 Dec).
+    for (const st of tripData.stops as any[]) {
+      if (!areaOf(String(st?.location ?? ''))) continue;
+      const at = routingStop(st);
+      st.latitude = at.lat;
+      st.longitude = at.lng;
+    }
+    const roadStops = (tripData.stops || []).map((st: any) => routingStop(st));
     const road = await routeLine(roadStops).catch(() => ({ points: [], encoded: '', legs: [] as RoadLeg[] }));
     savedPlanner.route = road.encoded;
     savedPlanner.legs = road.legs;

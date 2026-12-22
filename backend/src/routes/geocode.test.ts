@@ -23,8 +23,15 @@ describe('geocode', () => {
   });
 
   it('falls back to any place when no city has the name (a lake, a park)', async () => {
-    results['Lake Garda'] = [{ lat: 45.6, lng: 10.63 }];
+    results['Lake Bohinj'] = [{ lat: 46.28, lng: 13.86 }];
     const { geocode } = await import('./route');
-    expect(await geocode('Lake Garda')).toEqual({ lat: 45.6, lng: 10.63 });
+    expect(await geocode('Lake Bohinj')).toEqual({ lat: 46.28, lng: 13.86 });
+  });
+
+  it('a famous area from the suggestions is its town, without asking Google (22 Dec)', async () => {
+    const { geocode } = await import('./route');
+    expect(await geocode('Lake Como, Italy')).toEqual({ lat: 45.8081, lng: 9.0852 });
+    expect(await geocode('Cinque Terre, Italy')).toEqual({ lat: 44.1025, lng: 9.8241 });
+    expect(calls).toEqual([]);
   });
 });

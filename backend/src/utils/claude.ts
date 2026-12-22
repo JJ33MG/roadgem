@@ -1,3 +1,4 @@
+import { areaLine } from './europeDestinations';
 import { languageLine } from '../i18n/prompt';
 import type { Lang } from '../i18n/lang';
 import Anthropic from '@anthropic-ai/sdk';
@@ -187,7 +188,7 @@ export async function generateTripSkeleton(
 Transport: ${transportNoteFor(transportType)}
 
 Every place must be in or near "${destination}" or on the way from "${startLocation}". The "stops" array begins with "${startLocation}" and lists the stops in travel order, at most ${Math.min(15, days + 1)} stops.
-
+${areaLine(destination) ? `${areaLine(destination)}\n` : ''}
 ${plannerPrompt(planner, transportType)}
 
 Give ONLY the route now (the day-by-day texts are written later). Keep text short: "reason" and "description" under 20 words, at most 3 "activities" and 3 "localSpecialties", "highlights" and "tips" at most 5 items under 15 words.

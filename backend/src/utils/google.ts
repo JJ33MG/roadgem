@@ -99,15 +99,36 @@ export async function photoAuthor(placeId: string, key: string, name?: string): 
   return photoAuthorOf(res.data, name);
 }
 
-/** City suggestions while typing, Europe first. */
-/** City suggestions, named in the traveller's language ("Brussel", "Bruxelles"). */
+/** Middle of Europe: Google gives each suggestion's distance from here, so European places can come first. */
+const EUROPE_MIDDLE = { latitude: 50, longitude: 10 };
+/** Farther than this from the middle is outside Europe (Lisbon ~2,000 km, the Canaries ~3,300, New Jersey ~6,400). */
+const EUROPE_RADIUS_M = 4_000_000;
+
+/**
+ * Google's suggestions as text, European places first (22 Dec: "Lake Como" gave "Lake Como, NJ" first).
+ * A suggestion without a distance keeps its place among the European ones; Google's order stays otherwise.
+ */
+export function parseCitySuggestions(data: unknown): string[] {
+  const list = (((data ?? {}) as { suggestions?: any[] }).suggestions ?? [])
+    .map((s) => ({ text: s?.placePrediction?.text?.text, far: Number(s?.placePrediction?.distanceMeters) > EUROPE_RADIUS_M }))
+    .filter((s): s is { text: string; far: boolean } => typeof s.text === 'string' && !!s.text);
+  return [...list.filter((s) => !s.far), ...list.filter((s) => s.far)].map((s) => s.text);
+}
+
+/** City suggestions while typing, Europe first, named in the traveller's language ("Brussel", "Bruxelles"). */
 export async function autocompleteCities(input: string, key: string, lang = 'en'): Promise<string[]> {
   const res = await axios.post(
     `${PLACES}/places:autocomplete`,
-    { input, includedPrimaryTypes: ['(cities)'], languageCode: lang, locationBias: { rectangle: { low: { latitude: 34, longitude: -25 }, high: { latitude: 72, longitude: 45 } } } },
+    {
+      input,
+      includedPrimaryTypes: ['(cities)'],
+      languageCode: lang,
+      locationBias: { rectangle: { low: { latitude: 34, longitude: -25 }, high: { latitude: 72, longitude: 45 } } },
+      origin: EUROPE_MIDDLE,
+    },
     { headers: { 'X-Goog-Api-Key': key, 'Content-Type': 'application/json' }, timeout: 6000 },
   );
-  return ((res.data?.suggestions ?? []) as any[]).map((s) => s?.placePrediction?.text?.text).filter((t): t is string => !!t);
+  return parseCitySuggestions(res.data);
 }
 
 export function photoMediaUrl(name: string, maxWidth: number, key: string): string {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatMoney, formatNumber } from './format';
+import { formatDate, formatMoney, formatNumber, midSentence } from './format';
 
 describe('money, dates and numbers per language', () => {
   it('writes euros the local way', () => {
@@ -13,5 +13,18 @@ describe('money, dates and numbers per language', () => {
     expect(formatDate('2026-11-27', 'en')).toContain('Nov');
     expect(formatNumber(54724, 'en')).toBe('54,724');
     expect(formatNumber(54724, 'de')).toBe('54.724');
+  });
+});
+
+// Live check 22 Dec: "campingplätze oder hotels" — German nouns keep their capital mid-sentence.
+describe('midSentence: a label used inside a sentence', () => {
+  it('lower-cases where the language does', () => {
+    expect(midSentence('Campsites', 'en')).toBe('campsites');
+    expect(midSentence('Campings', 'nl')).toBe('campings');
+    expect(midSentence('Hôtels', 'fr')).toBe('hôtels');
+  });
+  it('keeps German nouns capitalised', () => {
+    expect(midSentence('Campingplätze', 'de')).toBe('Campingplätze');
+    expect(midSentence('Hotels', 'de')).toBe('Hotels');
   });
 });

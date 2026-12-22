@@ -24,3 +24,7 @@ export function countryName(code: string, lang: Lang = currentLang()): string {
     return code;
   }
 }
+
+/** A label ("Campsites", "Car") used inside a sentence: lower case, except in German, where nouns keep their capital
+ * (live check 22 Dec: "campingplätze oder hotels"). */
+export const midSentence = (word: string, lang: Lang = currentLang()) => (lang === 'de' ? word : word.toLocaleLowerCase(localeOf(lang)));

@@ -20,6 +20,7 @@ import {
 import { CityField } from './CityField';
 import { FiltersSheet } from './FiltersSheet';
 import { useTranslation } from 'react-i18next';
+import { midSentence } from '@/i18n/format';
 
 type Props = {
   initial?: TripPlan;
@@ -170,7 +171,7 @@ export function PlannerPanel({ initial = DEFAULT_PLAN, routeKm, busy, onSubmit, 
           <summary className="min-h-[32px] cursor-pointer text-[17px] text-ink" style={{ fontWeight: 500 }}>
             <span>{t('planner.adjust')}</span>
             <span className="ml-8 text-[16px] text-muted" style={{ fontWeight: 400 }}>
-              {t('planner.summary', { km: plan.kmPerDay, gems: plan.gemsEnabled ? t('planner.gemsADay', { count: plan.gemsPerDay }) : t('planner.noGems'), stays: plan.stayTypes.map((s) => t(`stay.${s}`).toLowerCase()).join(` ${t('planner.or')} `) })}
+              {t('planner.summary', { km: plan.kmPerDay, gems: plan.gemsEnabled ? t('planner.gemsADay', { count: plan.gemsPerDay }) : t('planner.noGems'), stays: plan.stayTypes.map((s) => midSentence(t(`stay.${s}`))).join(` ${t('planner.or')} `) })}
             </span>
           </summary>
         <div className="mt-16 grid gap-16">

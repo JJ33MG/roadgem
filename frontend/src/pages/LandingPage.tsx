@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { PRICE_EUR } from '@/hooks/usePurchaseEvent';
 import { apiClient } from '@/lib/apiClient';
-import { formatMoney, formatNumber } from '@/i18n/format';
+import { formatMoney, formatNumber, midSentence } from '@/i18n/format';
 import { HeroPlanner } from '@/components/home/HeroPlanner';
 import { DEMO, TRIP_PHOTOS } from '@/components/home/demoTrip';
 import { STEPS, createClock, meterAt, type TripSource } from '@/components/home/story';
@@ -313,7 +313,7 @@ export function LandingPage() {
                     )}
                     <h3>{x.title}</h3>
                     <p className="hm-meta num">
-                      {t('rt.days', { count: x.days })} · {formatNumber(x.km)} km · {t(`vehicle.${x.vehicle}`).toLowerCase()}
+                      {t('rt.days', { count: x.days })} · {formatNumber(x.km)} km · {midSentence(t(`vehicle.${x.vehicle}`))}
                     </p>
                   </Link>
                 </li>

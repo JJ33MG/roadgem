@@ -13,6 +13,7 @@ import { calculateRoute } from '../utils/googleMaps';
 import { getWeather, weatherForTrip } from '../utils/weather';
 import { findNearbyPlaces } from '../utils/places';
 import { buildBookingUrl } from '../utils/affiliates';
+import { isStay } from './accommodations';
 import { prisma } from '../utils/prisma';
 import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
 import { dailyTripCap, generateLimit, limit } from '../middleware/limits';
@@ -499,7 +500,7 @@ router.get('/:tripId/hotel-options', async (req, res: Response, next: NextFuncti
     }
 
     const lodging = await findNearbyPlaces(coords.lat, coords.lng, 'lodging');
-    const hotels = lodging.map((place) => ({
+    const hotels = lodging.filter(isStay).map((place) => ({
       id: place.placeId,
       name: place.name,
       rating: place.rating,

@@ -50,6 +50,8 @@ export interface NearbyPlace {
   latitude: number;
   longitude: number;
   photoRef: string | null;
+  /** Google's types of the place (stays are checked against them). */
+  types?: string[];
 }
 
 interface NearbyCacheEntry {
@@ -84,6 +86,7 @@ export async function findNearbyPlaces(
       latitude: p.lat,
       longitude: p.lng,
       photoRef: p.photo,
+      types: p.types,
     }));
     // Never cache an empty answer (project rule): a refused key must not hide stays for a day.
     if (places.length) nearbyCache.set(cacheKey, { places, expires: Date.now() + CACHE_TTL_MS });

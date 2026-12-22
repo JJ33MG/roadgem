@@ -1,5 +1,5 @@
 import { MessageSquare } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { apiClient } from '@/lib/apiClient';
@@ -14,6 +14,22 @@ const TYPES = [
   ['other', 'feedback.other'],
 ] as const;
 
+/** What the floating button must never cover: fields, buttons and links (live check 22 Dec, 390px: the right edge of
+ * the "To" field and the cost page's call to action). */
+const CONTROL = 'input, textarea, select, button, a[href], label, [role="button"], [contenteditable="true"]';
+const TYPING = 'input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]), textarea, select, [contenteditable="true"]';
+
+/** True when a field, button or link of the page lies under the button (its corners and middle). */
+function overlapsControl(fab: HTMLElement): boolean {
+  if (typeof document.elementsFromPoint !== 'function') return false;
+  const r = fab.getBoundingClientRect();
+  const points = [[r.left + 2, r.top + 2], [r.right - 2, r.top + 2], [r.left + 2, r.bottom - 2], [r.right - 2, r.bottom - 2], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]];
+  return points.some(([x, y]) => document.elementsFromPoint(x, y).some((el) => !fab.contains(el) && !!el.closest(CONTROL)));
+}
+
+/** True while the traveller types in a field (the keyboard is up; the button would sit on the field). */
+const typing = () => !!document.activeElement?.matches?.(TYPING);
+
 /** Feedback from any page in two clicks (27 Nov, ready for testers): it reaches the team on Telegram. */
 export function FeedbackButton() {
   const { pathname } = useLocation();
@@ -25,6 +41,34 @@ export function FeedbackButton() {
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [error, setError] = useState('');
+  const fab = useRef<HTMLButtonElement>(null);
+  // Out of the way (faded, not clickable) while it would cover a field or button, or while the traveller types.
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      if (fab.current) setTucked(typing() || overlapsControl(fab.current));
+    };
+    const soon = () => { if (!frame) frame = requestAnimationFrame(check); };
+    // Focus leaves a field before the next one has it: look once the move is over.
+    const later = () => window.setTimeout(soon, 0);
+    window.addEventListener('scroll', soon, { passive: true });
+    window.addEventListener('resize', soon);
+    document.addEventListener('focusin', soon);
+    document.addEventListener('focusout', later);
+    // Content that loads later (a cost page's button) moves under it without a scroll.
+    const every = window.setInterval(check, 1000);
+    check();
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', soon);
+      window.removeEventListener('resize', soon);
+      document.removeEventListener('focusin', soon);
+      document.removeEventListener('focusout', later);
+      window.clearInterval(every);
+    };
+  }, [pathname]);
 
   async function send() {
     setState('sending');
@@ -45,7 +89,7 @@ export function FeedbackButton() {
 
   return (
     <>
-      <button type="button" className="feedback-fab" onClick={() => setOpen(true)} aria-label={t('feedback.button')}>
+      <button ref={fab} type="button" className={`feedback-fab${tucked ? ' is-tucked' : ''}`} onClick={() => setOpen(true)} aria-label={t('feedback.button')}>
         <MessageSquare size={18} aria-hidden="true" />
         <span className="feedback-fab-text">{t('feedback.button')}</span>
       </button>

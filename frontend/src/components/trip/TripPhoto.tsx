@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 /** Where a photo path from our server is fetched ("/api/photos/…" is on the backend; full URLs stay as they are). */
-export const photoSrc = (path: string) => (/^https?:\/\//.test(path) ? path : `${import.meta.env.VITE_BACKEND_URL ?? ''}${path}`);
+const photoSrc = (path: string) => (/^https?:\/\//.test(path) ? path : `${import.meta.env.VITE_BACKEND_URL ?? ''}${path}`);
 
 /** A gem's or stay's photo that never shows as a broken image (live check 22 Dec: /api/photos/place/<id> answered 404).
  * When the photo is missing or fails to load, `placeholder` is shown instead (nothing when none is given), and the

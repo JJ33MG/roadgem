@@ -11,6 +11,7 @@ import { LoadingSpinner } from '@/components/utility/LoadingSpinner';
 import { DayCosts } from '@/components/trip/DayCosts';
 import { GemProof } from '@/components/trip/GemProof';
 import { PhotoCredit } from '@/components/trip/PhotoCredit';
+import { StayPhotoPlaceholder, TripPhoto } from '@/components/trip/TripPhoto';
 import { CheaperRoute } from '@/components/trip/CheaperRoute';
 import { dayCost, euros, tripTotal } from '@/lib/costs';
 import { BlockIcon, DayBlock } from '@/components/trip/DayBlock';
@@ -66,6 +67,36 @@ export function stayUrl(type: StayType, place: string, checkin?: string, checkou
 
 /** Whether this browser can draw the interactive map (WebGL); else the server's Google map image. Asked once. */
 let webgl: boolean | undefined;
+/** One of tonight's best stays. Its photo slot always holds something: the photo, or a quiet placeholder when it has
+ * none or it fails to load (live check 22 Dec: a broken image, and an empty slot). */
+function StayRow({ stay: o, go }: { stay: AccommodationOption; go: (href: string) => string }) {
+  const { t } = useTranslation();
+  const [failed, setFailed] = useState(false);
+  const photo = o.imageUrl && !failed ? o.imageUrl : undefined;
+  return (
+    <li className="grid grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-x-16 gap-y-4 rounded-[18px] border border-rule bg-paper p-16">
+      {photo ? (
+        <img
+          src={`${import.meta.env.VITE_BACKEND_URL ?? ''}${photo}`}
+          alt={o.name}
+          loading="lazy"
+          className="row-span-2 h-[72px] w-[88px] rounded-[12px] object-cover"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <StayPhotoPlaceholder className="row-span-2 h-[72px] w-[88px]" />
+      )}
+      <span className="min-w-0 text-[18px] text-ink" style={{ fontWeight: 500 }}><span className="stay-tag">{t(STAY_TAG[o.type] ?? 'trip.stayTag.other')}</span>{o.name}</span>
+      <span className="num text-[18px] text-ink" style={{ fontWeight: 500 }}>{o.pricePerNight != null ? t('trip.aNight', { price: formatMoney(Math.round(o.pricePerNight), undefined, { whole: true }) }) : <span className="text-[16px] text-muted" style={{ fontWeight: 400 }}>{t('trip.priceOnSite')}</span>}</span>
+      <span className="text-[16px] text-muted">{o.rating ? t('trip.ratedGoogle', { rating: o.rating.toFixed(1) }) : t(`stay.${o.type === 'airbnb' ? 'holiday_home' : o.type === 'campsite' ? 'campsite' : 'hotel'}`)}</span>
+      <a href={go(o.affiliateUrl)} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('trip.checkPricesFor', { name: o.name })} className="justify-self-end text-[17px] text-ink">
+        {t('trip.checkPrices')}
+      </a>
+      {photo && <PhotoCredit src={photo} className="col-span-full" />}
+    </li>
+  );
+}
+
 function hasWebgl(): boolean {
   if (webgl === undefined) {
     try {
@@ -666,10 +697,8 @@ export function TripResultsPage() {
                       <ul className="grid gap-12 p-0 sm:grid-cols-2" style={{ listStyle: 'none' }}>
                         {shownGems.map((g) => (
                           <li key={g.placeId ?? g.name} className="grid content-start gap-4 rounded-[18px] border border-rule bg-paper p-16">
-                            {g.photoUrl && (
-                              <img src={g.photoUrl.startsWith('http') ? g.photoUrl : `${import.meta.env.VITE_BACKEND_URL ?? ''}${g.photoUrl}`} alt={g.name} loading="lazy" width={640} height={400} className="mb-8 aspect-[16/10] w-full rounded-[12px] object-cover" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-                            )}
-                            {g.photoUrl && <PhotoCredit src={g.photoUrl} by={g.photoAttribution} source={g.photoCredit} />}
+                            {/* A photo that fails to load goes away with its credit, never a broken image (22 Dec). */}
+                            <TripPhoto src={g.photoUrl} alt={g.name} width={640} height={400} className="mb-8 aspect-[16/10] w-full rounded-[12px] object-cover" credit={g.photoUrl ? <PhotoCredit src={g.photoUrl} by={g.photoAttribution} source={g.photoCredit} /> : null} />
                             <span className="flex flex-wrap gap-6">
                               {GEM_KIND[g.category] && <span className="gem-chip">{t(GEM_KIND[g.category])}</span>}
                               {(g.audience ?? []).map((a) => <span key={a} className="gem-chip gem-chip-who">{AUDIENCE[a] ? t(AUDIENCE[a]) : a}</span>)}
@@ -781,24 +810,7 @@ export function TripResultsPage() {
                 {tonight.length > 0 && (
                   <ul aria-label={t('trip.staysTonight')} className="mt-16 grid gap-12 p-0" style={{ listStyle: 'none' }}>
                     {tonight.map((o) => (
-                      <li key={o.id} className={`grid ${o.imageUrl ? 'grid-cols-[88px_minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,1fr)_auto]'} items-center gap-x-16 gap-y-4 rounded-[18px] border border-rule bg-paper p-16`}>
-                        {o.imageUrl && (
-                          <img
-                            src={`${import.meta.env.VITE_BACKEND_URL ?? ''}${o.imageUrl}`}
-                            alt={o.name}
-                            loading="lazy"
-                            className="row-span-2 h-[72px] w-[88px] rounded-[12px] object-cover"
-                            onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
-                          />
-                        )}
-                        <span className="min-w-0 text-[18px] text-ink" style={{ fontWeight: 500 }}><span className="stay-tag">{t(STAY_TAG[o.type] ?? 'trip.stayTag.other')}</span>{o.name}</span>
-                        <span className="num text-[18px] text-ink" style={{ fontWeight: 500 }}>{o.pricePerNight != null ? t('trip.aNight', { price: formatMoney(Math.round(o.pricePerNight), undefined, { whole: true }) }) : <span className="text-[16px] text-muted" style={{ fontWeight: 400 }}>{t('trip.priceOnSite')}</span>}</span>
-                        <span className="text-[16px] text-muted">{o.rating ? t('trip.ratedGoogle', { rating: o.rating.toFixed(1) }) : t(`stay.${o.type === 'airbnb' ? 'holiday_home' : o.type === 'campsite' ? 'campsite' : 'hotel'}`)}</span>
-                        <a href={go(o.affiliateUrl)} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('trip.checkPricesFor', { name: o.name })} className="justify-self-end text-[17px] text-ink">
-                          {t('trip.checkPrices')}
-                        </a>
-                        {o.imageUrl && <PhotoCredit src={o.imageUrl} className="col-span-full" />}
-                      </li>
+                      <StayRow key={o.id} stay={o} go={go} />
                     ))}
                   </ul>
                 )}

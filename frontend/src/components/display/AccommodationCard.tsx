@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import type { AccommodationOption } from '@/types';
 import { useTranslation } from 'react-i18next';
 import { formatMoney } from '@/i18n/format';
+import { StayPhotoPlaceholder, TripPhoto } from '@/components/trip/TripPhoto';
 
 export const ACCOMMODATION_TYPE_LABELS: Record<AccommodationOption['type'], string> = {
   hotel: 'Hotel',
@@ -26,17 +27,13 @@ export function AccommodationCard({ accommodation, selected, onSelect }: Accommo
         selected ? 'border-mercury-blue' : 'border-starlight/10'
       )}
     >
-      {accommodation.imageUrl ? (
-        <img
-          src={`${import.meta.env.VITE_BACKEND_URL}${accommodation.imageUrl}`}
-          alt={accommodation.name}
-          loading="lazy"
-          className="h-[100px] w-full object-cover"
-          onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
-        />
-      ) : (
-        <div aria-hidden className="h-[100px] w-full bg-gradient-to-br from-mercury-blue/30 via-plum/20 to-deep-space" />
-      )}
+      {/* The photo, or the quiet placeholder when there is none or it fails to load (22 Dec: broken image / empty slot). */}
+      <TripPhoto
+        src={accommodation.imageUrl || undefined}
+        alt={accommodation.name}
+        className="h-[100px] w-full object-cover"
+        placeholder={<StayPhotoPlaceholder className="h-[100px] w-full rounded-none border-0" />}
+      />
 
       <div className="p-12">
         <div className="flex items-center justify-between gap-8">

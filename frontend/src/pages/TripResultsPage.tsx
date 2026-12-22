@@ -74,24 +74,32 @@ function StayRow({ stay: o, go }: { stay: AccommodationOption; go: (href: string
   const [failed, setFailed] = useState(false);
   const photo = o.imageUrl && !failed ? o.imageUrl : undefined;
   return (
-    <li className="grid grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-x-16 gap-y-4 rounded-[18px] border border-rule bg-paper p-16">
+    <li className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-12 gap-y-8 rounded-[18px] border border-rule bg-paper p-12 sm:grid-cols-[88px_minmax(0,1fr)] sm:gap-x-16 sm:p-16">
       {photo ? (
         <img
           src={`${import.meta.env.VITE_BACKEND_URL ?? ''}${photo}`}
           alt={o.name}
           loading="lazy"
-          className="row-span-2 h-[72px] w-[88px] rounded-[12px] object-cover"
+          className="h-[64px] w-[72px] rounded-[12px] object-cover sm:h-[72px] sm:w-[88px]"
           onError={() => setFailed(true)}
         />
       ) : (
-        <StayPhotoPlaceholder className="row-span-2 h-[72px] w-[88px]" />
+        <StayPhotoPlaceholder className="h-[64px] w-[72px] sm:h-[72px] sm:w-[88px]" />
       )}
-      <span className="min-w-0 text-[18px] text-ink" style={{ fontWeight: 500 }}><span className="stay-tag">{t(STAY_TAG[o.type] ?? 'trip.stayTag.other')}</span>{o.name}</span>
-      <span className="num text-[18px] text-ink" style={{ fontWeight: 500 }}>{o.pricePerNight != null ? t('trip.aNight', { price: formatMoney(Math.round(o.pricePerNight), undefined, { whole: true }) }) : <span className="text-[16px] text-muted" style={{ fontWeight: 400 }}>{t('trip.priceOnSite')}</span>}</span>
-      <span className="text-[16px] text-muted">{o.rating ? t('trip.ratedGoogle', { rating: o.rating.toFixed(1) }) : t(`stay.${o.type === 'airbnb' ? 'holiday_home' : o.type === 'campsite' ? 'campsite' : 'hotel'}`)}</span>
-      <a href={go(o.affiliateUrl)} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('trip.checkPricesFor', { name: o.name })} className="justify-self-end text-[17px] text-ink">
-        {t('trip.checkPrices')}
-      </a>
+      {/* Name and price, rating and link: side by side when there is room, the price under the name on a phone
+          (22 Dec: at 390px the price ran over the name). */}
+      <div className="grid min-w-0 gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-2">
+          <span className="min-w-0 text-[18px] text-ink" style={{ fontWeight: 500 }}><span className="stay-tag">{t(STAY_TAG[o.type] ?? 'trip.stayTag.other')}</span>{o.name}</span>
+          <span className="num whitespace-nowrap text-[18px] text-ink" style={{ fontWeight: 500 }}>{o.pricePerNight != null ? t('trip.aNight', { price: formatMoney(Math.round(o.pricePerNight), undefined, { whole: true }) }) : <span className="text-[16px] text-muted" style={{ fontWeight: 400 }}>{t('trip.priceOnSite')}</span>}</span>
+        </div>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-12 gap-y-2">
+          <span className="text-[16px] text-muted">{o.rating ? t('trip.ratedGoogle', { rating: o.rating.toFixed(1) }) : t(`stay.${o.type === 'airbnb' ? 'holiday_home' : o.type === 'campsite' ? 'campsite' : 'hotel'}`)}</span>
+          <a href={go(o.affiliateUrl)} target="_blank" rel="noopener noreferrer sponsored" aria-label={t('trip.checkPricesFor', { name: o.name })} className="text-[17px] text-ink">
+            {t('trip.checkPrices')}
+          </a>
+        </div>
+      </div>
       {photo && <PhotoCredit src={photo} className="col-span-full" />}
     </li>
   );

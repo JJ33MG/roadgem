@@ -88,7 +88,7 @@ function AppShell() {
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink-2">
       <Header />
-      <main id="main" className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <AnimatedRoutes />
       </main>
       <Footer />

@@ -1,5 +1,6 @@
 {
   "nav": {
+    "skipToContent": "Zum Inhalt springen",
     "plan": "Reise planen",
     "roadTrips": "Roadtrips",
     "costs": "Fahrtkosten",
@@ -114,6 +115,8 @@
     "homeTitle": "RoamGem: plane einen Roadtrip mit den Gems unterwegs"
   },
   "auth": {
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
     "email": "E-Mail",
     "password": "Passwort",
     "loginTitle": "Willkommen zurück",

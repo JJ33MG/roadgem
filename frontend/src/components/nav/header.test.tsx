@@ -24,3 +24,12 @@ describe('Header', () => {
     expect(screen.getByRole('link', { name: 'RoamGem' })).toHaveAttribute('href', '/');
   });
 });
+
+describe('Skip to content (UX audit 22 Dec)', () => {
+  it('starts every page with a link that jumps past the header to the main content', () => {
+    const { container } = at('/costs');
+    const first = container.querySelector('a');
+    expect(first).toHaveAttribute('href', '#main');
+    expect(first).toHaveTextContent('Skip to content');
+  });
+});

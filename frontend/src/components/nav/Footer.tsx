@@ -18,7 +18,7 @@ const LINKS = [
 export function Footer() {
   const { t } = useTranslation();
   return (
-    <footer className="border-t border-rule bg-paper">
+    <footer className="site-footer border-t border-rule bg-paper">
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-start justify-between gap-24 px-16 py-40 md:px-40">
         <div>
           <p className="font-display text-[22px] text-ink" style={{ fontWeight: 500 }}>RoamGem</p>

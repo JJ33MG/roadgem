@@ -1,5 +1,6 @@
 {
   "nav": {
+    "skipToContent": "Naar de inhoud",
     "plan": "Plan een trip",
     "roadTrips": "Roadtrips",
     "costs": "Ritkosten",
@@ -114,6 +115,8 @@
     "homeTitle": "RoamGem: plan een roadtrip met de gems onderweg"
   },
   "auth": {
+    "showPassword": "Wachtwoord tonen",
+    "hidePassword": "Wachtwoord verbergen",
     "email": "E-mail",
     "password": "Wachtwoord",
     "loginTitle": "Welkom terug",

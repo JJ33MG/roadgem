@@ -197,6 +197,17 @@ body { font-size: max(18px, var(--text-md)); color: var(--color-ink-2); }
 /* Long words (German, French) wrap inside headings instead of running off a phone screen (27 Nov). */
 h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
 
+/* Skip to content (UX audit 22 Dec): hidden until a keyboard reaches it, then shown over the header. */
+.skip-link { position: absolute; left: 8px; top: -100px; z-index: 100; padding: 12px 16px; border-radius: 6px; background: var(--color-ink); color: var(--color-paper); font-weight: 600; text-decoration: none; }
+.skip-link:focus { top: 8px; outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.pw-toggle:hover { color: var(--color-ink); }
+.pw-toggle:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* Print (UX audit 22 Dec): a printed page (drive costs, a road trip) without the site's header, footer and floating buttons. */
+@media print {
+  .skip-link, .site-header, .site-footer, .feedback-fab, .no-print, [aria-labelledby='cookie-title'] { display: none !important; }
+}
+
 /* Gift voucher (30 Nov): only the voucher is printed, without the site around it. */
 @media print {
   body.voucher-print header,

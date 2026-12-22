@@ -9,6 +9,7 @@
  },
  "en": {
   "nav": {
+   "skipToContent": "Skip to content",
    "plan": "Plan a trip",
    "roadTrips": "Road trips",
    "costs": "Drive costs",
@@ -473,6 +474,7 @@
  },
  "nl": {
   "nav": {
+   "skipToContent": "Naar de inhoud",
    "plan": "Plan een trip",
    "roadTrips": "Roadtrips",
    "costs": "Ritkosten",
@@ -937,6 +939,7 @@
  },
  "fr": {
   "nav": {
+   "skipToContent": "Aller au contenu",
    "plan": "Planifier un voyage",
    "roadTrips": "Road trips",
    "costs": "Coût du trajet",
@@ -1401,6 +1404,7 @@
  },
  "de": {
   "nav": {
+   "skipToContent": "Zum Inhalt springen",
    "plan": "Reise planen",
    "roadTrips": "Roadtrips",
    "costs": "Fahrtkosten",
@@ -1865,6 +1869,7 @@
  },
  "es": {
   "nav": {
+   "skipToContent": "Saltar al contenido",
    "plan": "Planear un viaje",
    "roadTrips": "Road trips",
    "costs": "Coste del trayecto",
@@ -2329,6 +2334,7 @@
  },
  "it": {
   "nav": {
+   "skipToContent": "Vai al contenuto",
    "plan": "Pianifica un viaggio",
    "roadTrips": "Road trip",
    "costs": "Costi di viaggio",

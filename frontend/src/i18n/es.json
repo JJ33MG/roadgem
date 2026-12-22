@@ -1,5 +1,6 @@
 {
   "nav": {
+    "skipToContent": "Saltar al contenido",
     "plan": "Planear un viaje",
     "roadTrips": "Road trips",
     "costs": "Coste del trayecto",
@@ -114,6 +115,8 @@
     "homeTitle": "RoamGem: planea un road trip con las joyas del camino"
   },
   "auth": {
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "loginTitle": "Hola de nuevo",

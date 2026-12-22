@@ -22,7 +22,10 @@ export function Header() {
   const { t } = useTranslation();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-rule bg-paper">
+    <>
+    {/* Keyboard and screen-reader users jump past the header (UX audit 22 Dec). */}
+    <a href="#main" className="skip-link">{t('nav.skipToContent')}</a>
+    <header className="site-header sticky top-0 z-50 border-b border-rule bg-paper">
       <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-24 px-16 py-12 md:px-40">
         <Link to="/" aria-label="RoamGem" className="font-display text-[24px] text-ink no-underline" style={{ fontWeight: 500, letterSpacing: '-0.02em' }}>
           RoamGem
@@ -63,5 +66,6 @@ export function Header() {
       </div>
       {open && <MobileMenu links={NAV_LINKS} onClose={() => setOpen(false)} />}
     </header>
+    </>
   );
 }

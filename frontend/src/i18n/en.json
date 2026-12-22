@@ -1,5 +1,6 @@
 {
   "nav": {
+    "skipToContent": "Skip to content",
     "plan": "Plan a trip",
     "roadTrips": "Road trips",
     "costs": "Drive costs",
@@ -114,6 +115,8 @@
     "homeTitle": "RoamGem: plan a road trip with the gems on the way"
   },
   "auth": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "email": "Email",
     "password": "Password",
     "loginTitle": "Welcome back",

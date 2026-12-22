@@ -200,5 +200,6 @@ Updated 22 Dec (checked against the code):
   is never kept (it carried the model's scratch notes).
 
 - **RoamGem videos (Jarne, 21 Dec)**: show and explain concretely (how, not only that), put the real app/page on screen, make it feel interesting; a new video format is a pilot for Jarne first, daily only after his yes.
+- **Ad videos first (Jarne, 22 Dec, after pressing Start: "je moet mij wel eerst de video's tonen die je gaat uploaden")**: before a paid campaign starts or gets new ads, Jarne gets the exact videos that will run (the files themselves in the chat, with the ad text), and the campaign stays paused until he says yes to them.
 - **RoamGem video format (Jarne, 21 Dec)**: a mix of the three approved pilot concepts (app plans my trip / how to skip the tolls / famous place → nearby gem); A with voice for YouTube, B without voice for Instagram/Facebook; paid ads only after Jarne's approval.
 - **Visible changes (Jarne, 22 Dec)**: big visible RoamGem changes no longer need his screenshot approval, on one condition: executed "perfect, tot in de puntjes" and everything keeps working (all tests green, before/after screenshots checked by Claude, live check right after deploy, immediate rollback on any break). Paid ads only after RoamGem is really live and optimised for them, within a budget Jarne sets.

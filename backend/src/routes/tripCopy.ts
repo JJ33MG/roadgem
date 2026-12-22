@@ -6,7 +6,7 @@ import { weatherForTrip } from '../utils/weather';
 /** "Copy this trip" (10 Dec): someone opens a shared trip and makes it their own, to change it. */
 export async function copyTrip(
   db: PrismaClient,
-  { tripId, userId }: { tripId: string; userId?: string },
+  { tripId, userId, internal = false }: { tripId: string; userId?: string; internal?: boolean },
 ): Promise<{ tripId: string; editKey: string; notKept?: true }> {
   const src = await db.trip.findUnique({ where: { id: tripId }, include: { itineraryDays: { include: { activities: true } } } });
   if (!src) throw Object.assign(new Error('Trip not found'), { status: 404 });
@@ -47,6 +47,8 @@ export async function copyTrip(
       weather: JSON.stringify(weatherForTrip(JSON.parse(src.weather || '[]'), src.startDate, src.createdAt)),
       hiddenGems: src.hiddenGems,
       fromTemplate: `copy:${src.id}`,
+      // Made by our own scripts (22 Dec): kept, left out of the numbers.
+      internal,
       planner: JSON.stringify({ ...rest, editKeyHash: hash }),
       itineraryDays: {
         create: src.itineraryDays.map((d) => ({

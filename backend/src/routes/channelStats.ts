@@ -1,7 +1,8 @@
 // Which channel brings people (17 Dec, launch plan step 2): visits, sign-ups, trips and purchases per source, for the
 // last 7 and 30 days. First touch (where a person first came from) is the main view; last touch (the latest outside
 // source before acting) is given beside it. Sources come from frontend/src/lib/attribution.ts; rows from before
-// 17 Dec have none and count as "unknown". Team accounts and their trips are left out.
+// 17 Dec have none and count as "unknown". Team accounts and their trips are left out, and so are our own trips and
+// visits (`internal`, 22 Dec: video captures and checks that use the live site).
 import type { PrismaClient } from '@prisma/client';
 
 export interface ChannelCounts {
@@ -40,13 +41,13 @@ type Db = Pick<PrismaClient, 'visit' | 'user' | 'trip' | 'purchase'>;
 const DAY = 86_400_000;
 const zero = (): ChannelCounts => ({ visits: 0, signups: 0, trips: 0, purchases: 0, plus: 0, tripPasses: 0, kidsBooks: 0, gifts: 0, revenueCents: 0 });
 const KIND_FIELD: Record<string, keyof ChannelCounts> = { plus: 'plus', trip_pass: 'tripPasses', kids_book: 'kidsBooks', gift: 'gifts' };
-const notTeamTrip = { OR: [{ userId: null }, { user: { isTeam: false } }] };
+const notTeamTrip = { internal: false, OR: [{ userId: null }, { user: { isTeam: false } }] };
 
 async function bySide(db: Db, side: 'first' | 'last', since: Date): Promise<Record<string, ChannelCounts>> {
   const key = side === 'first' ? 'firstSource' : 'lastSource';
   const at = { createdAt: { gte: since } };
   const [visits, users, trips, purchases] = await Promise.all([
-    db.visit.groupBy({ by: ['source'], where: side === 'first' ? { ...at, first: true } : at, _count: { _all: true } }),
+    db.visit.groupBy({ by: ['source'], where: side === 'first' ? { ...at, first: true, internal: false } : { ...at, internal: false }, _count: { _all: true } }),
     db.user.groupBy({ by: [key], where: { ...at, isTeam: false }, _count: { _all: true } }),
     db.trip.groupBy({ by: [key], where: { ...at, ...notTeamTrip }, _count: { _all: true } }),
     db.purchase.groupBy({ by: [key, 'kind'], where: at, _count: { _all: true }, _sum: { amountCents: true } }),
@@ -70,7 +71,7 @@ async function campaigns(db: Db, since: Date): Promise<CampaignRow[]> {
   const at = { createdAt: { gte: since } };
   const by = ['firstSource', 'firstMedium', 'firstCampaign', 'firstContent'] as const;
   const [visits, users, trips, purchases] = await Promise.all([
-    db.visit.groupBy({ by: ['source', 'medium', 'campaign', 'content'], where: { ...at, first: true, campaign: { not: null } }, _count: { _all: true } }),
+    db.visit.groupBy({ by: ['source', 'medium', 'campaign', 'content'], where: { ...at, first: true, internal: false, campaign: { not: null } }, _count: { _all: true } }),
     db.user.groupBy({ by: [...by], where: { ...at, isTeam: false, firstCampaign: { not: null } }, _count: { _all: true } }),
     db.trip.groupBy({ by: [...by], where: { ...at, ...notTeamTrip, firstCampaign: { not: null } }, _count: { _all: true } }),
     db.purchase.groupBy({ by: [...by, 'kind'], where: { ...at, firstCampaign: { not: null } }, _count: { _all: true }, _sum: { amountCents: true } }),

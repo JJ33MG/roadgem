@@ -4,6 +4,7 @@ import { prisma } from '../utils/prisma';
 import { optionalAuth, AuthRequest } from '../middleware/auth';
 import { PARTNERS as PARTNER_LINKS, partnerTarget } from '../utils/partners';
 import { parseTouch } from '../utils/attribution';
+import { isInternalRequest } from '../utils/internalTraffic';
 
 const router = Router();
 
@@ -47,16 +48,19 @@ const allowVisit = rateLimiter(20, 60_000);
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|monitor/i;
 
 // A visit from a new source (17 Dec): the site sends one on a visitor's first page view and when they come back from
-// another outside source. Stored without IP, user or any id: only where the visit came from.
+// another outside source. Stored without IP, user or any id: only where the visit came from. Bots and headless browsers
+// are not stored; our own sessions (marker or script) are stored as internal and left out of /api/stats (22 Dec).
 router.post('/visit', async (req: Request, res: Response) => {
-  const { first, touch } = (req.body ?? {}) as { first?: unknown; touch?: unknown };
+  const { first, touch, internal } = (req.body ?? {}) as { first?: unknown; touch?: unknown; internal?: unknown };
   const t = parseTouch(touch);
   if (!t) return res.status(400).json({ error: 'No source' });
   if (BOT.test(String(req.headers['user-agent'] ?? ''))) return res.status(204).end();
   if (!allowVisit(req.ip ?? 'unknown')) return res.status(429).json({ error: 'Too many visits' });
   try {
     await prisma.visit.create({
-      data: { first: first === true, source: t.source, medium: t.medium ?? null, campaign: t.campaign ?? null, content: t.content ?? null, referrer: t.referrer ?? null, landing: t.landing ?? null },
+      data: { first: first === true, source: t.source, medium: t.medium ?? null, campaign: t.campaign ?? null, content: t.content ?? null, referrer: t.referrer ?? null, landing: t.landing ?? null,
+        // Our own sessions (22 Dec): the site's marker in the beacon (a beacon carries no header) or a script.
+        internal: internal === true || isInternalRequest(req) },
     });
   } catch {
     // Counting is best effort.

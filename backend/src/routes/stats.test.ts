@@ -8,7 +8,7 @@ import { buildStats, statsRouter } from './stats';
 function fakePrisma() {
   const since = (where: any) => Boolean(where?.createdAt?.gte);
   return {
-    visit: { groupBy: vi.fn(async () => []) },
+    visit: { groupBy: vi.fn(async () => []), count: vi.fn(async () => 4) },
     purchase: { groupBy: vi.fn(async () => []) },
     user: { groupBy: vi.fn(async () => []), count: vi.fn(async ({ where }: any = {}) => (where?.subscriptionTier === 'premium' ? 2 : since(where) ? 5 : 40)), findMany: vi.fn(async () => [{ email: 'a@b.com', isTeam: false, subscriptionTier: 'free', createdAt: new Date('2026-11-18T10:00:00Z'), _count: { trips: 3 } }]) },
     trip: { groupBy: vi.fn(async () => []), count: vi.fn(async ({ where }: any = {}) => (since(where) ? 12 : 90)) },
@@ -34,6 +34,7 @@ describe('buildStats', () => {
       users: { total: 40, last7d: 5 },
       people: { counts: { team: 0, test: 0, real: 1 }, list: [{ email: 'a***@b.com', since: '2026-11-18', trips: 3, plus: false, kind: 'real' }] },
       trips: { total: 90, last7d: 12 },
+      ownTraffic: { trips7d: 12, visits7d: 4 },
       plus: 2,
       affiliateClicks: { last7d: 7, byPartner: { booking: 5, airbnb: 2 } },
       community: { pending: 3, approved: 8 },
@@ -43,6 +44,16 @@ describe('buildStats', () => {
       channels: { model: 'first-touch', last7d: {}, last30d: {}, lastTouch: { last7d: {}, last30d: {} }, campaigns30d: [] },
     });
     expect(p.trip.count.mock.calls[1][0].where.createdAt.gte.toISOString()).toBe('2026-11-12T12:00:00.000Z');
+  });
+
+  it('counts only real visitors\' trips; our own (internal) trips and visits are given apart (22 Dec)', async () => {
+    const p = fakePrisma();
+    await buildStats(p as any, new Date('2026-12-22T12:00:00Z'));
+    const tripWheres = p.trip.count.mock.calls.map((c: any) => c[0]?.where);
+    expect(tripWheres[0]).toEqual({ internal: false });
+    expect(tripWheres[1]).toMatchObject({ internal: false });
+    expect(tripWheres[2]).toMatchObject({ internal: true });
+    expect((p.visit.count.mock.calls[0] as any)[0].where).toMatchObject({ internal: true });
   });
 
   it('reports Stripe as set up from the secret key alone (the prices are created by the app)', async () => {

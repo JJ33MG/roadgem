@@ -32,6 +32,7 @@ import { editTrip } from './tripEdits';
 import { copyTrip } from './tripCopy';
 import { claimTrip } from './tripClaim';
 import { attributionFields, readAttribution } from '../utils/attribution';
+import { isInternalRequest } from '../utils/internalTraffic';
 import { capiConfig, capiInBackground, metaEventId, readMetaContext } from '../utils/metaCapi';
 import { rateLimiter } from './track';
 import { emailTrip, mailingOff } from '../utils/tripMail';
@@ -175,6 +176,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     if (free?.legs.length) savedPlanner.alt = { route: free.encoded, legs: free.legs, tollFree: true };
     console.log(`[generate] ${days} days: plan ${tPlan - t0} ms, road and gems ${Date.now() - tPlan} ms`);
 
+    const internal = isInternalRequest(req);
     const saved = await prisma.trip.create({
       data: {
         userId: notKept ? null : (req.userId ?? null),
@@ -195,6 +197,8 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
         hiddenGems: JSON.stringify(hiddenGems),
         planner: JSON.stringify({ ...savedPlanner, editKeyHash: editKey.hash }),
         ...attributionFields(readAttribution(req)),
+        // Our own scripts (video captures, checks) are kept but left out of the numbers (22 Dec).
+        internal,
       },
     });
     // Gems this traveller saved from the community join the trip when the road passes within 15 km
@@ -238,7 +242,8 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     res.json(trip);
     // Meta Conversions API (22 Dec): a planned trip is a Lead, with the browser pixel's event id, only with a marketing yes.
     const metaCtx = readMetaContext(req);
-    if (metaCtx.consent && capiConfig()) {
+    // Never a Lead to Meta for our own trips: they would teach the ads the wrong people (22 Dec).
+    if (!internal && metaCtx.consent && capiConfig()) {
       const email = req.userId ? (await prisma.user.findUnique({ where: { id: req.userId }, select: { email: true } }).catch(() => null))?.email : null;
       capiInBackground({ name: 'Lead', eventId: metaEventId.lead(saved.id), ctx: metaCtx, email, userId: req.userId ?? null });
     }
@@ -428,7 +433,7 @@ router.get('/:tripId', optionalAuth, async (req: AuthRequest, res: Response, nex
 // "Copy this trip": a shared trip becomes the viewer's own, with its own edit key (10 Dec).
 router.post('/:tripId/copy', optionalAuth, limit('copy', 30, 60 * 60_000), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    res.json(await copyTrip(prisma, { tripId: req.params.tripId, userId: req.userId }));
+    res.json(await copyTrip(prisma, { tripId: req.params.tripId, userId: req.userId, internal: isInternalRequest(req) }));
   } catch (err) {
     const status = (err as { status?: number }).status;
     if (status === 404 || status === 409) return res.status(status).json({ error: (err as Error).message });

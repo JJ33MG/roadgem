@@ -28,6 +28,9 @@ describe.skipIf(!url)('channel stats (17 Dec)', () => {
         { first: true, source: 'youtube', medium: 'shorts', campaign: 'launch', content: 'dolomites', createdAt: ago(20) },
         { first: true, source: 'google', medium: 'organic', referrer: 'www.google.com', createdAt: ago(3) },
         { first: false, source: 'reddit', medium: 'social', createdAt: ago(1) },
+        // Our own sessions (22 Dec): kept, never counted.
+        { first: true, source: 'youtube', medium: 'shorts', campaign: 'launch', content: 'alps', internal: true, createdAt: ago(1) },
+        { first: true, source: 'direct', internal: true, createdAt: ago(1) },
       ],
     });
     const yt = await user({ firstSource: 'youtube', firstMedium: 'shorts', firstCampaign: 'launch', firstContent: 'alps', lastSource: 'reddit', createdAt: ago(1) });
@@ -38,6 +41,9 @@ describe.skipIf(!url)('channel stats (17 Dec)', () => {
     await trip({ userId: yt.id, firstSource: 'youtube', firstMedium: 'shorts', firstCampaign: 'launch', firstContent: 'alps', lastSource: 'reddit', createdAt: ago(1) });
     await trip({ firstSource: 'youtube', firstMedium: 'shorts', firstCampaign: 'launch', firstContent: 'alps', lastSource: 'youtube', createdAt: ago(3) });
     await trip({ userId: team.id, firstSource: 'direct', createdAt: ago(1) });
+    // Planned by our own scripts (22 Dec): kept, never counted.
+    await trip({ firstSource: 'youtube', firstMedium: 'shorts', firstCampaign: 'launch', firstContent: 'alps', lastSource: 'reddit', internal: true, createdAt: ago(1) });
+    await trip({ internal: true, createdAt: ago(2) });
     await db.purchase.createMany({
       data: [
         { stripeSessionId: `${tag}-1`, kind: 'trip_pass', amountCents: 499, firstSource: 'youtube', firstMedium: 'shorts', firstCampaign: 'launch', firstContent: 'alps', lastSource: 'reddit', createdAt: ago(1) },
@@ -58,8 +64,8 @@ describe.skipIf(!url)('channel stats (17 Dec)', () => {
     expect(s.model).toBe('first-touch');
     expect(s.last7d.youtube).toEqual({ visits: 2, signups: 1, trips: 2, purchases: 1, plus: 0, tripPasses: 1, kidsBooks: 0, gifts: 0, revenueCents: 499 });
     expect(s.last7d.google).toMatchObject({ visits: 1, signups: 0, purchases: 0 });
-    expect(s.last7d.unknown).toMatchObject({ signups: 1 });
-    expect(s.last7d.direct).toBeUndefined(); // team account and its trip
+    expect(s.last7d.unknown).toMatchObject({ signups: 1, trips: 0 }); // our own trip without a source is not counted
+    expect(s.last7d.direct).toBeUndefined(); // team account and its trip, and our own direct visit
     expect(s.last30d.youtube).toMatchObject({ visits: 3, signups: 1, trips: 2 });
     expect(s.last30d.google).toMatchObject({ visits: 1, signups: 1, purchases: 1, plus: 1, revenueCents: 900 });
   });

@@ -15,7 +15,10 @@ export interface RoutifyStats {
   users: { total: number; last7d: number };
   /** 12 Dec: team, test accounts and real visitors, newest first (masked addresses). */
   people: ReturnType<typeof userBreakdown>;
+  /** Trips of real visitors (our own scripts' trips are left out since 22 Dec, see ownTraffic). */
   trips: { total: number; last7d: number };
+  /** 22 Dec: trips and visits of our own scripts (video captures, checks) in the last 7 days, kept apart. */
+  ownTraffic: { trips7d: number; visits7d: number };
   plus: number;
   affiliateClicks: { last7d: number; byPartner: Record<string, number> };
   community: { pending: number; approved: number };
@@ -33,11 +36,13 @@ const WEEK_MS = 7 * 86_400_000;
 
 export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifyStats> {
   const since = { createdAt: { gte: new Date(now.getTime() - WEEK_MS) } };
-  const [users, users7, trips, trips7, plus, clicks7, byPartner, pending, approved, library, seedSearches, accounts, channels] = await Promise.all([
+  const [users, users7, trips, trips7, ownTrips7, ownVisits7, plus, clicks7, byPartner, pending, approved, library, seedSearches, accounts, channels] = await Promise.all([
     db.user.count(),
     db.user.count({ where: since }),
-    db.trip.count(),
-    db.trip.count({ where: since }),
+    db.trip.count({ where: { internal: false } }),
+    db.trip.count({ where: { ...since, internal: false } }),
+    db.trip.count({ where: { ...since, internal: true } }),
+    db.visit.count({ where: { ...since, internal: true } }),
     db.user.count({ where: { subscriptionTier: 'premium' } }),
     db.affiliateClick.count({ where: since }),
     db.affiliateClick.groupBy({ by: ['partner'], where: since, _count: { _all: true } }),
@@ -55,6 +60,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     users: { total: users, last7d: users7 },
     people: userBreakdown(accounts),
     trips: { total: trips, last7d: trips7 },
+    ownTraffic: { trips7d: ownTrips7, visits7d: ownVisits7 },
     plus,
     affiliateClicks: { last7d: clicks7, byPartner: Object.fromEntries(byPartner.map((r) => [r.partner, r._count._all])) },
     community: { pending, approved },

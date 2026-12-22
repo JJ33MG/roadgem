@@ -37,6 +37,13 @@ describe('copyTrip', () => {
     expect(out.notKept).toBeUndefined();
   });
 
+  it('marks a copy made by our own scripts as internal, a visitor\'s copy not (22 Dec)', async () => {
+    const { db, create } = fakeDb();
+    await copyTrip(db as never, { tripId: 't1' });
+    await copyTrip(db as never, { tripId: 't1', internal: true });
+    expect(create.mock.calls.map((c) => c[0].data.internal)).toEqual([false, true]);
+  });
+
   it('a visitor without an account gets a copy owned by no one, changed with its edit key', async () => {
     const { db, create } = fakeDb();
     await copyTrip(db as never, { tripId: 't1' });

@@ -98,6 +98,9 @@ model Trip {
   lastContent   String?
   lastReferrer  String?
   lastLanding   String?
+  /// Planned by our own scripts (video captures, checks: headless browser, curl, or the ?rg_internal=1 marker), 22 Dec.
+  /// Kept, but left out of /api/stats.
+  internal      Boolean  @default(false)
 
   itineraryDays TripDay[]
   bookings      Booking[]
@@ -504,6 +507,8 @@ model Visit {
   content   String?
   referrer  String?
   landing   String?
+  /// From our own browser sessions (the ?rg_internal=1 marker), 22 Dec: kept, left out of /api/stats.
+  internal  Boolean  @default(false)
   createdAt DateTime @default(now())
 
   @@index([createdAt])

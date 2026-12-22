@@ -120,6 +120,20 @@ describe('POST /api/trips/generate', () => {
     expect(stored.data.totalDistance).toBe(1180);
     expect(JSON.parse(stored.data.stops)[1]).toMatchObject({ location: 'Cinque Terre', latitude: 44.1025, longitude: 9.8241 });
   });
+  // Last in this block: the anonymous limit (6 an hour per address) is shared by these tests. The marker and other
+  // agents are covered in utils/internalTraffic.test.ts.
+  it('marks a trip from our own scripts as internal, never one from a real browser (22 Dec)', async () => {
+    claude.generateTripSkeleton.mockResolvedValue({ stops: [{ location: 'Ghent', latitude: 51, longitude: 3.7 }, { location: 'Lyon', latitude: 45.7, longitude: 4.8 }], overnights: ['Lyon', 'Lyon'], totalCost: 0, highlights: [], tips: [] });
+    claude.generateTripDay.mockResolvedValue({ day: 1, activities: [] });
+    claude.generateExperiences.mockResolvedValue([]);
+    const chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+    const plan = (headers: Record<string, string>) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    expect((await plan({ 'user-agent': chrome })).status).toBe(200);
+    expect((await plan({ 'user-agent': chrome.replace('Chrome/', 'HeadlessChrome/') })).status).toBe(200);
+    const internal = db.trip.create.mock.calls.map((c) => (c[0] as { data: { internal: boolean } }).data.internal);
+    expect(internal).toEqual([false, true]);
+  });
+
 });
 
 // Live check 22 Dec: a January trip showed "Grand Tour of Switzerland - Foto Spot Furka" (the Furka pass is closed then).

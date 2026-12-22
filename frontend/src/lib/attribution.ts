@@ -5,6 +5,8 @@
 // header, see apiClient.ts) so the server can count sign-ups, trips and purchases per channel. No id, no email:
 // only short source tokens, the referring host and the landing path.
 
+import { isInternal, noteInternalFlag } from './internal';
+
 export interface Touch {
   source: string;
   medium?: string;
@@ -193,11 +195,12 @@ export function attributionHeader(a: Attribution | null = readAttribution()): st
   }
 }
 
-/** Counts a visit from a new source (no id, no user): best effort, never in the way. */
-export function sendVisit(c: Capture, apiBase = '/api'): void {
+/** Counts a visit from a new source (no id, no user): best effort, never in the way. `internal`: our own scripts'
+ * browser (22 Dec), sent in the body because a beacon carries no header. */
+export function sendVisit(c: Capture, apiBase = '/api', internal = isInternal()): void {
   if (!c.visit) return;
   try {
-    const body = new Blob([JSON.stringify({ first: c.first, touch: c.visit })], { type: 'application/json' });
+    const body = new Blob([JSON.stringify({ first: c.first, touch: c.visit, ...(internal ? { internal: true } : {}) })], { type: 'application/json' });
     navigator.sendBeacon?.(`${apiBase}/track/visit`, body);
   } catch {
     // Counting is best effort.
@@ -210,7 +213,8 @@ export function startAttribution(apiBase?: string): void {
   if (started || typeof window === 'undefined') return;
   started = true;
   try {
-    sendVisit(captureAttribution(window.location.href, document.referrer), apiBase ?? '/api');
+    const internal = noteInternalFlag(window.location.href);
+    sendVisit(captureAttribution(window.location.href, document.referrer), apiBase ?? '/api', internal);
   } catch {
     // Never breaks the site.
   }

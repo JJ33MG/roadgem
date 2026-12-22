@@ -91,6 +91,13 @@ words ("Place 1", "Viewpoint").
 store it (User/Trip `first*`/`last*` columns, Stripe metadata → `Purchase` rows). UTM links per channel:
 `docs/roamgem-launch/utm-links.md`.
 
+**Own traffic (22 Dec)**: trips and visits from our own scripts are kept but marked `internal` (Trip/Visit) and left
+out of `/api/stats` (trips, channels, campaigns; shown apart as `ownTraffic`). Internal = header `x-rg-internal: 1`
+(the site sends it, and `internal: true` in the visit beacon, after a page was opened once with `?rg_internal=1`;
+`?rg_internal=0` clears it, `frontend/src/lib/internal.ts`) or a user agent that is no person's browser
+(HeadlessChrome, Playwright, curl, Python, Node, ...: `backend/src/utils/internalTraffic.ts`). Headless visits are still
+dropped as bots. Own trips send no Lead to Meta. Every script that uses the live site opens it with `?rg_internal=1`.
+
 ---
 
 ## Environment Variables (backend/.env)

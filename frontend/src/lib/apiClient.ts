@@ -1,6 +1,7 @@
 import { currentLang } from '@/i18n';
 import axios from 'axios';
 import { attributionHeader } from './attribution';
+import { isInternal } from './internal';
 import { readConsent } from './consent';
 import { metaCookieHeader } from './pixel';
 
@@ -31,6 +32,8 @@ apiClient.interceptors.request.use((config) => {
   // channel (17 Dec). Only same-site API calls; never sent to anyone else.
   const src = attributionHeader();
   if (src) config.headers['x-rg-src'] = src;
+  // Our own scripts' browser (opened once with ?rg_internal=1, 22 Dec): its trips are kept out of the numbers.
+  if (isInternal()) config.headers['x-rg-internal'] = '1';
   // Only after a yes to marketing cookies: the server may then tell Meta about a trip, an account or a payment
   // (Conversions API, 22 Dec), with Meta's own cookies so it is matched to the same visitor. Without a yes: nothing.
   if (readConsent()?.marketing) {

@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { prisma } from '../utils/prisma';
 import { hasPlus } from '../utils/billing';
 import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
+import { isInternalRequest } from '../utils/internalTraffic';
 
 const router = Router();
 
@@ -102,6 +103,8 @@ router.post('/:id/use', requireAuth, async (req: AuthRequest, res: Response) => 
         weather: '[]',
         // A clone, not planned by the AI: the daily trip cap does not count it.
         fromTemplate: `template:${template.id}`,
+        // Made by our own scripts (22 Dec): kept, left out of the numbers.
+        internal: isInternalRequest(req),
       },
     });
 

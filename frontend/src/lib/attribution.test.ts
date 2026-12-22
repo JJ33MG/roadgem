@@ -153,5 +153,19 @@ describe('sending it', () => {
       r.readAsText(body);
     });
     expect(JSON.parse(text)).toMatchObject({ first: true, touch: { source: 'facebook' } });
+    expect(JSON.parse(text).internal).toBeUndefined();
+  });
+
+  it('marks the visit of our own scripts\' browser (22 Dec), in the body since a beacon has no header', async () => {
+    const beacon = vi.fn(() => true);
+    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+    sendVisit(captureAttribution(`${SITE}/plan?rg_internal=1`, '', new Date(), memory()), '/api', true);
+    const body = (beacon.mock.calls[0] as unknown as [string, Blob])[1];
+    const text = await new Promise<string>((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.readAsText(body);
+    });
+    expect(JSON.parse(text)).toMatchObject({ first: true, internal: true });
   });
 });

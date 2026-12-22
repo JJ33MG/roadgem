@@ -2,7 +2,8 @@
 // TikTok, unless VITE_TIKTOK_PIXEL_ID is set AND the visitor said yes to marketing cookies.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { saveConsent } from './consent';
-import { loadPixel, loadPixels, loadTikTok, pixelEvent, resetPixelForTest, tiktokLoaded } from './pixel';
+import { loadPixel, loadPixels, loadTikTok, metaCookieHeader, metaEventId, pixelEvent, resetPixelForTest, tiktokLoaded } from './pixel';
+import { checkoutSessionFromUrl } from '@/hooks/usePurchaseEvent';
 
 const TT = 'C1ABCD2EFGHIJ3KLMN4O';
 const ttScript = () => document.head.querySelector('script[src*="analytics.tiktok.com"]');
@@ -65,6 +66,30 @@ describe('TikTok Pixel', () => {
     pixelEvent('Purchase', { value: 4.99, currency: 'EUR' });
     expect(track).toHaveBeenCalledWith('CompletePayment', { value: 4.99, currency: 'EUR' });
     expect(fbq).toHaveBeenCalledWith('track', 'Purchase', { value: 4.99, currency: 'EUR' });
+  });
+
+  it('passes the event id shared with the server (Conversions API) to both pixels, for deduplication', () => {
+    saveConsent({ marketing: true });
+    loadPixels({ meta: '123', tiktok: TT });
+    const track = vi.fn();
+    const fbq = vi.fn();
+    (window as unknown as { ttq: { track: typeof track } }).ttq.track = track;
+    (window as unknown as { fbq: typeof fbq }).fbq = fbq;
+    pixelEvent('Lead', undefined, metaEventId.lead('t1'));
+    expect(fbq).toHaveBeenCalledWith('track', 'Lead', {}, { eventID: 'lead-t1' });
+    expect(track).toHaveBeenCalledWith('SubmitForm', {}, { event_id: 'lead-t1' });
+    pixelEvent('Purchase', { value: 4.99, currency: 'EUR' }, metaEventId.purchase('cs_test_abc123'));
+    expect(fbq).toHaveBeenCalledWith('track', 'Purchase', { value: 4.99, currency: 'EUR' }, { eventID: 'purchase-cs_test_abc123' });
+    expect(metaEventId.registration('u1')).toBe('reg-u1');
+  });
+
+  it('reads the Stripe session id from the return address and Meta cookies only when present', () => {
+    expect(checkoutSessionFromUrl('?pass=ok&cs=cs_live_a1B2c3D4')).toBe('cs_live_a1B2c3D4');
+    expect(checkoutSessionFromUrl('?pass=ok&cs={CHECKOUT_SESSION_ID}')).toBeNull();
+    expect(checkoutSessionFromUrl('?pass=ok')).toBeNull();
+    expect(metaCookieHeader('lang=en; _fbp=fb.1.1700000000000.42; other=1')).toBe('fb.1.1700000000000.42|');
+    expect(metaCookieHeader('_fbc=fb.1.1700000000000.AbC; _fbp=fb.1.1700000000000.42')).toBe('fb.1.1700000000000.42|fb.1.1700000000000.AbC');
+    expect(metaCookieHeader('lang=en')).toBe('');
   });
 
   it('passes CompleteRegistration and InitiateCheckout to TikTok under the same names', () => {

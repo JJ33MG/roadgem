@@ -32,6 +32,7 @@ import { editTrip } from './tripEdits';
 import { copyTrip } from './tripCopy';
 import { claimTrip } from './tripClaim';
 import { attributionFields, readAttribution } from '../utils/attribution';
+import { capiConfig, capiInBackground, metaEventId, readMetaContext } from '../utils/metaCapi';
 import { rateLimiter } from './track';
 import { emailTrip, mailingOff } from '../utils/tripMail';
 import { sendEmail } from '../utils/email';
@@ -235,6 +236,12 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     };
 
     res.json(trip);
+    // Meta Conversions API (22 Dec): a planned trip is a Lead, with the browser pixel's event id, only with a marketing yes.
+    const metaCtx = readMetaContext(req);
+    if (metaCtx.consent && capiConfig()) {
+      const email = req.userId ? (await prisma.user.findUnique({ where: { id: req.userId }, select: { email: true } }).catch(() => null))?.email : null;
+      capiInBackground({ name: 'Lead', eventId: metaEventId.lead(saved.id), ctx: metaCtx, email, userId: req.userId ?? null });
+    }
   } catch (err) {
     next(err);
   }

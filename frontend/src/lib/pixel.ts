@@ -116,27 +116,48 @@ const TIKTOK_EVENT: Record<string, string> = {
 };
 
 /**
- * A standard event (PageView, Lead, CompleteRegistration, InitiateCheckout, Purchase) under its Meta name, sent to
- * every loaded pixel; nothing without consent. Purchase params are { value, currency: 'EUR' } for both.
+ * The event ids the browser pixel shares with the server's Conversions API (backend/src/utils/metaCapi.ts builds the
+ * same strings), so Meta counts a trip, an account or a payment once even when both send it (22 Dec).
  */
-export function pixelEvent(name: string, params?: Record<string, unknown>): void {
+export const metaEventId = {
+  lead: (tripId: string) => `lead-${tripId}`,
+  registration: (userId: string) => `reg-${userId}`,
+  purchase: (stripeSessionId: string) => `purchase-${stripeSessionId}`,
+};
+
+/**
+ * A standard event (PageView, Lead, CompleteRegistration, InitiateCheckout, Purchase) under its Meta name, sent to
+ * every loaded pixel; nothing without consent. Purchase params are { value, currency: 'EUR' } for both. With an
+ * eventId, Meta gets { eventID } and TikTok { event_id }, for deduplication with the server's events.
+ */
+export function pixelEvent(name: string, params?: Record<string, unknown>, eventId?: string): void {
   if (loaded) {
     const fbq = (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq;
     try {
-      fbq?.('track', name, ...(params ? [params] : []));
+      if (eventId) fbq?.('track', name, params ?? {}, { eventID: eventId });
+      else fbq?.('track', name, ...(params ? [params] : []));
     } catch {
       // Measuring never breaks the site.
     }
   }
   if (ttLoaded) {
-    const ttq = (window as unknown as { ttq?: Partial<Ttq> }).ttq;
+    const ttq = (window as unknown as { ttq?: Partial<Ttq> & { track?: (e: string, p?: Record<string, unknown>, o?: Record<string, unknown>) => void } }).ttq;
     try {
       if (name === 'PageView') ttq?.page?.();
+      else if (eventId) ttq?.track?.(TIKTOK_EVENT[name] ?? name, params ?? {}, { event_id: eventId });
       else ttq?.track?.(TIKTOK_EVENT[name] ?? name, ...((params ? [params] : []) as [Record<string, unknown>?]));
     } catch {
       // Measuring never breaks the site.
     }
   }
+}
+
+/** Meta's own first-party cookies (_fbp, _fbc), set by the pixel after a yes: "fbp|fbc", or '' when there are none. */
+export function metaCookieHeader(cookie: string = typeof document === 'undefined' ? '' : document.cookie): string {
+  const get = (n: string) => cookie.split(/;\s*/).find((c) => c.startsWith(`${n}=`))?.slice(n.length + 1) ?? '';
+  const fbp = get('_fbp');
+  const fbc = get('_fbc');
+  return fbp || fbc ? `${fbp}|${fbc}`.slice(0, 600) : '';
 }
 
 /** Whether any pixel is loaded. */

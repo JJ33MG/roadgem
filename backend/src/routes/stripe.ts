@@ -6,6 +6,7 @@ import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
 import { sendPurchaseMail } from '../utils/tripMail';
 import { PLUS_PRICES, previewPlusForAll, applyStripeEvent, checkoutParams, planPricesFrom, plusPriceParams, yearlyOutdated, withAttribution } from '../utils/billing';
 import { readAttribution } from '../utils/attribution';
+import { capiInBackground, purchaseCapiInput, readMetaContext, withMetaCheckout } from '../utils/metaCapi';
 
 const frontendUrl = () => process.env.FRONTEND_URL || 'http://localhost:5173';
 const set = (v?: string) => (v && !/YOUR/.test(v) ? v : undefined);
@@ -80,7 +81,7 @@ router.post('/create-checkout-session', requireAuth, async (req: AuthRequest, re
     if (req.body?.consent !== true) return res.status(400).json({ error: 'Confirm the immediate start first.' });
     const plan = req.body?.plan === 'yearly' ? 'yearly' : 'monthly';
     const session = await stripe.checkout.sessions.create(
-      withAttribution(checkoutParams({ kind: 'plus', plan, frontendUrl: frontendUrl(), email: user.email, userId: user.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, await prices(stripe)), readAttribution(req)),
+      withMetaCheckout(withAttribution(checkoutParams({ kind: 'plus', plan, frontendUrl: frontendUrl(), email: user.email, userId: user.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, await prices(stripe)), readAttribution(req)), readMetaContext(req)),
     );
     res.json({ url: session.url });
   } catch (err: any) {
@@ -98,7 +99,7 @@ router.post('/trip-pass', optionalAuth, async (req: AuthRequest, res: Response, 
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
     const user = req.userId ? await prisma.user.findUnique({ where: { id: req.userId } }) : null;
     const session = await stripe.checkout.sessions.create(
-      withAttribution(checkoutParams({ kind: 'pass', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()), readAttribution(req)),
+      withMetaCheckout(withAttribution(checkoutParams({ kind: 'pass', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()), readAttribution(req)), readMetaContext(req)),
     );
     res.json({ url: session.url });
   } catch (err: any) {
@@ -116,7 +117,7 @@ router.post('/kids-book', optionalAuth, async (req: AuthRequest, res: Response, 
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
     const user = req.userId ? await prisma.user.findUnique({ where: { id: req.userId } }) : null;
     const session = await stripe.checkout.sessions.create(
-      withAttribution(checkoutParams({ kind: 'kids_book', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()), readAttribution(req)),
+      withMetaCheckout(withAttribution(checkoutParams({ kind: 'kids_book', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()), readAttribution(req)), readMetaContext(req)),
     );
     res.json({ url: session.url });
   } catch (err: any) {
@@ -159,6 +160,9 @@ router.post('/webhook', async (req: Request, res: Response) => {
     return res.status(500).json({ error: 'Webhook failed' }); // Stripe retries
   }
   res.json({ received: true });
+  // Meta Conversions API (22 Dec): the payment, with value and currency, only with the buyer's marketing yes.
+  const purchase = purchaseCapiInput(event);
+  if (purchase) capiInBackground(purchase);
   // One confirmation mail, only on the first grant; after the answer, so a slow or failed mail never fails the webhook.
   if (grant) void sendPurchaseMail(grant);
 });

@@ -4,7 +4,7 @@ import { getAuthToken, setAuthToken } from '@/lib/apiClient';
 import type { User } from '@/types';
 import { apiClient } from '@/lib/apiClient';
 import { applyAccountLanguage, currentLang, onLanguageChosen } from '@/i18n';
-import { pixelEvent } from '@/lib/pixel';
+import { metaEventId, pixelEvent } from '@/lib/pixel';
 import { claimHeldTrips } from '@/lib/tripEdits';
 
 interface AuthContextValue {
@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthToken(res.data.token);
     await claimHeldTrips();
     setUser(res.data.user);
-    pixelEvent('CompleteRegistration');
+    pixelEvent('CompleteRegistration', undefined, res.data.user?.id ? metaEventId.registration(res.data.user.id) : undefined);
   }
 
   function logout() {

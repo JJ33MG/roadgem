@@ -4,7 +4,7 @@ import axios from 'axios';
 import { apiClient } from '@/lib/apiClient';
 import { saveEditKey } from '@/lib/tripEdits';
 import type { GeneratedTrip, TripSearchParams } from '@/types';
-import { pixelEvent } from '@/lib/pixel';
+import { metaEventId, pixelEvent } from '@/lib/pixel';
 
 const TIMEOUT_MS = 90_000;
 
@@ -37,7 +37,7 @@ export function useTripGeneration(): UseTripGenerationResult {
       });
       if (res.data.editKey) saveEditKey(res.data.tripId, res.data.editKey);
       setTrip(res.data);
-      pixelEvent('Lead'); // a trip planned (only with marketing consent)
+      pixelEvent('Lead', undefined, res.data.tripId ? metaEventId.lead(res.data.tripId) : undefined); // a trip planned (only with marketing consent; same id as the server's event)
       return res.data;
     } catch (err) {
       // Timeout — AbortController fired

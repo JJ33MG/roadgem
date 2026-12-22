@@ -14,6 +14,7 @@ import { sendEmail } from '../utils/email';
 import { resetEmail } from '../utils/resetEmail';
 import { isLang as isLanguage } from '../i18n/lang';
 import { attributionFields, readAttribution } from '../utils/attribution';
+import { capiInBackground, metaEventId, readMetaContext } from '../utils/metaCapi';
 
 const router = Router();
 
@@ -49,6 +50,8 @@ router.post('/signup', async (req: Request, res: Response, next: NextFunction) =
     }
 
     const token = signToken({ userId: user.id });
+    // Meta Conversions API (22 Dec): the new account, with the browser pixel's event id, only with a marketing yes.
+    capiInBackground({ name: 'CompleteRegistration', eventId: metaEventId.registration(user.id), ctx: readMetaContext(req), email: user.email, userId: user.id });
     res.status(201).json({
       token,
       user: {

@@ -22,7 +22,7 @@ export interface RoutifyStats {
   /** The gem library and how far its first fill (seed) has come. */
   gems: { library: number; seedSearches: number; seedBudget: number };
   /** What is set up, by name only (never a key): the Brain's launch list ticks these off. */
-  setup: { mapsStatic: MapStatus; stripe: boolean; partners: string[]; adminEmails: boolean };
+  setup: { mapsStatic: MapStatus; stripe: boolean; partners: string[]; adminEmails: boolean; metaCapi: boolean };
   /** Server errors (5xx) in the last 24 hours, and the latest one. */
   health: { errors24h: number; lastError: { at: string; message: string } | null };
   /** 17 Dec: visits, sign-ups, trips and purchases per channel (first touch, with last touch beside it). */
@@ -66,6 +66,8 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
       // Built-in deeplinks (Travelpayouts) earn without any setting, so they count too.
       partners: Object.entries(PARTNERS).filter(([id, p]) => set(p.param && env[p.param.env]) || set(env[p.deeplinkEnv ?? `${id.toUpperCase()}_DEEPLINK`]) || set(p.deeplink)).map(([id]) => id),
       adminEmails: set(env.ADMIN_EMAILS),
+      // Meta Conversions API (22 Dec): both the pixel id and the server token are set (names only, never the token).
+      metaCapi: set(env.META_PIXEL_ID) && set(env.META_CAPI_TOKEN),
     },
     health: recentErrors(now.getTime()),
     channels,

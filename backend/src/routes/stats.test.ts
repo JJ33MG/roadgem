@@ -38,7 +38,7 @@ describe('buildStats', () => {
       affiliateClicks: { last7d: 7, byPartner: { booking: 5, airbnb: 2 } },
       community: { pending: 3, approved: 8 },
       gems: { library: 1234, seedSearches: 210, seedBudget: 600 },
-      setup: { mapsStatic: 'unknown', stripe: false, partners: ['booking', 'tiqets', 'klook', 'localrent', 'getrentacar', 'airalo'], adminEmails: false },
+      setup: { mapsStatic: 'unknown', stripe: false, partners: ['booking', 'tiqets', 'klook', 'localrent', 'getrentacar', 'airalo'], adminEmails: false, metaCapi: false },
       health: { errors24h: 0, lastError: null },
       channels: { model: 'first-touch', last7d: {}, last30d: {}, lastTouch: { last7d: {}, last30d: {} }, campaigns30d: [] },
     });
@@ -50,6 +50,17 @@ describe('buildStats', () => {
     const s = await buildStats(fakePrisma() as any, new Date());
     delete process.env.STRIPE_SECRET_KEY;
     expect(s.setup.stripe).toBe(true);
+  });
+
+  it('reports the Meta Conversions API as set up only with both the pixel id and the token', async () => {
+    process.env.META_PIXEL_ID = '123456789012345';
+    expect((await buildStats(fakePrisma() as any, new Date())).setup.metaCapi).toBe(false);
+    process.env.META_CAPI_TOKEN = 'EAAx';
+    const s = await buildStats(fakePrisma() as any, new Date());
+    delete process.env.META_PIXEL_ID;
+    delete process.env.META_CAPI_TOKEN;
+    expect(s.setup.metaCapi).toBe(true);
+    expect(JSON.stringify(s)).not.toContain('EAAx');
   });
 });
 

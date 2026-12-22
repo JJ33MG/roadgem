@@ -1,6 +1,8 @@
 import { currentLang } from '@/i18n';
 import axios from 'axios';
 import { attributionHeader } from './attribution';
+import { readConsent } from './consent';
+import { metaCookieHeader } from './pixel';
 
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
 const apiVersion = import.meta.env.VITE_API_VERSION;
@@ -29,6 +31,13 @@ apiClient.interceptors.request.use((config) => {
   // channel (17 Dec). Only same-site API calls; never sent to anyone else.
   const src = attributionHeader();
   if (src) config.headers['x-rg-src'] = src;
+  // Only after a yes to marketing cookies: the server may then tell Meta about a trip, an account or a payment
+  // (Conversions API, 22 Dec), with Meta's own cookies so it is matched to the same visitor. Without a yes: nothing.
+  if (readConsent()?.marketing) {
+    config.headers['x-rg-consent'] = '1';
+    const fb = metaCookieHeader();
+    if (fb) config.headers['x-rg-fb'] = fb;
+  }
   return config;
 });
 

@@ -19,6 +19,8 @@ vi.mock('../utils/weather', () => ({ getWeather: ext.getWeather, weatherForTrip:
 vi.mock('../utils/routeGems', async (orig) => ({ ...(await orig<object>()), routeLine: ext.routeLine }));
 vi.mock('../utils/googleMaps', () => ({ calculateRoute: vi.fn(async () => ({ totalDistance: 300 })) }));
 vi.mock('../utils/dayGems', async (orig) => ({ ...(await orig<object>()), findDayGems: vi.fn(async () => []) }));
+const goog = vi.hoisted(() => ({ searchNearby: vi.fn(async (..._a: unknown[]) => [] as unknown[]) }));
+vi.mock('../utils/google', async (orig) => ({ ...(await orig<object>()), searchNearby: goog.searchNearby }));
 import tripsRouter from './trips';
 
 const body = { startLocation: 'Ghent', destination: 'Lyon', startDate: '2027-06-01', endDate: '2027-06-03', budget: 800, travelStyle: 'balanced', priorities: [], transportType: 'own_car' };
@@ -54,6 +56,47 @@ describe('POST /api/trips/generate', () => {
     expect(db.trip.create.mock.calls[0][0]).toMatchObject({
       data: { firstSource: 'youtube', firstMedium: 'shorts', firstCampaign: 'launch', firstLanding: '/', lastSource: 'reddit', lastMedium: 'social', lastReferrer: 'www.reddit.com' },
     });
+  });
+
+  // Live check 22 Dec: Amsterdam → Lake Como, 3 days at 350 km a day gave day 1 Amsterdam → Freiburg 687 km.
+  const comoPlan = () => ({
+    stops: [{ location: 'Amsterdam', latitude: 52.37, longitude: 4.9, reason: 'Start' }, { location: 'Freiburg im Breisgau', latitude: 48.0, longitude: 7.84, reason: 'ideal overnight after ~530 km, adjusted to ~420 km via E40/A3/A5' }, { location: 'Lugano', latitude: 46.0, longitude: 8.95 }, { location: 'Como', latitude: 45.81, longitude: 9.09 }],
+    overnights: ['Freiburg im Breisgau', 'Lugano', 'Como'], totalCost: 0, highlights: [], tips: [],
+  });
+  const comoBody = { ...body, startLocation: 'Amsterdam', destination: 'Como', startDate: '2027-05-01', endDate: '2027-05-04', days: 3, kmPerDay: 350 };
+  const leg = (km: number) => ({ km, hours: km / 90, countries: [] });
+
+  it('moves the first night to a town on the road so no day drives more than 420 km', async () => {
+    process.env.GOOGLE_MAPS_API_KEY = 'k';
+    claude.generateTripSkeleton.mockResolvedValue(comoPlan());
+    claude.generateTripDay.mockResolvedValue({ day: 1, activities: [] });
+    claude.generateExperiences.mockResolvedValue([]);
+    goog.searchNearby.mockResolvedValue([{ id: 'p1', name: 'Bad Hersfeld', lat: 50.0, lng: 6.4, address: 'Bad Hersfeld', types: ['locality'], rating: 0, reviews: 0, photo: null, open: true, priceLevel: null }]);
+    ext.routeLine
+      .mockResolvedValueOnce({ points: [], encoded: 'a', legs: [leg(687), leg(330), leg(35)] })
+      .mockResolvedValueOnce({ points: [], encoded: 'b', legs: [leg(352), leg(340), leg(330), leg(35)] });
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(comoBody) });
+    delete process.env.GOOGLE_MAPS_API_KEY;
+    expect(r.status).toBe(200);
+    const stored = db.trip.create.mock.calls[0][0] as { data: { stops: string; planner: string; totalDistance: number } };
+    const planner = JSON.parse(stored.data.planner);
+    expect(planner.overnights).toEqual(['Bad Hersfeld', 'Freiburg im Breisgau', 'Como']);
+    expect(planner.legs.map((l: { km: number }) => l.km)).toEqual([352, 340, 330, 35]);
+    expect(planner.longDays).toBeUndefined();
+    expect(JSON.parse(stored.data.stops).map((st: { location: string }) => st.location)).toEqual(['Amsterdam', 'Bad Hersfeld', 'Freiburg im Breisgau', 'Lugano', 'Como']);
+    expect(stored.data.totalDistance).toBe(1057);
+  });
+
+  it('flags the long day when no better split is found', async () => {
+    claude.generateTripSkeleton.mockResolvedValue(comoPlan());
+    claude.generateTripDay.mockResolvedValue({ day: 1, activities: [] });
+    claude.generateExperiences.mockResolvedValue([]);
+    ext.routeLine.mockResolvedValueOnce({ points: [], encoded: 'a', legs: [leg(687), leg(330), leg(35)] });
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(comoBody) });
+    expect(r.status).toBe(200);
+    const planner = JSON.parse((db.trip.create.mock.calls[0][0] as { data: { planner: string } }).data.planner);
+    expect(planner.overnights).toEqual(['Freiburg im Breisgau', 'Lugano', 'Como']);
+    expect(planner.longDays).toEqual([{ day: 1, km: 687 }]);
   });
 
   // 22 Dec: an area chosen from the suggestions ("Cinque Terre, Italy") is no town: the road goes to its town.
@@ -111,5 +154,14 @@ describe('GET /api/trips/:id leaves out gems on a closed pass', () => {
     const summer = JSON.stringify(await (await fetch(`${base}/t-furka`)).json());
     expect(summer).toContain('Rheinfall');
     expect(summer.includes('Furka') || /"lockedGems":2/.test(summer)).toBe(true);
+  });
+
+  it('never shows the planning note of the model stored in an older stop', async () => {
+    const t = tripOn('2027-07-12', '2027-07-15');
+    t.stops = JSON.stringify([{ location: 'Amsterdam', latitude: 52.37, longitude: 4.9, reason: 'Start' }, { location: 'Freiburg', latitude: 48, longitude: 7.84, reason: 'ideal overnight after ~530 km... adjusted to ~420 km via E40/A3/A5', description: 'A good town to sleep.' }]);
+    db.trip.findUnique.mockResolvedValueOnce(t as never);
+    const out = (await (await fetch(`${base}/t-furka`)).json()) as { stops: { reason: string; description: string }[] };
+    expect(JSON.stringify(out)).not.toContain('adjusted');
+    expect(out.stops[1].description).toBe('A good town to sleep.');
   });
 });

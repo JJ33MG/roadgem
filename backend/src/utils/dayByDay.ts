@@ -35,12 +35,22 @@ const json = (text: string): Record<string, unknown> => {
   return JSON.parse(m[0]);
 };
 
+/** Planning notes the model writes for itself ("adjusted to ~420 km via E40/A3/A5", "ideal overnight after ~530 km"). */
+const SCRATCH = /\badjust(ed|ing)?\b|ideal overnight|overnight after|\bdaily (limit|distance)|\bkm\s*(limit|\/\s*day)|~\s*\d+\s*km|\bvia\s+[AEMN]\d+\s*\//i;
+
+/** A stop's text as the traveller may read it: the `reason` (the model's own planning note, live check 22 Dec) is
+ * never kept, and a description that is a planning note is dropped. */
+export function cleanStop(stop: Skeleton['stops'][number]): Skeleton['stops'][number] {
+  const description = typeof stop.description === 'string' && !SCRATCH.test(stop.description) ? stop.description : '';
+  return { ...stop, reason: '', description };
+}
+
 export function parseSkeleton(text: string, days: number): Skeleton {
   const o = json(text);
   const named = Array.isArray(o.overnights) ? (o.overnights as unknown[]).map(String) : [];
   const overnights = Array.from({ length: days }, (_, i) => named[i] ?? named[named.length - 1] ?? '');
   return {
-    stops: Array.isArray(o.stops) ? (o.stops as Skeleton['stops']) : [],
+    stops: Array.isArray(o.stops) ? (o.stops as Skeleton['stops']).map(cleanStop) : [],
     overnights,
     totalCost: Number(o.totalCost) || 0,
     highlights: Array.isArray(o.highlights) ? (o.highlights as unknown[]).map(String) : [],

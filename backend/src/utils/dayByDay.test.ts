@@ -81,3 +81,21 @@ describe('gemsFilling: the trip page keeps asking for gems until the background 
     expect(gemsFilling({ planning: false, gemsEnabled: true, createdAt: old, now })).toBe(false);
   });
 });
+
+// Live check 22 Dec: a stop's `reason` carried the model's scratch text ("ideal overnight after ~530 km... adjusted to
+// ~420 km via E40/A3/A5"). The reason is never kept; a description with planning notes is dropped.
+import { parseSkeleton as parse2 } from './dayByDay';
+describe('parseSkeleton keeps no planning scratch text', () => {
+  it('drops every stop reason and a description that is a planning note', () => {
+    const sk = parse2(JSON.stringify({
+      stops: [
+        { location: 'Amsterdam', latitude: 52.37, longitude: 4.9, reason: 'Start', description: 'Canals and bikes.' },
+        { location: 'Freiburg', latitude: 48, longitude: 7.84, reason: 'ideal overnight after ~530 km... adjusted to ~420 km via E40/A3/A5', description: 'Overnight after ~420 km via A5, adjusted for the daily limit.' },
+        { location: 'Como', latitude: 45.8, longitude: 9.08, reason: 'Destination', description: 'Lakeside town about 5 km from the Swiss border.' },
+      ],
+      overnights: ['Freiburg', 'Como'],
+    }), 2);
+    expect(sk.stops.map((s) => s.reason)).toEqual(['', '', '']);
+    expect(sk.stops.map((s) => s.description)).toEqual(['Canals and bikes.', '', 'Lakeside town about 5 km from the Swiss border.']);
+  });
+});

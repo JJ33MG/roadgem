@@ -5,7 +5,7 @@ import { generateExperiences, generateTripDay, generateTripSkeleton } from '../u
 import { verifiedExperience, type ExperienceGem } from '../utils/experiences';
 import { searchText } from '../utils/google';
 import { editKeyMatches } from '../utils/edits';
-import { gemsFilling, planningState } from '../utils/dayByDay';
+import { cleanStop, gemsFilling, planningState } from '../utils/dayByDay';
 import { logLine } from '../middleware/errors';
 import { alertError } from '../utils/brain';
 import { missingDays } from '../utils/dayByDay';
@@ -22,6 +22,7 @@ import { placeSavedGems } from '../community/adds';
 import { decodePolyline, routeLine, type RoadLeg } from '../utils/routeGems';
 import { closedRoadsOnTrip, dropClosedRoadGems, planTexts } from '../utils/seasonalRoads';
 import { findDayGems, nightIndexes } from '../utils/dayGems';
+import { googleTownNear, maxDayKm, rebalanceTrip, type LongDay } from '../utils/dayDistance';
 import { commonsPhotoNear, fixGemPhoto } from '../utils/commonsPhoto';
 import { costsOfPlanner, tripCostOf } from '../costs/costs';
 import { hasPlus, tripUnlocked } from '../utils/billing';
@@ -118,7 +119,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
 
     // The page follows each day's overnight town as the plan names it.
     const editKey = newEditKey();
-    const savedPlanner: typeof planner & { overnights: string[]; planning?: boolean; transportType?: string; route?: string; legs?: RoadLeg[]; hiddenGems?: string[]; alt?: { route: string; legs: RoadLeg[]; tollFree: boolean }; language?: string } = { ...planner, transportType: transportType || 'own_car', overnights: tripData.overnights, planning: true, language: lang };
+    const savedPlanner: typeof planner & { overnights: string[]; longDays?: LongDay[]; planning?: boolean; transportType?: string; route?: string; legs?: RoadLeg[]; hiddenGems?: string[]; alt?: { route: string; legs: RoadLeg[]; tollFree: boolean }; language?: string } = { ...planner, transportType: transportType || 'own_car', overnights: tripData.overnights, planning: true, language: lang };
 
     const tPlan = Date.now();
 
@@ -130,8 +131,26 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       st.latitude = at.lat;
       st.longitude = at.lng;
     }
-    const roadStops = (tripData.stops || []).map((st: any) => routingStop(st));
-    const road = await routeLine(roadStops).catch(() => ({ points: [], encoded: '', legs: [] as RoadLeg[] }));
+    let roadStops = (tripData.stops || []).map((st: any) => routingStop(st));
+    let road = await routeLine(roadStops).catch(() => ({ points: [], encoded: '', legs: [] as RoadLeg[] }));
+    // The daily distance, checked on the real road (live check 22 Dec: day 1 Amsterdam → Freiburg 687 km at 350 km a
+    // day): a night moves along the road when a better split exists, otherwise the long day is flagged.
+    if ((transportType || 'own_car') !== 'public' && road.legs.length) {
+      const fixed = await rebalanceTrip({
+        stops: tripData.stops, overnights: tripData.overnights, road, kmPerDay,
+        townNear: googleTownNear,
+        reroute: (stops) => routeLine(stops.map((st) => routingStop(st))),
+      }).catch(() => null);
+      if (fixed?.moved) {
+        console.log(`[generate] nights moved to keep every day under ${maxDayKm(kmPerDay)} km: ${fixed.overnights.join(', ')}`);
+        tripData.stops = fixed.stops;
+        tripData.overnights = fixed.overnights;
+        savedPlanner.overnights = fixed.overnights;
+        road = fixed.road;
+        roadStops = tripData.stops.map((st: any) => routingStop(st));
+      }
+      if (fixed?.longDays.length) savedPlanner.longDays = fixed.longDays;
+    }
     savedPlanner.route = road.encoded;
     savedPlanner.legs = road.legs;
     let totalDistance = road.legs.reduce((n, l) => n + l.km, 0);
@@ -361,7 +380,8 @@ async function readTrip(tripId: string, userId?: string) {
     startDate: trip.startDate,
     endDate: trip.endDate,
     days: trip.days,
-    stops: JSON.parse(trip.stops),
+    // Trips stored before 22 Dec may carry the model's planning notes in a stop's reason or description.
+    stops: (JSON.parse(trip.stops) as Parameters<typeof cleanStop>[0][]).map(cleanStop),
     itinerary,
     totalCost: tripCostOf(trip.planner, trip.days, trip.totalCost),
     totalDistance: trip.totalDistance,

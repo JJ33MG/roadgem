@@ -41,3 +41,14 @@ describe('PhotoCredit', () => {
     expect(container.textContent).toBe('');
   });
 });
+
+describe('PhotoCredit with no credit known (204)', () => {
+  it('reads no body and shows only the source line', async () => {
+    const json = vi.fn(async () => { throw new Error('no body'); });
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 204, json })));
+    render(<PhotoCredit src="/api/photos/place/NoCredit204" source="Google" />);
+    expect(await screen.findByText('Photo: Google')).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(json).not.toHaveBeenCalled();
+  });
+});

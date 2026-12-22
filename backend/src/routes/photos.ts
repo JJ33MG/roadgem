@@ -115,7 +115,8 @@ export async function photoCreditOf(src: string): Promise<Attribution | null> {
 
 router.get('/credit', async (req: Request, res: Response) => {
   const credit = await photoCreditOf(String(req.query.src ?? '').slice(0, 600));
-  if (!credit) return res.status(404).json({ error: 'No credit known' });
+  // No credit known is a normal answer, not an error (live check 22 Dec: a 404 on every trip page); never cached.
+  if (!credit) return res.status(204).end();
   res.set('Cache-Control', 'public, max-age=86400');
   res.json(credit);
 });

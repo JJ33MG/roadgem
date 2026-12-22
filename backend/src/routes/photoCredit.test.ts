@@ -33,3 +33,31 @@ describe('photoCreditOf: the credit of a photo RoamGem serves', () => {
     expect(google).not.toHaveBeenCalled();
   });
 });
+
+// Live check 22 Dec: an unknown credit answered 404, which browsers log as an error on every trip page.
+describe('GET /api/photos/credit', () => {
+  const call = async (src: string) => {
+    const { default: router } = await import('./photos');
+    const layer = (router as unknown as { stack: { route?: { path: string; stack: { handle: Function }[] } }[] }).stack.find((l) => l.route?.path === '/credit')!;
+    const res = { statusCode: 200, body: undefined as unknown, headers: {} as Record<string, string>,
+      status(c: number) { this.statusCode = c; return this; }, json(b: unknown) { this.body = b; return this; },
+      set(k: string, v: string) { this.headers[k] = v; return this; }, end() { return this; }, sendStatus(c: number) { this.statusCode = c; return this; } };
+    await layer.route!.stack[0].handle({ query: { src } }, res, () => {});
+    return res;
+  };
+  beforeEach(() => { google.mockReset(); commons.mockReset(); });
+
+  it('answers 204 (no body, not cached) when no credit is known', async () => {
+    const res = await call('/api/photos/image/oldref123');
+    expect(res.statusCode).toBe(204);
+    expect(res.body).toBeUndefined();
+    expect(res.headers['Cache-Control']).toBeUndefined();
+  });
+
+  it('answers the credit when known', async () => {
+    commons.mockResolvedValue({ author: 'Anna', licence: 'CC BY-SA 4.0' });
+    const res = await call('/api/photos/commons/A.jpg');
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toEqual({ author: 'Anna', licence: 'CC BY-SA 4.0' });
+  });
+});

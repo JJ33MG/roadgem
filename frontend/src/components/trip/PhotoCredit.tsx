@@ -9,7 +9,8 @@ function creditOf(src: string): Promise<PhotoAttribution | null> {
   let p = known.get(src);
   if (!p) {
     p = fetch(`${import.meta.env.VITE_BACKEND_URL ?? ''}/api/photos/credit?src=${encodeURIComponent(src)}`)
-      .then((r) => (r.ok ? (r.json() as Promise<PhotoAttribution>) : null))
+      // 204: the server knows no credit for this photo (no body to read).
+      .then((r) => (r.ok && r.status !== 204 ? (r.json() as Promise<PhotoAttribution>) : null))
       .catch(() => null);
     // A failed answer is not kept (project rule): the next page view asks again.
     p.then((c) => { if (!c) known.delete(src); });

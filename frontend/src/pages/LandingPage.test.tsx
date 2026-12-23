@@ -29,7 +29,7 @@ const page = () =>
 describe('LandingPage', () => {
   it('opens with the promise and says why the gems can be trusted', () => {
     page();
-    expect(screen.getByRole('heading', { level: 1, name: 'The whole road trip, planned in a minute. Priced to the euro.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Plan your Europe road trip in a minute, with the real cost of every day.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'AI invents places. RoamGem checks them.' })).toBeInTheDocument();
   });
 

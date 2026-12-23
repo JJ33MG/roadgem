@@ -7,7 +7,8 @@ import { PIXEL_ID, TIKTOK_PIXEL_ID, loadPixels, pixelEvent, pixelLoaded } from '
 /**
  * The cookie choice (30 Nov). Shown only when there is something to choose: the Meta or TikTok Pixel is configured
  * (TikTok since 10 Dec, under the same yes). "No" is one click, just like "yes"; nothing for marketing loads before
- * a yes; the footer link reopens it.
+ * a yes; the footer link reopens it. 23 Dec: compact on phones (no title, small text, buttons side by side), so the
+ * planner's "Plan my trip" button stays in view for visitors from the ads.
  */
 export function CookieBanner({ pixelId = PIXEL_ID, tiktokId = TIKTOK_PIXEL_ID }: { pixelId?: string; tiktokId?: string }) {
   const { t } = useTranslation();
@@ -49,16 +50,16 @@ export function CookieBanner({ pixelId = PIXEL_ID, tiktokId = TIKTOK_PIXEL_ID }:
 
   return (
     <div role="dialog" aria-modal="false" aria-labelledby="cookie-title" className="fixed inset-x-0 bottom-0 z-50 border-t border-rule bg-paper shadow-lg">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-16 px-16 py-16 md:px-40">
+      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-12 px-16 py-12 md:gap-16 md:px-40 md:py-16">
         <div className="min-w-0 max-w-[70ch]">
-          <p id="cookie-title" className="font-display text-[19px] text-ink" style={{ fontWeight: 500 }}>{t('consent.title')}</p>
-          <p className="mt-4 text-[16px] text-muted">
+          <p id="cookie-title" className="hidden font-display text-[19px] text-ink md:block" style={{ fontWeight: 500 }}>{t('consent.title')}</p>
+          <p className="text-[13px] leading-snug text-muted md:mt-4 md:text-[16px] md:leading-normal">
             {t('consent.body')} <Link to="/privacy" className="underline">{t('consent.more')}</Link>
           </p>
         </div>
-        <div className="flex flex-wrap gap-8">
-          <button type="button" className="btn-light" onClick={() => choose(false)}>{t('consent.reject')}</button>
-          <button type="button" className="btn-light" onClick={() => choose(true)}>{t('consent.accept')}</button>
+        <div className="flex w-full gap-8 md:w-auto">
+          <button type="button" className="btn-light flex-1 md:flex-none" onClick={() => choose(false)}>{t('consent.reject')}</button>
+          <button type="button" className="btn-light flex-1 md:flex-none" onClick={() => choose(true)}>{t('consent.accept')}</button>
         </div>
       </div>
     </div>

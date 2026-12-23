@@ -73,6 +73,8 @@ const STAY_TYPES = new Set([
   'private_guest_room', 'japanese_inn', 'budget_japanese_inn',
   'spa', 'sauna', 'wellness_center', 'massage', 'yoga_studio',
   'event_venue', 'wedding_venue', 'banquet_hall', 'community_center', 'farm', 'ranch', 'summer_camp_organizer', 'childrens_camp',
+  // 23 Dec: "Longhill Dog Kennels & Cattery" (5.0, 214) came up as nature: animal care is a service, never a sight
+  'pet_boarding_service', 'pet_care', 'pet_store', 'veterinary_care', 'animal_shelter', 'dog_trainer',
 ]);
 /** Names that say stay, wellness, farmstead or venue, in the languages of RoamGem's roads (on folded names). */
 const STAY_NAME = new RegExp(
@@ -87,7 +89,9 @@ const STAY_NAME = new RegExp(
     // wellness
     'wellness', 'sauna', 'spa', 'therme', 'massage',
     // farmsteads and venues for hire
-    'dvorek', 'statek', 'farma', 'ranc', 'ranch', '(bauern|reiter|erlebnis|bio|pony|ziegen|alpaka)hof', 'boerderij', 'zorgboerderij',
+    'dvorek', 'statek', 'farma', 'farms?', 'ranc', 'ranch', '(bauern|reiter|erlebnis|bio|pony|ziegen|alpaka)hof', 'boerderij', 'zorgboerderij',
+    // animal boarding and care
+    'kennels?', 'cattery', 'pet ?(hotel|boarding|care|resort)', '(hunde|tier|katzen)pension', '(dieren|honden|katten)pension', 'hundehotel',
     'event\\w*', 'wedding\\w*', 'hochzeit\\w*', 'svateb\\w*', 'svatby', 'komunitni', 'community cent(er|re)', 'festsaal',
   ]
     .map((w) => `\\b${w}\\b`)

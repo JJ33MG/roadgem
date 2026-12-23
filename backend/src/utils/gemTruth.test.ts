@@ -150,6 +150,16 @@ describe('stays and private venues are no road gems (19 Dec: "Řehenický Dvorek
       expect(qualifies({ ...dvorek, name: 'Zahrada u lesa', types: [t, 'park', 'tourist_attraction'] }), t).toBe(false);
     }
   });
+  it('a kennel or a farm is no gem (23 Dec: Dublin -> Cliffs of Moher showed "Longhill Dog Kennels & Cattery" as nature)', () => {
+    for (const name of ['Longhill Dog Kennels & Cattery', 'Lough Avalla Farm', 'Hundepension Waldblick', 'Dierenpension De Vlinder', 'Paws Pet Hotel']) {
+      expect(qualifies(place({ placeId: name, name, types: ['point_of_interest', 'establishment'] })), name).toBe(false);
+    }
+    for (const t of ['pet_boarding_service', 'pet_care', 'pet_store', 'veterinary_care', 'animal_shelter']) {
+      expect(qualifies(place({ placeId: t, name: 'Green Meadow', types: [t, 'park'] })), t).toBe(false);
+    }
+    // a farm that is first a sight stays a gem
+    expect(qualifies(place({ placeId: 'farmmus', name: 'Ulster Folk Farm Museum', types: ['museum', 'tourist_attraction'] }))).toBe(true);
+  });
   it('the same kind of place under other names and languages', () => {
     for (const name of [
       'Glamping Šumava', 'Ferienwohnung Am Moorsee', 'Erlebnishof Sonnenwiese', 'Wellness & Sauna Resort Lipno', 'Penzion U Vltavy',

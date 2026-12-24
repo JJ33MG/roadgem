@@ -1,5 +1,5 @@
 import { PRICE_EUR } from '@/hooks/usePurchaseEvent';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -7,6 +7,7 @@ import { apiClient } from '@/lib/apiClient';
 import { Button, Panel } from '@/components/ui';
 import { formatMoney } from '@/i18n/format';
 import { pixelEvent } from '@/lib/pixel';
+import { trackFunnel } from '@/lib/funnel';
 
 type Kind = 'plus_year' | 'trip_pass';
 const PRICE: Record<Kind, number> = { plus_year: PRICE_EUR.giftPlusYear, trip_pass: PRICE_EUR.giftTripPass };
@@ -25,6 +26,8 @@ export function GiftPage() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The gift offer was opened (24 Dec funnel).
+  useEffect(() => trackFunnel('offer_open', 'gift'), []);
 
   async function buy(e: React.FormEvent) {
     e.preventDefault();

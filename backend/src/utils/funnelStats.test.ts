@@ -1,0 +1,45 @@
+// Runs against Postgres when TEST_DATABASE_URL is set: the funnel block of /api/stats on real rows (24 Dec).
+import { PrismaClient } from '@prisma/client';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { buildFunnelStats } from './funnel';
+
+const url = process.env.TEST_DATABASE_URL;
+const DAY = 86_400_000;
+
+describe.skipIf(!url)('funnel stats', () => {
+  const db = url ? new PrismaClient({ datasources: { db: { url } } }) : (undefined as unknown as PrismaClient);
+  const now = new Date('2031-07-30T12:00:00Z');
+  const ago = (days: number) => new Date(now.getTime() - days * DAY);
+  const ev = (step: string, product: string, days: number, o: Record<string, unknown> = {}) => ({ step, product, createdAt: ago(days), ...o });
+
+  beforeAll(async () => {
+    await db.funnelEvent.deleteMany({ where: { createdAt: { gte: ago(60) } } });
+    await db.funnelEvent.createMany({
+      data: [
+        ev('paywall_seen', 'trip_pass', 1, { source: 'instagram', medium: 'paid' }),
+        ev('paywall_seen', 'trip_pass', 2, { source: 'instagram', medium: 'paid' }),
+        ev('offer_open', 'trip_pass', 2, { source: 'instagram', medium: 'paid', signedIn: true }),
+        ev('checkout_start', 'trip_pass', 2, { source: 'instagram', medium: 'paid' }),
+        ev('offer_open', 'plus', 20, { source: 'google', medium: 'organic' }),
+        ev('checkout_start', 'plus', 1, { internal: true }),
+        ev('offer_open', 'gift', 45),
+      ],
+    });
+  });
+  afterAll(async () => {
+    await db.funnelEvent.deleteMany({ where: { createdAt: { gte: ago(60) } } });
+    await db.$disconnect();
+  });
+
+  it('counts real steps per window, product and channel; own traffic apart', async () => {
+    const f = await buildFunnelStats(db, now);
+    expect(f.last7d.steps).toEqual({ paywall_seen: 2, offer_open: 1, checkout_start: 1, checkout_done: 0 });
+    expect(f.last30d.steps.offer_open).toBe(2);
+    expect(f.last30d.byProduct.plus.offer_open).toBe(1);
+    expect(f.last7d.byChannel.paid.checkout_start).toBe(1);
+    expect(f.last30d.byChannel.organic.offer_open).toBe(1);
+    expect(f.last30d.bySource.instagram.paywall_seen).toBe(2);
+    expect(f.ownTraffic.last7d.checkout_start).toBe(1);
+    expect(f.since).not.toBeNull();
+  });
+});

@@ -19,6 +19,7 @@ function fakePrisma() {
     post: { count: vi.fn(async ({ where }: any = {}) => (where?.status === 'pending' ? 3 : 8)) },
     placeGem: { count: vi.fn(async () => 1234) },
     gemSearch: { count: vi.fn(async () => 210) },
+    funnelEvent: { groupBy: vi.fn(async (_a?: any) => [] as any[]), findFirst: vi.fn(async (_a?: any) => null as any) },
     plannerEvent: { findMany: vi.fn(async () => []), findFirst: vi.fn(async () => null) },
     claudeUsageDay: { findFirst: vi.fn(async () => null), findMany: vi.fn(async () => []) },
   };
@@ -31,7 +32,9 @@ describe('buildStats', () => {
     process.env.BOOKING_AFFILIATE_ID = '123';
     const s = await buildStats(p as any, now);
     delete process.env.BOOKING_AFFILIATE_ID;
-    expect(s).toEqual({
+    // The funnel (24 Dec) has its own test below.
+    const { funnel: _funnel, ...rest } = s;
+    expect(rest).toEqual({
       generatedAt: now.toISOString(),
       users: { total: 40, last7d: 5 },
       people: { counts: { team: 0, test: 0, real: 1 }, list: [{ email: 'a***@b.com', since: '2026-11-18', trips: 3, plus: false, kind: 'real' }] },
@@ -57,6 +60,25 @@ describe('buildStats', () => {
     expect(tripWheres[1]).toMatchObject({ internal: false });
     expect(tripWheres[2]).toMatchObject({ internal: true });
     expect((p.visit.count.mock.calls[0] as any)[0].where).toMatchObject({ internal: true });
+  });
+
+  it('gives the funnel of real traffic for 7 and 30 days, own traffic apart (24 Dec)', async () => {
+    const p = fakePrisma();
+    p.funnelEvent.groupBy.mockImplementation((async ({ where }: any) =>
+      where.createdAt.gte.toISOString() === '2026-12-17T12:00:00.000Z'
+        ? [{ step: 'offer_open', product: 'trip_pass', source: 'instagram', medium: 'paid', internal: false, _count: { _all: 2 } }]
+        : [
+            { step: 'offer_open', product: 'trip_pass', source: 'instagram', medium: 'paid', internal: false, _count: { _all: 5 } },
+            { step: 'checkout_start', product: 'trip_pass', source: null, medium: null, internal: true, _count: { _all: 3 } },
+          ]) as any);
+    p.funnelEvent.findFirst.mockResolvedValue({ createdAt: new Date('2026-12-24T10:00:00Z') } as any);
+    const { funnel } = await buildStats(p as any, new Date('2026-12-24T12:00:00Z'));
+    expect(funnel.since).toBe('2026-12-24T10:00:00.000Z');
+    expect(funnel.last7d.steps.offer_open).toBe(2);
+    expect(funnel.last30d.byChannel.paid.offer_open).toBe(5);
+    expect(funnel.last30d.steps.checkout_start).toBe(0);
+    expect(funnel.ownTraffic.last30d.checkout_start).toBe(3);
+    expect(p.funnelEvent.findFirst.mock.calls[0][0]).toMatchObject({ where: { internal: false } });
   });
 
   it('reports Stripe as set up from the secret key alone (the prices are created by the app)', async () => {

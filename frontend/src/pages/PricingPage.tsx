@@ -10,6 +10,7 @@ import { Button, Panel } from '@/components/ui';
 import { useTranslation } from 'react-i18next';
 import { formatMoney } from '@/i18n/format';
 import { pixelEvent } from '@/lib/pixel';
+import { trackFunnel } from '@/lib/funnel';
 import { CheckoutConsent } from '@/components/checkout/CheckoutConsent';
 
 const FREE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `pricing.free${n}`);
@@ -33,6 +34,11 @@ export function PricingPage() {
   const [agree, setAgree] = useState(false);
   const [plan, setPlan] = useState<'monthly' | 'yearly'>(returnedPlan ?? 'monthly');
   const [error, setError] = useState<string | null>(null);
+
+  // The Plus offer was opened (24 Dec funnel); not for those who already have Plus.
+  useEffect(() => {
+    if (!isPremium) trackFunnel('offer_open', 'plus');
+  }, [isPremium]);
 
   // On a phone Plus sits below the fold: bring it into view for the tick.
   const resuming = !!returnedPlan && !!user;

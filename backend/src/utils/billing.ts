@@ -6,6 +6,7 @@ import type { PrismaClient } from '@prisma/client';
 import { isLang } from '../i18n/lang';
 import { validEmail, type Grant } from './tripMail';
 import { attributionFromMetadata, attributionMetadata, type Attribution } from './attribution';
+import { checkoutDoneEvent, recordFunnel } from './funnel';
 
 export const TRIP_PASS_CENTS = 499;
 /** The Onderweg-boekje, VAT included (15 Dec). Free with Plus. */
@@ -100,6 +101,8 @@ type Db = {
   gift: Pick<PrismaClient['gift'], 'updateMany' | 'findUnique'>;
   /** Optional so older callers and tests keep working; the webhook passes the real client. */
   purchase?: Pick<PrismaClient['purchase'], 'create'>;
+  /** Optional too: the funnel's checkout_done step (24 Dec). */
+  funnelEvent?: Pick<PrismaClient['funnelEvent'], 'create'>;
 };
 
 /** A checkout's params with where the buyer came from added to its metadata (17 Dec; read back by the webhook). */
@@ -128,7 +131,11 @@ async function recordPurchase(db: Db, s: Stripe.Checkout.Session): Promise<void>
     });
   } catch {
     // Already recorded (unique session id), or counting failed: the grant itself must still go through.
+    return;
   }
+  // The funnel's last step, only when this session's purchase was new (a retried event is not counted twice).
+  const done = checkoutDoneEvent(kind, meta);
+  if (done) await recordFunnel(db, done);
 }
 
 /**

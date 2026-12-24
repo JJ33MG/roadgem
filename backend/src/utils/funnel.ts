@@ -1,0 +1,160 @@
+// How close people came to buying (24 Dec, Jarne: "kan je ook checken of er mensen al dichtbij geweest zijn om iets aan
+// te kopen op roadgem"). Four steps per product, counted server-side:
+//   paywall_seen   the Trip pass block (where the locked gems are) came into view   (browser beacon)
+//   offer_open     an offer was opened: the pass consent ticked, the Plus page, the activity book, the gift page (beacon)
+//   checkout_start a Stripe checkout session was created                             (each Stripe route)
+//   checkout_done  Stripe reported the checkout paid                                 (the webhook, once per session)
+// Stored without IP, email, user or trip id: only the step, the product, whether the visitor was signed in and the
+// visit's first-touch source (x-rg-src). Our own traffic is kept but marked internal (CLAUDE.md "Own traffic").
+import type { PrismaClient } from '@prisma/client';
+import type Stripe from 'stripe';
+import { attributionFromMetadata, readAttribution, type Attribution, type PurchaseAttribution } from './attribution';
+import { isInternalRequest } from './internalTraffic';
+
+export const FUNNEL_STEPS = ['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done'] as const;
+export type FunnelStep = (typeof FUNNEL_STEPS)[number];
+export const FUNNEL_PRODUCTS = ['plus', 'trip_pass', 'kids_book', 'gift'] as const;
+export type FunnelProduct = (typeof FUNNEL_PRODUCTS)[number];
+/** The steps a browser may report; the checkout steps are only ever recorded by the server itself. */
+export const BROWSER_STEPS: readonly FunnelStep[] = ['paywall_seen', 'offer_open'];
+
+export const isFunnelStep = (v: unknown): v is FunnelStep => typeof v === 'string' && (FUNNEL_STEPS as readonly string[]).includes(v);
+export const isFunnelProduct = (v: unknown): v is FunnelProduct => typeof v === 'string' && (FUNNEL_PRODUCTS as readonly string[]).includes(v);
+
+/** Paid traffic: the ads' own URL tags (utm_medium=paid, docs/roamgem-launch/utm-links.md) and the usual synonyms. */
+const PAID_MEDIA = new Set(['paid', 'cpc', 'ppc', 'paid_social', 'paid-social', 'paidsocial', 'ads', 'ad']);
+export const isPaidMedium = (m: string | null | undefined): boolean => !!m && PAID_MEDIA.has(m);
+
+export interface FunnelEventData {
+  step: FunnelStep;
+  product: FunnelProduct;
+  signedIn: boolean;
+  source: string | null;
+  medium: string | null;
+  campaign: string | null;
+  internal: boolean;
+}
+
+/** The row for a step, with the visit's first touch (where this person first came from) as its channel. */
+export function funnelEvent(step: FunnelStep, product: FunnelProduct, o: { signedIn: boolean; internal: boolean; attribution?: Attribution | null; purchase?: PurchaseAttribution }): FunnelEventData {
+  const first = o.attribution?.first;
+  const p = o.purchase;
+  return {
+    step,
+    product,
+    signedIn: o.signedIn === true,
+    source: first?.source ?? p?.firstSource ?? null,
+    medium: first?.medium ?? p?.firstMedium ?? null,
+    campaign: first?.campaign ?? p?.firstCampaign ?? null,
+    internal: o.internal === true,
+  };
+}
+
+type Db = { funnelEvent?: Pick<PrismaClient['funnelEvent'], 'create'> };
+
+/** Stores one step. Never throws and never delays the visitor's way to the payment page. */
+export async function recordFunnel(db: Db, data: FunnelEventData): Promise<void> {
+  if (!db.funnelEvent) return;
+  try {
+    await db.funnelEvent.create({ data });
+  } catch {
+    // Counting is best effort.
+  }
+}
+
+type Req = { headers: Record<string, unknown>; body?: unknown };
+
+/** The Stripe metadata key that marks a checkout of our own (so its payment never counts as a customer's). */
+export const OWN_META_KEY = 'rgInternal';
+
+/** A checkout's params with our own mark added when the request is ours (a script or the ?rg_internal=1 browser). */
+export function withOwnMark<T extends { metadata?: Stripe.MetadataParam }>(params: T, req: Req): T {
+  return isInternalRequest(req) ? { ...params, metadata: { ...(params.metadata ?? {}), [OWN_META_KEY]: '1' } } : params;
+}
+
+/** checkout_start, right after a Stripe route created its session. */
+export function checkoutStarted(db: Db, req: Req, product: FunnelProduct, signedIn: boolean): Promise<void> {
+  return recordFunnel(db, funnelEvent('checkout_start', product, { signedIn, internal: isInternalRequest(req), attribution: readAttribution(req) }));
+}
+
+/** checkout_done from a paid checkout session (its metadata carries the touches and our own mark). */
+export function checkoutDoneEvent(kind: string, meta: Record<string, string>): FunnelEventData | null {
+  const product = productOfKind(kind);
+  if (!product) return null;
+  return funnelEvent('checkout_done', product, { signedIn: !!meta.userId, internal: meta[OWN_META_KEY] === '1', purchase: attributionFromMetadata(meta) });
+}
+
+/** A Stripe checkout's kind as a funnel product. */
+export function productOfKind(kind: string): FunnelProduct | null {
+  if (kind === 'pass' || kind === 'trip_pass') return 'trip_pass';
+  return isFunnelProduct(kind) ? kind : null;
+}
+
+// ---- /api/stats: the funnel block ----
+
+export type StepCounts = Record<FunnelStep, number>;
+export interface FunnelWindow {
+  steps: StepCounts;
+  byProduct: Record<FunnelProduct, StepCounts>;
+  /** paid = utm_medium paid (the ads); organic = everything else, unknown sources included. */
+  byChannel: { paid: StepCounts; organic: StepCounts };
+  /** Per first-touch source ("unknown" without one). */
+  bySource: Record<string, StepCounts>;
+}
+export interface FunnelStats {
+  /** Counts are events, not people (no id is stored); the browser sends each step at most once per page view. */
+  model: 'events';
+  /** When the first step was recorded (null: nothing yet). Before it nothing was measured. */
+  since: string | null;
+  last7d: FunnelWindow;
+  last30d: FunnelWindow;
+  /** Our own traffic (internal), never in the numbers above. */
+  ownTraffic: { last7d: StepCounts; last30d: StepCounts };
+}
+
+const steps0 = (): StepCounts => ({ paywall_seen: 0, offer_open: 0, checkout_start: 0, checkout_done: 0 });
+const window0 = (): FunnelWindow => ({
+  steps: steps0(),
+  byProduct: { plus: steps0(), trip_pass: steps0(), kids_book: steps0(), gift: steps0() },
+  byChannel: { paid: steps0(), organic: steps0() },
+  bySource: {},
+});
+
+export interface FunnelGroup {
+  step: string;
+  product: string;
+  source: string | null;
+  medium: string | null;
+  internal: boolean;
+  _count: { _all: number };
+}
+
+/** Pure: grouped rows into the window's counts; own rows only into `own`. */
+export function foldFunnel(rows: FunnelGroup[]): { real: FunnelWindow; own: StepCounts } {
+  const real = window0();
+  const own = steps0();
+  for (const r of rows) {
+    if (!isFunnelStep(r.step)) continue;
+    const n = r._count._all;
+    if (r.internal) {
+      own[r.step] += n;
+      continue;
+    }
+    real.steps[r.step] += n;
+    if (isFunnelProduct(r.product)) real.byProduct[r.product][r.step] += n;
+    real.byChannel[isPaidMedium(r.medium) ? 'paid' : 'organic'][r.step] += n;
+    (real.bySource[r.source || 'unknown'] ??= steps0())[r.step] += n;
+  }
+  return { real, own };
+}
+
+const DAY = 86_400_000;
+
+export async function buildFunnelStats(db: Pick<PrismaClient, 'funnelEvent'>, now: Date): Promise<FunnelStats> {
+  const group = (days: number) =>
+    db.funnelEvent.groupBy({ by: ['step', 'product', 'source', 'medium', 'internal'], where: { createdAt: { gte: new Date(now.getTime() - days * DAY) } }, _count: { _all: true } });
+  const [g7, g30, first] = await Promise.all([group(7), group(30), db.funnelEvent.findFirst({ where: { internal: false }, orderBy: { createdAt: 'asc' }, select: { createdAt: true } })]);
+  const w7 = foldFunnel(g7 as unknown as FunnelGroup[]);
+  const w30 = foldFunnel(g30 as unknown as FunnelGroup[]);
+  return { model: 'events', since: first?.createdAt.toISOString() ?? null, last7d: w7.real, last30d: w30.real, ownTraffic: { last7d: w7.own, last30d: w30.own } };
+}

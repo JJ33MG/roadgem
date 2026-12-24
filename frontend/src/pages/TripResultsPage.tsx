@@ -41,6 +41,8 @@ import { pixelEvent } from '@/lib/pixel';
 import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
 import { CheckoutConsent } from '@/components/checkout/CheckoutConsent';
 import { KidsBook } from '@/components/trip/KidsBook';
+import { FunnelSeen } from '@/components/trip/FunnelSeen';
+import { trackFunnel } from '@/lib/funnel';
 import { KeepTrip } from '@/components/trip/KeepTrip';
 
 const town = (location?: string) => (location ?? '').split(',')[0].trim();
@@ -780,13 +782,14 @@ export function TripResultsPage() {
                       <Button variant="primary" disabled={passBusy} onClick={() => void spendGiftPass()}>{t('gift.usePass')}</Button>
                     )}
                     {giftPasses > 0 && <p className="text-[15px] text-home-soft">{t('gift.passesLeft', { count: giftPasses })}</p>}
-                    <CheckoutConsent id="consent-pass" checked={passAgree} onChange={setPassAgree} />
+                    <CheckoutConsent id="consent-pass" checked={passAgree} onChange={(v) => { setPassAgree(v); if (v) trackFunnel('offer_open', 'trip_pass', trip.tripId); }} />
                     <Button variant={giftPasses > 0 ? 'secondary' : 'primary'} disabled={passBusy || !passAgree} onClick={() => void buyPass()} aria-label={t('trip.passLabel', { price: formatMoney(4.99) })}>
                       {passBusy ? t('trip.openingCheckout') : t('trip.passFor', { price: formatMoney(4.99) })}
                     </Button>
                     <Link to="/pricing" className="btn-header no-underline">{t('trip.seePlus')}</Link>
                   </div>
                   {passError && <p className="mt-8 text-[16px] text-home-soft" role="status">{passError}</p>}
+                  <FunnelSeen targetId="trip-pass" product="trip_pass" k={trip.tripId} />
                 </section>
               )}
 

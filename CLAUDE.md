@@ -84,12 +84,22 @@ words ("Place 1", "Viewpoint").
 | POST | /api/stripe/kids-book | optional | Stripe checkout for the book, €3.99 (503 until Stripe keys are set) |
 | GET | /api/kids-book/samples[/:key] | — | The ten sample books (PDF, ?lang=) |
 | POST | /api/track/visit | — | Visit from a new source { first, touch } (no IP/id; bots ignored) |
+| POST | /api/track/funnel | — | Funnel step from the browser { step: paywall_seen \| offer_open, product, signedIn, attribution } (no IP/id; bots ignored) |
 | GET | /api/stats | stats token | Numbers for the Brain, incl. `channels` (per-source visits, sign-ups, trips, purchases; 7/30 days) |
 
 **Attribution (17 Dec)**: `frontend/src/lib/attribution.ts` keeps the first and latest source in localStorage
 (`roamgem_src`) and `apiClient` sends it as `x-rg-src`; signup, trip generation, trip claim and every Stripe checkout
 store it (User/Trip `first*`/`last*` columns, Stripe metadata → `Purchase` rows). UTM links per channel:
 `docs/roamgem-launch/utm-links.md`.
+
+**Funnel (24 Dec, Jarne: "kan je ook checken of er mensen al dichtbij geweest zijn om iets aan te kopen")**: `FunnelEvent`
+rows (`backend/src/utils/funnel.ts`): `paywall_seen` (the #trip-pass block half in view, `FunnelSeen`), `offer_open`
+(pass consent ticked, /pricing for non-Plus, the activity-book button, /gift), both as a beacon from
+`frontend/src/lib/funnel.ts` (once per page view); `checkout_start` in every Stripe route after the session is created;
+`checkout_done` in the webhook's `recordPurchase`, only for a new Purchase. Stored: step, product (plus, trip_pass,
+kids_book, gift), signedIn, first-touch source/medium/campaign, internal; never IP, email, user or trip id. Our own
+checkouts carry Stripe metadata `rgInternal: '1'` (`withOwnMark`). `/api/stats` `funnel` { since, last7d, last30d
+(steps, byProduct, byChannel paid|organic, bySource), ownTraffic }. Nothing was measured before 24 Dec.
 
 **Own traffic (22 Dec)**: trips and visits from our own scripts are kept but marked `internal` (Trip/Visit) and left
 out of `/api/stats` (trips, channels, campaigns; shown apart as `ownTraffic`). Internal = header `x-rg-internal: 1`

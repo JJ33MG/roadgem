@@ -306,3 +306,39 @@ describe('purchases per channel (17 Dec)', () => {
     expect(d.trip.update).toHaveBeenCalled();
   });
 });
+
+describe('the funnel: checkout_done from the webhook (24 Dec)', () => {
+  const fakeDb = () => ({
+    user: { findUnique: vi.fn(async (_a: any) => ({ id: 'u1', stripeSubscriptionId: null })), update: vi.fn(async (_a: any) => ({})) },
+    trip: { findUnique: vi.fn(async (_a: any) => ({ id: 't1', userId: null, planner: '{}' })), update: vi.fn(async (_a: any) => ({})) },
+    gift: { updateMany: vi.fn(async (_a: any) => ({ count: 1 })), findUnique: vi.fn(async (_a: any) => ({ id: 'g1', code: 'X' })) },
+    purchase: { create: vi.fn(async (_a: any) => ({})) },
+    funnelEvent: { create: vi.fn(async (_a: any) => ({})) },
+  });
+  const paid = (id: string, metadata: Record<string, string>, mode = 'payment') =>
+    ({ type: 'checkout.session.completed', data: { object: { id, amount_total: 499, payment_status: 'paid', mode, metadata } } }) as never;
+
+  it('records one checkout_done with the product, the first touch and no id', async () => {
+    const d = fakeDb();
+    await applyStripeEvent(d as never, paid('cs_1', { type: 'trip_pass', tripId: 't1', userId: 'u1', firstSource: 'instagram', firstMedium: 'paid', firstCampaign: 'roamgem-test-jan' }), now);
+    expect(d.funnelEvent.create.mock.calls[0][0]).toEqual({
+      data: { step: 'checkout_done', product: 'trip_pass', signedIn: true, source: 'instagram', medium: 'paid', campaign: 'roamgem-test-jan', internal: false },
+    });
+  });
+
+  it('marks our own checkout (rgInternal) and counts a retried event only once', async () => {
+    const d = fakeDb();
+    await applyStripeEvent(d as never, paid('cs_2', { type: 'kids_book', tripId: 't1', rgInternal: '1' }), now);
+    expect(d.funnelEvent.create.mock.calls[0][0].data).toMatchObject({ step: 'checkout_done', product: 'kids_book', signedIn: false, internal: true });
+    d.purchase.create.mockRejectedValueOnce(new Error('Unique constraint failed'));
+    await applyStripeEvent(d as never, paid('cs_2', { type: 'kids_book', tripId: 't1', rgInternal: '1' }), now);
+    expect(d.funnelEvent.create).toHaveBeenCalledTimes(1);
+  });
+
+  it('never fails the grant when the funnel cannot be written', async () => {
+    const d = fakeDb();
+    d.funnelEvent.create.mockRejectedValueOnce(new Error('db down'));
+    await applyStripeEvent(d as never, paid('cs_3', { type: 'trip_pass', tripId: 't1' }), now);
+    expect(d.trip.update).toHaveBeenCalled();
+  });
+});

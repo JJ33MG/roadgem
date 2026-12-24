@@ -569,3 +569,22 @@ model ClaudeUsageDay {
   lastFailAt     DateTime?
   lastFailReason String?
 }
+
+/// How close people came to buying (24 Dec, Jarne: "kan je ook checken of er mensen al dichtbij geweest zijn om iets
+/// aan te kopen"): one row per funnel step. paywall_seen (the Trip pass / locked gems block came into view),
+/// offer_open (an offer was opened: the pass ticked, the Plus page, the activity book, the gift page), checkout_start
+/// (a Stripe checkout session was created) and checkout_done (Stripe reported it paid). No IP, no email, no user or
+/// trip id: only whether the visitor was signed in and the visit's first-touch source. Own traffic is kept apart.
+model FunnelEvent {
+  id        String   @id @default(cuid())
+  step      String
+  product   String
+  signedIn  Boolean  @default(false)
+  source    String?
+  medium    String?
+  campaign  String?
+  internal  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

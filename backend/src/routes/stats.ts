@@ -10,6 +10,7 @@ import { mapStatus, type MapStatus } from './tripMap';
 import { userBreakdown } from './userBreakdown';
 import { buildChannelStats, type ChannelStats } from './channelStats';
 import { plannerBlock, type PlannerBlock } from '../utils/plannerHealth';
+import { buildFunnelStats, type FunnelStats } from '../utils/funnel';
 
 export interface RoutifyStats {
   generatedAt: string;
@@ -33,6 +34,8 @@ export interface RoutifyStats {
   channels: ChannelStats;
   /** 24 Dec: is the trip planner working? Failures per reason (credit!), paid visitors hit, the planner's Claude spend. */
   planner: PlannerBlock;
+  /** 24 Dec: how close people came to buying: paywall seen, offer opened, checkout started, paid; real traffic only. */
+  funnel: FunnelStats;
 }
 
 const WEEK_MS = 7 * 86_400_000;
@@ -57,6 +60,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     buildChannelStats(db, now),
   ]);
   const planner = await plannerBlock(db, now);
+  const funnel = await buildFunnelStats(db, now);
   const env = process.env;
   const set = (v?: string) => Boolean(v && !/YOUR_|^$/.test(v));
   return {
@@ -82,6 +86,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     health: recentErrors(now.getTime()),
     channels,
     planner,
+    funnel,
   };
 }
 

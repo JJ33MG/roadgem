@@ -7,6 +7,7 @@ import { CheckoutConsent } from '@/components/checkout/CheckoutConsent';
 import { LANGUAGES, currentLang } from '@/i18n';
 import { formatMoney } from '@/i18n/format';
 import { pixelEvent } from '@/lib/pixel';
+import { trackFunnel } from '@/lib/funnel';
 import { buyKidsBook, downloadKidsBook, kidsBookPreview, kidsBookStatus, sampleBookUrl, splitNames, type KidsBookStatus } from '@/lib/kidsBook';
 
 type Props = {
@@ -101,7 +102,7 @@ export function KidsBook({ tripId, paidReturn = false, pollMs = 2000 }: Props) {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{t('kidsBook.button')}</Button>
+      <Button onClick={() => { setOpen(true); trackFunnel('offer_open', 'kids_book', tripId); }}>{t('kidsBook.button')}</Button>
       <Modal isOpen={open} title={t('kidsBook.title')} onClose={() => setOpen(false)}>
         <div id="kids-book" className="grid gap-16 text-[16px]">
           {paid && <p className="text-ink" role="status" style={{ fontWeight: 500 }}>{t('kidsBook.paid')}</p>}

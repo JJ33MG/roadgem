@@ -39,6 +39,7 @@ import { emailTrip, mailingOff } from '../utils/tripMail';
 import { sendEmail } from '../utils/email';
 import { fetchGoogleImage, tripMapImage } from './tripMap';
 import { parseGenerateBody } from '../utils/tripRequest';
+import { cameFromPaid, classifyPlannerError, recordPlannerOutcome } from '../utils/plannerHealth';
 
 const HOTEL_PRICE_BY_LEVEL = [45, 70, 110, 170, 260];
 const RESTAURANT_PRICE_LEVEL_DEFAULT = 2;
@@ -65,6 +66,9 @@ const gemLibrary = libraryDeps(prisma);
 const gemSource = (p: { lat: number; lng: number }) => candidatesAt(gemLibrary, p, 'trip').then((r) => r.cands);
 
 router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), async (req: AuthRequest, res: Response, next: NextFunction) => {
+  // Planner health (24 Dec): every generation leaves one outcome row (no personal data), so a dead planner is seen
+  // within minutes, with whether the visitor came from paid ads.
+  const outcome = { paid: cameFromPaid(readAttribution(req)), internal: isInternalRequest(req) };
   try {
     const parsed = parseGenerateBody(req.body);
     if (!parsed.ok) {
@@ -116,6 +120,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     // A plan with fewer than 2 stops is no road trip: refused like a failed plan, never stored (the slot stays free).
     if (!Array.isArray(tripData.stops) || tripData.stops.length < 2) {
       console.error(`[generate] plan came back with ${tripData.stops?.length ?? 0} stops`);
+      void recordPlannerOutcome(prisma, { ok: false, reason: 'bad_plan', ...outcome });
       return res.status(502).json({ error: 'Trip planning is not available right now. Please try again later.' });
     }
 
@@ -240,6 +245,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     };
 
     res.json(trip);
+    void recordPlannerOutcome(prisma, { ok: true, ...outcome });
     // Meta Conversions API (22 Dec): a planned trip is a Lead, with the browser pixel's event id, only with a marketing yes.
     const metaCtx = readMetaContext(req);
     // Never a Lead to Meta for our own trips: they would teach the ads the wrong people (22 Dec).
@@ -248,6 +254,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       capiInBackground({ name: 'Lead', eventId: metaEventId.lead(saved.id), ctx: metaCtx, email, userId: req.userId ?? null });
     }
   } catch (err) {
+    if (!res.headersSent) void recordPlannerOutcome(prisma, { ok: false, reason: classifyPlannerError(err), ...outcome });
     next(err);
   }
 });

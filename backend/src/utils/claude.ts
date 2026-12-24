@@ -3,6 +3,8 @@ import { languageLine } from '../i18n/prompt';
 import type { Lang } from '../i18n/lang';
 import Anthropic from '@anthropic-ai/sdk';
 import dotenv from 'dotenv';
+import { prisma } from './prisma';
+import { classifyPlannerError, recordClaudeCall } from './plannerHealth';
 import { dayPrompt, parseDay, parseSkeleton, type PlannedDay, type Skeleton } from './dayByDay';
 import { experiencePrompt, parseExperiences, type Experience } from './experiences';
 import { seasonLine } from './seasonalRoads';
@@ -17,6 +19,18 @@ const client = new Anthropic({
 });
 
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-4-6';
+
+/** Every planner call goes through here: its tokens and cost, or its failure class (credit!), are recorded (24 Dec). */
+async function create(params: Anthropic.MessageCreateParamsNonStreaming): Promise<Anthropic.Message> {
+  try {
+    const message = await client.messages.create(params);
+    void recordClaudeCall(prisma, { ok: true, model: params.model, usage: message.usage });
+    return message;
+  } catch (err) {
+    void recordClaudeCall(prisma, { ok: false, reason: classifyPlannerError(err) });
+    throw err;
+  }
+}
 
 export interface PlannerOptions {
   kmPerDay: number;
@@ -154,7 +168,7 @@ Respond with ONLY a single JSON object (no markdown, no commentary) matching thi
   "tips": ["string"]
 }`;
 
-  const message = await client.messages.create({
+  const message = await create({
     model: MODEL,
     max_tokens: 8000,
     messages: [{ role: 'user', content: prompt }],
@@ -201,7 +215,7 @@ Respond with ONLY one JSON object:
   "highlights": [string],
   "tips": [string]
 }${lang === 'en' ? '' : `\n${languageLine(lang).trim()} Exception: stops[].location and overnights stay in English, as Google Maps names them.`}`;
-  const message = await client.messages.create({ model: MODEL, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] });
+  const message = await create({ model: MODEL, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] });
   const content = message.content[0];
   return parseSkeleton(content.type === 'text' ? content.text : '', days);
 }
@@ -219,7 +233,7 @@ export async function generateTripDay(i: {
   lang?: Lang;
 }): Promise<PlannedDay> {
   const rules = `${transportNoteFor(i.transportType)}\n${plannerPrompt(i.planner, i.transportType)}`;
-  const message = await client.messages.create({
+  const message = await create({
     model: MODEL,
     max_tokens: 1500,
     messages: [{ role: 'user', content: dayPrompt({ day: i.day, from: i.from, to: i.to, destination: i.destination, rules, style: i.travelStyle, priorities: i.priorities, lang: i.lang }) }],
@@ -230,7 +244,7 @@ export async function generateTripDay(i: {
 
 /** Experiences in one town, by exact name (checked on Google before they show). */
 export async function generateExperiences(town: string, travelStyle: string, lang?: Lang): Promise<Experience[]> {
-  const message = await client.messages.create({ model: MODEL, max_tokens: 1200, messages: [{ role: 'user', content: experiencePrompt(town, travelStyle, lang) }] });
+  const message = await create({ model: MODEL, max_tokens: 1200, messages: [{ role: 'user', content: experiencePrompt(town, travelStyle, lang) }] });
   const content = message.content[0];
   return parseExperiences(content.type === 'text' ? content.text : '');
 }

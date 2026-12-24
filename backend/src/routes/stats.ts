@@ -9,6 +9,7 @@ import { recentErrors } from '../middleware/errors';
 import { mapStatus, type MapStatus } from './tripMap';
 import { userBreakdown } from './userBreakdown';
 import { buildChannelStats, type ChannelStats } from './channelStats';
+import { plannerBlock, type PlannerBlock } from '../utils/plannerHealth';
 
 export interface RoutifyStats {
   generatedAt: string;
@@ -30,6 +31,8 @@ export interface RoutifyStats {
   health: { errors24h: number; lastError: { at: string; message: string } | null };
   /** 17 Dec: visits, sign-ups, trips and purchases per channel (first touch, with last touch beside it). */
   channels: ChannelStats;
+  /** 24 Dec: is the trip planner working? Failures per reason (credit!), paid visitors hit, the planner's Claude spend. */
+  planner: PlannerBlock;
 }
 
 const WEEK_MS = 7 * 86_400_000;
@@ -53,6 +56,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     db.user.findMany({ orderBy: { createdAt: 'desc' }, take: 50, select: { email: true, isTeam: true, subscriptionTier: true, createdAt: true, _count: { select: { trips: true } } } }),
     buildChannelStats(db, now),
   ]);
+  const planner = await plannerBlock(db, now);
   const env = process.env;
   const set = (v?: string) => Boolean(v && !/YOUR_|^$/.test(v));
   return {
@@ -77,6 +81,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     },
     health: recentErrors(now.getTime()),
     channels,
+    planner,
   };
 }
 

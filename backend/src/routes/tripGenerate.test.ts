@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const db = vi.hoisted(() => ({
   trip: { create: vi.fn(async (_a: unknown) => ({ id: 'trip1' })), count: vi.fn(async (_a: unknown) => 0), update: vi.fn(), findUnique: vi.fn(async (_a: unknown) => null) },
   user: { findUnique: vi.fn(async (_a: unknown) => null) },
+  plannerEvent: { create: vi.fn(async (_a: unknown) => ({})), deleteMany: vi.fn(async (_a: unknown) => ({})) },
 }));
 const claude = vi.hoisted(() => ({ generateTripSkeleton: vi.fn(), generateExperiences: vi.fn(), generateTripDay: vi.fn() }));
 vi.mock('../utils/prisma', () => ({ prisma: db }));
@@ -46,6 +47,18 @@ describe('POST /api/trips/generate', () => {
     expect(db.trip.create).not.toHaveBeenCalled();
   });
 
+  // 23-24 Dec: the Anthropic credit ran out; every plan failed for ~13 hours while paid ads sent visitors.
+  it('records a failed plan on credit as credit_exhausted, with the paid-ads visitor marked (no personal data)', async () => {
+    claude.generateTripSkeleton.mockRejectedValue(
+      Object.assign(new Error('400 Your credit balance is too low to access the Anthropic API.'), { status: 400, headers: {}, error: { type: 'error', error: { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' } } }),
+    );
+    const src = encodeURIComponent(JSON.stringify({ first: { source: 'facebook', medium: 'paid', campaign: 'roamgem-test-jan' } }));
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-rg-src': src }, body: JSON.stringify(body) });
+    expect(r.ok).toBe(false); // 502 behind the app's errorHandler
+    await new Promise((res) => setTimeout(res, 10));
+    expect(db.plannerEvent.create).toHaveBeenCalledWith({ data: expect.objectContaining({ kind: 'trip', ok: false, reason: 'credit_exhausted', paid: true }) });
+  });
+
   it('stores where the planner came from, sent by the site in x-rg-src (17 Dec)', async () => {
     claude.generateTripSkeleton.mockResolvedValue({ stops: [{ location: 'Ghent', latitude: 51, longitude: 3.7 }, { location: 'Lyon', latitude: 45.7, longitude: 4.8 }], overnights: ['Lyon', 'Lyon'], totalCost: 0, highlights: [], tips: [] });
     claude.generateTripDay.mockResolvedValue({ day: 1, activities: [] });
@@ -56,6 +69,9 @@ describe('POST /api/trips/generate', () => {
     expect(db.trip.create.mock.calls[0][0]).toMatchObject({
       data: { firstSource: 'youtube', firstMedium: 'shorts', firstCampaign: 'launch', firstLanding: '/', lastSource: 'reddit', lastMedium: 'social', lastReferrer: 'www.reddit.com' },
     });
+    // Planner health (24 Dec): a good plan leaves an ok row, not from paid ads.
+    await new Promise((res) => setTimeout(res, 10));
+    expect(db.plannerEvent.create).toHaveBeenCalledWith({ data: expect.objectContaining({ kind: 'trip', ok: true, reason: null, paid: false }) });
   });
 
   // Live check 22 Dec: Amsterdam → Lake Como, 3 days at 350 km a day gave day 1 Amsterdam → Freiburg 687 km.

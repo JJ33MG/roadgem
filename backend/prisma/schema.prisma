@@ -536,3 +536,36 @@ model Purchase {
 
   @@index([createdAt])
 }
+
+/// Planner health (24 Dec, after the Anthropic credit ran out and planning failed for ~13 hours unnoticed): one row
+/// per trip generation (kind "trip", ok or failed) and per failed planner Claude call on credit (kind "call"). No
+/// personal data: no ip, user, trip or place. Rows older than 30 days are pruned. Read by /api/stats `planner`.
+model PlannerEvent {
+  id        String   @id @default(cuid())
+  kind      String   @default("trip")
+  ok        Boolean
+  /// credit_exhausted | auth | rate_limited | overloaded | timeout | bad_plan | other (null when ok)
+  reason    String?
+  /// The visitor's first or latest touch was a paid campaign (utm_medium=paid, cpc, ...).
+  paid      Boolean  @default(false)
+  internal  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
+  @@index([reason, createdAt])
+}
+
+/// The planner's own Claude usage per UTC day (utils/claude.ts calls): tokens and an estimated cost, so the Brain can
+/// estimate how fast the shared Anthropic credit goes (24 Dec).
+model ClaudeUsageDay {
+  day            String    @id
+  calls          Int       @default(0)
+  failed         Int       @default(0)
+  inputTokens    Int       @default(0)
+  outputTokens   Int       @default(0)
+  /// Estimated cost in micro-dollars (1e-6 USD) at list price.
+  costMicroUsd   Int       @default(0)
+  lastOkAt       DateTime?
+  lastFailAt     DateTime?
+  lastFailReason String?
+}

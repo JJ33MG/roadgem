@@ -8,7 +8,7 @@ describe('the ad lands on its own trip (24 Dec)', () => {
     expect(to).toBe('/trips/cmxz1n6hf00wyb39s6rgpbxe9?utm_source=instagram&utm_medium=paid&utm_campaign=roamgem-test-jan&utm_content=story-dolomites&fbclid=abc&from_ad=story-dolomites');
   });
   it('every ad name has a trip id; an unknown or odd slug has no landing', () => {
-    expect(Object.keys(AD_TRIPS).sort()).toEqual(['story-braies', 'story-dolomites', 'story-hallstatt', 'story-lagos', 'story-split']);
+    expect(Object.keys(AD_TRIPS).sort()).toEqual(['story-bohinj', 'story-braies', 'story-dolomites', 'story-gordes', 'story-grindelwald', 'story-hallstatt', 'story-lagos', 'story-split']);
     for (const id of Object.values(AD_TRIPS)) expect(id).toMatch(/^c[a-z0-9]{24}$/);
     expect(adLandingTarget('nope', '')).toBeNull();
     expect(adLandingTarget('../admin', '')).toBeNull();

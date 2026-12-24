@@ -121,3 +121,12 @@ describe('one page in six languages for Google (QA 9 Dec, S13: no hreflang)', ()
     expect(pageMeta('/road-trips/norway-fjords-campervan', 'en')!.title).toMatch(/^Norway's fjords/);
   });
 });
+
+describe('ad short links (24 Dec)', () => {
+  it('serves /go/<slug> as an app page that is not indexed, never a 404', () => {
+    const m = pageMeta('/go/story-dolomites');
+    expect(m).not.toBeNull();
+    expect(m!.index).toBe(false);
+    expect(pageMeta('/go/Bad Slug!')).toBeNull();
+  });
+});

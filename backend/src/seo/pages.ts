@@ -52,6 +52,8 @@ const titleCase = (slug: string) => slug.split('-').filter(Boolean).map((w) => w
 const ROUTES: Route[] = [
   { re: /^\/$/, title: () => `${BRAND}: plan a road trip with the gems on the way`, index: true },
   { re: /^\/plan$/, title: () => `Plan your road trip | ${BRAND}`, description: 'Pick your start, your stops and your vehicle; RoamGem plans the days, the nights, the costs and the gems on the way.', index: true },
+  // Ad short links (24 Dec): the app redirects /go/<slug> to the video's trip; an app page, never indexed.
+  { re: /^\/go\/[a-z0-9-]+$/, title: () => `Your road trip | ${BRAND}`, index: false },
   { re: /^\/pricing$/, title: () => `Pricing: free, Trip pass or Plus | ${BRAND}`, description: 'Your first trip is free. A Trip pass unlocks one trip; Plus unlocks every trip, hidden gems and more.', index: true },
   { re: /^\/destinations$/, title: () => `Road trip destinations in Europe | ${BRAND}`, description: 'Road trip ideas across Europe, with the checked gems, the nights and the costs for each route.', index: true },
   { re: /^\/destinations\/([a-z0-9-]+)$/, title: (m) => `${titleCase(m[1])} road trip | ${BRAND}`, description: undefined, index: true },

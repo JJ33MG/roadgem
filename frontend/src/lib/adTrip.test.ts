@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { AD_TRIPS, adLandingTarget, fromAdOf, ownVersionLink } from './adTrip';
+import { planFromQuery } from './tripPlan';
+
+describe('the ad lands on its own trip (24 Dec)', () => {
+  it('/go/<slug> opens the trip of the video, and keeps every utm parameter', () => {
+    const to = adLandingTarget('story-dolomites', '?utm_source=instagram&utm_medium=paid&utm_campaign=roamgem-test-jan&utm_content=story-dolomites&fbclid=abc');
+    expect(to).toBe('/trips/cmxz1n6hf00wyb39s6rgpbxe9?utm_source=instagram&utm_medium=paid&utm_campaign=roamgem-test-jan&utm_content=story-dolomites&fbclid=abc&from_ad=story-dolomites');
+  });
+  it('every ad name has a trip id; an unknown or odd slug has no landing', () => {
+    expect(Object.keys(AD_TRIPS).sort()).toEqual(['story-braies', 'story-dolomites', 'story-hallstatt', 'story-lagos', 'story-split']);
+    for (const id of Object.values(AD_TRIPS)) expect(id).toMatch(/^c[a-z0-9]{24}$/);
+    expect(adLandingTarget('nope', '')).toBeNull();
+    expect(adLandingTarget('../admin', '')).toBeNull();
+    expect(adLandingTarget(undefined, '')).toBeNull();
+    expect(adLandingTarget('STORY-SPLIT', '')).toBe('/trips/cmxxgbyzl0004jjh8e0vmgscx?from_ad=story-split');
+  });
+  it('reads from_ad from the trip page address', () => {
+    expect(fromAdOf('?from_ad=story-lagos&utm_source=facebook')).toBe('story-lagos');
+    expect(fromAdOf('?utm_source=facebook')).toBeNull();
+    expect(fromAdOf('?from_ad=<script>')).toBeNull();
+  });
+  it('"Plan your own version" opens the planner with the same route, days and vehicle', () => {
+    const trip = { destination: 'Ortisei, Italy', days: 3, stops: [{ location: 'Munich, Germany' }, { location: 'Innsbruck, Austria' }, { location: 'Ortisei, Italy' }], planner: { vehicle: 'car' } };
+    const link = ownVersionLink(trip);
+    expect(link).toBe('/plan?from=Munich%2C+Germany&to=Ortisei%2C+Italy&days=3&vehicle=car');
+    const plan = planFromQuery(link.slice('/plan'.length));
+    expect(plan).toMatchObject({ from: 'Munich, Germany', to: 'Ortisei, Italy', days: 3 });
+    expect(ownVersionLink({ ...trip, planner: { vehicle: 'car', rental: 'campervan' } })).toContain('vehicle=rental_campervan');
+    expect(ownVersionLink({ destination: 'Lagos', days: 99 })).toBe('/plan?to=Lagos&vehicle=car');
+  });
+});

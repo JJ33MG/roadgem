@@ -85,6 +85,9 @@ words ("Place 1", "Viewpoint").
 | GET | /api/kids-book/samples[/:key] | — | The ten sample books (PDF, ?lang=) |
 | POST | /api/track/visit | — | Visit from a new source { first, touch } (no IP/id; bots ignored) |
 | POST | /api/track/funnel | — | Funnel step from the browser { step: paywall_seen \| offer_open, product, signedIn, attribution } (no IP/id; bots ignored) |
+| POST | /api/trips/:tripId/email | optional | "Email me this trip" { email, followUps?: true }: the link by mail; the address is kept only with followUps (consent) |
+| GET | /api/trip-mail/status | — | { email, followUps }: the feature flag the trip page reads (RESEND_API_KEY; TRIP_FOLLOW_UPS=off) |
+| GET/POST | /api/trip-mail/unsubscribe/:token | — | GET shows a button, POST (also one-click List-Unsubscribe) deletes the stored address |
 | GET | /api/stats | stats token | Numbers for the Brain, incl. `channels` (per-source visits, sign-ups, trips, purchases; 7/30 days) |
 
 **Attribution (17 Dec)**: `frontend/src/lib/attribution.ts` keeps the first and latest source in localStorage
@@ -100,6 +103,17 @@ rows (`backend/src/utils/funnel.ts`): `paywall_seen` (the #trip-pass block half 
 kids_book, gift), signedIn, first-touch source/medium/campaign, internal; never IP, email, user or trip id. Our own
 checkouts carry Stripe metadata `rgInternal: '1'` (`withOwnMark`). `/api/stats` `funnel` { since, last7d, last30d
 (steps, byProduct, byChannel paid|organic, bySource), ownTraffic }. Nothing was measured before 24 Dec.
+
+**Ads land on the trip (24 Dec, marketing points 1+2, Jarne: "doe alles maar ja"; Meta ads 6.4% CTR but ~1% of 224
+visits became a trip)**: each ad links to its video's ready trip, `/trips/<id>?from_ad=<slug>` (ai-workflow
+`adLandingUrl`; `/go/<slug>` is the short alias, `frontend/src/lib/adTrip.ts` `AD_TRIPS`, utm kept). `?from_ad` shows
+`AdTripBanner` on top ("This is the trip from the video", main button "Plan your own version" = the planner with the same
+route via `ownVersionLink`/`planFromQuery`, link to `#keep-trip`); paywall, gems and funnel events are unchanged. "Send me
+this trip" (`KeepTrip`): an unticked consent box for 2 follow-ups; only then a `TripFollowUp` row (email, tripId,
+consentAt, source, sent; id = random unsubscribe key; never for internal traffic), hourly sweep
+(`backend/src/utils/tripFollowUps.ts`): day 2 "still saved", day 5 "3 gems on your route" (only gems a free viewer sees),
+row deleted after the 2nd mail, after 9 days or on unsubscribe. Funnel step `trip_emailed` (server, product trip_pass).
+Nothing shows or runs without `RESEND_API_KEY`.
 
 **Own traffic (22 Dec)**: trips and visits from our own scripts are kept but marked `internal` (Trip/Visit) and left
 out of `/api/stats` (trips, channels, campaigns; shown apart as `ownTraffic`). Internal = header `x-rg-internal: 1`

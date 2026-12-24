@@ -189,7 +189,9 @@
     "age": "Gli account sono per persone dai 16 anni in su. I viaggiatori più giovani possono pianificare un viaggio senza account o usare l'account di un genitore.",
     "collect9": "Le valutazioni che dai a una gemma dopo la visita: pollice su o giù e una breve nota facoltativa. Le note vengono controllate automaticamente prima che altri le vedano; gli altri vedono solo totali e note, mai chi le ha scritte.",
     "collect10": "Come hai trovato RoamGem: il tipo di sito o link da cui sei arrivato (per esempio un motore di ricerca, YouTube o uno dei nostri link di campagna) e la prima pagina aperta, salvati con il tuo account, i tuoi viaggi e i tuoi acquisti. Non contiene altri dati su di te e non viene condiviso; così vediamo quali canali aiutano i viaggiatori a trovarci.",
-    "cookiesSource": "Il tuo browser ricorda anche da dove sei arrivato la prima volta e l'ultimo sito da cui sei arrivato (come Google o YouTube), senza alcun identificativo, e lo invia solo a RoamGem. Non viene condiviso con nessun altro."
+    "cookiesSource": "Il tuo browser ricorda anche da dove sei arrivato la prima volta e l'ultimo sito da cui sei arrivato (come Google o YouTube), senza alcun identificativo, e lo invia solo a RoamGem. Non viene condiviso con nessun altro.",
+    "collect11": "Solo se lo chiedi: l’indirizzo email che indichi per ricevere il viaggio via email. Senza la casella dei follow-up spuntata lo usiamo per quell’unica email e non lo conserviamo. Con la casella spuntata conserviamo solo l’indirizzo, il viaggio, quando hai accettato e come ci hai trovato, per due brevi email su quel viaggio (dopo 2 e 5 giorni); il link per annullare l’iscrizione in ogni email, la seconda email o 9 giorni lo cancellano.",
+    "who9": "Resend: invia le email di RoamGem (il tuo viaggio via email, conferme d’acquisto, reimpostazione della password)."
   },
   "terms": {
     "title": "Termini",
@@ -1096,6 +1098,16 @@
     "failed": "L’invio non è riuscito. Riprova.",
     "privacy": "Usiamo il tuo indirizzo solo per inviare questo link e non lo conserviamo.",
     "saveBody": "Salvalo in un account gratuito per ritrovarlo su ogni dispositivo.",
-    "save": "Salva questo viaggio"
+    "save": "Salva questo viaggio",
+    "consent": "Mandami anche 2 brevi consigli su questo viaggio (tra 2 e 5 giorni)",
+    "consentNote": "Facoltativo. Conserviamo allora solo il tuo indirizzo, questo viaggio e quando hai accettato, per queste 2 email. Ogni email ha un link per annullare l’iscrizione che cancella il tuo indirizzo.",
+    "sentFollowUps": "Inviato a {{email}}. Due brevi consigli arriveranno tra 2 e 5 giorni."
+  },
+  "adTrip": {
+    "label": "Dal video",
+    "title": "Questo è il viaggio del video",
+    "body": "Da {{from}} a {{to}}, {{days}} giorni: percorso, tappe e gemme sono pronti qui sotto.",
+    "cta": "Pianifica la tua versione",
+    "email": "Mandamelo via email"
   }
 }

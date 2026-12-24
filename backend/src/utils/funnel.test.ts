@@ -1,6 +1,6 @@
 // How close people came to buying (24 Dec): the pure parts of the funnel.
 import { describe, expect, it } from 'vitest';
-import { checkoutDoneEvent, foldFunnel, funnelEvent, isPaidMedium, productOfKind, withOwnMark, type FunnelGroup } from './funnel';
+import { BROWSER_STEPS, checkoutDoneEvent, isFunnelStep, foldFunnel, funnelEvent, isPaidMedium, productOfKind, withOwnMark, type FunnelGroup } from './funnel';
 
 const row = (step: string, product: string, n: number, o: Partial<FunnelGroup> = {}): FunnelGroup => ({ step, product, source: null, medium: null, internal: false, _count: { _all: n }, ...o });
 
@@ -16,6 +16,14 @@ describe('funnel events', () => {
 
   it('has no source without an attribution', () => {
     expect(funnelEvent('paywall_seen', 'trip_pass', { signedIn: true, internal: true })).toMatchObject({ source: null, medium: null, signedIn: true, internal: true });
+  });
+
+  it('trip_emailed (24 Dec) is a step the server records itself, never one a browser may send', () => {
+    expect(isFunnelStep('trip_emailed')).toBe(true);
+    expect(BROWSER_STEPS).not.toContain('trip_emailed');
+    const { real } = foldFunnel([row('trip_emailed', 'trip_pass', 3, { medium: 'paid' }), row('trip_emailed', 'trip_pass', 1, { internal: true })]);
+    expect(real.steps.trip_emailed).toBe(3);
+    expect(real.byChannel.paid.trip_emailed).toBe(3);
   });
 
   it('maps checkout kinds to products', () => {
@@ -56,13 +64,13 @@ describe('foldFunnel', () => {
       row('checkout_start', 'trip_pass', 7, { internal: true }),
       row('nonsense', 'trip_pass', 9),
     ]);
-    expect(real.steps).toEqual({ paywall_seen: 14, offer_open: 4, checkout_start: 2, checkout_done: 0 });
-    expect(real.byProduct.trip_pass).toEqual({ paywall_seen: 14, offer_open: 3, checkout_start: 2, checkout_done: 0 });
+    expect(real.steps).toEqual({ paywall_seen: 14, offer_open: 4, checkout_start: 2, checkout_done: 0, trip_emailed: 0 });
+    expect(real.byProduct.trip_pass).toEqual({ paywall_seen: 14, offer_open: 3, checkout_start: 2, checkout_done: 0, trip_emailed: 0 });
     expect(real.byProduct.kids_book.offer_open).toBe(1);
-    expect(real.byChannel.paid).toEqual({ paywall_seen: 10, offer_open: 3, checkout_start: 0, checkout_done: 0 });
+    expect(real.byChannel.paid).toEqual({ paywall_seen: 10, offer_open: 3, checkout_start: 0, checkout_done: 0, trip_emailed: 0 });
     expect(real.byChannel.organic.paywall_seen).toBe(4);
     expect(real.bySource.unknown.paywall_seen).toBe(4);
-    expect(real.bySource.youtube).toEqual({ paywall_seen: 0, offer_open: 1, checkout_start: 2, checkout_done: 0 });
+    expect(real.bySource.youtube).toEqual({ paywall_seen: 0, offer_open: 1, checkout_start: 2, checkout_done: 0, trip_emailed: 0 });
     expect(own.checkout_start).toBe(7);
   });
 });

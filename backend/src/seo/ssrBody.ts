@@ -490,7 +490,7 @@ async function explorersPage(p: Page, db: SsrDb): Promise<SsrPage> {
 function legalPage(p: Page, which: 'privacy' | 'terms'): SsrPage {
   // The policy's sections as the app shows them; the sentences with the company details stay in the app.
   const keys = which === 'privacy'
-    ? ['collectTitle', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `collect${n}`), 'collectUse', 'whoTitle', ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `who${n}`), 'keepTitle', 'keep', 'rightsTitle', 'rights', 'cookiesTitle', 'cookies', 'ageTitle', 'age']
+    ? ['collectTitle', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => `collect${n}`), 'collectUse', 'whoTitle', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `who${n}`), 'keepTitle', 'keep', 'rightsTitle', 'rights', 'cookiesTitle', 'cookies', 'ageTitle', 'age']
     : ['whatTitle', 'what', 'aiTitle', 'ai', 'accountTitle', 'account', 'estimatesTitle', 'estimates', 'partnersTitle', 'partners', 'plusTitle', ...[1, 2, 3, 4, 5, 6].map((n) => `plus${n}`), 'communityTitle', 'community', 'liabilityTitle', 'liability', 'changesTitle', 'changes'];
   const body = keys.filter((k) => has(p.l, `${which}.${k}`)).map((k) => {
     const s = p.t(`${which}.${k}`);

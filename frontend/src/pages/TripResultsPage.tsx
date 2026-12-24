@@ -44,6 +44,8 @@ import { KidsBook } from '@/components/trip/KidsBook';
 import { FunnelSeen } from '@/components/trip/FunnelSeen';
 import { trackFunnel } from '@/lib/funnel';
 import { KeepTrip } from '@/components/trip/KeepTrip';
+import { AdTripBanner } from '@/components/trip/AdTripBanner';
+import { fromAdOf } from '@/lib/adTrip';
 
 const town = (location?: string) => (location ?? '').split(',')[0].trim();
 /** Gem kinds and who they suit, by translation key (gemKind.*, audience.*). */
@@ -160,6 +162,8 @@ export function TripResultsPage() {
   usePurchaseEvent(passReturn, PRICE_EUR.tripPass);
   // Back from paying for the activity book (15 Dec): the book opens by itself.
   const bookPaid = new URLSearchParams(location.search).get('book') === 'ok';
+  // Opened from an ad (24 Dec): the trip of its video, with a banner on top.
+  const fromAd = fromAdOf(location.search);
   usePurchaseEvent(bookPaid, PRICE_EUR.kidsBook);
   const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -504,6 +508,7 @@ export function TripResultsPage() {
 
   return (
     <div ref={contentRef} className="trip-page">
+      {fromAd && !planning && <AdTripBanner trip={trip} showEmail={!!trip.tripId} />}
       <div className="trip-layout">
         {/* The map: big and sticky beside the plan on a wide screen, first and shorter on a phone (10 Dec). */}
         <div className="trip-map-col">

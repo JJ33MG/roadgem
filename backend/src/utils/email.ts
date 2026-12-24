@@ -6,9 +6,13 @@ interface EmailOptions {
   from?: string;
   subject: string;
   html: string;
+  /** Plain-text body (follow-up mails send both). */
+  text?: string;
+  /** Extra mail headers, e.g. List-Unsubscribe (24 Dec). */
+  headers?: Record<string, string>;
 }
 
-export async function sendEmail({ to, subject, html, from }: EmailOptions): Promise<boolean> {
+export async function sendEmail({ to, subject, html, from, text, headers }: EmailOptions): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.warn('[email] RESEND_API_KEY not set, skipping email');
@@ -26,6 +30,8 @@ export async function sendEmail({ to, subject, html, from }: EmailOptions): Prom
       to,
       subject,
       html,
+      ...(text ? { text } : {}),
+      ...(headers ? { headers } : {}),
     }),
   });
 

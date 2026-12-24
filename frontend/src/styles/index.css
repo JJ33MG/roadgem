@@ -238,6 +238,22 @@ h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
   .trip-map-frame { flex: 1 1 auto; height: auto; min-height: 320px; }
   .trip-plan-col { padding: var(--space-xl) max(var(--space-lg), 4vw) var(--space-2xl); }
 }
+/* Opened from an ad (24 Dec): "This is the trip from the video", compact, the planner as the one main action. */
+.ad-trip-wrap { padding: var(--space-md) var(--space-md) 0; }
+.ad-trip-banner { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 20px; background: var(--home-ground); color: #e9f3ef; }
+.ad-trip-label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--home-gold); }
+.ad-trip-title { margin: 2px 0 0; font-family: var(--font-home); font-weight: 700; font-size: 21px; line-height: 1.15; letter-spacing: -0.02em; color: #fff; }
+.trip-page .ad-trip-title { color: #fff; }
+.ad-trip-body { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: #c9ddd6; }
+.ad-trip-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ad-trip-banner .ad-trip-cta { width: 100%; background: var(--home-gold); border-color: var(--home-gold); color: var(--home-ground); font-weight: 600; }
+.ad-trip-email { font-size: 15px; color: var(--home-mint); text-decoration: underline; text-underline-offset: 3px; }
+.ad-trip-banner a:focus-visible { outline: 2px solid var(--home-gold); outline-offset: 2px; }
+@media (min-width: 640px) {
+  .ad-trip-banner { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 24px; }
+  .ad-trip-actions { flex-wrap: nowrap; flex-shrink: 0; }
+  .ad-trip-banner .ad-trip-cta { width: auto; }
+}
 .trip-eyebrow { margin: 0; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--home-teal); font-weight: 600; }
 .trip-title { font-family: var(--font-home); font-weight: 700; font-size: clamp(36px, 4.6vw, 64px); line-height: 1; letter-spacing: -0.035em; }
 .trip-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: var(--space-lg) 0 0; }

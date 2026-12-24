@@ -189,7 +189,9 @@
     "age": "Las cuentas son para personas de 16 años o más. Los viajeros más jóvenes pueden planificar un viaje sin cuenta o usar la cuenta de un padre o madre.",
     "collect9": "Las valoraciones que das a una joya tras tu visita: pulgar arriba o abajo y una nota corta opcional. Las notas se revisan automáticamente antes de que otros las vean; los demás solo ven totales y notas, nunca quién las escribió.",
     "collect10": "Cómo encontraste RoamGem: el tipo de sitio o enlace del que llegaste (por ejemplo un buscador, YouTube o uno de nuestros enlaces de campaña) y la primera página que abriste, guardados con tu cuenta, tus viajes y tus compras. No contiene ningún otro dato sobre ti y no se comparte; así vemos qué canales ayudan a los viajeros a encontrarnos.",
-    "cookiesSource": "Tu navegador también recuerda de dónde llegaste la primera vez y el último sitio del que llegaste (como Google o YouTube), sin ningún identificador, y solo lo envía a RoamGem. No se comparte con nadie más."
+    "cookiesSource": "Tu navegador también recuerda de dónde llegaste la primera vez y el último sitio del que llegaste (como Google o YouTube), sin ningún identificador, y solo lo envía a RoamGem. No se comparte con nadie más.",
+    "collect11": "Solo si lo pides: la dirección de email que das para recibir tu viaje por email. Sin marcar la casilla de seguimiento, se usa para ese único email y no se guarda. Con la casilla marcada guardamos solo la dirección, el viaje, cuándo dijiste que sí y cómo nos encontraste, para dos emails breves sobre ese viaje (a los 2 y 5 días); el enlace para darte de baja de cada email, el segundo email o 9 días la borran.",
+    "who9": "Resend: envía los emails de RoamGem (tu viaje por email, confirmaciones de compra, restablecer la contraseña)."
   },
   "terms": {
     "title": "Condiciones",
@@ -1096,6 +1098,16 @@
     "failed": "No se pudo enviar. Inténtalo de nuevo.",
     "privacy": "Solo usamos tu dirección para enviar este enlace y no la guardamos.",
     "saveBody": "Guárdalo en una cuenta gratis para encontrarlo en cualquier dispositivo.",
-    "save": "Guardar este viaje"
+    "save": "Guardar este viaje",
+    "consent": "Envíame también 2 consejos breves sobre este viaje (en 2 y 5 días)",
+    "consentNote": "Opcional. Entonces solo guardamos tu dirección, este viaje y cuándo dijiste que sí, para esos 2 emails. Cada email tiene un enlace para darte de baja que borra tu dirección.",
+    "sentFollowUps": "Enviado a {{email}}. Dos consejos breves llegarán en 2 y 5 días."
+  },
+  "adTrip": {
+    "label": "Del vídeo",
+    "title": "Este es el viaje del vídeo",
+    "body": "{{from}} a {{to}}, {{days}} días: la ruta, las paradas y las joyas están listas abajo.",
+    "cta": "Planea tu propia versión",
+    "email": "Envíamelo por email"
   }
 }

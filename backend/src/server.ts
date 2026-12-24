@@ -18,8 +18,10 @@ import templatesRouter from './routes/templates';
 import { statsRouter } from './routes/stats';
 import trackRouter from './routes/track';
 import feedbackRouter from './routes/feedback';
+import tripMailRouter from './routes/tripMail';
 import { alertError } from './utils/brain';
 import { prisma } from './utils/prisma';
+import { sendEmail } from './utils/email';
 import { limit } from './middleware/limits';
 
 const HOUR = 60 * 60_000;
@@ -108,6 +110,7 @@ app.use('/api/templates', templatesRouter);
 app.use('/api/stats', statsRouter());
 app.use('/api/track', trackRouter);
 app.use('/api/feedback', feedbackRouter);
+app.use('/api/trip-mail', limit('trip-mail', 60, HOUR), tripMailRouter);
 app.use('/api/route', limit('route', 30, HOUR), routeRouter);
 
 // IndexNow key file (11 Dec): proves to Bing that roamgem.com is ours.
@@ -158,6 +161,11 @@ const server = app.listen(PORT, () => {
 
   // Community photos: the AI check publishes or rejects them; posts whose check failed are tried again.
   import('./community/autoReview').then((m) => m.startReviewSweep(prisma)).catch((err) => console.error('[community] sweep failed:', logLine(err)));
+
+  // "Send me this trip" follow-ups (24 Dec): day 2 and day 5, only with consent; hourly, only with RESEND_API_KEY.
+  import('./utils/tripFollowUps')
+    .then((m) => m.startFollowUpSweep(prisma, sendEmail, process.env.FRONTEND_URL || 'https://roamgem.com'))
+    .catch((err) => console.error('[follow-ups] start failed:', logLine(err)));
 
   // Before launch: fill the community feed with moments by the RoamGem team (COMMUNITY_SEED=true; safe to repeat).
   if (process.env.COMMUNITY_SEED === 'true') {

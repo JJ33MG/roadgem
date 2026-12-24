@@ -315,7 +315,9 @@
    "age": "Accounts are for people aged 16 or older. Younger travellers can plan a trip without an account, or use a parent's account.",
    "collect9": "Gem ratings you give after a visit: thumbs up or down and an optional short note. Notes are checked automatically before others see them; others only see totals and notes, never who wrote them.",
    "collect10": "How you found RoamGem: the kind of site or link you came from (for example a search engine, YouTube or one of our campaign links) and the first page you opened, stored with your account, trips and purchases. It holds no other details about you and is not shared, so we can see which channels help travellers find us.",
-   "cookiesSource": "Your browser also remembers where you first came from and the latest site you came from (such as Google or YouTube), without any identifier, and sends it to RoamGem only. It is not shared with anyone else."
+   "cookiesSource": "Your browser also remembers where you first came from and the latest site you came from (such as Google or YouTube), without any identifier, and sends it to RoamGem only. It is not shared with anyone else.",
+   "collect11": "Only if you ask for it: the email address you give to get your trip by email. Without the follow-up box ticked it is used for that one email and not kept. With it ticked we keep only the address, the trip, when you said yes and how you found us, for two short emails about that trip (after 2 and 5 days); the unsubscribe link in each email, the second email or 9 days delete it.",
+   "who9": "Resend: sends RoamGem's emails (your trip by email, purchase confirmations, password resets)."
   },
   "terms": {
    "title": "Terms",
@@ -780,7 +782,9 @@
    "age": "Accounts zijn voor mensen van 16 jaar of ouder. Jongere reizigers kunnen een trip plannen zonder account, of het account van een ouder gebruiken.",
    "collect9": "Beoordelingen van gems na je bezoek: duim omhoog of omlaag en een optionele korte notitie. Notities worden automatisch gecontroleerd voor anderen ze zien; anderen zien alleen totalen en notities, nooit wie ze schreef.",
    "collect10": "Hoe je RoamGem vond: het soort site of link waarvan je kwam (bijvoorbeeld een zoekmachine, YouTube of een van onze campagnelinks) en de eerste pagina die je opende, bewaard bij je account, reizen en aankopen. Er staan geen andere gegevens over jou in en het wordt niet gedeeld, zodat we zien via welke kanalen reizigers ons vinden.",
-   "cookiesSource": "Je browser onthoudt ook waar je de eerste keer vandaan kwam en van welke site je het laatst kwam (zoals Google of YouTube), zonder enige identificatie, en stuurt dat alleen naar RoamGem. Het wordt met niemand anders gedeeld."
+   "cookiesSource": "Je browser onthoudt ook waar je de eerste keer vandaan kwam en van welke site je het laatst kwam (zoals Google of YouTube), zonder enige identificatie, en stuurt dat alleen naar RoamGem. Het wordt met niemand anders gedeeld.",
+   "collect11": "Alleen als je erom vraagt: het e-mailadres dat je opgeeft om je reis te mailen. Zonder het vakje voor opvolgmails gebruiken we het voor die ene e-mail en bewaren we het niet. Met het vakje aangevinkt bewaren we alleen het adres, de reis, wanneer je ja zei en hoe je ons vond, voor twee korte e-mails over die reis (na 2 en 5 dagen); de uitschrijflink in elke e-mail, de tweede e-mail of 9 dagen wissen het.",
+   "who9": "Resend: verstuurt de e-mails van RoamGem (je reis per e-mail, aankoopbevestigingen, wachtwoordherstel)."
   },
   "terms": {
    "title": "Voorwaarden",
@@ -1245,7 +1249,9 @@
    "age": "Les comptes sont réservés aux personnes de 16 ans ou plus. Les voyageurs plus jeunes peuvent planifier un voyage sans compte, ou utiliser le compte d'un parent.",
    "collect9": "Les avis que tu donnes sur une pépite après ta visite : pouce levé ou baissé et une courte note facultative. Les notes sont vérifiées automatiquement avant d'être visibles ; les autres ne voient que les totaux et les notes, jamais qui les a écrites.",
    "collect10": "Comment vous avez trouvé RoamGem : le type de site ou de lien d'où vous venez (par exemple un moteur de recherche, YouTube ou l'un de nos liens de campagne) et la première page ouverte, conservés avec votre compte, vos voyages et vos achats. Cela ne contient aucune autre donnée vous concernant et n'est pas partagé ; nous voyons ainsi quels canaux aident les voyageurs à nous trouver.",
-   "cookiesSource": "Votre navigateur retient aussi d'où vous êtes venu la première fois et le dernier site d'où vous venez (comme Google ou YouTube), sans aucun identifiant, et ne l'envoie qu'à RoamGem. Ce n'est partagé avec personne d'autre."
+   "cookiesSource": "Votre navigateur retient aussi d'où vous êtes venu la première fois et le dernier site d'où vous venez (comme Google ou YouTube), sans aucun identifiant, et ne l'envoie qu'à RoamGem. Ce n'est partagé avec personne d'autre.",
+   "collect11": "Seulement si tu le demandes : l’adresse e-mail que tu donnes pour recevoir ton voyage par e-mail. Sans la case de suivi cochée, elle sert à ce seul e-mail et n’est pas gardée. Case cochée, nous gardons seulement l’adresse, le voyage, la date de ton accord et comment tu nous as trouvés, pour deux courts e-mails sur ce voyage (après 2 et 5 jours) ; le lien de désinscription de chaque e-mail, le second e-mail ou 9 jours l’effacent.",
+   "who9": "Resend : envoie les e-mails de RoamGem (ton voyage par e-mail, confirmations d’achat, réinitialisation du mot de passe)."
   },
   "terms": {
    "title": "Conditions d'utilisation",
@@ -1710,7 +1716,9 @@
    "age": "Konten sind für Personen ab 16 Jahren. Jüngere Reisende können eine Reise ohne Konto planen oder das Konto eines Elternteils nutzen.",
    "collect9": "Bewertungen von Gems nach deinem Besuch: Daumen hoch oder runter und eine optionale kurze Notiz. Notizen werden automatisch geprüft, bevor andere sie sehen; andere sehen nur Summen und Notizen, nie, wer sie geschrieben hat.",
    "collect10": "Wie du RoamGem gefunden hast: die Art der Website oder des Links, von dem du kamst (zum Beispiel eine Suchmaschine, YouTube oder einer unserer Kampagnenlinks), und die erste geöffnete Seite, gespeichert bei deinem Konto, deinen Reisen und Käufen. Es enthält keine weiteren Angaben über dich und wird nicht weitergegeben; so sehen wir, über welche Kanäle Reisende uns finden.",
-   "cookiesSource": "Dein Browser merkt sich außerdem, woher du beim ersten Mal kamst und von welcher Website du zuletzt kamst (etwa Google oder YouTube), ohne jede Kennung, und sendet das nur an RoamGem. Es wird mit niemandem sonst geteilt."
+   "cookiesSource": "Dein Browser merkt sich außerdem, woher du beim ersten Mal kamst und von welcher Website du zuletzt kamst (etwa Google oder YouTube), ohne jede Kennung, und sendet das nur an RoamGem. Es wird mit niemandem sonst geteilt.",
+   "collect11": "Nur wenn du darum bittest: die E-Mail-Adresse, die du angibst, um deine Reise per E-Mail zu bekommen. Ohne das Häkchen für Folge-E-Mails nutzen wir sie für diese eine E-Mail und speichern sie nicht. Mit Häkchen speichern wir nur die Adresse, die Reise, wann du zugestimmt hast und wie du uns gefunden hast, für zwei kurze E-Mails zu dieser Reise (nach 2 und 5 Tagen); der Abmeldelink in jeder E-Mail, die zweite E-Mail oder 9 Tage löschen sie.",
+   "who9": "Resend: verschickt die E-Mails von RoamGem (deine Reise per E-Mail, Kaufbestätigungen, Passwort-Zurücksetzen)."
   },
   "terms": {
    "title": "Nutzungsbedingungen",
@@ -2175,7 +2183,9 @@
    "age": "Las cuentas son para personas de 16 años o más. Los viajeros más jóvenes pueden planificar un viaje sin cuenta o usar la cuenta de un padre o madre.",
    "collect9": "Las valoraciones que das a una joya tras tu visita: pulgar arriba o abajo y una nota corta opcional. Las notas se revisan automáticamente antes de que otros las vean; los demás solo ven totales y notas, nunca quién las escribió.",
    "collect10": "Cómo encontraste RoamGem: el tipo de sitio o enlace del que llegaste (por ejemplo un buscador, YouTube o uno de nuestros enlaces de campaña) y la primera página que abriste, guardados con tu cuenta, tus viajes y tus compras. No contiene ningún otro dato sobre ti y no se comparte; así vemos qué canales ayudan a los viajeros a encontrarnos.",
-   "cookiesSource": "Tu navegador también recuerda de dónde llegaste la primera vez y el último sitio del que llegaste (como Google o YouTube), sin ningún identificador, y solo lo envía a RoamGem. No se comparte con nadie más."
+   "cookiesSource": "Tu navegador también recuerda de dónde llegaste la primera vez y el último sitio del que llegaste (como Google o YouTube), sin ningún identificador, y solo lo envía a RoamGem. No se comparte con nadie más.",
+   "collect11": "Solo si lo pides: la dirección de email que das para recibir tu viaje por email. Sin marcar la casilla de seguimiento, se usa para ese único email y no se guarda. Con la casilla marcada guardamos solo la dirección, el viaje, cuándo dijiste que sí y cómo nos encontraste, para dos emails breves sobre ese viaje (a los 2 y 5 días); el enlace para darte de baja de cada email, el segundo email o 9 días la borran.",
+   "who9": "Resend: envía los emails de RoamGem (tu viaje por email, confirmaciones de compra, restablecer la contraseña)."
   },
   "terms": {
    "title": "Condiciones",
@@ -2640,7 +2650,9 @@
    "age": "Gli account sono per persone dai 16 anni in su. I viaggiatori più giovani possono pianificare un viaggio senza account o usare l'account di un genitore.",
    "collect9": "Le valutazioni che dai a una gemma dopo la visita: pollice su o giù e una breve nota facoltativa. Le note vengono controllate automaticamente prima che altri le vedano; gli altri vedono solo totali e note, mai chi le ha scritte.",
    "collect10": "Come hai trovato RoamGem: il tipo di sito o link da cui sei arrivato (per esempio un motore di ricerca, YouTube o uno dei nostri link di campagna) e la prima pagina aperta, salvati con il tuo account, i tuoi viaggi e i tuoi acquisti. Non contiene altri dati su di te e non viene condiviso; così vediamo quali canali aiutano i viaggiatori a trovarci.",
-   "cookiesSource": "Il tuo browser ricorda anche da dove sei arrivato la prima volta e l'ultimo sito da cui sei arrivato (come Google o YouTube), senza alcun identificativo, e lo invia solo a RoamGem. Non viene condiviso con nessun altro."
+   "cookiesSource": "Il tuo browser ricorda anche da dove sei arrivato la prima volta e l'ultimo sito da cui sei arrivato (come Google o YouTube), senza alcun identificativo, e lo invia solo a RoamGem. Non viene condiviso con nessun altro.",
+   "collect11": "Solo se lo chiedi: l’indirizzo email che indichi per ricevere il viaggio via email. Senza la casella dei follow-up spuntata lo usiamo per quell’unica email e non lo conserviamo. Con la casella spuntata conserviamo solo l’indirizzo, il viaggio, quando hai accettato e come ci hai trovato, per due brevi email su quel viaggio (dopo 2 e 5 giorni); il link per annullare l’iscrizione in ogni email, la seconda email o 9 giorni lo cancellano.",
+   "who9": "Resend: invia le email di RoamGem (il tuo viaggio via email, conferme d’acquisto, reimpostazione della password)."
   },
   "terms": {
    "title": "Termini",

@@ -92,6 +92,42 @@ describe('"Email me this trip"', () => {
     d.send.mockResolvedValueOnce(false);
     expect((await emailTrip(d.db as never, { tripId: 't1', to: 'a@b.co', lang: 'en', ip: 'x', site: 's' }, d.send, limits())).status).toBe(503);
   });
+  describe('with consent for two follow-ups (24 Dec)', () => {
+    function withStore(found = true) {
+      const d = deps(found);
+      const upsert = vi.fn(async (a: { create: { id: string } }) => ({ id: a.create.id }));
+      const deleteMany = vi.fn(async () => ({ count: 1 }));
+      return { ...d, db: { ...d.db, tripFollowUp: { upsert, deleteMany } }, upsert, deleteMany };
+    }
+    it('keeps only address, trip, consent time and source, and the mail carries the unsubscribe link', async () => {
+      const d = withStore();
+      const out = await emailTrip(d.db as never, { tripId: 't1', to: 'Ann@Example.com', lang: 'en', ip: 'x', site: 'https://roamgem.com', consent: true, source: 'instagram' }, d.send, limits());
+      expect(out).toEqual({ status: 200, body: { ok: true, followUps: true } });
+      const arg = d.upsert.mock.calls[0][0] as unknown as { where: unknown; create: Record<string, unknown>; update: unknown };
+      expect(arg.where).toEqual({ email_tripId: { email: 'ann@example.com', tripId: 't1' } });
+      expect(Object.keys(arg.create).sort()).toEqual(['email', 'id', 'source', 'tripId']);
+      expect(arg.create.source).toBe('instagram');
+      const mail = d.send.mock.calls[0][0] as { html: string; headers?: Record<string, string> };
+      expect(mail.html).toContain(`/api/trip-mail/unsubscribe/${arg.create.id}`);
+      expect(mail.html).not.toMatch(/did not keep your address/);
+      expect(mail.headers?.['List-Unsubscribe']).toContain('/api/trip-mail/unsubscribe/');
+    });
+    it('without consent, for our own traffic, or with follow-ups off: nothing is stored', async () => {
+      for (const extra of [{ consent: false }, { consent: 'yes' }, { consent: true, internal: true }, { consent: true, followUpsOn: false }]) {
+        const d = withStore();
+        const out = await emailTrip(d.db as never, { tripId: 't1', to: 'a@b.co', lang: 'en', ip: 'x', site: 's', ...extra } as never, d.send, limits());
+        expect(out.body).toEqual({ ok: true });
+        expect(d.upsert).not.toHaveBeenCalled();
+        expect((d.send.mock.calls[0][0] as { html: string }).html).toMatch(/did not keep your address/);
+      }
+    });
+    it('a mail that could not be sent leaves no address behind', async () => {
+      const d = withStore();
+      d.send.mockResolvedValueOnce(false);
+      expect((await emailTrip(d.db as never, { tripId: 't1', to: 'a@b.co', lang: 'en', ip: 'x', site: 's', consent: true }, d.send, limits())).status).toBe(503);
+      expect(d.deleteMany).toHaveBeenCalledTimes(1);
+    });
+  });
   it('the trip mail exists in all six languages', () => {
     for (const lang of ['en', 'nl', 'fr', 'de', 'es', 'it'] as const) {
       const m = tripLinkEmail(lang, 'https://x/trips/t1', 'A', 'B');

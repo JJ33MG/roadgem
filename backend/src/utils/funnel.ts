@@ -11,7 +11,8 @@ import type Stripe from 'stripe';
 import { attributionFromMetadata, readAttribution, type Attribution, type PurchaseAttribution } from './attribution';
 import { isInternalRequest } from './internalTraffic';
 
-export const FUNNEL_STEPS = ['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done'] as const;
+//   trip_emailed   "Send me this trip" mailed the trip link (24 Dec; server, product trip_pass: it happens on the trip page)
+export const FUNNEL_STEPS = ['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done', 'trip_emailed'] as const;
 export type FunnelStep = (typeof FUNNEL_STEPS)[number];
 export const FUNNEL_PRODUCTS = ['plus', 'trip_pass', 'kids_book', 'gift'] as const;
 export type FunnelProduct = (typeof FUNNEL_PRODUCTS)[number];
@@ -112,7 +113,7 @@ export interface FunnelStats {
   ownTraffic: { last7d: StepCounts; last30d: StepCounts };
 }
 
-const steps0 = (): StepCounts => ({ paywall_seen: 0, offer_open: 0, checkout_start: 0, checkout_done: 0 });
+const steps0 = (): StepCounts => ({ paywall_seen: 0, offer_open: 0, checkout_start: 0, checkout_done: 0, trip_emailed: 0 });
 const window0 = (): FunnelWindow => ({
   steps: steps0(),
   byProduct: { plus: steps0(), trip_pass: steps0(), kids_book: steps0(), gift: steps0() },

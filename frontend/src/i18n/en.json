@@ -189,7 +189,9 @@
     "age": "Accounts are for people aged 16 or older. Younger travellers can plan a trip without an account, or use a parent's account.",
     "collect9": "Gem ratings you give after a visit: thumbs up or down and an optional short note. Notes are checked automatically before others see them; others only see totals and notes, never who wrote them.",
     "collect10": "How you found RoamGem: the kind of site or link you came from (for example a search engine, YouTube or one of our campaign links) and the first page you opened, stored with your account, trips and purchases. It holds no other details about you and is not shared, so we can see which channels help travellers find us.",
-    "cookiesSource": "Your browser also remembers where you first came from and the latest site you came from (such as Google or YouTube), without any identifier, and sends it to RoamGem only. It is not shared with anyone else."
+    "cookiesSource": "Your browser also remembers where you first came from and the latest site you came from (such as Google or YouTube), without any identifier, and sends it to RoamGem only. It is not shared with anyone else.",
+    "collect11": "Only if you ask for it: the email address you give to get your trip by email. Without the follow-up box ticked it is used for that one email and not kept. With it ticked we keep only the address, the trip, when you said yes and how you found us, for two short emails about that trip (after 2 and 5 days); the unsubscribe link in each email, the second email or 9 days delete it.",
+    "who9": "Resend: sends RoamGem's emails (your trip by email, purchase confirmations, password resets)."
   },
   "terms": {
     "title": "Terms",
@@ -1096,6 +1098,16 @@
     "failed": "Sending did not work. Please try again.",
     "privacy": "We only use your address to send this link, and we do not keep it.",
     "saveBody": "Save it in a free account to find it again on any device.",
-    "save": "Save this trip"
+    "save": "Save this trip",
+    "consent": "Also send me 2 short tips about this trip (in 2 and 5 days)",
+    "consentNote": "Optional. We then keep only your address, this trip and when you said yes, for these 2 emails. Every email has an unsubscribe link that deletes your address.",
+    "sentFollowUps": "Sent to {{email}}. Two short tips follow in 2 and 5 days."
+  },
+  "adTrip": {
+    "label": "From the video",
+    "title": "This is the trip from the video",
+    "body": "{{from}} to {{to}}, {{days}} days: the route, the stops and the gems are ready below.",
+    "cta": "Plan your own version",
+    "email": "Email it to me"
   }
 }

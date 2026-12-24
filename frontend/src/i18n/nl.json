@@ -189,7 +189,9 @@
     "age": "Accounts zijn voor mensen van 16 jaar of ouder. Jongere reizigers kunnen een trip plannen zonder account, of het account van een ouder gebruiken.",
     "collect9": "Beoordelingen van gems na je bezoek: duim omhoog of omlaag en een optionele korte notitie. Notities worden automatisch gecontroleerd voor anderen ze zien; anderen zien alleen totalen en notities, nooit wie ze schreef.",
     "collect10": "Hoe je RoamGem vond: het soort site of link waarvan je kwam (bijvoorbeeld een zoekmachine, YouTube of een van onze campagnelinks) en de eerste pagina die je opende, bewaard bij je account, reizen en aankopen. Er staan geen andere gegevens over jou in en het wordt niet gedeeld, zodat we zien via welke kanalen reizigers ons vinden.",
-    "cookiesSource": "Je browser onthoudt ook waar je de eerste keer vandaan kwam en van welke site je het laatst kwam (zoals Google of YouTube), zonder enige identificatie, en stuurt dat alleen naar RoamGem. Het wordt met niemand anders gedeeld."
+    "cookiesSource": "Je browser onthoudt ook waar je de eerste keer vandaan kwam en van welke site je het laatst kwam (zoals Google of YouTube), zonder enige identificatie, en stuurt dat alleen naar RoamGem. Het wordt met niemand anders gedeeld.",
+    "collect11": "Alleen als je erom vraagt: het e-mailadres dat je opgeeft om je reis te mailen. Zonder het vakje voor opvolgmails gebruiken we het voor die ene e-mail en bewaren we het niet. Met het vakje aangevinkt bewaren we alleen het adres, de reis, wanneer je ja zei en hoe je ons vond, voor twee korte e-mails over die reis (na 2 en 5 dagen); de uitschrijflink in elke e-mail, de tweede e-mail of 9 dagen wissen het.",
+    "who9": "Resend: verstuurt de e-mails van RoamGem (je reis per e-mail, aankoopbevestigingen, wachtwoordherstel)."
   },
   "terms": {
     "title": "Voorwaarden",
@@ -1096,6 +1098,16 @@
     "failed": "Versturen lukte niet. Probeer het opnieuw.",
     "privacy": "We gebruiken je adres alleen om deze link te sturen en bewaren het niet.",
     "saveBody": "Bewaar hem in een gratis account en vind hem terug op elk toestel.",
-    "save": "Bewaar deze reis"
+    "save": "Bewaar deze reis",
+    "consent": "Stuur me ook 2 korte tips over deze reis (over 2 en 5 dagen)",
+    "consentNote": "Niet verplicht. We bewaren dan alleen je adres, deze reis en wanneer je ja zei, voor die 2 e-mails. Elke e-mail heeft een uitschrijflink die je adres wist.",
+    "sentFollowUps": "Verstuurd naar {{email}}. Twee korte tips volgen over 2 en 5 dagen."
+  },
+  "adTrip": {
+    "label": "Uit de video",
+    "title": "Dit is de reis uit de video",
+    "body": "{{from}} naar {{to}}, {{days}} dagen: de route, de stops en de gems staan hieronder klaar.",
+    "cta": "Plan je eigen versie",
+    "email": "Mail hem naar mij"
   }
 }

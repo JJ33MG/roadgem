@@ -189,7 +189,9 @@
     "age": "Les comptes sont réservés aux personnes de 16 ans ou plus. Les voyageurs plus jeunes peuvent planifier un voyage sans compte, ou utiliser le compte d'un parent.",
     "collect9": "Les avis que tu donnes sur une pépite après ta visite : pouce levé ou baissé et une courte note facultative. Les notes sont vérifiées automatiquement avant d'être visibles ; les autres ne voient que les totaux et les notes, jamais qui les a écrites.",
     "collect10": "Comment vous avez trouvé RoamGem : le type de site ou de lien d'où vous venez (par exemple un moteur de recherche, YouTube ou l'un de nos liens de campagne) et la première page ouverte, conservés avec votre compte, vos voyages et vos achats. Cela ne contient aucune autre donnée vous concernant et n'est pas partagé ; nous voyons ainsi quels canaux aident les voyageurs à nous trouver.",
-    "cookiesSource": "Votre navigateur retient aussi d'où vous êtes venu la première fois et le dernier site d'où vous venez (comme Google ou YouTube), sans aucun identifiant, et ne l'envoie qu'à RoamGem. Ce n'est partagé avec personne d'autre."
+    "cookiesSource": "Votre navigateur retient aussi d'où vous êtes venu la première fois et le dernier site d'où vous venez (comme Google ou YouTube), sans aucun identifiant, et ne l'envoie qu'à RoamGem. Ce n'est partagé avec personne d'autre.",
+    "collect11": "Seulement si tu le demandes : l’adresse e-mail que tu donnes pour recevoir ton voyage par e-mail. Sans la case de suivi cochée, elle sert à ce seul e-mail et n’est pas gardée. Case cochée, nous gardons seulement l’adresse, le voyage, la date de ton accord et comment tu nous as trouvés, pour deux courts e-mails sur ce voyage (après 2 et 5 jours) ; le lien de désinscription de chaque e-mail, le second e-mail ou 9 jours l’effacent.",
+    "who9": "Resend : envoie les e-mails de RoamGem (ton voyage par e-mail, confirmations d’achat, réinitialisation du mot de passe)."
   },
   "terms": {
     "title": "Conditions d'utilisation",
@@ -1096,6 +1098,16 @@
     "failed": "L’envoi n’a pas marché. Réessaie.",
     "privacy": "Ton adresse sert seulement à envoyer ce lien, nous ne la gardons pas.",
     "saveBody": "Garde-le dans un compte gratuit pour le retrouver sur tous tes appareils.",
-    "save": "Enregistrer ce voyage"
+    "save": "Enregistrer ce voyage",
+    "consent": "Envoie-moi aussi 2 courts conseils sur ce voyage (dans 2 et 5 jours)",
+    "consentNote": "Facultatif. Nous gardons alors seulement ton adresse, ce voyage et la date de ton accord, pour ces 2 e-mails. Chaque e-mail a un lien de désinscription qui efface ton adresse.",
+    "sentFollowUps": "Envoyé à {{email}}. Deux courts conseils suivront dans 2 et 5 jours."
+  },
+  "adTrip": {
+    "label": "De la vidéo",
+    "title": "Voici le voyage de la vidéo",
+    "body": "{{from}} à {{to}}, {{days}} jours : l’itinéraire, les étapes et les pépites sont prêts ci-dessous.",
+    "cta": "Planifie ta propre version",
+    "email": "Envoie-le-moi par e-mail"
   }
 }

@@ -588,3 +588,20 @@ model FunnelEvent {
 
   @@index([createdAt])
 }
+
+/// "Send me this trip" follow-ups (24 Dec): kept ONLY when the visitor ticked the consent box for two short mails about
+/// this trip (day 2, day 5). The id is the random unsubscribe key; unsubscribing, the second mail or 9 days delete the
+/// row. Never stored for our own traffic. No IP, no user id.
+model TripFollowUp {
+  id        String   @id
+  email     String
+  tripId    String
+  consentAt DateTime @default(now())
+  /// The visit's first-touch source (x-rg-src), e.g. "instagram".
+  source    String?
+  /// Follow-ups sent so far (0 or 1; the row is deleted after the second).
+  sent      Int      @default(0)
+
+  @@unique([email, tripId])
+  @@index([consentAt])
+}

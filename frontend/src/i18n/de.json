@@ -189,7 +189,9 @@
     "age": "Konten sind für Personen ab 16 Jahren. Jüngere Reisende können eine Reise ohne Konto planen oder das Konto eines Elternteils nutzen.",
     "collect9": "Bewertungen von Gems nach deinem Besuch: Daumen hoch oder runter und eine optionale kurze Notiz. Notizen werden automatisch geprüft, bevor andere sie sehen; andere sehen nur Summen und Notizen, nie, wer sie geschrieben hat.",
     "collect10": "Wie du RoamGem gefunden hast: die Art der Website oder des Links, von dem du kamst (zum Beispiel eine Suchmaschine, YouTube oder einer unserer Kampagnenlinks), und die erste geöffnete Seite, gespeichert bei deinem Konto, deinen Reisen und Käufen. Es enthält keine weiteren Angaben über dich und wird nicht weitergegeben; so sehen wir, über welche Kanäle Reisende uns finden.",
-    "cookiesSource": "Dein Browser merkt sich außerdem, woher du beim ersten Mal kamst und von welcher Website du zuletzt kamst (etwa Google oder YouTube), ohne jede Kennung, und sendet das nur an RoamGem. Es wird mit niemandem sonst geteilt."
+    "cookiesSource": "Dein Browser merkt sich außerdem, woher du beim ersten Mal kamst und von welcher Website du zuletzt kamst (etwa Google oder YouTube), ohne jede Kennung, und sendet das nur an RoamGem. Es wird mit niemandem sonst geteilt.",
+    "collect11": "Nur wenn du darum bittest: die E-Mail-Adresse, die du angibst, um deine Reise per E-Mail zu bekommen. Ohne das Häkchen für Folge-E-Mails nutzen wir sie für diese eine E-Mail und speichern sie nicht. Mit Häkchen speichern wir nur die Adresse, die Reise, wann du zugestimmt hast und wie du uns gefunden hast, für zwei kurze E-Mails zu dieser Reise (nach 2 und 5 Tagen); der Abmeldelink in jeder E-Mail, die zweite E-Mail oder 9 Tage löschen sie.",
+    "who9": "Resend: verschickt die E-Mails von RoamGem (deine Reise per E-Mail, Kaufbestätigungen, Passwort-Zurücksetzen)."
   },
   "terms": {
     "title": "Nutzungsbedingungen",
@@ -1096,6 +1098,16 @@
     "failed": "Senden hat nicht geklappt. Bitte versuch es noch einmal.",
     "privacy": "Wir nutzen deine Adresse nur für diesen Link und speichern sie nicht.",
     "saveBody": "Speichere sie in einem kostenlosen Konto und finde sie auf jedem Gerät wieder.",
-    "save": "Diese Reise speichern"
+    "save": "Diese Reise speichern",
+    "consent": "Schick mir auch 2 kurze Tipps zu dieser Reise (in 2 und 5 Tagen)",
+    "consentNote": "Freiwillig. Dann speichern wir nur deine Adresse, diese Reise und wann du zugestimmt hast, für diese 2 E-Mails. Jede E-Mail hat einen Abmeldelink, der deine Adresse löscht.",
+    "sentFollowUps": "Gesendet an {{email}}. Zwei kurze Tipps folgen in 2 und 5 Tagen."
+  },
+  "adTrip": {
+    "label": "Aus dem Video",
+    "title": "Das ist die Reise aus dem Video",
+    "body": "{{from}} nach {{to}}, {{days}} Tage: Route, Stopps und Gems stehen unten bereit.",
+    "cta": "Plane deine eigene Version",
+    "email": "Per E-Mail schicken"
   }
 }

@@ -13,12 +13,12 @@ export function PrivacyPage() {
       <p className="mt-24 text-[19px]">{t('privacy.intro', { name: OPERATOR.name, address: t('legal.address'), email: OPERATOR.email })}</p>
 
       <Section title={t('privacy.collectTitle')}>
-        {list([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `privacy.collect${n}`))}
+        {list([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => `privacy.collect${n}`))}
         <p>{t('privacy.collectUse')}</p>
       </Section>
 
       <Section title={t('privacy.whoTitle')}>
-        {list([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `privacy.who${n}`))}
+        {list([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `privacy.who${n}`))}
       </Section>
 
       <Section title={t('privacy.keepTitle')}>

@@ -36,6 +36,8 @@ import { isInternalRequest } from '../utils/internalTraffic';
 import { capiConfig, capiInBackground, metaEventId, readMetaContext } from '../utils/metaCapi';
 import { rateLimiter } from './track';
 import { emailTrip, mailingOff } from '../utils/tripMail';
+import { mailStatus } from '../utils/tripFollowUps';
+import { funnelEvent, recordFunnel } from '../utils/funnel';
 import { sendEmail } from '../utils/email';
 import { fetchGoogleImage, tripMapImage } from './tripMap';
 import { parseGenerateBody } from '../utils/tripRequest';
@@ -465,12 +467,19 @@ const mailPerTrip = rateLimiter(10, 24 * 60 * 60_000);
 const mailPerAddress = rateLimiter(3, 24 * 60 * 60_000);
 router.post('/:tripId/email', optionalAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
+    const internal = isInternalRequest(req);
+    const attribution = readAttribution(req);
     const out = await emailTrip(
       prisma,
-      { tripId: req.params.tripId, to: req.body?.email, lang: langOf(req.headers['x-lang']), ip: req.ip ?? 'unknown', site: process.env.FRONTEND_URL || 'https://roamgem.com' },
+      {
+        tripId: req.params.tripId, to: req.body?.email, lang: langOf(req.headers['x-lang']), ip: req.ip ?? 'unknown', site: process.env.FRONTEND_URL || 'https://roamgem.com',
+        // Two follow-ups only with the visitor's explicit yes (24 Dec), never for our own traffic.
+        consent: req.body?.followUps, internal, source: attribution?.first.source ?? null, followUpsOn: mailStatus().followUps,
+      },
       (m) => (mailingOff() ? Promise.resolve(false) : sendEmail(m)),
       { ip: (k) => mailPerIp(`ip:${k}`), trip: (k) => mailPerTrip(`trip:${k}`), to: (k) => mailPerAddress(`to:${k}`) },
     );
+    if (out.status === 200) await recordFunnel(prisma, funnelEvent('trip_emailed', 'trip_pass', { signedIn: !!req.userId, internal, attribution }));
     res.status(out.status).json(out.body);
   } catch (err) {
     next(err);

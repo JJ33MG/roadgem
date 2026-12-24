@@ -82,3 +82,48 @@ describe('PricingPage: Plus for a visitor without an account (launch review, 16 
     expect(upgrade).not.toHaveBeenCalled();
   });
 });
+
+describe('PricingPage: the discount popup offer (24 Dec)', () => {
+  beforeEach(() => { auth.user = null; api.post.mockReset(); localStorage.clear(); });
+  const keep = (expiresAt: string) => localStorage.setItem('roamgem_offer', JSON.stringify({ arm: 'popup', at: '2026-12-24T12:00:00Z', shown: true, token: 'signed.tok', expiresAt }));
+  const soon = () => new Date(Date.now() + 3_600_000).toISOString();
+
+  it('without an offer: the normal €9 and checkout, no token sent', async () => {
+    auth.user = { id: 'u1' };
+    api.post.mockResolvedValue({ data: { url: '' } });
+    at('/pricing');
+    expect(screen.queryByText(/Your offer/)).toBeNull();
+    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Plus' }));
+    expect(api.post).toHaveBeenCalledWith('/stripe/create-checkout-session', { plan: 'monthly', consent: true });
+  });
+
+  it('with the offer: €9 struck next to €4.50, the countdown, and the signed token sent on the monthly plan only', async () => {
+    auth.user = { id: 'u1' };
+    keep(soon());
+    api.post.mockResolvedValue({ data: { url: '' } });
+    at('/pricing?plan=monthly&offer=popup50');
+    expect(screen.getByText('Your offer: first month €4.50')).toBeInTheDocument();
+    expect(screen.getByText(/First month €4.50 instead of €9, then €9 a month. Ends in 0[01]:\d\d:\d\d/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Plus' }));
+    expect(api.post).toHaveBeenCalledWith('/stripe/create-checkout-session', { plan: 'monthly', consent: true, offer: 'signed.tok' });
+    api.post.mockClear();
+    fireEvent.click(screen.getByRole('radio', { name: 'Yearly, €35' }));
+    expect(screen.getByText('The offer is for the monthly plan.')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Start Plus' }));
+    expect(api.post).toHaveBeenCalledWith('/stripe/create-checkout-session', { plan: 'yearly', consent: true });
+  });
+
+  it('an expired offer is not shown; signed out, the offer is carried through signup', () => {
+    keep(new Date(Date.now() - 1000).toISOString());
+    const { unmount } = at('/pricing');
+    expect(screen.queryByText(/Your offer/)).toBeNull();
+    unmount();
+    keep(soon());
+    at('/pricing');
+    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Plus' }));
+    expect(screen.getByTestId('where').textContent).toBe('/signup?next=%2Fpricing%3Fplan%3Dmonthly%26offer%3Dpopup50');
+  });
+});

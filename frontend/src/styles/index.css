@@ -305,6 +305,47 @@ h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
 .trip-pass .btn-primary { background: var(--home-gold); border-color: var(--home-gold); color: var(--home-ground); font-weight: 600; }
 .trip-pass a:not([class*="btn"]) { color: var(--home-gold); }
 .trip-pass a:focus-visible, .trip-pass button:focus-visible, .trip-pass input:focus-visible { outline: 2px solid var(--home-gold); outline-offset: 2px; }
+/* The discount popup (24 Dec): a bottom sheet on the phone, a centred card from 640px; the trip-pass night colours. */
+.offer-sheet { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; align-items: end; justify-items: center; background: rgba(4, 32, 28, 0.62); padding: var(--space-sm) max(var(--space-sm), env(safe-area-inset-right, 0px)) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px)) max(var(--space-sm), env(safe-area-inset-left, 0px)); overflow-y: auto; }
+.offer-card { position: relative; width: min(100%, 460px); max-height: calc(100dvh - 2 * var(--space-sm)); overflow-y: auto; border-radius: 24px; padding: 28px 22px 20px; background: var(--home-ground); color: var(--home-cream); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); animation: offer-in 220ms ease-out; }
+.offer-card:focus { outline: none; }
+@media (min-width: 640px) { .offer-sheet { align-items: center; } .offer-card { padding: 32px 32px 24px; } }
+@keyframes offer-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .offer-card { animation: none; } }
+.offer-x { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--home-soft); }
+.offer-x:hover { background: var(--home-panel); color: var(--home-cream); }
+.offer-eyebrow { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--home-gold); }
+.offer-title { margin: 8px 44px 0 0; font-family: var(--font-home); font-weight: 700; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; color: var(--home-cream); }
+.offer-price { margin: 14px 0 0; display: flex; align-items: baseline; gap: 10px; }
+.offer-was { font-size: 22px; color: var(--home-muted); text-decoration-thickness: 2px; }
+.offer-now { font-family: var(--font-home); font-weight: 700; font-size: 44px; letter-spacing: -0.03em; color: var(--home-gold); }
+.offer-then { margin: 2px 0 0; font-size: 15px; color: var(--home-soft); }
+.offer-sub { margin: 18px 0 0; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; color: var(--home-mint); }
+.offer-perks { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.offer-perks li { position: relative; padding-left: 24px; font-size: 16px; line-height: 1.4; color: var(--home-cream); }
+.offer-perks li::before { content: ""; position: absolute; left: 2px; top: 6px; width: 12px; height: 7px; border-left: 2px solid var(--home-gold); border-bottom: 2px solid var(--home-gold); transform: rotate(-45deg); }
+.offer-timer { margin: 18px 0 0; display: inline-flex; padding: 6px 12px; border-radius: var(--radius-pill); background: var(--home-panel); font-size: 15px; font-weight: 600; color: var(--home-gold-soft); font-variant-numeric: tabular-nums; }
+.offer-card .text-muted, .offer-card label { color: var(--home-soft); }
+.offer-card label a { color: var(--home-gold); }
+.offer-cta { margin-top: 14px; width: 100%; min-height: 52px; background: var(--home-gold); border-color: var(--home-gold); color: var(--home-ground); font-weight: 600; font-size: 17px; }
+.offer-cta:disabled { opacity: 0.55; }
+.offer-no { margin-top: 6px; width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--home-soft); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.offer-small { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--home-muted); }
+.offer-ended { margin: 18px 0 0; font-size: 16px; color: var(--home-gold-soft); }
+@media (max-width: 639px) {
+  .offer-card { padding: 22px 18px 14px; }
+  .offer-title { font-size: 22px; }
+  .offer-price { margin-top: 10px; }
+  .offer-now { font-size: 36px; }
+  .offer-was { font-size: 19px; }
+  .offer-sub { margin-top: 12px; }
+  .offer-perks li { font-size: 15px; }
+  .offer-timer { margin-top: 12px; font-size: 14px; }
+  .offer-cta { margin-top: 10px; }
+  .offer-no { margin-top: 2px; }
+  .offer-small { margin-top: 4px; font-size: 12px; }
+}
+.offer-card button:focus-visible, .offer-card a:focus-visible, .offer-card input:focus-visible { outline: 2px solid var(--home-gold); outline-offset: 2px; }
 /* The toll-free route under the map: a gold chip. */
 .toll-chip { border-radius: 18px; padding: 14px 18px; background: var(--home-gold); color: var(--home-ground); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .toll-chip h2 { font-family: var(--font-body); font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.35; color: var(--home-ground); text-wrap: pretty; }

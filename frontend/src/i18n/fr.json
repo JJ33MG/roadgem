@@ -1109,5 +1109,24 @@
     "body": "{{from}} à {{to}}, {{days}} jours : l’itinéraire, les étapes et les pépites sont prêts ci-dessous.",
     "cta": "Planifie ta propre version",
     "email": "Envoie-le-moi par e-mail"
+  },
+  "offer": {
+    "title": "Votre premier mois de Plus à -50 %",
+    "priceLabel": "{{price}} pour votre premier mois au lieu de {{regular}}",
+    "then": "Pour votre premier mois. Ensuite {{regular}} par mois ; arrêt possible à tout moment.",
+    "forTrip": "Ce que Plus ouvre sur ce voyage",
+    "endsIn": "L’offre se termine dans {{time}}",
+    "once": "Une offre unique pour vous, valable 24 heures à partir de son apparition.",
+    "cta": "Prendre Plus pour {{price}}",
+    "ctaSignup": "Continuer pour {{price}}",
+    "signupNote": "Vous créez d’abord un compte gratuit ; votre offre reste valable.",
+    "opening": "Ouverture du paiement…",
+    "notNow": "Non merci",
+    "ended": "Cette offre est terminée. Plus coûte {{regular}} par mois.",
+    "failed": "Le paiement ne s’est pas ouvert. Veuillez réessayer.",
+    "pricingBadge": "Votre offre : premier mois à {{price}}",
+    "pricingNote": "Premier mois à {{price}} au lieu de {{regular}}, puis {{regular}} par mois. Se termine dans {{time}}.",
+    "monthlyOnly": "L’offre concerne l’abonnement mensuel.",
+    "firstOnly": "L’offre concerne un premier mois de Plus."
   }
 }

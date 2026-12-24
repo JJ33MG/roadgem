@@ -1109,5 +1109,24 @@
     "body": "Da {{from}} a {{to}}, {{days}} giorni: percorso, tappe e gemme sono pronti qui sotto.",
     "cta": "Pianifica la tua versione",
     "email": "Mandamelo via email"
+  },
+  "offer": {
+    "title": "Il tuo primo mese di Plus al 50% di sconto",
+    "priceLabel": "{{price}} per il tuo primo mese invece di {{regular}}",
+    "then": "Per il tuo primo mese. Poi {{regular}} al mese; puoi interrompere quando vuoi.",
+    "forTrip": "Cosa apre Plus in questo viaggio",
+    "endsIn": "L’offerta scade tra {{time}}",
+    "once": "Un’offerta unica per te, valida 24 ore da quando è apparsa.",
+    "cta": "Prendi Plus a {{price}}",
+    "ctaSignup": "Continua a {{price}}",
+    "signupNote": "Prima crei un account gratuito; la tua offerta resta valida.",
+    "opening": "Apertura del pagamento…",
+    "notNow": "No, grazie",
+    "ended": "Questa offerta è scaduta. Plus costa {{regular}} al mese.",
+    "failed": "Il pagamento non si è aperto. Riprova.",
+    "pricingBadge": "La tua offerta: primo mese {{price}}",
+    "pricingNote": "Primo mese {{price}} invece di {{regular}}, poi {{regular}} al mese. Scade tra {{time}}.",
+    "monthlyOnly": "L’offerta vale per il piano mensile.",
+    "firstOnly": "L’offerta vale per un primo mese di Plus."
   }
 }

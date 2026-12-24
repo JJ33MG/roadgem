@@ -12,6 +12,7 @@ import { formatMoney } from '@/i18n/format';
 import { pixelEvent } from '@/lib/pixel';
 import { trackFunnel } from '@/lib/funnel';
 import { CheckoutConsent } from '@/components/checkout/CheckoutConsent';
+import { OFFER_EUR, activeOffer, countdown, endOffer } from '@/lib/offer';
 
 const FREE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `pricing.free${n}`);
 const PASS = ['pricing.pass1', 'pricing.everyGem', 'pricing.filters', 'pricing.cheapest', 'pricing.pdf', 'pricing.pass6'];
@@ -34,6 +35,20 @@ export function PricingPage() {
   const [agree, setAgree] = useState(false);
   const [plan, setPlan] = useState<'monthly' | 'yearly'>(returnedPlan ?? 'monthly');
   const [error, setError] = useState<string | null>(null);
+  // The discount popup's offer (24 Dec), while its 24 hours run: the first month at €4.50, monthly plan only. The
+  // server decides with the signed token; this only shows it and sends the token along.
+  const [offer, setOffer] = useState(() => activeOffer());
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!offer) return;
+    const id = window.setInterval(() => {
+      const n = Date.now();
+      setNow(n);
+      if (Date.parse(offer.expiresAt) <= n) setOffer(null);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [offer]);
+  const withOffer = !!offer && plan === 'monthly' && !isPremium;
 
   // The Plus offer was opened (24 Dec funnel); not for those who already have Plus.
   useEffect(() => {
@@ -48,16 +63,23 @@ export function PricingPage() {
 
   async function startPlus() {
     if (!user) {
-      navigate(`/signup?next=${encodeURIComponent(`/pricing?plan=${plan}`)}`);
+      navigate(`/signup?next=${encodeURIComponent(`/pricing?plan=${plan}${offer ? '&offer=popup50' : ''}`)}`);
       return;
     }
     setBusy(true);
     setError(null);
     try {
       pixelEvent('InitiateCheckout');
-      const res = await apiClient.post<{ url: string }>('/stripe/create-checkout-session', { plan, consent: agree });
+      const res = await apiClient.post<{ url: string }>('/stripe/create-checkout-session', { plan, consent: agree, ...(withOffer && offer ? { offer: offer.token } : {}) });
       if (res.data.url) window.location.href = res.data.url;
     } catch (err) {
+      // The offer ended (24 hours over) or does not apply (a first month only): gone for good, the normal price stays.
+      if (withOffer && axios.isAxiosError(err) && (err.response?.status === 410 || err.response?.status === 409)) {
+        endOffer();
+        setOffer(null);
+        setError(err.response?.status === 410 ? t('offer.ended', { regular: formatMoney(PRICE_EUR.plusMonthly, undefined, { whole: true }) }) : t('offer.firstOnly'));
+        return;
+      }
       // Never Plus without paying: the real reason is shown (the direct upgrade is gone, launch review 16 Dec).
       setError(axios.isAxiosError(err) && err.response?.status === 503 ? t('pricing.paymentsSoon') : apiErrorText(err, t('pricing.startFailed')));
     } finally {
@@ -95,10 +117,25 @@ export function PricingPage() {
 
         <Panel id="plus" aria-labelledby="plus-head">
           <h2 id="plus-head" className="text-[20px] text-ink" style={{ fontWeight: 500 }}>Plus</h2>
-          <p className="mt-8 text-ink">
-            <span className="num font-display text-[56px]" style={head}>{formatMoney(plan === 'yearly' ? PRICE_EUR.plusYearly : PRICE_EUR.plusMonthly, undefined, { whole: true })}</span>
-            <span className="ml-8 text-[18px] text-muted">{plan === 'yearly' ? t('pricing.aYear') : t('pricing.aMonth')}</span>
-          </p>
+          {withOffer && offer ? (
+            <>
+              <p className="mt-8 inline-block rounded-btn bg-accent-soft px-12 py-4 text-[15px] text-ink" style={{ fontWeight: 600 }}>{t('offer.pricingBadge', { price: formatMoney(OFFER_EUR) })}</p>
+              <p className="mt-8 text-ink">
+                <span className="sr-only">{t('offer.priceLabel', { price: formatMoney(OFFER_EUR), regular: formatMoney(PRICE_EUR.plusMonthly, undefined, { whole: true }) })}</span>
+                <span aria-hidden="true">
+                  <del className="num mr-8 text-[24px] text-muted">{formatMoney(PRICE_EUR.plusMonthly, undefined, { whole: true })}</del>
+                  <span className="num font-display text-[56px]" style={head}>{formatMoney(OFFER_EUR)}</span>
+                </span>
+              </p>
+              <p className="mt-4 text-[15px] text-muted">{t('offer.pricingNote', { price: formatMoney(OFFER_EUR), regular: formatMoney(PRICE_EUR.plusMonthly, undefined, { whole: true }), time: countdown(Date.parse(offer.expiresAt) - now) })}</p>
+            </>
+          ) : (
+            <p className="mt-8 text-ink">
+              <span className="num font-display text-[56px]" style={head}>{formatMoney(plan === 'yearly' ? PRICE_EUR.plusYearly : PRICE_EUR.plusMonthly, undefined, { whole: true })}</span>
+              <span className="ml-8 text-[18px] text-muted">{plan === 'yearly' ? t('pricing.aYear') : t('pricing.aMonth')}</span>
+            </p>
+          )}
+          {offer && plan === 'yearly' && !isPremium && <p className="mt-4 text-[15px] text-muted">{t('offer.monthlyOnly')}</p>}
           <div role="radiogroup" aria-label={t('pricing.pay')} className="mt-12 grid grid-cols-2 gap-8">
             {(['monthly', 'yearly'] as const).map((p) => (
               <button

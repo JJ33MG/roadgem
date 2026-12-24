@@ -23,6 +23,9 @@ describe.skipIf(!url)('funnel stats', () => {
         ev('offer_open', 'plus', 20, { source: 'google', medium: 'organic' }),
         ev('checkout_start', 'plus', 1, { internal: true }),
         ev('offer_open', 'gift', 45),
+        ev('offer_popup_seen', 'plus', 1, { arm: 'popup' }),
+        ev('offer_popup_seen', 'plus', 1, { arm: 'control' }),
+        ev('checkout_start', 'plus', 1, { arm: 'popup' }),
       ],
     });
   });
@@ -33,7 +36,7 @@ describe.skipIf(!url)('funnel stats', () => {
 
   it('counts real steps per window, product and channel; own traffic apart', async () => {
     const f = await buildFunnelStats(db, now);
-    expect(f.last7d.steps).toEqual({ paywall_seen: 2, offer_open: 1, checkout_start: 1, checkout_done: 0, trip_emailed: 0 });
+    expect(f.last7d.steps).toEqual({ paywall_seen: 2, offer_open: 1, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 2 });
     expect(f.last30d.steps.offer_open).toBe(2);
     expect(f.last30d.byProduct.plus.offer_open).toBe(1);
     expect(f.last7d.byChannel.paid.checkout_start).toBe(1);
@@ -41,5 +44,8 @@ describe.skipIf(!url)('funnel stats', () => {
     expect(f.last30d.bySource.instagram.paywall_seen).toBe(2);
     expect(f.ownTraffic.last7d.checkout_start).toBe(1);
     expect(f.since).not.toBeNull();
+    // The discount popup's A/B arms (24 Dec).
+    expect(f.last7d.byArm.popup).toMatchObject({ offer_popup_seen: 1, checkout_start: 1 });
+    expect(f.last7d.byArm.control).toMatchObject({ offer_popup_seen: 1, checkout_start: 0 });
   });
 });

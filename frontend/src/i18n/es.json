@@ -1109,5 +1109,24 @@
     "body": "{{from}} a {{to}}, {{days}} días: la ruta, las paradas y las joyas están listas abajo.",
     "cta": "Planea tu propia versión",
     "email": "Envíamelo por email"
+  },
+  "offer": {
+    "title": "Tu primer mes de Plus con un 50 % de descuento",
+    "priceLabel": "{{price}} por tu primer mes en lugar de {{regular}}",
+    "then": "Por tu primer mes. Después {{regular}} al mes; puedes parar cuando quieras.",
+    "forTrip": "Lo que Plus abre en este viaje",
+    "endsIn": "La oferta termina en {{time}}",
+    "once": "Una oferta única para ti, válida 24 horas desde que apareció.",
+    "cta": "Consigue Plus por {{price}}",
+    "ctaSignup": "Continuar por {{price}}",
+    "signupNote": "Primero creas una cuenta gratis; tu oferta se mantiene.",
+    "opening": "Abriendo el pago…",
+    "notNow": "No, gracias",
+    "ended": "Esta oferta ha terminado. Plus cuesta {{regular}} al mes.",
+    "failed": "El pago no se abrió. Inténtalo de nuevo.",
+    "pricingBadge": "Tu oferta: primer mes {{price}}",
+    "pricingNote": "Primer mes {{price}} en lugar de {{regular}}, después {{regular}} al mes. Termina en {{time}}.",
+    "monthlyOnly": "La oferta es para el plan mensual.",
+    "firstOnly": "La oferta es para un primer mes de Plus."
   }
 }

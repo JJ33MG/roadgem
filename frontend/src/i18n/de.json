@@ -1109,5 +1109,24 @@
     "body": "{{from}} nach {{to}}, {{days}} Tage: Route, Stopps und Gems stehen unten bereit.",
     "cta": "Plane deine eigene Version",
     "email": "Per E-Mail schicken"
+  },
+  "offer": {
+    "title": "Dein erster Monat Plus mit 50 % Rabatt",
+    "priceLabel": "{{price}} für deinen ersten Monat statt {{regular}}",
+    "then": "Für deinen ersten Monat. Danach {{regular}} pro Monat; jederzeit kündbar.",
+    "forTrip": "Was Plus auf dieser Reise freischaltet",
+    "endsIn": "Angebot endet in {{time}}",
+    "once": "Ein einmaliges Angebot für dich, 24 Stunden gültig ab dem ersten Erscheinen.",
+    "cta": "Plus für {{price}} holen",
+    "ctaSignup": "Weiter für {{price}}",
+    "signupNote": "Du erstellst zuerst ein kostenloses Konto; dein Angebot bleibt erhalten.",
+    "opening": "Kasse wird geöffnet…",
+    "notNow": "Nein, danke",
+    "ended": "Dieses Angebot ist abgelaufen. Plus kostet {{regular}} pro Monat.",
+    "failed": "Die Kasse hat sich nicht geöffnet. Bitte versuche es erneut.",
+    "pricingBadge": "Dein Angebot: erster Monat {{price}}",
+    "pricingNote": "Erster Monat {{price}} statt {{regular}}, danach {{regular}} pro Monat. Endet in {{time}}.",
+    "monthlyOnly": "Das Angebot gilt für das Monatsabo.",
+    "firstOnly": "Das Angebot gilt für einen ersten Monat Plus."
   }
 }

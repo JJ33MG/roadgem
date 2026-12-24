@@ -1109,5 +1109,24 @@
     "body": "{{from}} naar {{to}}, {{days}} dagen: de route, de stops en de gems staan hieronder klaar.",
     "cta": "Plan je eigen versie",
     "email": "Mail hem naar mij"
+  },
+  "offer": {
+    "title": "Je eerste maand Plus aan 50% korting",
+    "priceLabel": "{{price}} voor je eerste maand in plaats van {{regular}}",
+    "then": "Voor je eerste maand. Daarna {{regular}} per maand; stoppen kan altijd.",
+    "forTrip": "Wat Plus op deze trip opent",
+    "endsIn": "Aanbod eindigt over {{time}}",
+    "once": "Een eenmalig aanbod voor jou, 24 uur geldig vanaf het moment dat het verscheen.",
+    "cta": "Neem Plus voor {{price}}",
+    "ctaSignup": "Verder voor {{price}}",
+    "signupNote": "Je maakt eerst een gratis account; je aanbod blijft staan.",
+    "opening": "Betaalpagina openen…",
+    "notNow": "Nee, bedankt",
+    "ended": "Dit aanbod is afgelopen. Plus kost {{regular}} per maand.",
+    "failed": "De betaalpagina ging niet open. Probeer het opnieuw.",
+    "pricingBadge": "Jouw aanbod: eerste maand {{price}}",
+    "pricingNote": "Eerste maand {{price}} in plaats van {{regular}}, daarna {{regular}} per maand. Eindigt over {{time}}.",
+    "monthlyOnly": "Het aanbod geldt voor het maandabonnement.",
+    "firstOnly": "Het aanbod geldt voor een eerste maand Plus."
   }
 }

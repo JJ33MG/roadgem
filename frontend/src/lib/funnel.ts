@@ -5,6 +5,7 @@
 import { baseURL, getAuthToken } from './apiClient';
 import { readAttribution } from './attribution';
 import { isInternal } from './internal';
+import { currentArm } from './offer';
 
 export type FunnelStep = 'paywall_seen' | 'offer_open';
 export type FunnelProduct = 'plus' | 'trip_pass' | 'kids_book' | 'gift';
@@ -23,7 +24,7 @@ export function trackFunnel(step: FunnelStep, product: FunnelProduct, key = ''):
   sent.add(id);
   try {
     const attribution = readAttribution();
-    const body = { step, product, signedIn: !!getAuthToken(), ...(attribution ? { attribution } : {}), ...(isInternal() ? { internal: true } : {}) };
+    const body = { step, product, signedIn: !!getAuthToken(), ...(attribution ? { attribution } : {}), ...(isInternal() ? { internal: true } : {}), ...(currentArm() ? { arm: currentArm() } : {}) };
     navigator.sendBeacon?.(`${baseURL ?? '/api'}/track/funnel`, new Blob([JSON.stringify(body)], { type: 'application/json' }));
   } catch {
     // Counting is best effort.

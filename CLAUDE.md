@@ -88,6 +88,7 @@ words ("Place 1", "Viewpoint").
 | POST | /api/trips/:tripId/email | optional | "Email me this trip" { email, followUps?: true }: the link by mail; the address is kept only with followUps (consent) |
 | GET | /api/trip-mail/status | — | { email, followUps }: the feature flag the trip page reads (RESEND_API_KEY; TRIP_FOLLOW_UPS=off) |
 | GET/POST | /api/trip-mail/unsubscribe/:token | — | GET shows a button, POST (also one-click List-Unsubscribe) deletes the stored address |
+| POST | /api/offer/popup | optional | Discount popup moment { arm: popup \| control }: funnel `offer_popup_seen`; popup arm gets { token, expiresAt } (24 h, signed); 409 for Plus |
 | GET | /api/stats | stats token | Numbers for the Brain, incl. `channels` (per-source visits, sign-ups, trips, purchases; 7/30 days) |
 
 **Attribution (17 Dec)**: `frontend/src/lib/attribution.ts` keeps the first and latest source in localStorage
@@ -114,6 +115,21 @@ consentAt, source, sent; id = random unsubscribe key; never for internal traffic
 (`backend/src/utils/tripFollowUps.ts`): day 2 "still saved", day 5 "3 gems on your route" (only gems a free viewer sees),
 row deleted after the 2nd mail, after 9 days or on unsubscribe. Funnel step `trip_emailed` (server, product trip_pass).
 Nothing shows or runs without `RESEND_API_KEY`.
+
+**Discount popup (24 Dec, Jarne: "een pop-up dat als ze een tijdje, zoveel minuten op mijn website zitten, ze voor
+vandaag een ganse maand zoveel % korting krijgen"; approved as 50% off the FIRST month of Plus, €4.50 instead of €9,
+honest and measured)**: `frontend/src/components/trip/OfferPopup.tsx` + `frontend/src/lib/offer.ts`: after 2 minutes of
+visible time on a trip page whose paywall was seen (`FunnelSeen onSeen`), a visitor (not Plus, not internal) gets a
+random A/B arm kept in localStorage (`roamgem_offer`): popup (ONE modal, never again) or control (nothing). Both call
+`POST /api/offer/popup` (funnel step `offer_popup_seen` with `arm`); only popup gets a token from
+`backend/src/utils/offer.ts` (HMAC with JWT_SECRET: offer id, expiry = shown + 24 h, random nonce; nothing personal). A
+real 24-hour countdown; after it the offer is gone (no fake urgency, UCPD); €9 struck next to €4.50 (Omnibus), "then €9
+a month". Signed out: signup → `/pricing?plan=monthly&offer=popup50`, which shows the kept offer. `create-checkout-session`
+applies Stripe coupon `rg_plus_first50` (50%, duration once; found or created at checkout, refused if that id is not 50%
+once) ONLY with a valid unexpired token, monthly plan, no earlier `stripeSubscriptionId` (410 `offer_ended`, 409
+`monthly_only`/`first_month_only`), metadata `offer: popup50`. The arm rides along as `x-rg-arm` (apiClient) / beacon
+`arm`, on every funnel row from then on (`FunnelEvent.arm`), Stripe metadata `offerArm` (all checkouts) → checkout_done.
+`/api/stats` `funnel.last7d|last30d.byArm.{popup,control}` per step.
 
 **Own traffic (22 Dec)**: trips and visits from our own scripts are kept but marked `internal` (Trip/Visit) and left
 out of `/api/stats` (trips, channels, campaigns; shown apart as `ownTraffic`). Internal = header `x-rg-internal: 1`

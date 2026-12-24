@@ -45,6 +45,7 @@ import { FunnelSeen } from '@/components/trip/FunnelSeen';
 import { trackFunnel } from '@/lib/funnel';
 import { KeepTrip } from '@/components/trip/KeepTrip';
 import { AdTripBanner } from '@/components/trip/AdTripBanner';
+import { OfferPopup } from '@/components/trip/OfferPopup';
 import { fromAdOf } from '@/lib/adTrip';
 
 const town = (location?: string) => (location ?? '').split(',')[0].trim();
@@ -177,6 +178,8 @@ export function TripResultsPage() {
   const [passBusy, setPassBusy] = useState(false);
   const [passError, setPassError] = useState<string | null>(null);
   const [passAgree, setPassAgree] = useState(false);
+  // The discount popup (24 Dec) waits until this page's paywall was seen.
+  const [paywallSeen, setPaywallSeen] = useState(false);
   // Plus, or a Trip pass bought for this trip: every gem, the cheapest route and the PDF.
   const isPremium = hasPlus || trip?.planner?.pass === true || trip?.viewerPlus === true;
   usePageTitle(trip?.stops?.length ? t('trip.routeTitle', { from: town(trip.stops[0].location), to: town(trip.stops[trip.stops.length - 1].location) || trip.destination }) : trip?.destination);
@@ -794,7 +797,7 @@ export function TripResultsPage() {
                     <Link to="/pricing" className="btn-header no-underline">{t('trip.seePlus')}</Link>
                   </div>
                   {passError && <p className="mt-8 text-[16px] text-home-soft" role="status">{passError}</p>}
-                  <FunnelSeen targetId="trip-pass" product="trip_pass" k={trip.tripId} />
+                  <FunnelSeen targetId="trip-pass" product="trip_pass" k={trip.tripId} onSeen={() => setPaywallSeen(true)} />
                 </section>
               )}
 
@@ -927,6 +930,9 @@ export function TripResultsPage() {
           </div>
         )}
       </Modal>
+
+      {/* The discount popup (24 Dec): 2 minutes on this page after its paywall was seen, half the visitors, once. */}
+      <OfferPopup plus={isPremium} paywallSeen={paywallSeen} lockedGems={lockedGems} gemsOn={gemsOn} />
     </div>
   );
 }

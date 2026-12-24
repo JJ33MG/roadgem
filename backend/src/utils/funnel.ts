@@ -10,9 +10,12 @@ import type { PrismaClient } from '@prisma/client';
 import type Stripe from 'stripe';
 import { attributionFromMetadata, readAttribution, type Attribution, type PurchaseAttribution } from './attribution';
 import { isInternalRequest } from './internalTraffic';
+import { isArm, readArm, type Arm } from './offer';
 
 //   trip_emailed   "Send me this trip" mailed the trip link (24 Dec; server, product trip_pass: it happens on the trip page)
-export const FUNNEL_STEPS = ['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done', 'trip_emailed'] as const;
+//   offer_popup_seen  the discount popup's moment came (24 Dec; server, POST /api/offer/popup): arm popup = it was shown,
+//                     arm control = the same moment for a visitor of the control arm, who sees nothing
+export const FUNNEL_STEPS = ['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done', 'trip_emailed', 'offer_popup_seen'] as const;
 export type FunnelStep = (typeof FUNNEL_STEPS)[number];
 export const FUNNEL_PRODUCTS = ['plus', 'trip_pass', 'kids_book', 'gift'] as const;
 export type FunnelProduct = (typeof FUNNEL_PRODUCTS)[number];
@@ -34,10 +37,12 @@ export interface FunnelEventData {
   medium: string | null;
   campaign: string | null;
   internal: boolean;
+  /** The discount popup's A/B arm (24 Dec), only once the visitor was assigned one. */
+  arm?: Arm;
 }
 
 /** The row for a step, with the visit's first touch (where this person first came from) as its channel. */
-export function funnelEvent(step: FunnelStep, product: FunnelProduct, o: { signedIn: boolean; internal: boolean; attribution?: Attribution | null; purchase?: PurchaseAttribution }): FunnelEventData {
+export function funnelEvent(step: FunnelStep, product: FunnelProduct, o: { signedIn: boolean; internal: boolean; attribution?: Attribution | null; purchase?: PurchaseAttribution; arm?: Arm | null }): FunnelEventData {
   const first = o.attribution?.first;
   const p = o.purchase;
   return {
@@ -48,6 +53,7 @@ export function funnelEvent(step: FunnelStep, product: FunnelProduct, o: { signe
     medium: first?.medium ?? p?.firstMedium ?? null,
     campaign: first?.campaign ?? p?.firstCampaign ?? null,
     internal: o.internal === true,
+    ...(isArm(o.arm) ? { arm: o.arm } : {}),
   };
 }
 
@@ -75,14 +81,14 @@ export function withOwnMark<T extends { metadata?: Stripe.MetadataParam }>(param
 
 /** checkout_start, right after a Stripe route created its session. */
 export function checkoutStarted(db: Db, req: Req, product: FunnelProduct, signedIn: boolean): Promise<void> {
-  return recordFunnel(db, funnelEvent('checkout_start', product, { signedIn, internal: isInternalRequest(req), attribution: readAttribution(req) }));
+  return recordFunnel(db, funnelEvent('checkout_start', product, { signedIn, internal: isInternalRequest(req), attribution: readAttribution(req), arm: readArm(req) }));
 }
 
 /** checkout_done from a paid checkout session (its metadata carries the touches and our own mark). */
 export function checkoutDoneEvent(kind: string, meta: Record<string, string>): FunnelEventData | null {
   const product = productOfKind(kind);
   if (!product) return null;
-  return funnelEvent('checkout_done', product, { signedIn: !!meta.userId, internal: meta[OWN_META_KEY] === '1', purchase: attributionFromMetadata(meta) });
+  return funnelEvent('checkout_done', product, { signedIn: !!meta.userId, internal: meta[OWN_META_KEY] === '1', purchase: attributionFromMetadata(meta), arm: isArm(meta.offerArm) ? meta.offerArm : null });
 }
 
 /** A Stripe checkout's kind as a funnel product. */
@@ -101,6 +107,8 @@ export interface FunnelWindow {
   byChannel: { paid: StepCounts; organic: StepCounts };
   /** Per first-touch source ("unknown" without one). */
   bySource: Record<string, StepCounts>;
+  /** The discount popup's A/B test (24 Dec): rows of visitors assigned to an arm, from that moment on. */
+  byArm: Record<Arm, StepCounts>;
 }
 export interface FunnelStats {
   /** Counts are events, not people (no id is stored); the browser sends each step at most once per page view. */
@@ -113,12 +121,13 @@ export interface FunnelStats {
   ownTraffic: { last7d: StepCounts; last30d: StepCounts };
 }
 
-const steps0 = (): StepCounts => ({ paywall_seen: 0, offer_open: 0, checkout_start: 0, checkout_done: 0, trip_emailed: 0 });
+const steps0 = (): StepCounts => ({ paywall_seen: 0, offer_open: 0, checkout_start: 0, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0 });
 const window0 = (): FunnelWindow => ({
   steps: steps0(),
   byProduct: { plus: steps0(), trip_pass: steps0(), kids_book: steps0(), gift: steps0() },
   byChannel: { paid: steps0(), organic: steps0() },
   bySource: {},
+  byArm: { popup: steps0(), control: steps0() },
 });
 
 export interface FunnelGroup {
@@ -127,6 +136,7 @@ export interface FunnelGroup {
   source: string | null;
   medium: string | null;
   internal: boolean;
+  arm?: string | null;
   _count: { _all: number };
 }
 
@@ -145,6 +155,7 @@ export function foldFunnel(rows: FunnelGroup[]): { real: FunnelWindow; own: Step
     if (isFunnelProduct(r.product)) real.byProduct[r.product][r.step] += n;
     real.byChannel[isPaidMedium(r.medium) ? 'paid' : 'organic'][r.step] += n;
     (real.bySource[r.source || 'unknown'] ??= steps0())[r.step] += n;
+    if (isArm(r.arm)) real.byArm[r.arm][r.step] += n;
   }
   return { real, own };
 }
@@ -153,7 +164,7 @@ const DAY = 86_400_000;
 
 export async function buildFunnelStats(db: Pick<PrismaClient, 'funnelEvent'>, now: Date): Promise<FunnelStats> {
   const group = (days: number) =>
-    db.funnelEvent.groupBy({ by: ['step', 'product', 'source', 'medium', 'internal'], where: { createdAt: { gte: new Date(now.getTime() - days * DAY) } }, _count: { _all: true } });
+    db.funnelEvent.groupBy({ by: ['step', 'product', 'source', 'medium', 'internal', 'arm'], where: { createdAt: { gte: new Date(now.getTime() - days * DAY) } }, _count: { _all: true } });
   const [g7, g30, first] = await Promise.all([group(7), group(30), db.funnelEvent.findFirst({ where: { internal: false }, orderBy: { createdAt: 'asc' }, select: { createdAt: true } })]);
   const w7 = foldFunnel(g7 as unknown as FunnelGroup[]);
   const w30 = foldFunnel(g30 as unknown as FunnelGroup[]);

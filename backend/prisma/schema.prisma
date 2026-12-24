@@ -584,6 +584,8 @@ model FunnelEvent {
   medium    String?
   campaign  String?
   internal  Boolean  @default(false)
+  /// The discount popup's A/B arm (24 Dec): popup | control, only on rows after the visitor was assigned one.
+  arm       String?
   createdAt DateTime @default(now())
 
   @@index([createdAt])

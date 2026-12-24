@@ -2,6 +2,7 @@ import { withAttribution } from '../utils/billing';
 import { readAttribution } from '../utils/attribution';
 import { readMetaContext, withMetaCheckout } from '../utils/metaCapi';
 import { checkoutStarted, withOwnMark } from '../utils/funnel';
+import { withOfferArm } from '../utils/offer';
 // Gift vouchers: buy (Stripe), show the printable voucher, redeem with the code, spend a gift Trip pass.
 import { Router, Response, NextFunction } from 'express';
 import Stripe from 'stripe';
@@ -41,7 +42,7 @@ router.post('/checkout', optionalAuth, async (req: AuthRequest, res: Response, n
         buyerUserId: user?.id ?? null,
       },
     });
-    const session = await s.checkout.sessions.create(withOwnMark(withMetaCheckout(withAttribution(giftCheckoutParams({ id: gift.id, code: gift.code, kind }, { frontendUrl: frontendUrl(), lang: langOf(req.headers['x-lang']), email: user?.email }), readAttribution(req)), readMetaContext(req)), req));
+    const session = await s.checkout.sessions.create(withOfferArm(withOwnMark(withMetaCheckout(withAttribution(giftCheckoutParams({ id: gift.id, code: gift.code, kind }, { frontendUrl: frontendUrl(), lang: langOf(req.headers['x-lang']), email: user?.email }), readAttribution(req)), readMetaContext(req)), req), req));
     void checkoutStarted(prisma, req, 'gift', !!user);
     res.json({ url: session.url });
   } catch (err) {

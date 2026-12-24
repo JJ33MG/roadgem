@@ -6,6 +6,7 @@ import { PARTNERS as PARTNER_LINKS, partnerTarget } from '../utils/partners';
 import { parseTouch, readAttribution } from '../utils/attribution';
 import { BROWSER_STEPS, funnelEvent, isFunnelProduct, isFunnelStep, recordFunnel } from '../utils/funnel';
 import { isInternalRequest } from '../utils/internalTraffic';
+import { readArm } from '../utils/offer';
 
 const router = Router();
 
@@ -79,7 +80,7 @@ router.post('/funnel', async (req: Request, res: Response) => {
   if (!isFunnelStep(step) || !BROWSER_STEPS.includes(step) || !isFunnelProduct(product)) return res.status(400).json({ error: 'Unknown step' });
   if (BOT.test(String(req.headers['user-agent'] ?? ''))) return res.status(204).end();
   if (!allowFunnel(req.ip ?? 'unknown')) return res.status(429).json({ error: 'Too many events' });
-  await recordFunnel(prisma, funnelEvent(step, product, { signedIn: signedIn === true, internal: internal === true || isInternalRequest(req), attribution: readAttribution(req) }));
+  await recordFunnel(prisma, funnelEvent(step, product, { signedIn: signedIn === true, internal: internal === true || isInternalRequest(req), attribution: readAttribution(req), arm: readArm(req) }));
   res.status(204).end();
 });
 

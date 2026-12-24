@@ -7,6 +7,7 @@ import { sendPurchaseMail } from '../utils/tripMail';
 import { PLUS_PRICES, previewPlusForAll, applyStripeEvent, checkoutParams, planPricesFrom, plusPriceParams, yearlyOutdated, withAttribution } from '../utils/billing';
 import { readAttribution } from '../utils/attribution';
 import { checkoutStarted, withOwnMark } from '../utils/funnel';
+import { ensureOfferCoupon, offerDiscount, withOfferArm, withOfferCoupon } from '../utils/offer';
 import { capiInBackground, purchaseCapiInput, readMetaContext, withMetaCheckout } from '../utils/metaCapi';
 
 const frontendUrl = () => process.env.FRONTEND_URL || 'http://localhost:5173';
@@ -81,11 +82,16 @@ router.post('/create-checkout-session', requireAuth, async (req: AuthRequest, re
     if (!user) return res.status(404).json({ error: 'User not found' });
     if (req.body?.consent !== true) return res.status(400).json({ error: 'Confirm the immediate start first.' });
     const plan = req.body?.plan === 'yearly' ? 'yearly' : 'monthly';
-    const session = await stripe.checkout.sessions.create(
-      withOwnMark(withMetaCheckout(withAttribution(checkoutParams({ kind: 'plus', plan, frontendUrl: frontendUrl(), email: user.email, userId: user.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, await prices(stripe)), readAttribution(req)), readMetaContext(req)), req),
-    );
+    // The discount popup (24 Dec): 50% off the first month only with the token the server signed when the popup was
+    // shown (24 hours), monthly, for someone who never had a subscription. No token: the normal checkout, unchanged.
+    const offer = offerDiscount({ token: req.body?.offer, plan, hadPlusBefore: !!user.stripeSubscriptionId, now: new Date() });
+    if (!offer.ok && offer.reason === 'ended') return res.status(410).json({ error: 'This offer has ended.', code: 'offer_ended' });
+    if (!offer.ok && offer.reason !== 'none') return res.status(409).json({ error: offer.reason === 'monthly_only' ? 'The offer is for the monthly plan.' : 'The offer is for a first month of Plus.', code: offer.reason });
+    let params = withOfferArm(withOwnMark(withMetaCheckout(withAttribution(checkoutParams({ kind: 'plus', plan, frontendUrl: frontendUrl(), email: user.email, userId: user.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, await prices(stripe)), readAttribution(req)), readMetaContext(req)), req), req);
+    if (offer.ok) params = withOfferCoupon(params, await ensureOfferCoupon(stripe));
+    const session = await stripe.checkout.sessions.create(params);
     void checkoutStarted(prisma, req, 'plus', true);
-    res.json({ url: session.url });
+    res.json({ url: session.url, discount: offer.ok });
   } catch (err: any) {
     if (/not configured|No Stripe price/.test(err.message ?? '')) return res.status(503).json({ error: 'Payments are not open yet.' });
     next(err);
@@ -101,7 +107,7 @@ router.post('/trip-pass', optionalAuth, async (req: AuthRequest, res: Response, 
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
     const user = req.userId ? await prisma.user.findUnique({ where: { id: req.userId } }) : null;
     const session = await stripe.checkout.sessions.create(
-      withOwnMark(withMetaCheckout(withAttribution(checkoutParams({ kind: 'pass', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()), readAttribution(req)), readMetaContext(req)), req),
+      withOfferArm(withOwnMark(withMetaCheckout(withAttribution(checkoutParams({ kind: 'pass', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()), readAttribution(req)), readMetaContext(req)), req), req),
     );
     void checkoutStarted(prisma, req, 'trip_pass', !!user);
     res.json({ url: session.url });
@@ -120,7 +126,7 @@ router.post('/kids-book', optionalAuth, async (req: AuthRequest, res: Response, 
     if (!trip) return res.status(404).json({ error: 'Trip not found' });
     const user = req.userId ? await prisma.user.findUnique({ where: { id: req.userId } }) : null;
     const session = await stripe.checkout.sessions.create(
-      withOwnMark(withMetaCheckout(withAttribution(checkoutParams({ kind: 'kids_book', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()), readAttribution(req)), readMetaContext(req)), req),
+      withOfferArm(withOwnMark(withMetaCheckout(withAttribution(checkoutParams({ kind: 'kids_book', tripId: trip.id, frontendUrl: frontendUrl(), email: user?.email, userId: user?.id, lang: langOf(req.headers['x-lang']), waiverAt: new Date().toISOString() }, configured()), readAttribution(req)), readMetaContext(req)), req), req),
     );
     void checkoutStarted(prisma, req, 'kids_book', !!user);
     res.json({ url: session.url });

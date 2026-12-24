@@ -1109,5 +1109,24 @@
     "body": "{{from}} to {{to}}, {{days}} days: the route, the stops and the gems are ready below.",
     "cta": "Plan your own version",
     "email": "Email it to me"
+  },
+  "offer": {
+    "title": "Your first month of Plus at 50% off",
+    "priceLabel": "{{price}} for your first month instead of {{regular}}",
+    "then": "For your first month. Then {{regular}} a month; stop any time.",
+    "forTrip": "What Plus opens on this trip",
+    "endsIn": "Offer ends in {{time}}",
+    "once": "A one-time offer for you, valid for 24 hours from when it first appeared.",
+    "cta": "Get Plus for {{price}}",
+    "ctaSignup": "Continue for {{price}}",
+    "signupNote": "You first make a free account; your offer stays with you.",
+    "opening": "Opening checkout…",
+    "notNow": "No thanks",
+    "ended": "This offer has ended. Plus is {{regular}} a month.",
+    "failed": "Checkout did not open. Please try again.",
+    "pricingBadge": "Your offer: first month {{price}}",
+    "pricingNote": "First month {{price}} instead of {{regular}}, then {{regular}} a month. Ends in {{time}}.",
+    "monthlyOnly": "The offer is for the monthly plan.",
+    "firstOnly": "The offer is for a first month of Plus."
   }
 }

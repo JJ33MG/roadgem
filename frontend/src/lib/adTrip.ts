@@ -12,6 +12,9 @@ export const AD_TRIPS: Record<string, string> = {
   'story-braies': 'cmxz19dw0003xb39s6h7btl0g', // Innsbruck → Cortina d'Ampezzo, 2 days
   'story-dolomites': 'cmxz1n6hf00wyb39s6rgpbxe9', // Munich → Ortisei, 3 days
   'story-lagos': 'cmxz19fiz0072b39sa82qn7yb', // Lisbon → Lagos, 2 days
+  'story-bohinj': 'cmy1gg794004b13pxick6drsm', // Ljubljana → Bohinj, 2 days
+  'story-grindelwald': 'cmy1kahzb007ihjnd6259k4ei', // Zurich → Grindelwald, 3 days
+  'story-gordes': 'cmy1kdhe10092hjndghlzryqx', // Lyon → Gordes, 3 days
 };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/;

@@ -288,6 +288,15 @@ Updated 22 Dec (checked against the code):
   near the right kilometre, or a town on the road), otherwise it is flagged in `planner.longDays`. A stop's `reason`
   is never kept (it carried the model's scratch notes).
 
+- **Day texts follow the road (25 Dec, found on real trips)**: `backend/src/utils/dayRoute.ts` gives every driving day its
+  routed km, hours and road numbers (`legs[].roads`, from Google's steps, `roadNumbers.ts`) and every day what the other
+  days already do; days ending in the same town are written one after the other (`stayChains`). `dayProblems` checks the
+  answer (a road number not driven, a place in `places` > 10 km from the road, a repeated morning/afternoon, a distance
+  >= 40 km that is not the day's) and `fillDays` asks once more with the reasons, keeping the better version; a wrong
+  distance still left is cut. `tidyPlan` drops highlights/tips over a mountain pass the route does not take or with wrong
+  kilometres. A ferry = Google's `FERRY` maneuver or "Take the … ferry", never a street name. Romania's rovinieta is
+  named as not included (`TABLES.vignetteNotIncluded`) until its price is read from the official shop.
+
 - **Real customers only (Jarne, 23 Dec, on the Brain's RoamGem tiles: "deze cijfers kloppen toch niet?")**: a number shown as users, trips or Plus never counts team, test or our own traffic. `/api/stats` `users.total` and `plus` include team/test accounts (split in `people.counts`), and `trips` still holds trips without a source (`channels.*.unknown`: rows from before attribution/the internal marking); the Brain's `src/dashboard/js/roamgemReal.js` derives the real numbers. `gems.seedSearches` is all seed searches so far, `seedBudget` is per month.
 - **Planner health (Jarne, 24 Dec, after the Anthropic credit ran out at ~23:00 UTC 23 Dec and planning failed ~13 hours while paid ads ran: "dit mag echt niet nog eens gebeuren… er zijn redelijk wat bezoekers bijgekomen die gewoon geen trip konden plannen; zo kunnen we ook niks meten")**: every trip generation leaves one `PlannerEvent` row (ok/failed, reason class, paid-ads visitor from `x-rg-src` utm_medium, internal; no personal data; pruned after 30 days) and every `utils/claude.ts` call goes through `create()`, which adds tokens and an estimated cost to `ClaudeUsageDay` or records the failure class (`classifyPlannerError`: a 400 "credit balance is too low", 402 or billing_error is `credit_exhausted`; `backend/src/utils/plannerHealth.ts`). `/api/stats` `planner` { lastOkAt, lastFailAt, failReason, failed24h, failedPaid24h, failedCredit30m, creditExhausted, creditExhaustedSince, usage } feeds the Brain, which alerts Jarne once, pauses the ads and resumes them only after recovery (ai-workflow `src/lib/plannerWatch.ts`). The agents' own Anthropic calls are not counted in `usage`. The real fix is Anthropic auto-reload (console.anthropic.com/settings/billing).
 - **RoamGem videos (Jarne, 21 Dec)**: show and explain concretely (how, not only that), put the real app/page on screen, make it feel interesting; a new video format is a pilot for Jarne first, daily only after his yes.

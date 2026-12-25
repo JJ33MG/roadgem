@@ -4,6 +4,7 @@
 // rating and Maps link, so a traveller can check it.
 import { computeRoute, searchNearby } from './google';
 import { embarrassingGem, servesRatherThanSight, stayRatherThanSight } from './gemFilter';
+import { roadsFromSteps } from './roadNumbers';
 import { iso1A2Code } from '@rapideditor/country-coder';
 
 export type LatLng = { lat: number; lng: number };
@@ -203,6 +204,8 @@ export interface RoadLeg {
   hours: number;
   /** Kilometres per country on this leg, in driving order. */
   countries: { code: string; km: number }[];
+  /** The numbers of the roads it drives ("DN7", "E81"), so the day texts can follow them (25 Dec). */
+  roads?: string[];
   /** Ferries taken on this leg (their fares are not in the estimate). */
   ferries?: number;
 }
@@ -284,9 +287,13 @@ export function countriesFromSteps(steps: { distanceKm: number; instruction: str
   return out.map((c) => ({ code: c.code, km: Math.round(c.km) }));
 }
 
-/** How many ferries a leg takes ("Take the … ferry"), so their cost can be named (QA 9 Dec). */
-export function ferriesFromSteps(steps: { distanceKm: number; instruction: string }[]): number {
-  return steps.filter((st) => /\bferry\b|\bfähre\b|\bferje\b|\bfærge\b|\bveerboot\b|\bbac\b|\btraghetto\b|\bferri\b/i.test(st.instruction)).length;
+/** "Take the Color Line ferry to Kristiansand"; not "Turn left onto Ferry Rd" or a sign to a ferry. */
+const TAKES_FERRY = /^\s*take\s+(?:(?!\b(?:exit|ramp|onto|toward|towards|to|road|rd)\b).)*\bferry\b(?!\s+(?:rd|road|st|street|ln|lane|toll|terminal)\b)/i;
+
+/** How many ferries a leg takes, so their cost can be named (QA 9 Dec): Google's FERRY maneuver, or the step's words
+ * (always English). 25 Dec: any "ferry" in a street name or on a sign counted (Edinburgh → Pitlochry has none). */
+export function ferriesFromSteps(steps: { distanceKm: number; instruction: string; maneuver?: string }[]): number {
+  return steps.filter((st) => st.maneuver === 'FERRY' || TAKES_FERRY.test(st.instruction.replace(/<[^>]*>/g, ' '))).length;
 }
 
 /** The driving road through the stops (Google Routes API), or straight lines between them. */
@@ -308,10 +315,12 @@ async function directions(stops: Stop[], key: string, avoidTolls = false): Promi
       const legs: RoadLeg[] = route.legs.map((leg, i) => {
         // The new Routes API gives no addresses: the stop's own name ("Kotor, Montenegro") or else its coordinates say where a leg starts.
         const start = countryOfStop(stops[i]) ?? lastCode;
-        const countries = countriesFromSteps(leg.steps.map((st) => ({ distanceKm: st.meters / 1000, instruction: st.instruction })), start);
+        const steps = leg.steps.map((st) => ({ distanceKm: st.meters / 1000, instruction: st.instruction, maneuver: st.maneuver }));
+        const countries = countriesFromSteps(steps, start);
         lastCode = countries[countries.length - 1]?.code ?? start;
-        const ferries = ferriesFromSteps(leg.steps.map((st) => ({ distanceKm: st.meters / 1000, instruction: st.instruction })));
-        return { km: Math.round(leg.meters / 1000), hours: Math.round((leg.seconds / 3600) * 10) / 10, countries, ...(ferries ? { ferries } : {}) };
+        const ferries = ferriesFromSteps(steps);
+        const roads = roadsFromSteps(steps);
+        return { km: Math.round(leg.meters / 1000), hours: Math.round((leg.seconds / 3600) * 10) / 10, countries, ...(roads.length ? { roads } : {}), ...(ferries ? { ferries } : {}) };
       });
       return { points: decodePolyline(route.encoded), encoded: route.encoded, legs };
     }

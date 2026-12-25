@@ -120,6 +120,15 @@ describe('countries and ferries in other languages (QA 9 Dec)', () => {
     ])).toBe(2);
     expect(ferriesFromSteps([{ distanceKm: 50, instruction: 'Continue on A1' }])).toBe(0);
   });
+  // 25 Dec: "This day takes a ferry" on Edinburgh → Pitlochry (trip cmy2gbsi700kp11ah9k7663pa): a road name, no boat.
+  it('does not take a road or a sign named after a ferry for a crossing', () => {
+    for (const instruction of ['Turn left onto Ferry Rd/A902', 'Take the A90 exit toward South Queensferry/Ferry Toll', 'Continue onto Queens Ferry Road', 'Take the ferry road exit', 'Take the ramp to Forth Bridge/Ferry']) {
+      expect(ferriesFromSteps([{ distanceKm: 3, instruction }]), instruction).toBe(0);
+    }
+  });
+  it('trusts Google\'s own ferry maneuver, whatever the words', () => {
+    expect(ferriesFromSteps([{ distanceKm: 30, instruction: 'Hirtshals - Kristiansand', maneuver: 'FERRY' }])).toBe(1);
+  });
 });
 
 // Routes API mocked: the trip's road comes back without any border crossing.

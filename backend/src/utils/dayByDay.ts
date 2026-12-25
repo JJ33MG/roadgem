@@ -27,6 +27,8 @@ export interface PlannedDay {
   morning: DaySlot;
   afternoon?: DaySlot;
   evening?: DaySlot;
+  /** The places the text names, with coordinates: checked against the road (dayRoute.ts), never stored. */
+  places?: { name: string; latitude: number; longitude: number }[];
 }
 
 const json = (text: string): Record<string, unknown> => {
@@ -58,13 +60,30 @@ export function parseSkeleton(text: string, days: number): Skeleton {
   };
 }
 
-export function dayPrompt(i: { day: number; from: string; to: string; destination: string; rules: string; style: string; priorities: string[]; lang?: Lang }): string {
+export function dayPrompt(i: { day: number; from: string; to: string; destination: string; rules: string; style: string; priorities: string[]; lang?: Lang;
+  /** The routed road of this day; null or left out on a day that stays. */
+  road?: { km: number; hours: number; roads: string[] } | null;
+  /** What other days of the trip already do. */
+  already?: string[];
+  /** Written before and refused for these reasons. */
+  fix?: string[];
+}): string {
   const drive = i.from === i.to ? `stays around ${i.to} (no long drive)` : `drives from ${i.from} to ${i.to}`;
+  const extra = [
+    i.road
+      ? `THE ROAD: this day's route is fixed: ${i.road.km} km, about ${i.road.hours} hours${i.road.roads.length ? `, over ${i.road.roads.join(', ')}` : ''}. ` +
+        `Name no other road, pass or scenic route. Every stop on the way lies on this road between ${i.from} and ${i.to}, at most 10 km from it: ` +
+        `nothing behind ${i.from}, beyond ${i.to} or in another direction.`
+      : '',
+    i.already?.length ? `ALREADY PLANNED on other days, so never plan these places again; choose other places: ${i.already.join('; ')}.` : '',
+    'Never write a distance or driving time in any text: the page shows the real ones.',
+    i.fix?.length ? `An earlier version of this day was refused. Write it without these mistakes: ${i.fix.join('. ')}.` : '',
+  ].filter(Boolean).join('\n');
   return (
     `You plan Day ${i.day} of a road trip towards ${i.destination}. On this day the traveller ${drive} and sleeps in ${i.to}. ` +
-    `Travel style: ${i.style}. Priorities: ${i.priorities.join(', ') || 'none given'}.\n\n${i.rules}\n\n` +
+    `Travel style: ${i.style}. Priorities: ${i.priorities.join(', ') || 'none given'}.\n\n${i.rules}\n${extra}\n\n` +
     'Keep text short: each "description" one sentence under 25 words, "notes" under 15 words or empty. ' +
-    'Respond with ONLY one JSON object: {"morning": slot, "afternoon": slot, "evening": slot} where slot is ' +
+    'Respond with ONLY one JSON object: {"morning": slot, "afternoon": slot, "evening": slot, "places": [{"name": string, "latitude": number, "longitude": number}]} where "places" lists every place the texts name and slot is ' +
     '{"time": string, "activity": string, "location": string, "description": string, "estimatedCost": number, "notes": string}. ' +
     `The evening is in ${i.to}.` +
     languageLine(i.lang)
@@ -74,7 +93,8 @@ export function dayPrompt(i: { day: number; from: string; to: string; destinatio
 export function parseDay(text: string, day: number, overnight: string): PlannedDay {
   const o = json(text) as Partial<PlannedDay>;
   if (!o.morning) throw new Error(`Day ${day} came back without a morning`);
-  return { day, overnight, morning: o.morning, afternoon: o.afternoon, evening: o.evening };
+  const places = Array.isArray(o.places) ? o.places.filter((p) => p && typeof p.name === 'string' && typeof p.latitude === 'number' && typeof p.longitude === 'number') : [];
+  return { day, overnight, morning: o.morning, afternoon: o.afternoon, evening: o.evening, ...(places.length ? { places } : {}) };
 }
 
 export function missingDays(days: number, have: number[]): number[] {

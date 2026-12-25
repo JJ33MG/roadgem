@@ -157,7 +157,7 @@ export function routeBody(stops: RouteStop[], avoidTolls: boolean, byName = fals
 
 export interface GRoute {
   encoded: string;
-  legs: { meters: number; seconds: number; steps: { meters: number; instruction: string }[] }[];
+  legs: { meters: number; seconds: number; steps: { meters: number; instruction: string; maneuver?: string }[] }[];
 }
 
 export function parseRoute(data: unknown): GRoute | null {
@@ -169,12 +169,12 @@ export function parseRoute(data: unknown): GRoute | null {
     legs: ((r.legs ?? []) as any[]).map((l) => ({
       meters: Number(l.distanceMeters ?? 0),
       seconds: Number(String(l.duration ?? '0s').replace('s', '')) || 0,
-      steps: ((l.steps ?? []) as any[]).map((s) => ({ meters: Number(s.distanceMeters ?? 0), instruction: String(s.navigationInstruction?.instructions ?? '') })),
+      steps: ((l.steps ?? []) as any[]).map((s) => ({ meters: Number(s.distanceMeters ?? 0), instruction: String(s.navigationInstruction?.instructions ?? ''), ...(s.navigationInstruction?.maneuver ? { maneuver: String(s.navigationInstruction.maneuver) } : {}) })),
     })),
   };
 }
 
-const ROUTE_FIELDS = 'routes.polyline.encodedPolyline,routes.legs.distanceMeters,routes.legs.duration,routes.legs.steps.distanceMeters,routes.legs.steps.navigationInstruction.instructions';
+const ROUTE_FIELDS = 'routes.polyline.encodedPolyline,routes.legs.distanceMeters,routes.legs.duration,routes.legs.steps.distanceMeters,routes.legs.steps.navigationInstruction';
 
 /** The driving road through the stops (at most 25 in between), or null when Google has none. */
 export async function computeRoute(stops: RouteStop[], key: string, avoidTolls = false): Promise<GRoute | null> {

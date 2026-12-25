@@ -22,7 +22,9 @@ import { placeSavedGems } from '../community/adds';
 import { decodePolyline, routeLine, type RoadLeg } from '../utils/routeGems';
 import { closedRoadsOnTrip, dropClosedRoadGems, planTexts } from '../utils/seasonalRoads';
 import { findDayGems, nightIndexes } from '../utils/dayGems';
-import { googleTownNear, maxDayKm, rebalanceTrip, type LongDay } from '../utils/dayDistance';
+import { dayProblems, dayRoad, dropWrongDistances, gist, stayChains, tidyPlan } from '../utils/dayRoute';
+import type { PlannedDay } from '../utils/dayByDay';
+import { dayKms, googleTownNear, maxDayKm, rebalanceTrip, type LongDay } from '../utils/dayDistance';
 import { commonsPhotoNear, fixGemPhoto } from '../utils/commonsPhoto';
 import { costsOfPlanner, tripCostOf } from '../costs/costs';
 import { hasPlus, tripUnlocked } from '../utils/billing';
@@ -162,6 +164,11 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     }
     savedPlanner.route = road.encoded;
     savedPlanner.legs = road.legs;
+    // The highlights, tips and stop texts were written before the road was known (25 Dec): what does not match it goes.
+    if ((transportType || 'own_car') !== 'public' && road.legs.length) {
+      const legKm = road.legs.map((l) => l.km);
+      Object.assign(tripData, tidyPlan(tripData, { points: road.points, legKm, dayKm: dayKms(legKm, nightIndexes(tripData.stops, tripData.overnights, days)), startDate, endDate }));
+    }
     let totalDistance = road.legs.reduce((n, l) => n + l.km, 0);
     if (!totalDistance && Array.isArray(tripData.stops) && tripData.stops.length > 1) {
       totalDistance = (await calculateRoute(tripData.stops).catch(() => ({ totalDistance: 0 }))).totalDistance;
@@ -314,26 +321,46 @@ export async function addExperiences(tripId: string): Promise<void> {
 }
 
 export async function fillDays(tripId: string): Promise<void> {
-  const trip = await prisma.trip.findUnique({ where: { id: tripId }, include: { itineraryDays: { select: { day: true } } } });
+  const trip = await prisma.trip.findUnique({ where: { id: tripId }, include: { itineraryDays: { select: { day: true, activities: { select: { slot: true, activity: true, location: true } } } } } });
   if (!trip) return;
   const planner = JSON.parse(trip.planner || '{}');
-  const stops = JSON.parse(trip.stops || '[]') as { location: string }[];
+  const stops = JSON.parse(trip.stops || '[]') as { location: string; latitude?: number; longitude?: number }[];
   const overnights: string[] = planner.overnights ?? [];
   const todo = missingDays(trip.days, trip.itineraryDays.map((d) => d.day));
   const failed: number[] = [];
-  const queue = [...todo];
+  // Days that end in the same town are written after each other and know the earlier ones (25 Dec: Portree and Brașov had
+  // the same day twice); the rest side by side.
+  const queue = stayChains(todo, overnights);
+  const written: PlannedDay[] = trip.itineraryDays.map((d) => {
+    const at = (slot: string) => { const a = d.activities?.find((x) => x.slot === slot); return a ? { time: '', description: '', estimatedCost: 0, notes: '', activity: a.activity, location: a.location } : undefined; };
+    return { day: d.day, overnight: overnights[d.day - 1] ?? '', morning: at('morning') ?? { time: '', description: '', estimatedCost: 0, notes: '', activity: '', location: '' }, afternoon: at('afternoon') };
+  });
+  const byCar = (planner.transportType ?? 'own_car') !== 'public';
   const work = async () => {
-    for (let d = queue.shift(); d !== undefined; d = queue.shift()) {
+    for (let chain = queue.shift(); chain !== undefined; chain = queue.shift()) for (const d of chain) {
       const from = d === 1 ? stops[0]?.location ?? trip.destination : overnights[d - 2] ?? trip.destination;
       const to = overnights[d - 1] ?? trip.destination;
       try {
-        const day = await generateTripDay({
+        const road = byCar ? dayRoad(planner, stops, trip.days, d) : null;
+        const ask = {
           day: d, from, to, destination: trip.destination, travelStyle: trip.travelStyle,
           priorities: JSON.parse(trip.priorities || '[]'), transportType: planner.transportType ?? 'own_car',
           planner: { ...planner, startDate: trip.startDate, endDate: trip.endDate },
           // A trip stays in the language it was planned in.
-          lang: isLang(planner.language) ? planner.language : 'en',
-        });
+          lang: isLang(planner.language) ? planner.language : 'en' as const,
+          road: road && { km: road.km, hours: road.hours, roads: road.roads },
+          already: written.flatMap(gist),
+        };
+        const check = (x: PlannedDay) => dayProblems(x, { road, earlier: written, base: to });
+        let day = await generateTripDay(ask);
+        const fix = check(day);
+        if (fix.length) {
+          // Once more with the reasons; the version with fewer mistakes stays.
+          const again = await generateTripDay({ ...ask, fix }).catch(() => null);
+          if (again && check(again).length < fix.length) day = again;
+        }
+        if (road) day = dropWrongDistances(day, [road.km]);
+        written.push(day);
         await prisma.tripDay.create({
           data: {
             tripId,
@@ -361,7 +388,7 @@ export async function fillDays(tripId: string): Promise<void> {
     }
   };
   // Experiences are looked up while the days are written; the page shows them when planning ends.
-  await Promise.all([...Array.from({ length: Math.min(4, todo.length) }, work), addExperiences(tripId).catch((err) => console.error(`[experiences] trip ${tripId}`, logLine(err)))]);
+  await Promise.all([...Array.from({ length: Math.min(4, queue.length) }, work), addExperiences(tripId).catch((err) => console.error(`[experiences] trip ${tripId}`, logLine(err)))]);
   const fresh = await prisma.trip.findUnique({ where: { id: tripId } });
   const p = JSON.parse(fresh?.planner || '{}');
   // The experiences are in too (awaited above): the page may stop asking for new gems.

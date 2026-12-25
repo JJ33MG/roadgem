@@ -721,3 +721,118 @@ describe('TripResultsPage keeps the gem count fresh while gems are still being a
     }
   });
 });
+
+describe('TripResultsPage: the Trip pass bar and the consent after the click (25 Dec: 890 visits, 45 saw the pass, 0 reached Stripe)', () => {
+  const gems = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `Gem ${i}`, description: 'Nice.', address: 'Lerma', latitude: 42 + i / 100, longitude: -3.7, category: 'historic' as const }));
+  const locked = (n: number) => { const t = trip({ ...base }); t.hiddenGems = gems(3); t.lockedGems = n; return t; };
+  const barButton = () => screen.queryByRole('button', { name: 'Trip pass · €4.99' });
+  const passCalls = () => api.post.mock.calls.filter((c) => c[0] === '/stripe/trip-pass');
+  const beacons = () => (navigator.sendBeacon as unknown as ReturnType<typeof vi.fn>).mock.calls.length;
+
+  it('shows the bar to a free viewer with locked gems: the real count and the real price', () => {
+    renderTrip(locked(11));
+    expect(screen.getByText('11 more gems on this route')).toBeInTheDocument();
+    expect(barButton()).toBeInTheDocument();
+  });
+
+  it('shows no bar with Plus, with a pass on this trip, with nothing locked, or on a trip without gems', () => {
+    sub.isPremium = true;
+    const plus = renderTrip(locked(11));
+    expect(barButton()).toBeNull();
+    plus.unmount();
+    sub.isPremium = false;
+    const t = locked(11);
+    const paid = renderTrip({ ...t, lockedGems: 0, planner: { ...t.planner!, pass: true } });
+    expect(barButton()).toBeNull();
+    paid.unmount();
+    const none = renderTrip(locked(0));
+    expect(barButton()).toBeNull();
+    none.unmount();
+    renderTrip(trip({ ...base, gemsEnabled: false, stayTypes: ['hotel'] }));
+    expect(barButton()).toBeNull();
+  });
+
+  it('a tap on the bar goes to the Trip pass block; no checkout starts', () => {
+    api.post.mockClear();
+    renderTrip(locked(11));
+    const into = vi.fn();
+    (document.getElementById('trip-pass') as HTMLElement).scrollIntoView = into;
+    fireEvent.click(barButton()!);
+    expect(into).toHaveBeenCalled();
+    expect(passCalls()).toEqual([]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('the buy button is active from the start; a click without the tick sends NO checkout and asks for it', async () => {
+    api.post.mockClear();
+    renderTrip(locked(11));
+    const pass = screen.getByRole('region', { name: '11 more gems are waiting on this route' });
+    const buy = within(pass).getByRole('button', { name: 'Get the Trip pass for this trip, €4.99' }) as HTMLButtonElement;
+    expect(buy.disabled).toBe(false);
+    fireEvent.click(buy);
+    await Promise.resolve();
+    expect(passCalls()).toEqual([]);
+    const step = screen.getByRole('dialog', { name: 'One step before payment' });
+    const box = within(step).getByRole('checkbox', { name: /I want Plus or the Trip pass to start right away, and I know that my 14-day right of withdrawal then ends\./ });
+    expect(box).not.toBeChecked();
+    expect(within(step).getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
+    const next = within(step).getByRole('button', { name: 'Continue to payment' }) as HTMLButtonElement;
+    expect(next.disabled).toBe(true);
+    fireEvent.click(next);
+    await Promise.resolve();
+    expect(passCalls()).toEqual([]);
+  });
+
+  it('after the tick, "Continue to payment" starts the same checkout as before, once', async () => {
+    api.post.mockClear();
+    api.post.mockImplementation(async (url: unknown) => ({ data: url === '/stripe/trip-pass' ? { url: '#paid' } : { ok: true } }) as never);
+    renderTrip(locked(11));
+    fireEvent.click(screen.getByRole('button', { name: 'Get the Trip pass for this trip, €4.99' }));
+    const step = screen.getByRole('dialog', { name: 'One step before payment' });
+    fireEvent.click(within(step).getByRole('checkbox'));
+    fireEvent.click(within(step).getByRole('button', { name: 'Continue to payment' }));
+    await waitFor(() => expect(passCalls().length).toBe(1));
+    expect(passCalls()[0]).toEqual(['/stripe/trip-pass', { tripId: 't1', consent: true }]);
+    api.post.mockImplementation(async () => ({ data: { ok: true } }));
+  });
+
+  it('closing the step sends nothing, and the button opens it again', async () => {
+    api.post.mockClear();
+    renderTrip(locked(11));
+    const buy = screen.getByRole('button', { name: 'Get the Trip pass for this trip, €4.99' });
+    fireEvent.click(buy);
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(passCalls()).toEqual([]);
+    fireEvent.click(buy);
+    expect(screen.getByRole('dialog', { name: 'One step before payment' })).toBeInTheDocument();
+  });
+
+  it('counts offer_open on the tick, as before, and on a tap on the bar; opening the step alone counts nothing', async () => {
+    const { resetFunnelForTest } = await import('@/lib/funnel');
+    const beacon = vi.fn(() => true);
+    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+    resetFunnelForTest();
+    const first = renderTrip(locked(11));
+    fireEvent.click(screen.getByRole('button', { name: 'Get the Trip pass for this trip, €4.99' }));
+    expect(beacons()).toBe(0);
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('checkbox'));
+    expect(beacons()).toBe(1);
+    const sentBody = () => new Promise<unknown>((done) => {
+      const r = new FileReader();
+      r.onload = () => done(JSON.parse(String(r.result)));
+      r.readAsText((beacon.mock.calls[0] as unknown as [string, Blob])[1]);
+    });
+    expect(await sentBody()).toMatchObject({ step: 'offer_open', product: 'trip_pass' });
+    first.unmount();
+    resetFunnelForTest();
+    beacon.mockClear();
+    renderTrip(locked(11));
+    (document.getElementById('trip-pass') as HTMLElement).scrollIntoView = vi.fn();
+    fireEvent.click(barButton()!);
+    expect(beacons()).toBe(1);
+    expect(await sentBody()).toMatchObject({ step: 'offer_open', product: 'trip_pass' });
+    resetFunnelForTest();
+    delete (navigator as { sendBeacon?: unknown }).sendBeacon;
+  });
+});

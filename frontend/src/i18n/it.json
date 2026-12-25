@@ -555,6 +555,10 @@
     "checkedGems": "Gemme verificate",
     "gemsWaiting_one": "Ti aspetta ancora {{count}} gemma su questo percorso",
     "gemsWaiting_other": "Ti aspettano ancora {{count}} gemme su questo percorso",
+    "barGems_one": "Ancora {{count}} gemma su questo percorso",
+    "barGems_other": "Ancora {{count}} gemme su questo percorso",
+    "barPass": "Trip pass · {{price}}",
+    "barLabel": "Trip pass per questo viaggio",
     "passBody": "Sbloccale tutte, insieme al percorso senza pedaggi e al PDF di questo viaggio.",
     "startDay": "Inizia questa giornata",
     "chooseSleep": "Scegli dove dormire",
@@ -1005,7 +1009,10 @@
     "more": "Privacy",
     "reject": "Solo necessari",
     "accept": "Accetta tutti",
-    "settings": "Impostazioni cookie"
+    "settings": "Impostazioni cookie",
+    "short": "Possiamo usare il Pixel di Meta e il Pixel di TikTok per capire quali annunci funzionano?",
+    "details": "Di più",
+    "less": "Meno"
   },
   "account": {
     "title": "I tuoi dati",
@@ -1024,7 +1031,9 @@
   "checkout": {
     "consent": "Voglio che Plus o il Trip pass inizi subito e so che il mio diritto di recesso di 14 giorni termina allora.",
     "terms": "Condizioni",
-    "consentBook": "Voglio subito il quaderno di giochi e so che il mio diritto di recesso di 14 giorni termina allora."
+    "consentBook": "Voglio subito il quaderno di giochi e so che il mio diritto di recesso di 14 giorni termina allora.",
+    "stepTitle": "Un passo prima del pagamento",
+    "continue": "Continua al pagamento"
   },
   "report": {
     "open": "Segnala",

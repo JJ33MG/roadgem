@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { formatMoney } from '@/i18n/format';
 import { pixelEvent } from '@/lib/pixel';
 import { trackFunnel } from '@/lib/funnel';
-import { CheckoutConsent } from '@/components/checkout/CheckoutConsent';
+import { ConsentStep } from '@/components/checkout/ConsentStep';
 import { OFFER_EUR, activeOffer, countdown, endOffer } from '@/lib/offer';
 
 const FREE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `pricing.free${n}`);
@@ -57,6 +57,9 @@ export function PricingPage() {
 
   // On a phone Plus sits below the fold: bring it into view for the tick.
   const resuming = !!returnedPlan && !!user;
+  // The consent step (25 Dec): "Start Plus" is always active; the withdrawal tick is asked after the click, in a
+  // small dialog. Back from signup the click was already made, so the step is open (the box unticked, as the law asks).
+  const [step, setStep] = useState(resuming && !isPremium);
   useEffect(() => {
     if (resuming) document.getElementById('plus')?.scrollIntoView?.({ block: 'center' });
   }, [resuming]);
@@ -64,6 +67,11 @@ export function PricingPage() {
   async function startPlus() {
     if (!user) {
       navigate(`/signup?next=${encodeURIComponent(`/pricing?plan=${plan}${offer ? '&offer=popup50' : ''}`)}`);
+      return;
+    }
+    // EU consumer law: never a checkout without the buyer's express tick. Without it, the step asks for it.
+    if (!agree) {
+      setStep(true);
       return;
     }
     setBusy(true);
@@ -160,13 +168,25 @@ export function PricingPage() {
           ) : (
             <>
               {returnedPlan && user && !agree && <p className="mt-16 text-ink" role="status" style={{ fontWeight: 500 }}>{t('pricing.resume')}</p>}
-              <CheckoutConsent id="consent-plus" checked={agree} onChange={setAgree} />
-              <Button variant="primary" className="mt-16 w-full" onClick={startPlus} disabled={busy || !agree}>
+              <Button variant="primary" className="mt-16 w-full" onClick={() => { if (!user) return void startPlus(); setError(null); setStep(true); }} disabled={busy}>
                 {busy ? t('pricing.startingPlus') : t('pricing.startPlus')}
               </Button>
+              <ConsentStep
+                open={step && !!user}
+                id="consent-plus"
+                summary={`RoamGem Plus · ${withOffer && offer ? formatMoney(OFFER_EUR) : formatMoney(plan === 'yearly' ? PRICE_EUR.plusYearly : PRICE_EUR.plusMonthly, undefined, { whole: true })} ${withOffer && offer ? '' : plan === 'yearly' ? t('pricing.aYear') : t('pricing.aMonth')}`.trim()}
+                note={returnedPlan && !agree ? t('pricing.resume') : undefined}
+                checked={agree}
+                onChange={setAgree}
+                busy={busy}
+                busyLabel={t('pricing.startingPlus')}
+                error={error}
+                onContinue={() => void startPlus()}
+                onClose={() => setStep(false)}
+              />
             </>
           )}
-          {error && <p className="mt-12 text-error" role="alert">{error}</p>}
+          {error && !(step && user) && <p className="mt-12 text-error" role="alert">{error}</p>}
         </Panel>
       </div>
 

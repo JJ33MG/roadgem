@@ -555,6 +555,10 @@
     "checkedGems": "Joyas comprobadas",
     "gemsWaiting_one": "Te espera {{count}} joya más en esta ruta",
     "gemsWaiting_other": "Te esperan {{count}} joyas más en esta ruta",
+    "barGems_one": "{{count}} joya más en esta ruta",
+    "barGems_other": "{{count}} joyas más en esta ruta",
+    "barPass": "Trip pass · {{price}}",
+    "barLabel": "Trip pass para este viaje",
     "passBody": "Desbloquéalas todas, la ruta sin peajes y el PDF de este viaje.",
     "startDay": "Empezar este día",
     "chooseSleep": "Elegir dónde dormir",
@@ -1005,7 +1009,10 @@
     "more": "Privacidad",
     "reject": "Solo necesarias",
     "accept": "Aceptar todo",
-    "settings": "Ajustes de cookies"
+    "settings": "Ajustes de cookies",
+    "short": "¿Podemos usar el Píxel de Meta y el Píxel de TikTok para ver qué anuncios funcionan?",
+    "details": "Más",
+    "less": "Menos"
   },
   "account": {
     "title": "Tus datos",
@@ -1024,7 +1031,9 @@
   "checkout": {
     "consent": "Quiero que Plus o el Trip pass empiece de inmediato y sé que entonces pierdo mi derecho de desistimiento de 14 días.",
     "terms": "Condiciones",
-    "consentBook": "Quiero el cuaderno de juegos de inmediato y sé que entonces pierdo mi derecho de desistimiento de 14 días."
+    "consentBook": "Quiero el cuaderno de juegos de inmediato y sé que entonces pierdo mi derecho de desistimiento de 14 días.",
+    "stepTitle": "Un paso antes de pagar",
+    "continue": "Continuar al pago"
   },
   "report": {
     "open": "Denunciar",

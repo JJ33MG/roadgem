@@ -52,4 +52,23 @@ describe('cookie banner', () => {
     show('123', 'TT123');
     expect(screen.getByRole('dialog').textContent).toMatch(/Meta Pixel.*TikTok Pixel/);
   });
+
+  it('on a phone: one short line that names both pixels, the long text one tap away, Privacy and both choices as before (25 Dec)', () => {
+    show('123', 'TT123');
+    const dialog = screen.getByRole('dialog');
+    const short = screen.getByText(/^May we use the Meta Pixel and the TikTok Pixel/);
+    expect(short.textContent!.length).toBeLessThanOrEqual(90);
+    expect(short.closest('.md\\:hidden')).not.toBeNull();
+    const long = screen.getByText(/RoamGem only stores what it needs to work/);
+    const more = screen.getByRole('button', { name: 'More' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(long.closest('[data-cookie-long]')!.className).toMatch(/(^| )hidden md:block/);
+    fireEvent.click(more);
+    expect(screen.getByRole('button', { name: 'Less' })).toHaveAttribute('aria-expanded', 'true');
+    expect(long.closest('[data-cookie-long]')!.className).not.toMatch(/(^| )hidden( |$)/);
+    expect(dialog.querySelectorAll('a[href="/privacy"]').length).toBeGreaterThan(0);
+    const [no, yes] = [screen.getByRole('button', { name: 'Only necessary' }), screen.getByRole('button', { name: 'Accept all' })];
+    expect(no.className).toBe(yes.className);
+    expect(dialog.querySelector('input')).toBeNull();
+  });
 });

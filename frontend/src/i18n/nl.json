@@ -555,6 +555,10 @@
     "checkedGems": "Gecheckte gems",
     "gemsWaiting_one": "Nog {{count}} gem wacht op deze route",
     "gemsWaiting_other": "Nog {{count}} gems wachten op deze route",
+    "barGems_one": "Nog {{count}} gem op deze route",
+    "barGems_other": "Nog {{count}} gems op deze route",
+    "barPass": "Trip pass · {{price}}",
+    "barLabel": "Trip pass voor deze trip",
     "passBody": "Open ze allemaal, de tolvrije route en de pdf voor deze reis.",
     "startDay": "Start deze dag",
     "chooseSleep": "Kies waar je slaapt",
@@ -1005,7 +1009,10 @@
     "more": "Privacy",
     "reject": "Alleen noodzakelijke",
     "accept": "Alles accepteren",
-    "settings": "Cookie-instellingen"
+    "settings": "Cookie-instellingen",
+    "short": "Mogen we de Meta Pixel en de TikTok Pixel gebruiken om te zien welke advertenties werken?",
+    "details": "Meer",
+    "less": "Minder"
   },
   "account": {
     "title": "Je gegevens",
@@ -1024,7 +1031,9 @@
   "checkout": {
     "consent": "Ik wil dat Plus of de Trip pass meteen start, en ik weet dat mijn herroepingsrecht van 14 dagen dan vervalt.",
     "terms": "Voorwaarden",
-    "consentBook": "Ik wil het spelletjesboek meteen, en ik weet dat mijn herroepingsrecht van 14 dagen dan vervalt."
+    "consentBook": "Ik wil het spelletjesboek meteen, en ik weet dat mijn herroepingsrecht van 14 dagen dan vervalt.",
+    "stepTitle": "Nog één stap voor je betaalt",
+    "continue": "Verder naar betalen"
   },
   "report": {
     "open": "Melden",

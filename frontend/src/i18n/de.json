@@ -555,6 +555,10 @@
     "checkedGems": "Geprüfte Gems",
     "gemsWaiting_one": "Noch {{count}} Gem wartet auf dieser Route",
     "gemsWaiting_other": "Noch {{count}} Gems warten auf dieser Route",
+    "barGems_one": "Noch {{count}} Gem auf dieser Route",
+    "barGems_other": "Noch {{count}} Gems auf dieser Route",
+    "barPass": "Trip pass · {{price}}",
+    "barLabel": "Trip pass für diese Reise",
     "passBody": "Schalte alle frei, dazu die mautfreie Route und das PDF dieser Reise.",
     "startDay": "Diesen Tag starten",
     "chooseSleep": "Unterkunft wählen",
@@ -1005,7 +1009,10 @@
     "more": "Datenschutz",
     "reject": "Nur notwendige",
     "accept": "Alle akzeptieren",
-    "settings": "Cookie-Einstellungen"
+    "settings": "Cookie-Einstellungen",
+    "short": "Dürfen wir das Meta-Pixel und das TikTok-Pixel nutzen, um zu sehen, welche Anzeigen wirken?",
+    "details": "Mehr",
+    "less": "Weniger"
   },
   "account": {
     "title": "Deine Daten",
@@ -1024,7 +1031,9 @@
   "checkout": {
     "consent": "Ich möchte, dass Plus oder der Trip pass sofort startet, und weiß, dass mein 14-tägiges Widerrufsrecht dann erlischt.",
     "terms": "Bedingungen",
-    "consentBook": "Ich möchte das Rätselheft sofort, und ich weiß, dass mein 14-tägiges Widerrufsrecht dann erlischt."
+    "consentBook": "Ich möchte das Rätselheft sofort, und ich weiß, dass mein 14-tägiges Widerrufsrecht dann erlischt.",
+    "stepTitle": "Ein Schritt vor der Zahlung",
+    "continue": "Weiter zur Zahlung"
   },
   "report": {
     "open": "Melden",

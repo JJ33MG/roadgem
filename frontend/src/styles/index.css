@@ -305,6 +305,30 @@ h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
 .trip-pass .btn-primary { background: var(--home-gold); border-color: var(--home-gold); color: var(--home-ground); font-weight: 600; }
 .trip-pass a:not([class*="btn"]) { color: var(--home-gold); }
 .trip-pass a:focus-visible, .trip-pass button:focus-visible, .trip-pass input:focus-visible { outline: 2px solid var(--home-gold); outline-offset: 2px; }
+/* The sticky Trip pass bar (25 Dec): one compact row above the bottom edge; under the header, the cookie banner and
+   every dialog (z 50 and up), above the page. The footer keeps room for it and the feedback button sits above it. */
+.pass-bar { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 45; max-width: 520px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 18px; background: var(--home-ground); color: var(--home-cream); box-shadow: 0 12px 32px rgba(4, 32, 28, 0.32); animation: pass-bar-in 200ms ease-out; }
+.pass-bar-on .feedback-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+/* Two columns (the map stays in view on the left, with its attribution): the bar sits under the right column. */
+@media (min-width: 1024px) { .pass-bar { left: auto; right: max(24px, env(safe-area-inset-right, 0px)); bottom: 24px; width: 440px; margin-inline: 0; } .pass-bar-on .feedback-fab { bottom: 96px; } }
+.pass-bar-text { margin: 0; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--home-cream); }
+.pass-bar-btn { flex-shrink: 0; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--home-gold); color: var(--home-ground); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.pass-bar-btn:focus-visible { outline: 2px solid var(--home-cream); outline-offset: 2px; }
+@keyframes pass-bar-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pass-bar { animation: none; } }
+.has-pass-bar .site-footer { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+@media print { .pass-bar { display: none; } }
+/* The consent step (25 Dec): the discount popup's sheet, smaller. */
+.consent-title { font-size: 22px; }
+.consent-summary { margin: 10px 0 0; font-size: 17px; font-weight: 600; color: var(--home-gold); }
+.consent-note { margin: 10px 0 0; font-size: 15px; color: var(--home-cream); }
+.consent-card label { font-size: 16px; line-height: 1.4; color: var(--home-cream); }
+.consent-card label input { appearance: none; -webkit-appearance: none; display: grid; place-content: center; width: 24px; height: 24px; margin-top: 0; border: 2px solid var(--home-cream); border-radius: 6px; background: transparent; cursor: pointer; }
+.consent-card label input:checked { background: var(--home-gold); border-color: var(--home-gold); }
+.consent-card label input:checked::after { content: ""; width: 12px; height: 7px; margin-top: -3px; border-left: 3px solid var(--home-ground); border-bottom: 3px solid var(--home-ground); transform: rotate(-45deg); }
+.consent-card label input:focus-visible { outline: 2px solid var(--home-gold); outline-offset: 2px; }
+/* The cookie choice on phones (25 Dec): lower buttons, so the banner stays about two lines and one row. */
+@media (max-width: 767px) { .cookie-btn { min-height: 44px; padding: 0 12px; font-size: 15px; } }
 /* The discount popup (24 Dec): a bottom sheet on the phone, a centred card from 640px; the trip-pass night colours. */
 .offer-sheet { position: fixed; inset: 0; z-index: var(--z-modal); display: grid; align-items: end; justify-items: center; background: rgba(4, 32, 28, 0.62); padding: var(--space-sm) max(var(--space-sm), env(safe-area-inset-right, 0px)) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px)) max(var(--space-sm), env(safe-area-inset-left, 0px)); overflow-y: auto; }
 .offer-card { position: relative; width: min(100%, 460px); max-height: calc(100dvh - 2 * var(--space-sm)); overflow-y: auto; border-radius: 24px; padding: 28px 22px 20px; background: var(--home-ground); color: var(--home-cream); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); animation: offer-in 220ms ease-out; }

@@ -39,7 +39,8 @@ import { countryName, formatDate, formatMoney, formatNumber } from '@/i18n/forma
 import { outsideRoamingCodes } from '@/lib/roaming';
 import { pixelEvent } from '@/lib/pixel';
 import { PRICE_EUR, usePurchaseEvent } from '@/hooks/usePurchaseEvent';
-import { CheckoutConsent } from '@/components/checkout/CheckoutConsent';
+import { ConsentStep } from '@/components/checkout/ConsentStep';
+import { PassBar } from '@/components/trip/PassBar';
 import { KidsBook } from '@/components/trip/KidsBook';
 import { FunnelSeen } from '@/components/trip/FunnelSeen';
 import { trackFunnel } from '@/lib/funnel';
@@ -178,6 +179,8 @@ export function TripResultsPage() {
   const [passBusy, setPassBusy] = useState(false);
   const [passError, setPassError] = useState<string | null>(null);
   const [passAgree, setPassAgree] = useState(false);
+  // The consent step (25 Dec): the buy button is always active, the withdrawal tick is asked after the click.
+  const [passStep, setPassStep] = useState(false);
   // The discount popup (24 Dec) waits until this page's paywall was seen.
   const [paywallSeen, setPaywallSeen] = useState(false);
   // Plus, or a Trip pass bought for this trip: every gem, the cheapest route and the PDF.
@@ -471,6 +474,11 @@ export function TripResultsPage() {
   const roamingOut = outsideRoamingCodes(planner?.legs).map((c) => countryName(c));
 
   async function buyPass() {
+    // EU consumer law: never a checkout without the buyer's express tick. Without it, the step asks for it.
+    if (!passAgree) {
+      setPassStep(true);
+      return;
+    }
     setPassBusy(true);
     setPassError(null);
     try {
@@ -790,13 +798,13 @@ export function TripResultsPage() {
                       <Button variant="primary" disabled={passBusy} onClick={() => void spendGiftPass()}>{t('gift.usePass')}</Button>
                     )}
                     {giftPasses > 0 && <p className="text-[15px] text-home-soft">{t('gift.passesLeft', { count: giftPasses })}</p>}
-                    <CheckoutConsent id="consent-pass" checked={passAgree} onChange={(v) => { setPassAgree(v); if (v) trackFunnel('offer_open', 'trip_pass', trip.tripId); }} />
-                    <Button variant={giftPasses > 0 ? 'secondary' : 'primary'} disabled={passBusy || !passAgree} onClick={() => void buyPass()} aria-label={t('trip.passLabel', { price: formatMoney(4.99) })}>
+                    {/* Always active (25 Dec): the click opens the consent step; nothing is sent before the tick there. */}
+                    <Button variant={giftPasses > 0 ? 'secondary' : 'primary'} disabled={passBusy} onClick={() => { setPassError(null); setPassStep(true); }} aria-label={t('trip.passLabel', { price: formatMoney(4.99) })}>
                       {passBusy ? t('trip.openingCheckout') : t('trip.passFor', { price: formatMoney(4.99) })}
                     </Button>
                     <Link to="/pricing" className="btn-header no-underline">{t('trip.seePlus')}</Link>
                   </div>
-                  {passError && <p className="mt-8 text-[16px] text-home-soft" role="status">{passError}</p>}
+                  {passError && !passStep && <p className="mt-8 text-[16px] text-home-soft" role="status">{passError}</p>}
                   <FunnelSeen targetId="trip-pass" product="trip_pass" k={trip.tripId} onSeen={() => setPaywallSeen(true)} />
                 </section>
               )}
@@ -932,7 +940,30 @@ export function TripResultsPage() {
       </Modal>
 
       {/* The discount popup (24 Dec): 2 minutes on this page after its paywall was seen, half the visitors, once. */}
-      <OfferPopup plus={isPremium} paywallSeen={paywallSeen} lockedGems={lockedGems} gemsOn={gemsOn} />
+      <OfferPopup plus={isPremium} paywallSeen={paywallSeen && !passStep} lockedGems={lockedGems} gemsOn={gemsOn} />
+
+      {/* The Trip pass consent step (25 Dec): the same sentence and unticked box, after the click on the buy button.
+          offer_open is counted on the tick, as before. While it is open the discount popup waits. */}
+      {!isPremium && (
+        <ConsentStep
+          open={passStep}
+          id="consent-pass"
+          summary={t('trip.passFor', { price: formatMoney(4.99) })}
+          checked={passAgree}
+          onChange={(v) => { setPassAgree(v); if (v) trackFunnel('offer_open', 'trip_pass', trip.tripId); }}
+          busy={passBusy}
+          busyLabel={t('trip.openingCheckout')}
+          error={passError}
+          onContinue={() => void buyPass()}
+          onClose={() => setPassStep(false)}
+        />
+      )}
+
+      {/* The sticky Trip pass bar (25 Dec): only for a viewer with gems still locked on this trip (never Plus, a pass
+          or a payment on its way); a tap scrolls to #trip-pass and counts as offer_open, like the consent tick. */}
+      {!isPremium && gemsOn && !passWaiting && !passStep && (
+        <PassBar targetId="trip-pass" lockedGems={lockedGems} price={formatMoney(4.99)} onTap={() => trackFunnel('offer_open', 'trip_pass', trip.tripId)} />
+      )}
     </div>
   );
 }

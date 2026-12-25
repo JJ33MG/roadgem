@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError, AxiosHeaders } from 'axios';
@@ -42,12 +42,29 @@ describe('PricingPage', () => {
     expect(screen.getByRole('link', { name: 'Plan a trip, then get its pass' })).toHaveAttribute('href', '/plan');
   });
 
-  it('keeps "Start Plus" off until the buyer asks for the immediate start (EU withdrawal rule, 30 Nov)', () => {
+  it('"Start Plus" is active from the start; signed in, a click without the tick sends NO checkout and asks for it (EU withdrawal rule, 30 Nov; consent after the click, 25 Dec)', async () => {
+    auth.user = { id: 'u1' };
+    api.post.mockReset();
+    api.post.mockResolvedValue({ data: { url: '' } });
     render(<MemoryRouter><PricingPage /></MemoryRouter>);
     const start = screen.getByRole('button', { name: 'Start Plus' }) as HTMLButtonElement;
-    expect(start.disabled).toBe(true);
-    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
     expect(start.disabled).toBe(false);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    fireEvent.click(start);
+    await Promise.resolve();
+    expect(api.post).not.toHaveBeenCalled();
+    const step = screen.getByRole('dialog', { name: 'One step before payment' });
+    expect(within(step).getByRole('checkbox', { name: /14-day right of withdrawal/ })).not.toBeChecked();
+    const next = within(step).getByRole('button', { name: 'Continue to payment' }) as HTMLButtonElement;
+    expect(next.disabled).toBe(true);
+    fireEvent.click(next);
+    await Promise.resolve();
+    expect(api.post).not.toHaveBeenCalled();
+    fireEvent.click(within(step).getByRole('checkbox'));
+    fireEvent.click(next);
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(api.post).toHaveBeenCalledWith('/stripe/create-checkout-session', { plan: 'monthly', consent: true });
+    auth.user = null;
   });
 });
 
@@ -57,18 +74,21 @@ describe('PricingPage: Plus for a visitor without an account (launch review, 16 
   it('carries the chosen plan through signup', () => {
     at('/pricing');
     fireEvent.click(screen.getByRole('radio', { name: 'Yearly, €35' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Start Plus' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(api.post).not.toHaveBeenCalled();
     expect(screen.getByTestId('where').textContent).toBe('/signup?next=%2Fpricing%3Fplan%3Dyearly');
   });
 
-  it('back with an account: the plan is chosen again, the consent box is NOT ticked, and it says to tick it', () => {
+  it('back with an account: the plan is chosen again and the consent step is open, the box NOT ticked, saying to tick it; nothing is sent', () => {
     auth.user = { id: 'u1' };
     at('/pricing?plan=yearly');
     expect(screen.getByRole('radio', { name: 'Yearly, €35' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ })).not.toBeChecked();
-    expect(screen.getByText('Your account is ready. Tick the box to start Plus.')).toBeInTheDocument();
-    expect((screen.getByRole('button', { name: 'Start Plus' }) as HTMLButtonElement).disabled).toBe(true);
+    const step = screen.getByRole('dialog', { name: 'One step before payment' });
+    expect(within(step).getByRole('checkbox', { name: /14-day right of withdrawal/ })).not.toBeChecked();
+    expect(within(step).getByText('Your account is ready. Tick the box to start Plus.')).toBeInTheDocument();
+    expect((within(step).getByRole('button', { name: 'Continue to payment' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(api.post).not.toHaveBeenCalled();
   });
 
   it('shows the real error when checkout fails, and never upgrades without paying', async () => {
@@ -76,8 +96,9 @@ describe('PricingPage: Plus for a visitor without an account (launch review, 16 
     const err = new AxiosError('x', '503', undefined, undefined, { status: 503, data: { error: 'Payments are not open yet.' }, statusText: '', headers: {}, config: { headers: new AxiosHeaders() } });
     api.post.mockRejectedValue(err);
     at('/pricing');
-    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Start Plus' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to payment' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Payments open soon. Plus is not for sale yet.');
     expect(upgrade).not.toHaveBeenCalled();
   });
@@ -93,8 +114,9 @@ describe('PricingPage: the discount popup offer (24 Dec)', () => {
     api.post.mockResolvedValue({ data: { url: '' } });
     at('/pricing');
     expect(screen.queryByText(/Your offer/)).toBeNull();
-    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Start Plus' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to payment' }));
     expect(api.post).toHaveBeenCalledWith('/stripe/create-checkout-session', { plan: 'monthly', consent: true });
   });
 
@@ -105,13 +127,14 @@ describe('PricingPage: the discount popup offer (24 Dec)', () => {
     at('/pricing?plan=monthly&offer=popup50');
     expect(screen.getByText('Your offer: first month €4.50')).toBeInTheDocument();
     expect(screen.getByText(/First month €4.50 instead of €9, then €9 a month. Ends in 0[01]:\d\d:\d\d/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Start Plus' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to payment' }));
     expect(api.post).toHaveBeenCalledWith('/stripe/create-checkout-session', { plan: 'monthly', consent: true, offer: 'signed.tok' });
     api.post.mockClear();
     fireEvent.click(screen.getByRole('radio', { name: 'Yearly, €35' }));
     expect(screen.getByText('The offer is for the monthly plan.')).toBeInTheDocument();
-    fireEvent.click(await screen.findByRole('button', { name: 'Start Plus' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue to payment' }));
     expect(api.post).toHaveBeenCalledWith('/stripe/create-checkout-session', { plan: 'yearly', consent: true });
   });
 
@@ -122,7 +145,6 @@ describe('PricingPage: the discount popup offer (24 Dec)', () => {
     unmount();
     keep(soon());
     at('/pricing');
-    fireEvent.click(screen.getByRole('checkbox', { name: /14-day right of withdrawal/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Start Plus' }));
     expect(screen.getByTestId('where').textContent).toBe('/signup?next=%2Fpricing%3Fplan%3Dmonthly%26offer%3Dpopup50');
   });

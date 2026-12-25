@@ -555,6 +555,10 @@
     "checkedGems": "Checked gems",
     "gemsWaiting_one": "{{count}} more gem is waiting on this route",
     "gemsWaiting_other": "{{count}} more gems are waiting on this route",
+    "barGems_one": "{{count}} more gem on this route",
+    "barGems_other": "{{count}} more gems on this route",
+    "barPass": "Trip pass · {{price}}",
+    "barLabel": "Trip pass for this trip",
     "passBody": "Open them all, the toll-free route and the PDF for this trip.",
     "startDay": "Start this day",
     "chooseSleep": "Choose where to sleep",
@@ -1005,7 +1009,10 @@
     "more": "Privacy",
     "reject": "Only necessary",
     "accept": "Accept all",
-    "settings": "Cookie settings"
+    "settings": "Cookie settings",
+    "short": "May we use the Meta Pixel and the TikTok Pixel to see which ads work?",
+    "details": "More",
+    "less": "Less"
   },
   "account": {
     "title": "Your data",
@@ -1024,7 +1031,9 @@
   "checkout": {
     "consent": "I want Plus or the Trip pass to start right away, and I know that my 14-day right of withdrawal then ends.",
     "terms": "Terms",
-    "consentBook": "I want the activity book right away, and I know that my 14-day right of withdrawal then ends."
+    "consentBook": "I want the activity book right away, and I know that my 14-day right of withdrawal then ends.",
+    "stepTitle": "One step before payment",
+    "continue": "Continue to payment"
   },
   "report": {
     "open": "Report",

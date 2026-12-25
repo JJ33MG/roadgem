@@ -555,6 +555,10 @@
     "checkedGems": "Pépites vérifiées",
     "gemsWaiting_one": "Encore {{count}} pépite vous attend sur cet itinéraire",
     "gemsWaiting_other": "Encore {{count}} pépites vous attendent sur cet itinéraire",
+    "barGems_one": "Encore {{count}} pépite sur cet itinéraire",
+    "barGems_other": "Encore {{count}} pépites sur cet itinéraire",
+    "barPass": "Trip pass · {{price}}",
+    "barLabel": "Trip pass pour ce voyage",
     "passBody": "Débloquez-les toutes, l’itinéraire sans péage et le PDF de ce voyage.",
     "startDay": "Commencer cette journée",
     "chooseSleep": "Choisir où dormir",
@@ -1005,7 +1009,10 @@
     "more": "Confidentialité",
     "reject": "Uniquement nécessaires",
     "accept": "Tout accepter",
-    "settings": "Paramètres des cookies"
+    "settings": "Paramètres des cookies",
+    "short": "Pouvons-nous utiliser le Pixel Meta et le Pixel TikTok pour voir quelles publicités marchent ?",
+    "details": "En savoir plus",
+    "less": "Réduire"
   },
   "account": {
     "title": "Vos données",
@@ -1024,7 +1031,9 @@
   "checkout": {
     "consent": "Je veux que Plus ou le Trip pass démarre immédiatement et je sais que mon droit de rétractation de 14 jours prend alors fin.",
     "terms": "Conditions",
-    "consentBook": "Je veux le carnet de jeux tout de suite et je sais que mon droit de rétractation de 14 jours prend alors fin."
+    "consentBook": "Je veux le carnet de jeux tout de suite et je sais que mon droit de rétractation de 14 jours prend alors fin.",
+    "stepTitle": "Une étape avant le paiement",
+    "continue": "Continuer vers le paiement"
   },
   "report": {
     "open": "Signaler",

@@ -131,6 +131,22 @@ once) ONLY with a valid unexpired token, monthly plan, no earlier `stripeSubscri
 `arm`, on every funnel row from then on (`FunnelEvent.arm`), Stripe metadata `offerArm` (all checkouts) → checkout_done.
 `/api/stats` `funnel.last7d|last30d.byArm.{popup,control}` per step.
 
+**Trip pass in reach (25 Dec, Jarne: "Oké, is goed. Doe die veranderingen"; in 7 days ~890 visits, 45 saw #trip-pass, 11
+opened an offer, 0 reached Stripe)**: (1) `frontend/src/components/trip/PassBar.tsx`: a sticky bar on the trip page
+("11 more gems on this route" + "Trip pass · €4.99", the real `lockedGems` and price) for a viewer without Plus or a
+pass, with gems on and > 0 locked, not while a payment is on its way; a tap scrolls to #trip-pass (never a checkout)
+and counts `offer_open` trip_pass (same key as the consent tick, so once per page view); hidden while the block is in
+view, while the cookie banner is open (`CONSENT_EVENT`/`CONSENT_OPEN_EVENT`) and under every dialog (z 45); phones:
+bottom centre, from 1024px under the right column (the map's attribution stays free); the footer keeps room
+(`.has-pass-bar`), the feedback button moves up (`.pass-bar-on`). It is NOT `paywall_seen`. (2) Buy buttons always
+active, consent after the click: `frontend/src/components/checkout/ConsentStep.tsx` (dialog, focus kept inside, Esc)
+shows the same `checkout.consent` sentence with the same unticked box and Terms link; "Continue to payment" is off
+until the tick, and `buyPass` / `startPlus` refuse without it (tests prove no checkout request without the tick). Used
+by the trip page's Trip pass and /pricing's "Start Plus" (back from signup the step opens by itself, unticked); the
+discount popup and the activity book keep their own inline box. The discount popup waits while the step is open.
+(3) Cookie banner on phones: one short line naming both pixels (`consent.short`) + "More" (the full text) + Privacy,
+the same two equal buttons; desktop unchanged.
+
 **Own traffic (22 Dec)**: trips and visits from our own scripts are kept but marked `internal` (Trip/Visit) and left
 out of `/api/stats` (trips, channels, campaigns; shown apart as `ownTraffic`). Internal = header `x-rg-internal: 1`
 (the site sends it, and `internal: true` in the visit beacon, after a page was opened once with `?rg_internal=1`;

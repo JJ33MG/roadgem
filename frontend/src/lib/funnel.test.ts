@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetFunnelForTest, trackFunnel, whenSeen } from './funnel';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resetFunnelForTest, trackEngagement, trackFunnel, whenSeen } from './funnel';
 import { ATTRIBUTION_KEY } from './attribution';
 import { INTERNAL_KEY } from './internal';
 
@@ -55,5 +55,122 @@ describe('funnel beacon (24 Dec)', () => {
     expect(seen).toHaveBeenCalledTimes(1);
     expect(disconnect).toHaveBeenCalled();
     vi.unstubAllGlobals();
+  });
+});
+
+// 25 Dec: ~150 ad visits a day land on a trip page and nobody buys. Did they leave at once or read?
+describe('engagement on the trip page (25 Dec)', () => {
+  let beacon: ReturnType<typeof vi.fn>;
+  let visibility: DocumentVisibilityState;
+  const steps = () => Promise.all(beacon.mock.calls.map(async (c) => (await read((c as unknown as [string, Blob])[1])).step));
+  const page = (scrollY: number, innerHeight: number, scrollHeight: number) => {
+    Object.defineProperty(window, 'scrollY', { value: scrollY, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: innerHeight, configurable: true });
+    Object.defineProperty(document.documentElement, 'scrollHeight', { value: scrollHeight, configurable: true });
+  };
+  beforeEach(() => {
+    // Only the interval is faked: jsdom's FileReader (reading the beacon bodies) needs the real timers.
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    localStorage.clear();
+    resetFunnelForTest();
+    beacon = vi.fn(() => true);
+    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+    visibility = 'visible';
+    Object.defineProperty(document, 'visibilityState', { get: () => visibility, configurable: true });
+    page(0, 800, 6000);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    delete (document as { visibilityState?: unknown }).visibilityState;
+  });
+
+  it('counts the view at once, as product trip_pass, without the trip id', async () => {
+    const stop = trackEngagement('trip123');
+    expect(beacon).toHaveBeenCalledTimes(1);
+    const json = await read((beacon.mock.calls[0] as unknown as [string, Blob])[1]);
+    expect(json).toEqual({ step: 'trip_view', product: 'trip_pass', signedIn: false });
+    stop();
+  });
+
+  it('counts 10 and 30 seconds on the page, each once', async () => {
+    const stop = trackEngagement('t1');
+    vi.advanceTimersByTime(9_000);
+    expect(await steps()).toEqual(['trip_view']);
+    vi.advanceTimersByTime(1_000);
+    expect(await steps()).toEqual(['trip_view', 'stay_10s']);
+    vi.advanceTimersByTime(19_000);
+    expect(beacon).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(1_000);
+    expect(await steps()).toEqual(['trip_view', 'stay_10s', 'stay_30s']);
+    vi.advanceTimersByTime(120_000);
+    expect(beacon).toHaveBeenCalledTimes(3);
+    stop();
+  });
+
+  it('counts only the time the tab is in view', async () => {
+    const stop = trackEngagement('t1');
+    vi.advanceTimersByTime(6_000);
+    visibility = 'hidden';
+    vi.advanceTimersByTime(60_000);
+    expect(await steps()).toEqual(['trip_view']);
+    visibility = 'visible';
+    vi.advanceTimersByTime(3_000);
+    expect(beacon).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1_000);
+    expect(await steps()).toEqual(['trip_view', 'stay_10s']);
+    stop();
+  });
+
+  it('counts scroll_half once, when the bottom of the screen passes half of the page after a scroll', async () => {
+    const stop = trackEngagement('t1');
+    window.dispatchEvent(new Event('scroll'));
+    expect(beacon).toHaveBeenCalledTimes(1); // not scrolled yet
+    page(2_199, 800, 6000);
+    window.dispatchEvent(new Event('scroll'));
+    expect(beacon).toHaveBeenCalledTimes(1); // bottom at 2,999 of 6,000
+    page(2_200, 800, 6000);
+    window.dispatchEvent(new Event('scroll'));
+    expect(await steps()).toEqual(['trip_view', 'scroll_half']);
+    page(5_000, 800, 6000);
+    window.dispatchEvent(new Event('scroll'));
+    expect(beacon).toHaveBeenCalledTimes(2);
+    stop();
+  });
+
+  it('a short page that fits the screen is no scroll: nothing without scrolling', () => {
+    page(0, 800, 900);
+    const stop = trackEngagement('t1');
+    vi.advanceTimersByTime(5_000);
+    window.dispatchEvent(new Event('scroll'));
+    expect(beacon).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it('stops counting when the page is left', () => {
+    const stop = trackEngagement('t1');
+    stop();
+    vi.advanceTimersByTime(60_000);
+    page(4_000, 800, 6000);
+    window.dispatchEvent(new Event('scroll'));
+    expect(beacon).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts each step once per page view, also when the page mounts again; another trip counts again', () => {
+    trackEngagement('t1')();
+    const stop = trackEngagement('t1');
+    vi.advanceTimersByTime(10_000);
+    expect(beacon).toHaveBeenCalledTimes(2);
+    stop();
+    trackEngagement('t2')();
+    expect(beacon).toHaveBeenCalledTimes(3);
+  });
+
+  it('marks our own browser on every step', async () => {
+    localStorage.setItem(INTERNAL_KEY, '1');
+    const stop = trackEngagement('t1');
+    vi.advanceTimersByTime(30_000);
+    for (const c of beacon.mock.calls) expect(await read((c as unknown as [string, Blob])[1])).toMatchObject({ internal: true });
+    expect(beacon).toHaveBeenCalledTimes(3);
+    stop();
   });
 });

@@ -47,6 +47,14 @@ function renderTrip(t: GeneratedTrip) {
   );
 }
 
+/** The JSON bodies of the beacons sent so far. */
+const sentBodies = (beacon: ReturnType<typeof vi.fn>) =>
+  Promise.all(beacon.mock.calls.map((c) => new Promise<Record<string, unknown>>((done) => {
+    const r = new FileReader();
+    r.onload = () => done(JSON.parse(String(r.result)));
+    r.readAsText((c as unknown as [string, Blob])[1]);
+  })));
+
 const base = { kmPerDay: 350, gemsPerDay: 3, gemsEnabled: true, stayTypes: ['campsite', 'hotel'] as const, filters: [] };
 
 describe('TripResultsPage: each day in clear blocks (Jarne, 26 Nov: the day felt hectic)', () => {
@@ -727,7 +735,6 @@ describe('TripResultsPage: the Trip pass bar and the consent after the click (25
   const locked = (n: number) => { const t = trip({ ...base }); t.hiddenGems = gems(3); t.lockedGems = n; return t; };
   const barButton = () => screen.queryByRole('button', { name: 'Trip pass · €4.99' });
   const passCalls = () => api.post.mock.calls.filter((c) => c[0] === '/stripe/trip-pass');
-  const beacons = () => (navigator.sendBeacon as unknown as ReturnType<typeof vi.fn>).mock.calls.length;
 
   it('shows the bar to a free viewer with locked gems: the real count and the real price', () => {
     renderTrip(locked(11));
@@ -813,26 +820,103 @@ describe('TripResultsPage: the Trip pass bar and the consent after the click (25
     const beacon = vi.fn(() => true);
     Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
     resetFunnelForTest();
+    // The page's own view beacon (trip_view, 25 Dec) is not an offer.
+    const offers = async () => (await sentBodies(beacon)).filter((b) => b.step !== 'trip_view');
     const first = renderTrip(locked(11));
     fireEvent.click(screen.getByRole('button', { name: 'Get the Trip pass for this trip, €4.99' }));
-    expect(beacons()).toBe(0);
+    expect(await offers()).toEqual([]);
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('checkbox'));
-    expect(beacons()).toBe(1);
-    const sentBody = () => new Promise<unknown>((done) => {
-      const r = new FileReader();
-      r.onload = () => done(JSON.parse(String(r.result)));
-      r.readAsText((beacon.mock.calls[0] as unknown as [string, Blob])[1]);
-    });
-    expect(await sentBody()).toMatchObject({ step: 'offer_open', product: 'trip_pass' });
+    expect(await offers()).toMatchObject([{ step: 'offer_open', product: 'trip_pass' }]);
     first.unmount();
     resetFunnelForTest();
     beacon.mockClear();
     renderTrip(locked(11));
     (document.getElementById('trip-pass') as HTMLElement).scrollIntoView = vi.fn();
     fireEvent.click(barButton()!);
-    expect(beacons()).toBe(1);
-    expect(await sentBody()).toMatchObject({ step: 'offer_open', product: 'trip_pass' });
+    expect(await offers()).toMatchObject([{ step: 'offer_open', product: 'trip_pass' }]);
     resetFunnelForTest();
     delete (navigator as { sendBeacon?: unknown }).sendBeacon;
+  });
+});
+
+// 25 Dec: ~150 ad visits a day land on a trip page and nobody buys. Did they leave at once or read?
+describe('TripResultsPage: engagement steps (25 Dec)', () => {
+  async function withBeacon(run: (beacon: ReturnType<typeof vi.fn>) => Promise<void>) {
+    const { resetFunnelForTest } = await import('@/lib/funnel');
+    const beacon = vi.fn(() => true);
+    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+    resetFunnelForTest();
+    try {
+      await run(beacon);
+    } finally {
+      resetFunnelForTest();
+      delete (navigator as { sendBeacon?: unknown }).sendBeacon;
+    }
+  }
+  const stepsOf = async (beacon: ReturnType<typeof vi.fn>) => (await sentBodies(beacon)).map((b) => b.step);
+
+  it('counts the view once the trip is on the page, then 10 and 30 seconds of staying', async () => {
+    await withBeacon(async (beacon) => {
+      vi.useFakeTimers();
+      try {
+        const view = renderTrip(trip({ ...base }));
+        expect(beacon).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(beacon).toHaveBeenCalledTimes(2);
+        await vi.advanceTimersByTimeAsync(20_000);
+        expect(beacon).toHaveBeenCalledTimes(3);
+        view.unmount();
+      } finally {
+        vi.useRealTimers();
+      }
+      const bodies = await sentBodies(beacon);
+      expect(bodies.map((b) => b.step)).toEqual(['trip_view', 'stay_10s', 'stay_30s']);
+      for (const b of bodies) expect(b).toMatchObject({ product: 'trip_pass', signedIn: false });
+      expect(JSON.stringify(bodies)).not.toContain('t1');
+    });
+  });
+
+  it('counts scroll_half when the visitor scrolled half of the page', async () => {
+    await withBeacon(async (beacon) => {
+      renderTrip(trip({ ...base }));
+      Object.defineProperty(document.documentElement, 'scrollHeight', { value: 6000, configurable: true });
+      Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+      Object.defineProperty(window, 'scrollY', { value: 2500, configurable: true });
+      fireEvent.scroll(window);
+      fireEvent.scroll(window);
+      expect(await stepsOf(beacon)).toEqual(['trip_view', 'scroll_half']);
+      Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+      delete (document.documentElement as { scrollHeight?: unknown }).scrollHeight;
+    });
+  });
+
+  it('counts no view while the trip is still loading, nor when it does not exist', async () => {
+    await withBeacon(async (beacon) => {
+      tripsGet.mockReset();
+      tripsGet.mockRejectedValueOnce(new Error('404'));
+      render(
+        <MemoryRouter initialEntries={['/trips/t404']}>
+          <Routes><Route path="/trips/:tripId" element={<TripResultsPage />} /></Routes>
+        </MemoryRouter>,
+      );
+      expect(beacon).not.toHaveBeenCalled();
+      await waitFor(() => expect(screen.queryByRole('status', { name: /loading|planning/i })).toBeNull());
+      expect(beacon).not.toHaveBeenCalled();
+    });
+  });
+
+  it('counts the view of a trip opened by its link (an ad visitor) once it has loaded', async () => {
+    await withBeacon(async (beacon) => {
+      tripsGet.mockReset();
+      tripsGet.mockResolvedValueOnce({ data: trip({ ...base }) });
+      render(
+        <MemoryRouter initialEntries={['/trips/t1?from_ad=story-dolomites']}>
+          <Routes><Route path="/trips/:tripId" element={<TripResultsPage />} /></Routes>
+        </MemoryRouter>,
+      );
+      expect(beacon).not.toHaveBeenCalled();
+      await waitFor(() => expect(beacon).toHaveBeenCalledTimes(1));
+      expect(await stepsOf(beacon)).toEqual(['trip_view']);
+    });
   });
 });

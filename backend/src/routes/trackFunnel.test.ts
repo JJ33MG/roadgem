@@ -56,4 +56,25 @@ describe('POST /api/track/funnel', () => {
     db.funnelEvent.create.mockRejectedValueOnce(new Error('db down'));
     expect((await post({ step: 'offer_open', product: 'kids_book' })).status).toBe(204);
   });
+
+  it('stores the engagement steps of a trip page (25 Dec), with the same rules: no id, bots out, own sessions apart', async () => {
+    for (const step of ['trip_view', 'stay_10s', 'stay_30s', 'scroll_half']) {
+      expect((await post({ step, product: 'trip_pass', signedIn: false, tripId: 't1', attribution: { first: { source: 'instagram', medium: 'paid', campaign: 'roamgem-test-jan' } } })).status).toBe(204);
+    }
+    expect(stored()).toEqual(['trip_view', 'stay_10s', 'stay_30s', 'scroll_half'].map((step) => ({ step, product: 'trip_pass', signedIn: false, source: 'instagram', medium: 'paid', campaign: 'roamgem-test-jan', internal: false })));
+    db.funnelEvent.create.mockClear();
+    await post({ step: 'trip_view', product: 'trip_pass' }, 'Googlebot/2.1');
+    await post({ step: 'stay_10s', product: 'trip_pass' }, 'Mozilla/5.0 HeadlessChrome/131.0 Safari/537.36');
+    expect(db.funnelEvent.create).not.toHaveBeenCalled();
+    await post({ step: 'trip_view', product: 'trip_pass', internal: true });
+    await post({ step: 'scroll_half', product: 'trip_pass' }, 'curl/8.5.0');
+    await post({ step: 'stay_30s', product: 'trip_pass' }, undefined, { 'x-rg-internal': '1' });
+    expect(stored().map((d) => d.internal)).toEqual([true, true, true]);
+  });
+
+  it('takes the engagement steps only for a trip page (product trip_pass)', async () => {
+    expect((await post({ step: 'trip_view', product: 'plus' })).status).toBe(400);
+    expect((await post({ step: 'stay_30s', product: 'gift' })).status).toBe(400);
+    expect(db.funnelEvent.create).not.toHaveBeenCalled();
+  });
 });

@@ -15,12 +15,19 @@ import { isArm, readArm, type Arm } from './offer';
 //   trip_emailed   "Send me this trip" mailed the trip link (24 Dec; server, product trip_pass: it happens on the trip page)
 //   offer_popup_seen  the discount popup's moment came (24 Dec; server, POST /api/offer/popup): arm popup = it was shown,
 //                     arm control = the same moment for a visitor of the control arm, who sees nothing
-export const FUNNEL_STEPS = ['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done', 'trip_emailed', 'offer_popup_seen'] as const;
+// Engagement on the trip page (25 Dec: ~150 ad visits a day land on a trip page and nobody buys; did they leave within
+// seconds or read and decide against it?). Browser beacons, product trip_pass, once per page view each:
+//   trip_view      the trip page rendered with its trip (the denominator, counted by the same rules as the rest)
+//   stay_10s / stay_30s   10 and 30 seconds of visible time on the page (a hidden tab does not count)
+//   scroll_half    the bottom of the screen passed half of the page's height
+export const ENGAGEMENT_STEPS = ['trip_view', 'stay_10s', 'stay_30s', 'scroll_half'] as const;
+export const FUNNEL_STEPS = ['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done', 'trip_emailed', 'offer_popup_seen', ...ENGAGEMENT_STEPS] as const;
 export type FunnelStep = (typeof FUNNEL_STEPS)[number];
+export const isEngagementStep = (v: unknown): boolean => typeof v === 'string' && (ENGAGEMENT_STEPS as readonly string[]).includes(v);
 export const FUNNEL_PRODUCTS = ['plus', 'trip_pass', 'kids_book', 'gift'] as const;
 export type FunnelProduct = (typeof FUNNEL_PRODUCTS)[number];
 /** The steps a browser may report; the checkout steps are only ever recorded by the server itself. */
-export const BROWSER_STEPS: readonly FunnelStep[] = ['paywall_seen', 'offer_open'];
+export const BROWSER_STEPS: readonly FunnelStep[] = ['paywall_seen', 'offer_open', ...ENGAGEMENT_STEPS];
 
 export const isFunnelStep = (v: unknown): v is FunnelStep => typeof v === 'string' && (FUNNEL_STEPS as readonly string[]).includes(v);
 export const isFunnelProduct = (v: unknown): v is FunnelProduct => typeof v === 'string' && (FUNNEL_PRODUCTS as readonly string[]).includes(v);
@@ -121,7 +128,7 @@ export interface FunnelStats {
   ownTraffic: { last7d: StepCounts; last30d: StepCounts };
 }
 
-const steps0 = (): StepCounts => ({ paywall_seen: 0, offer_open: 0, checkout_start: 0, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0 });
+const steps0 = (): StepCounts => ({ paywall_seen: 0, offer_open: 0, checkout_start: 0, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
 const window0 = (): FunnelWindow => ({
   steps: steps0(),
   byProduct: { plus: steps0(), trip_pass: steps0(), kids_book: steps0(), gift: steps0() },

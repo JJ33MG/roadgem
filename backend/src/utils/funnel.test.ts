@@ -1,6 +1,6 @@
 // How close people came to buying (24 Dec): the pure parts of the funnel.
 import { describe, expect, it } from 'vitest';
-import { BROWSER_STEPS, checkoutDoneEvent, isFunnelStep, foldFunnel, funnelEvent, isPaidMedium, productOfKind, withOwnMark, type FunnelGroup } from './funnel';
+import { BROWSER_STEPS, ENGAGEMENT_STEPS, checkoutDoneEvent, isFunnelStep, foldFunnel, funnelEvent, isPaidMedium, productOfKind, withOwnMark, type FunnelGroup } from './funnel';
 
 const row = (step: string, product: string, n: number, o: Partial<FunnelGroup> = {}): FunnelGroup => ({ step, product, source: null, medium: null, internal: false, _count: { _all: n }, ...o });
 
@@ -95,13 +95,56 @@ describe('foldFunnel', () => {
       row('checkout_start', 'trip_pass', 7, { internal: true }),
       row('nonsense', 'trip_pass', 9),
     ]);
-    expect(real.steps).toEqual({ paywall_seen: 14, offer_open: 4, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0 });
-    expect(real.byProduct.trip_pass).toEqual({ paywall_seen: 14, offer_open: 3, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0 });
+    expect(real.steps).toEqual({ paywall_seen: 14, offer_open: 4, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
+    expect(real.byProduct.trip_pass).toEqual({ paywall_seen: 14, offer_open: 3, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
     expect(real.byProduct.kids_book.offer_open).toBe(1);
-    expect(real.byChannel.paid).toEqual({ paywall_seen: 10, offer_open: 3, checkout_start: 0, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0 });
+    expect(real.byChannel.paid).toEqual({ paywall_seen: 10, offer_open: 3, checkout_start: 0, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
     expect(real.byChannel.organic.paywall_seen).toBe(4);
     expect(real.bySource.unknown.paywall_seen).toBe(4);
-    expect(real.bySource.youtube).toEqual({ paywall_seen: 0, offer_open: 1, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0 });
+    expect(real.bySource.youtube).toEqual({ paywall_seen: 0, offer_open: 1, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
     expect(own.checkout_start).toBe(7);
+  });
+});
+
+describe('engagement steps (25 Dec: ~150 ad visits a day on trip pages, 0 bought; did they leave at once or read?)', () => {
+  const steps = ['trip_view', 'stay_10s', 'stay_30s', 'scroll_half'] as const;
+
+  it('are funnel steps a browser may send', () => {
+    expect([...ENGAGEMENT_STEPS]).toEqual([...steps]);
+    for (const s of steps) {
+      expect(isFunnelStep(s)).toBe(true);
+      expect(BROWSER_STEPS).toContain(s);
+    }
+    expect(BROWSER_STEPS).toContain('paywall_seen');
+    expect(BROWSER_STEPS).not.toContain('checkout_start');
+  });
+
+  it('are counted in every aggregate, with zeros where nothing happened; own traffic apart', () => {
+    const { real, own } = foldFunnel([
+      row('trip_view', 'trip_pass', 100, { source: 'instagram', medium: 'paid' }),
+      row('stay_10s', 'trip_pass', 40, { source: 'instagram', medium: 'paid' }),
+      row('stay_30s', 'trip_pass', 12, { source: 'instagram', medium: 'paid' }),
+      row('scroll_half', 'trip_pass', 5, { source: 'instagram', medium: 'paid' }),
+      row('trip_view', 'trip_pass', 8, { source: 'google', medium: 'organic' }),
+      row('stay_10s', 'trip_pass', 6),
+      row('trip_view', 'trip_pass', 7, { arm: 'popup' }),
+      row('trip_view', 'trip_pass', 50, { internal: true, medium: 'paid' }),
+      row('stay_30s', 'trip_pass', 9, { internal: true }),
+    ]);
+    expect(real.steps).toMatchObject({ trip_view: 115, stay_10s: 46, stay_30s: 12, scroll_half: 5, paywall_seen: 0 });
+    expect(real.byProduct.trip_pass).toMatchObject({ trip_view: 115, stay_10s: 46, stay_30s: 12, scroll_half: 5 });
+    expect(real.byProduct.plus).toMatchObject({ trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
+    expect(real.byChannel.paid).toMatchObject({ trip_view: 100, stay_10s: 40, stay_30s: 12, scroll_half: 5 });
+    expect(real.byChannel.organic).toMatchObject({ trip_view: 15, stay_10s: 6, stay_30s: 0, scroll_half: 0 });
+    expect(real.bySource.instagram).toMatchObject({ trip_view: 100, scroll_half: 5 });
+    expect(real.bySource.unknown).toMatchObject({ trip_view: 7, stay_10s: 6 });
+    expect(real.byArm.popup).toMatchObject({ trip_view: 7, stay_10s: 0 });
+    expect(real.byArm.control).toMatchObject({ trip_view: 0, scroll_half: 0 });
+    expect(own).toMatchObject({ trip_view: 50, stay_30s: 9, stay_10s: 0, scroll_half: 0 });
+  });
+
+  it('keeps the earlier steps in the shape', () => {
+    const { real } = foldFunnel([]);
+    expect(Object.keys(real.steps)).toEqual(['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done', 'trip_emailed', 'offer_popup_seen', 'trip_view', 'stay_10s', 'stay_30s', 'scroll_half']);
   });
 });

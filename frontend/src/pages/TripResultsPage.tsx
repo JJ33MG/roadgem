@@ -43,7 +43,7 @@ import { ConsentStep } from '@/components/checkout/ConsentStep';
 import { PassBar } from '@/components/trip/PassBar';
 import { KidsBook } from '@/components/trip/KidsBook';
 import { FunnelSeen } from '@/components/trip/FunnelSeen';
-import { trackFunnel } from '@/lib/funnel';
+import { trackEngagement, trackFunnel } from '@/lib/funnel';
 import { KeepTrip } from '@/components/trip/KeepTrip';
 import { AdTripBanner } from '@/components/trip/AdTripBanner';
 import { OfferPopup } from '@/components/trip/OfferPopup';
@@ -350,6 +350,10 @@ export function TripResultsPage() {
   // Gem ratings (12 Dec): what travellers who went say, and "Been there? Rate it" where the server allows it.
   const gemPlaceIds = [...new Set((trip?.hiddenGems ?? []).map((g) => g.placeId).filter((p): p is string => !!p))];
   const { ratings: gemRatings, reload: reloadRatings, saved: ratingSaved } = useGemRatings(gemPlaceIds, trip?.tripId);
+
+  // Engagement (25 Dec): the view, 10 and 30 seconds of staying and a scroll past half, once the trip is on the page.
+  const shownTripId = !loading && trip ? trip.tripId : undefined;
+  useEffect(() => (shownTripId ? trackEngagement(shownTripId) : undefined), [shownTripId]);
 
   if (loading) {
     return (

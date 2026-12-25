@@ -84,7 +84,7 @@ words ("Place 1", "Viewpoint").
 | POST | /api/stripe/kids-book | optional | Stripe checkout for the book, €3.99 (503 until Stripe keys are set) |
 | GET | /api/kids-book/samples[/:key] | — | The ten sample books (PDF, ?lang=) |
 | POST | /api/track/visit | — | Visit from a new source { first, touch } (no IP/id; bots ignored) |
-| POST | /api/track/funnel | — | Funnel step from the browser { step: paywall_seen \| offer_open, product, signedIn, attribution } (no IP/id; bots ignored) |
+| POST | /api/track/funnel | — | Funnel step from the browser { step: paywall_seen \| offer_open \| trip_view \| stay_10s \| stay_30s \| scroll_half, product, signedIn, attribution } (no IP/id; bots ignored) |
 | POST | /api/trips/:tripId/email | optional | "Email me this trip" { email, followUps?: true }: the link by mail; the address is kept only with followUps (consent) |
 | GET | /api/trip-mail/status | — | { email, followUps }: the feature flag the trip page reads (RESEND_API_KEY; TRIP_FOLLOW_UPS=off) |
 | GET/POST | /api/trip-mail/unsubscribe/:token | — | GET shows a button, POST (also one-click List-Unsubscribe) deletes the stored address |
@@ -104,6 +104,20 @@ rows (`backend/src/utils/funnel.ts`): `paywall_seen` (the #trip-pass block half 
 kids_book, gift), signedIn, first-touch source/medium/campaign, internal; never IP, email, user or trip id. Our own
 checkouts carry Stripe metadata `rgInternal: '1'` (`withOwnMark`). `/api/stats` `funnel` { since, last7d, last30d
 (steps, byProduct, byChannel paid|organic, bySource), ownTraffic }. Nothing was measured before 24 Dec.
+
+**Engagement steps (25 Dec; ~150 ad visits a day land on `/trips/<id>?from_ad=`, 3 planned a trip, 0 bought, and ~75
+more ad visits after the Trip pass bar went live moved nothing: paywall_seen 45, offer_open 11, checkout_start 0. We could
+not tell whether visitors leave within seconds or read and decide against it)**: four more browser steps in the same
+funnel, product `trip_pass`, trip pages only, once per page view each (`trackEngagement(tripId)` in
+`frontend/src/lib/funnel.ts`, started by `TripResultsPage` once the trip is on the page; the trip id is only the dedup
+key and is never sent): `trip_view` (the denominator, counted by the same bot/internal rules as every other step, so the
+ratios are honest; it is NOT a `Visit`), `stay_10s` and `stay_30s` (seconds with `document.visibilityState` "visible"; a
+hidden tab does not count), `scroll_half` (after a real scroll the bottom of the screen passed half of the page's
+height). Backend: `ENGAGEMENT_STEPS` in `backend/src/utils/funnel.ts`, part of `FUNNEL_STEPS` and `BROWSER_STEPS`; the
+beacon route refuses them for any product but `trip_pass`. `/api/stats` `funnel` carries the four keys in every step
+count (`steps`, `byProduct.*`, `byChannel.paid|organic`, `bySource.*`, `byArm.*`, `ownTraffic`), 0 when nothing came.
+`FunnelEvent.step` is a plain string column: no migration. Nothing visible changes. Nothing was measured before the
+deploy of 25 Dec, and `funnel.since` is the first funnel row of all (24 Dec), not the start of these steps.
 
 **Ads land on the trip (24 Dec, marketing points 1+2, Jarne: "doe alles maar ja"; Meta ads 6.4% CTR but ~1% of 224
 visits became a trip)**: each ad links to its video's ready trip, `/trips/<id>?from_ad=<slug>` (ai-workflow

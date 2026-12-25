@@ -4,7 +4,7 @@ import { prisma } from '../utils/prisma';
 import { optionalAuth, AuthRequest } from '../middleware/auth';
 import { PARTNERS as PARTNER_LINKS, partnerTarget } from '../utils/partners';
 import { parseTouch, readAttribution } from '../utils/attribution';
-import { BROWSER_STEPS, funnelEvent, isFunnelProduct, isFunnelStep, recordFunnel } from '../utils/funnel';
+import { BROWSER_STEPS, funnelEvent, isEngagementStep, isFunnelProduct, isFunnelStep, recordFunnel } from '../utils/funnel';
 import { isInternalRequest } from '../utils/internalTraffic';
 import { readArm } from '../utils/offer';
 
@@ -75,9 +75,11 @@ const allowFunnel = rateLimiter(30, 60_000);
 // How close people came to buying (24 Dec): the two steps only the browser sees, as a beacon: the Trip pass block came
 // into view (paywall_seen) or an offer was opened (offer_open). The checkout steps are recorded by the server itself.
 // Stored without IP, user or any id: step, product, signed in or not, and the visit's first-touch source.
+// Since 25 Dec also the trip page's engagement steps (trip_view, stay_10s, stay_30s, scroll_half; product trip_pass only).
 router.post('/funnel', async (req: Request, res: Response) => {
   const { step, product, signedIn, internal } = (req.body ?? {}) as { step?: unknown; product?: unknown; signedIn?: unknown; internal?: unknown };
   if (!isFunnelStep(step) || !BROWSER_STEPS.includes(step) || !isFunnelProduct(product)) return res.status(400).json({ error: 'Unknown step' });
+  if (isEngagementStep(step) && product !== 'trip_pass') return res.status(400).json({ error: 'Unknown step' });
   if (BOT.test(String(req.headers['user-agent'] ?? ''))) return res.status(204).end();
   if (!allowFunnel(req.ip ?? 'unknown')) return res.status(429).json({ error: 'Too many events' });
   await recordFunnel(prisma, funnelEvent(step, product, { signedIn: signedIn === true, internal: internal === true || isInternalRequest(req), attribution: readAttribution(req), arm: readArm(req) }));

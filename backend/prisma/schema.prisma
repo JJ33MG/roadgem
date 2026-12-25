@@ -278,6 +278,10 @@ model AffiliateClick {
   partner   String
   tripId    String?
   userId    String?
+  /// From our own scripts or marked sessions (?rg_internal=1) or a team/test account, 25 Dec: kept, left out of /api/stats.
+  internal  Boolean  @default(false)
+  /// The request was looked at when this click was stored (25 Dec). False = an older row: origin unknown.
+  checked   Boolean  @default(false)
   createdAt DateTime @default(now())
 
   @@index([createdAt])

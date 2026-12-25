@@ -13,8 +13,13 @@ function fakePrisma() {
     user: { groupBy: vi.fn(async () => []), count: vi.fn(async ({ where }: any = {}) => (where?.subscriptionTier === 'premium' ? 2 : since(where) ? 5 : 40)), findMany: vi.fn(async () => [{ email: 'a@b.com', isTeam: false, subscriptionTier: 'free', createdAt: new Date('2026-11-18T10:00:00Z'), _count: { trips: 3 } }]) },
     trip: { groupBy: vi.fn(async () => []), count: vi.fn(async ({ where }: any = {}) => (since(where) ? 12 : 90)) },
     affiliateClick: {
-      count: vi.fn(async () => 7),
-      groupBy: vi.fn(async () => [{ partner: 'booking', _count: { _all: 5 } }, { partner: 'airbnb', _count: { _all: 2 } }]),
+      // 25 Dec: 3 checked clicks of visitors, 1 of our own, 2 older rows of unknown origin.
+      findMany: vi.fn(async () => [
+        ...['booking', 'booking', 'airbnb'].map((partner) => ({ partner, tripId: null, userId: null, internal: false, checked: true, createdAt: new Date() })),
+        { partner: 'booking', tripId: null, userId: null, internal: true, checked: true, createdAt: new Date() },
+        ...['booking', 'tiqets'].map((partner) => ({ partner, tripId: null, userId: null, internal: false, checked: false, createdAt: new Date() })),
+      ]),
+      findFirst: vi.fn(async () => ({ createdAt: new Date('2026-11-18T09:00:00Z') })),
     },
     post: { count: vi.fn(async ({ where }: any = {}) => (where?.status === 'pending' ? 3 : 8)) },
     placeGem: { count: vi.fn(async () => 1234) },
@@ -39,9 +44,9 @@ describe('buildStats', () => {
       users: { total: 40, last7d: 5 },
       people: { counts: { team: 0, test: 0, real: 1 }, list: [{ email: 'a***@b.com', since: '2026-11-18', trips: 3, plus: false, kind: 'real' }] },
       trips: { total: 90, last7d: 12 },
-      ownTraffic: { trips7d: 12, visits7d: 4 },
+      ownTraffic: { trips7d: 12, visits7d: 4, clicks7d: 1 },
       plus: 2,
-      affiliateClicks: { last7d: 7, byPartner: { booking: 5, airbnb: 2 } },
+      affiliateClicks: { last7d: 3, byPartner: { booking: 2, airbnb: 1 }, since: '2026-11-18T09:00:00.000Z', unclassified7d: 2, unclassifiedByPartner: { booking: 1, tiqets: 1 }, unclassifiedOnOwnTrips7d: 0, own7d: 1 },
       community: { pending: 3, approved: 8 },
       gems: { library: 1234, seedSearches: 210, seedBudget: 600 },
       setup: { mapsStatic: 'unknown', stripe: false, partners: ['booking', 'tiqets', 'klook', 'localrent', 'getrentacar', 'airalo'], adminEmails: false, metaCapi: false },

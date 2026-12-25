@@ -7,6 +7,7 @@ import { parseTouch, readAttribution } from '../utils/attribution';
 import { BROWSER_STEPS, funnelEvent, isEngagementStep, isFunnelProduct, isFunnelStep, recordFunnel } from '../utils/funnel';
 import { isInternalRequest } from '../utils/internalTraffic';
 import { readArm } from '../utils/offer';
+import { kindOf } from './userBreakdown';
 
 const router = Router();
 
@@ -31,23 +32,51 @@ export function rateLimiter(max: number, windowMs: number) {
 
 const allowClick = rateLimiter(30, 60_000);
 const CUID = /^[a-z0-9]{20,40}$/;
+// Crawlers, link previews and headless browsers: never a person. Meta's crawlers (the ads land on trip pages) say
+// "facebookexternalhit", "meta-externalagent" or "facebookcatalog"; a person in the Instagram or Facebook app sends a
+// normal "Mozilla/5.0 ... FBAN/..." agent and never matches.
+const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|facebookcatalog|externalagent|externalfetcher|googleother|inspectiontool|embedly|monitor/i;
 
-router.post('/click', optionalAuth, async (req: AuthRequest, res: Response) => {
-  const { partner, tripId } = (req.body ?? {}) as { partner?: unknown; tripId?: unknown };
-  if (!isKnownPartner(partner)) return res.status(400).json({ error: 'Unknown partner' });
-  if (!allowClick(req.ip ?? 'unknown')) return res.status(429).json({ error: 'Too many clicks' });
+/** A browser fetching a link ahead of a click that may never come (prefetch, prerender, a preview pane). */
+const isPrefetch = (req: Request) => /prefetch|prerender|preview/i.test([req.headers['sec-purpose'], req.headers.purpose, req.headers['x-purpose'], req.headers['x-moz']].join(' '));
+
+/** Whose click is this (25 Dec)? null = a bot or a prefetch: not stored. Otherwise stored, ours marked internal. */
+async function clickOrigin(req: AuthRequest, marked: boolean): Promise<{ internal: boolean } | null> {
+  if (BOT.test(String(req.headers['user-agent'] ?? '')) || isPrefetch(req)) return null;
+  if (marked || isInternalRequest(req)) return { internal: true };
+  if (!req.userId) return { internal: false };
   try {
+    // A team or test account's click is ours too (the same split as /api/stats people.counts).
+    const u = await prisma.user.findUnique({ where: { id: req.userId }, select: { email: true, isTeam: true } });
+    return { internal: Boolean(u && kindOf(u) !== 'real') };
+  } catch {
+    return { internal: false };
+  }
+}
+
+/** Stores one click; a lost count never breaks or delays the visitor's way to the booking site. */
+async function storeClick(req: AuthRequest, partner: string, tripId: unknown, marked: boolean): Promise<void> {
+  try {
+    const origin = await clickOrigin(req, marked);
+    if (!origin) return;
     await prisma.affiliateClick.create({
-      data: { partner, tripId: typeof tripId === 'string' && CUID.test(tripId) ? tripId : null, userId: req.userId ?? null },
+      data: { partner, tripId: typeof tripId === 'string' && CUID.test(tripId) ? tripId : null, userId: req.userId ?? null, internal: origin.internal, checked: true },
     });
   } catch {
-    // A lost click count never breaks the visitor's way to the booking site.
+    // Counting is best effort.
   }
+}
+
+router.post('/click', optionalAuth, async (req: AuthRequest, res: Response) => {
+  const { partner, tripId, internal } = (req.body ?? {}) as { partner?: unknown; tripId?: unknown; internal?: unknown };
+  if (!isKnownPartner(partner)) return res.status(400).json({ error: 'Unknown partner' });
+  if (!allowClick(req.ip ?? 'unknown')) return res.status(429).json({ error: 'Too many clicks' });
+  // Only a real visitor's click counts (25 Dec): bots are not stored, our own sessions are stored as internal.
+  await storeClick(req, partner, tripId, internal === true);
   res.status(204).end();
 });
 
 const allowVisit = rateLimiter(20, 60_000);
-const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|monitor/i;
 
 // A visit from a new source (17 Dec): the site sends one on a visitor's first page view and when they come back from
 // another outside source. Stored without IP, user or any id: only where the visit came from. Bots and headless browsers
@@ -90,12 +119,10 @@ router.post('/funnel', async (req: Request, res: Response) => {
 router.get('/go/:partner', optionalAuth, async (req: AuthRequest, res: Response) => {
   const to = partnerTarget(req.params.partner, String(req.query.to ?? ''));
   if (!to) return res.status(400).json({ error: 'Unknown partner link' });
-  const tripId = String(req.query.trip ?? '');
-  if (allowClick(req.ip ?? 'unknown')) {
-    prisma.affiliateClick
-      .create({ data: { partner: req.params.partner, tripId: CUID.test(tripId) ? tripId : null, userId: req.userId ?? null } })
-      .catch(() => undefined); // counting never blocks the way to the partner
-  }
+  // Counted without waiting: counting never blocks the way to the partner. A link is a page change, which carries no
+  // header, so the site marks our own sessions in the link itself (i=1, frontend/src/lib/track.ts). Crawlers and
+  // prefetches are sent on like anyone, but not counted (25 Dec).
+  if (allowClick(req.ip ?? 'unknown')) void storeClick(req, req.params.partner, String(req.query.trip ?? ''), req.query.i === '1');
   res.set('Cache-Control', 'no-store');
   res.redirect(302, to);
 });

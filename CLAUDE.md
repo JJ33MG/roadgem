@@ -83,6 +83,7 @@ words ("Place 1", "Viewpoint").
 | POST | /api/trips/:tripId/kids-book/pdf | optional | The PDF (Plus, or `planner.kidsBook` after paying); names never stored |
 | POST | /api/stripe/kids-book | optional | Stripe checkout for the book, €3.99 (503 until Stripe keys are set) |
 | GET | /api/kids-book/samples[/:key] | — | The ten sample books (PDF, ?lang=) |
+| GET | /api/track/go/:partner?to=&trip=&i= | — | A booking/rental link on the trip page: counted as `AffiliateClick`, credited to RoamGem, 302 to the partner (bots and prefetches not counted; `i=1` = our own session) |
 | POST | /api/track/visit | — | Visit from a new source { first, touch } (no IP/id; bots ignored) |
 | POST | /api/track/funnel | — | Funnel step from the browser { step: paywall_seen \| offer_open \| trip_view \| stay_10s \| stay_30s \| scroll_half, product, signedIn, attribution } (no IP/id; bots ignored) |
 | POST | /api/trips/:tripId/email | optional | "Email me this trip" { email, followUps?: true }: the link by mail; the address is kept only with followUps (consent) |
@@ -160,6 +161,17 @@ by the trip page's Trip pass and /pricing's "Start Plus" (back from signup the s
 discount popup and the activity book keep their own inline box. The discount popup waits while the step is open.
 (3) Cookie banner on phones: one short line naming both pixels (`consent.short`) + "More" (the full text) + Privacy,
 the same two equal buttons; desktop unchanged.
+
+**Booking clicks of real visitors only (25 Dec, Jarne on the Brain tile "Boekingskliks 101": "Of wat betekent dat?"; every
+click was stored with no bot or own-traffic rule while ~11 visitors planned a trip that week)**: `storeClick` in
+`backend/src/routes/track.ts` (GET `/go/:partner` and the POST `/click` beacon): a crawler, headless browser or link
+prefetch is sent on but not stored; a click with our marker (`i=1` in the link, added by `goLink` when
+`?rg_internal=1` was set, since a page change carries no header; `internal: true` in the beacon), from a script, or by a
+team/test account (`kindOf`) is stored with `internal: true`; every row stored since carries `checked: true`. A trip our
+scripts planned (`Trip.internal`) does NOT make a click ours: ads land real visitors on exactly those trips. `/api/stats`
+`affiliateClicks` (`backend/src/routes/clickStats.ts`): `last7d`/`byPartner` = checked clicks of real visitors only;
+`since` (first checked click); `unclassified7d`/`unclassifiedByPartner`/`unclassifiedOnOwnTrips7d` = older rows of unknown
+origin (never customers); `own7d`, also `ownTraffic.clicks7d`.
 
 **Own traffic (22 Dec)**: trips and visits from our own scripts are kept but marked `internal` (Trip/Visit) and left
 out of `/api/stats` (trips, channels, campaigns; shown apart as `ownTraffic`). Internal = header `x-rg-internal: 1`

@@ -11,6 +11,7 @@ import { userBreakdown } from './userBreakdown';
 import { buildChannelStats, type ChannelStats } from './channelStats';
 import { plannerBlock, type PlannerBlock } from '../utils/plannerHealth';
 import { buildFunnelStats, type FunnelStats } from '../utils/funnel';
+import { buildClickStats, type ClickStats } from './clickStats';
 
 export interface RoutifyStats {
   generatedAt: string;
@@ -19,10 +20,11 @@ export interface RoutifyStats {
   people: ReturnType<typeof userBreakdown>;
   /** Trips of real visitors (our own scripts' trips are left out since 22 Dec, see ownTraffic). */
   trips: { total: number; last7d: number };
-  /** 22 Dec: trips and visits of our own scripts (video captures, checks) in the last 7 days, kept apart. */
-  ownTraffic: { trips7d: number; visits7d: number };
+  /** 22 Dec: trips and visits of our own scripts (video captures, checks) in the last 7 days, kept apart; 25 Dec: clicks too. */
+  ownTraffic: { trips7d: number; visits7d: number; clicks7d: number };
   plus: number;
-  affiliateClicks: { last7d: number; byPartner: Record<string, number> };
+  /** 25 Dec: booking clicks of real visitors only (last7d, byPartner); older rows of unknown origin and our own apart. */
+  affiliateClicks: ClickStats;
   community: { pending: number; approved: number };
   /** The gem library and how far its first fill (seed) has come. */
   gems: { library: number; seedSearches: number; seedBudget: number };
@@ -42,7 +44,7 @@ const WEEK_MS = 7 * 86_400_000;
 
 export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifyStats> {
   const since = { createdAt: { gte: new Date(now.getTime() - WEEK_MS) } };
-  const [users, users7, trips, trips7, ownTrips7, ownVisits7, plus, clicks7, byPartner, pending, approved, library, seedSearches, accounts, channels] = await Promise.all([
+  const [users, users7, trips, trips7, ownTrips7, ownVisits7, plus, clicks, pending, approved, library, seedSearches, accounts, channels] = await Promise.all([
     db.user.count(),
     db.user.count({ where: since }),
     db.trip.count({ where: { internal: false } }),
@@ -50,8 +52,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     db.trip.count({ where: { ...since, internal: true } }),
     db.visit.count({ where: { ...since, internal: true } }),
     db.user.count({ where: { subscriptionTier: 'premium' } }),
-    db.affiliateClick.count({ where: since }),
-    db.affiliateClick.groupBy({ by: ['partner'], where: since, _count: { _all: true } }),
+    buildClickStats(db, now),
     db.post.count({ where: { status: 'pending' } }),
     db.post.count({ where: { status: 'public' } }),
     db.placeGem.count(),
@@ -68,9 +69,9 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     users: { total: users, last7d: users7 },
     people: userBreakdown(accounts),
     trips: { total: trips, last7d: trips7 },
-    ownTraffic: { trips7d: ownTrips7, visits7d: ownVisits7 },
+    ownTraffic: { trips7d: ownTrips7, visits7d: ownVisits7, clicks7d: clicks.own7d },
     plus,
-    affiliateClicks: { last7d: clicks7, byPartner: Object.fromEntries(byPartner.map((r) => [r.partner, r._count._all])) },
+    affiliateClicks: clicks,
     community: { pending, approved },
     gems: { library, seedSearches, seedBudget: seedMonthly() },
     setup: {

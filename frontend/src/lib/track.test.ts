@@ -30,6 +30,28 @@ describe('affiliate click tracking', () => {
     const q = new URLSearchParams(link.split('?')[1]);
     expect(q.get('to')).toBe('https://www.pitchup.com/campsites/spain/');
     expect(q.get('trip')).toBe('t1');
+    expect(q.get('i')).toBeNull();
     expect(goLink('https://example.com/x')).toBe('https://example.com/x');
+  });
+
+  it('marks our own sessions (?rg_internal=1) in the link and the beacon, so our clicks never count as a visitor\'s (25 Dec)', async () => {
+    localStorage.setItem('roamgem_internal', '1');
+    try {
+      const q = new URLSearchParams(goLink('https://www.booking.com/searchresults.html?ss=Bled', 't1').split('?')[1]);
+      expect(q.get('i')).toBe('1');
+      expect(q.get('trip')).toBe('t1');
+      const beacon = vi.fn(() => true);
+      Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+      trackClick('booking');
+      const body = (beacon.mock.calls[0] as unknown as [string, Blob])[1];
+      const text = await new Promise<string>((resolve) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result));
+        r.readAsText(body);
+      });
+      expect(JSON.parse(text)).toEqual({ partner: 'booking', internal: true });
+    } finally {
+      localStorage.removeItem('roamgem_internal');
+    }
   });
 });

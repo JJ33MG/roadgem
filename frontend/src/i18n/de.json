@@ -381,10 +381,9 @@
     "fits_one": "Passt für 1 Person",
     "fits_other": "Passt für eure {{count}} Personen",
     "priceOnSite": "Preis auf der Mietseite für deine Daten",
-    "enterCar": "Bei DiscoverCars und Localrent gibst du diese Orte und Daten ein; Rentalcars.com öffnet mit ihnen schon ausgefüllt.",
+    "enterCar": "Bei DiscoverCars und Localrent gibst du diese Orte und Daten ein.",
     "enterCamper": "Gib diese Orte und Daten auf der Mietseite ein, um Wohnmobile und Preise zu sehen.",
     "compare": "Autos bei DiscoverCars vergleichen",
-    "rentalcars": "Deine Daten auf Rentalcars.com",
     "on": "Wohnmobile bei {{partner}}"
   },
   "stay": {

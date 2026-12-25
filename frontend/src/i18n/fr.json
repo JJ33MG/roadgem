@@ -381,10 +381,9 @@
     "fits_one": "Convient à 1 voyageur",
     "fits_other": "Convient à vos {{count}} voyageurs",
     "priceOnSite": "Prix sur le site du loueur pour vos dates",
-    "enterCar": "Sur DiscoverCars et Localrent, vous saisissez ces lieux et dates ; Rentalcars.com s'ouvre avec ceux-ci déjà remplis.",
+    "enterCar": "Sur DiscoverCars et Localrent, vous saisissez ces lieux et dates.",
     "enterCamper": "Saisissez ces lieux et dates sur le site du loueur pour voir les vans et les prix.",
     "compare": "Comparer les voitures sur DiscoverCars",
-    "rentalcars": "Vos dates sur Rentalcars.com",
     "on": "Vans chez {{partner}}"
   },
   "stay": {

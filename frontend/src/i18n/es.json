@@ -381,10 +381,9 @@
     "fits_one": "Para 1 viajero",
     "fits_other": "Para vuestros {{count}} viajeros",
     "priceOnSite": "Precio en la web de alquiler para tus fechas",
-    "enterCar": "En DiscoverCars y Localrent introduces estos lugares y fechas; Rentalcars.com se abre con ellos ya rellenados.",
+    "enterCar": "En DiscoverCars y Localrent introduces estos lugares y fechas.",
     "enterCamper": "Introduce estos lugares y fechas en la web de alquiler para ver las autocaravanas y los precios.",
     "compare": "Comparar coches en DiscoverCars",
-    "rentalcars": "Tus fechas en Rentalcars.com",
     "on": "Autocaravanas en {{partner}}"
   },
   "stay": {

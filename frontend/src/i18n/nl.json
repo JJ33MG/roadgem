@@ -381,10 +381,9 @@
     "fits_one": "Past bij 1 reiziger",
     "fits_other": "Past bij jullie {{count}} reizigers",
     "priceOnSite": "Prijs op de verhuursite voor jouw data",
-    "enterCar": "Bij DiscoverCars en Localrent vul je deze plaatsen en data in; Rentalcars.com opent met ze al ingevuld.",
+    "enterCar": "Bij DiscoverCars en Localrent vul je deze plaatsen en data in.",
     "enterCamper": "Vul deze plaatsen en data in op de verhuursite om de campers en prijzen te zien.",
     "compare": "Vergelijk auto's op DiscoverCars",
-    "rentalcars": "Jouw data op Rentalcars.com",
     "on": "Campers bij {{partner}}"
   },
   "stay": {

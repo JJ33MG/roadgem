@@ -381,10 +381,9 @@
     "fits_one": "Adatto a 1 viaggiatore",
     "fits_other": "Adatto ai vostri {{count}} viaggiatori",
     "priceOnSite": "Prezzo sul sito di noleggio per le tue date",
-    "enterCar": "Su DiscoverCars e Localrent inserisci questi luoghi e date; Rentalcars.com si apre con questi già compilati.",
+    "enterCar": "Su DiscoverCars e Localrent inserisci questi luoghi e date.",
     "enterCamper": "Inserisci questi luoghi e date sul sito di noleggio per vedere i camper e i prezzi.",
     "compare": "Confronta le auto su DiscoverCars",
-    "rentalcars": "Le tue date su Rentalcars.com",
     "on": "Camper su {{partner}}"
   },
   "stay": {

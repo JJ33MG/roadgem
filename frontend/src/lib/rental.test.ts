@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAMPER_PARTNERS, DISCOVERCARS_URL, camperSizes, carClasses, rentalPlan, rentalcarsSearchUrl } from './rental';
+import { CAMPER_PARTNERS, DISCOVERCARS_URL, camperSizes, carClasses, rentalPlan } from './rental';
 
 const trip = { from: 'Madrid', to: 'Brussels', startDate: '2026-06-04', days: 5, travellers: 2 };
 
@@ -29,21 +29,7 @@ describe('rentalPlan: where and when the car is picked up and dropped off', () =
 });
 
 describe('rental links', () => {
-  it('fills in the places and dates on Rentalcars.com, one way and round trip', () => {
-    const one = new URL(rentalcarsSearchUrl(rentalPlan({ ...trip, rental: 'car' })!));
-    expect(one.origin + one.pathname).toBe('https://www.rentalcars.com/SearchResults.do');
-    expect(Object.fromEntries(one.searchParams)).toMatchObject({
-      locationName: 'Madrid', dropLocationName: 'Brussels',
-      puDay: '4', puMonth: '6', puYear: '2026', puHour: '10', puMinute: '0',
-      doDay: '9', doMonth: '6', doYear: '2026', doHour: '10', doMinute: '0',
-    });
-    const round = new URL(rentalcarsSearchUrl(rentalPlan({ ...trip, to: 'Madrid' })!));
-    expect(round.searchParams.get('dropLocationName')).toBe('Madrid');
-  });
-
   it('never puts an affiliate id in the page: the server adds it on the way out (/api/track/go)', () => {
-    const url = rentalcarsSearchUrl(rentalPlan(trip)!);
-    expect(url).not.toMatch(/affiliateCode|a_aid/);
     expect(DISCOVERCARS_URL).toBe('https://www.discovercars.com/');
     expect(CAMPER_PARTNERS.map((p) => p.url)).toEqual(['https://roadsurfer.com/', 'https://indiecampers.com/']);
   });

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Panel } from '@/components/ui';
 import { formatDate } from '@/i18n/format';
-import { CAMPER_PARTNERS, DISCOVERCARS_URL, LOCALRENT_URL, camperSizes, carClasses, rentalcarsSearchUrl, type RentalPlan } from '@/lib/rental';
+import { CAMPER_PARTNERS, DISCOVERCARS_URL, LOCALRENT_URL, camperSizes, carClasses, type RentalPlan } from '@/lib/rental';
 
 type Props = {
   plan: RentalPlan;
@@ -35,9 +35,8 @@ export function RentalBlock({ plan, go }: Props) {
     </>
   ) : (
     <>
-      {/* DiscoverCars (RoamGem's own programme) first; Rentalcars.com opens with the places and dates filled in. */}
+      {/* DiscoverCars (RoamGem's own programme) first, then Localrent; Rentalcars.com left (25 Dec): no partner code, and DiscoverCars compares rental firms too. */}
       <a href={go(DISCOVERCARS_URL)} {...sponsored} className="btn-primary w-full text-center no-underline sm:w-auto">{t('rental.compare')}</a>
-      <a href={go(rentalcarsSearchUrl(plan))} {...sponsored} className="btn-header w-full text-center no-underline sm:w-auto">{t('rental.rentalcars')}</a>
       <a href={go(LOCALRENT_URL)} {...sponsored} className="btn-header w-full text-center no-underline sm:w-auto">Localrent</a>
     </>
   );

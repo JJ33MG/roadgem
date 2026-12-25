@@ -381,10 +381,9 @@
     "fits_one": "Fits 1 traveller",
     "fits_other": "Fits your {{count}} travellers",
     "priceOnSite": "Price on the rental site for your dates",
-    "enterCar": "DiscoverCars and Localrent ask for these places and dates; Rentalcars.com opens with them filled in.",
+    "enterCar": "DiscoverCars and Localrent ask for these places and dates.",
     "enterCamper": "Enter these places and dates on the rental site to see the campervans and prices.",
     "compare": "Compare cars on DiscoverCars",
-    "rentalcars": "Your dates on Rentalcars.com",
     "on": "Campervans on {{partner}}"
   },
   "stay": {

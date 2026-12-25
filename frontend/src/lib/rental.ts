@@ -1,6 +1,6 @@
 // The rental block on the trip page (10 Dec): which car or campervan to rent, where and when,
 // and the partner links to book it. No prices: no partner offers RoamGem a price source yet
-// (DiscoverCars and Rentalcars.com have no public price API; Booking.com's Demand API for cars
+// (DiscoverCars has no public price API; Booking.com's Demand API for cars
 // needs a Demand API partner account), so every class says "price on the rental site for your dates".
 import type { Vehicle } from './tripPlan';
 
@@ -42,30 +42,6 @@ export function rentalPlan(o: { from: string; to: string; startDate?: string; da
     dropoffDate: ymd(new Date(start.getTime() + Math.max(1, o.days) * DAY)),
     travellers: o.travellers,
   };
-}
-
-const parts = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return { day: String(d), month: String(m), year: String(y) };
-};
-
-/**
- * A Rentalcars.com search with the places and dates filled in (10:00 pick up and drop off).
- * The SearchResults.do parameters (locationName, dropLocationName, puDay/puMonth/puYear, puHour/puMinute,
- * doDay/…) are the ones in Rentalcars' own public search-result links (as shared on forums and in scraper
- * docs); Rentalcars publishes no deep-link documentation, so the format is known from those links, not a spec. The affiliateCode is added by the server
- * (RENTALCARS_AFFILIATE_ID, backend/src/utils/partners.ts); without it the link is a plain search.
- */
-export function rentalcarsSearchUrl(p: RentalPlan): string {
-  const pu = parts(p.pickupDate);
-  const dr = parts(p.dropoffDate);
-  const q = new URLSearchParams({
-    locationName: p.pickup,
-    dropLocationName: p.dropoff,
-    puDay: pu.day, puMonth: pu.month, puYear: pu.year, puHour: '10', puMinute: '0',
-    doDay: dr.day, doMonth: dr.month, doYear: dr.year, doHour: '10', doMinute: '0',
-  });
-  return `https://www.rentalcars.com/SearchResults.do?${q}`;
 }
 
 /** DiscoverCars has no documented search deep link, so its home page (the server adds a_aid). */

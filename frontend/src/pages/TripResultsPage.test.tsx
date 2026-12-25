@@ -591,10 +591,9 @@ describe('TripResultsPage booking clicks', () => {
     expect(classes[1]).toHaveTextContent('Fits your 4 travellers');
     for (const c of classes) expect(c).toHaveTextContent('Price on the rental site for your dates');
     expect(block.textContent).not.toMatch(/€\s?\d/);
-    const rc = within(block).getByRole('link', { name: 'Your dates on Rentalcars.com' });
-    expect(rc).toHaveAttribute('rel', 'noopener noreferrer sponsored');
-    const target = new URL(new URLSearchParams(rc.getAttribute('href')!.split('?')[1]).get('to')!);
-    expect(Object.fromEntries(target.searchParams)).toMatchObject({ locationName: 'Madrid', dropLocationName: 'Brussels', puDay: '4', puMonth: '6', doDay: '6' });
+    // Rentalcars.com earned nothing and is gone (25 Dec): DiscoverCars and Localrent only.
+    expect(within(block).getAllByRole('link').map((a) => a.textContent)).toEqual(['Compare cars on DiscoverCars', 'Localrent']);
+    expect(block).not.toHaveTextContent(/rentalcars/i);
     // The page's partner-link note follows the block.
     const note = screen.getByText(/Some links are partner links/);
     expect(block.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

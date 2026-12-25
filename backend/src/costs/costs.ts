@@ -28,6 +28,14 @@ export function costsForLegs({ vehicle, legs, stayTypes, tollFree = false }: { v
         tollsNotIncluded.push(code);
         if (!warned.has(`toll-${code}`)) { warned.add(`toll-${code}`); warnings.push(nt); warningCountries.push(code); }
       }
+      // A vignette without a known price is needed on toll-free roads too.
+      const noPrice = TABLES.vignetteNotIncluded[code];
+      if (noPrice && !bought.has(code)) {
+        bought.add(code);
+        tollsNotIncluded.push(code);
+        warnings.push(noPrice);
+        warningCountries.push(code);
+      }
       const price = TABLES.fuel[code] ?? TABLES.fuel.default;
       const perKm = (TABLES.use[vehicle] / 100) * (vehicle === 'ev' ? price.kwh : vehicle === 'car' ? price.petrol : price.diesel);
       fuel += km * perKm;

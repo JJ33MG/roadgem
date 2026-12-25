@@ -56,6 +56,12 @@ export const TABLES = {
     NO: 'Norway: road tolls (AutoPASS, charged to your number plate) and fjord ferries are not included in this estimate.',
     DK: 'Denmark: the Great Belt and Øresund bridges are tolled; if your route uses one, that toll is not included in this estimate.',
   } as Record<string, string>,
+  /** Countries that need a vignette whose price is not in these tables: named as not included, never €0 (25 Dec: trips in
+   * Romania showed no vignette at all). TODO: the price, only from the official shop (https://www.roviniete.ro, of CNAIR);
+   * it could not be read on 25 Dec, and newspapers contradict each other since the change of 1 October 2026. */
+  vignetteNotIncluded: {
+    RO: 'Romania: you need a rovinieta (electronic road vignette) for motorways and national roads. Its price is not included in this estimate.',
+  } as Record<string, string>,
   /** Average price for one night, by kind of stay. */
   overnight: { campsite: 35, hotel: 110, holiday_home: 95 } as Record<string, number>,
   /** Use per 100 km: litres (petrol car, diesel campervan and car with caravan) or kWh (electric). */

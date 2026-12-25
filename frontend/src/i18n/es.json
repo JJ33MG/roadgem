@@ -631,6 +631,7 @@
     "CH": "Suiza: los vehículos de más de 3,5 t pagan una tasa de vehículos pesados en vez de la viñeta.",
     "NO": "Noruega: los peajes (AutoPASS, cobrados por la matrícula) y los ferris de los fiordos no están incluidos en esta estimación.",
     "DK": "Dinamarca: los puentes del Gran Belt y de Øresund son de peaje; si tu ruta usa uno, ese peaje no está incluido en esta estimación.",
+    "RO": "Rumanía: necesitas una rovinieta (viñeta electrónica) para autopistas y carreteras nacionales. Su precio no está incluido en esta estimación.",
     "FERRY": "Este día tomas un ferry. El billete no está incluido en esta estimación; reserva con antelación en verano."
   },
   "cheaper": {

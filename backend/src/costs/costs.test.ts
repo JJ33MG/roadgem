@@ -34,7 +34,7 @@ describe('costsForLegs', () => {
   });
 
   it('still prices a country it has no table for: average fuel, no tolls', () => {
-    const c = costsForLegs({ vehicle: 'car', legs: [leg([{ code: 'RO', km: 100 }])], stayTypes: ['hotel'] });
+    const c = costsForLegs({ vehicle: 'car', legs: [leg([{ code: 'SE', km: 100 }])], stayTypes: ['hotel'] });
     expect(c.legs[0].tolls).toBe(0);
     expect(c.legs[0].fuel).toBe(cents(100 * 0.065 * TABLES.fuel.default.petrol));
     expect(c.legs[0].tollsNotIncluded).toEqual([]);
@@ -112,5 +112,21 @@ describe('Norway, Denmark and ferries (QA 9 Dec)', () => {
   });
   it('does not claim a Danish bridge is on the route', () => {
     expect(TABLES.tollsNotIncluded.DK).toMatch(/if your route/i);
+  });
+});
+
+// 25 Dec: trips to Curtea de Argeș and Brașov showed no vignette and €0 tolls. The price is not in the tables (the
+// official site could not be read), so the trip says it is not included, never €0.
+describe('Romania: the rovinieta', () => {
+  const legs = [{ km: 137, hours: 2.5, countries: [{ code: 'RO', km: 137 }] }, { km: 50, hours: 1, countries: [{ code: 'RO', km: 50 }] }];
+  it('names it once as a cost that is not included, also on a toll-free route, and never as a price', () => {
+    for (const tollFree of [false, true]) {
+      const c = costsForLegs({ vehicle: 'car', legs, stayTypes: ['hotel'], tollFree });
+      expect(c.legs[0].tollsNotIncluded).toEqual(['RO']);
+      expect(c.legs[0].warningCountries).toEqual(['RO']);
+      expect(c.legs[0].warnings[0]).toMatch(/rovinieta.*not included/i);
+      expect(c.legs[1].warnings).toEqual([]);
+      expect(c.legs[0].vignettes).toEqual([]);
+    }
   });
 });

@@ -960,7 +960,15 @@
       "hotel": "hotel",
       "campsite": "campeggio"
     },
-    "tollsNotIncluded": "non incluso in {{countries}}"
+    "tollsNotIncluded": "non incluso in {{countries}}",
+    "driveTo": "Quanto costa il viaggio fino a {{town}}",
+    "includes": "Cosa comprende la stima dei costi",
+    "inFuel": "Carburante o ricarica per il tipo di veicolo del viaggio, a un prezzo medio per paese.",
+    "inTolls": "Pedaggi autostradali, come media al chilometro; di più per un camper o una roulotte.",
+    "inVignettes": "Vignette nei paesi che le richiedono, contate una volta per viaggio.",
+    "inNights": "Le notti, a un prezzo medio per un hotel o un campeggio.",
+    "notIn": "Non compresi: bollini per le zone a basse emissioni, traghetti, pasti e ingressi. Se un pedaggio o una zona richiede attenzione, il viaggio lo segnala.",
+    "includesNote": "Tutto è una stima per il percorso abituale, con i prezzi del {{date}}."
   },
   "cp": {
     "title": "Quanto costa il viaggio?",

@@ -47,4 +47,17 @@ describe('a ready-made road trip in the traveller\'s language (QA 9 Dec, S13)', 
     const plan = screen.getAllByRole('link').find((a) => a.getAttribute('href')?.startsWith('/plan?'))!;
     expect(new URLSearchParams(plan.getAttribute('href')!.split('?')[1]).get('from')).toBe('Florence, Italy');
   });
+
+  it('links the cost pages of the drive to the start and of the countries, only when there are any (26 Dec)', async () => {
+    await i18n.changeLanguage('de');
+    get.mockResolvedValueOnce({ data: { ...trip('de'), costLinks: { town: 'Florenz', toStart: [{ slug: 'cologne-to-florence', from: 'Köln', to: 'Florenz' }], countries: [{ slug: 'italy', name: 'Italien' }] } } } as never);
+    const { unmount } = show();
+    expect(await screen.findByRole('heading', { name: 'Was die Fahrt nach Florenz kostet' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Köln nach Florenz' }).getAttribute('href')).toBe('/costs/cologne-to-florence');
+    expect(screen.getByRole('link', { name: 'Italien' }).getAttribute('href')).toBe('/costs/country/italy');
+    unmount();
+    show();
+    await screen.findByRole('heading', { level: 1, name: 'Toskana mit Kindern' });
+    expect(screen.queryByRole('heading', { name: /Was die Fahrt nach/ })).toBeNull();
+  });
 });

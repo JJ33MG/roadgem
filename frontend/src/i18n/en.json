@@ -960,7 +960,15 @@
       "hotel": "hotel",
       "campsite": "campsite"
     },
-    "tollsNotIncluded": "not included in {{countries}}"
+    "tollsNotIncluded": "not included in {{countries}}",
+    "driveTo": "What the drive to {{town}} costs",
+    "includes": "What the cost estimate includes",
+    "inFuel": "Fuel or charging for the kind of vehicle on the trip, at an average price per country.",
+    "inTolls": "Motorway tolls, as an average per kilometre; more for a campervan or a caravan.",
+    "inVignettes": "Vignettes in the countries that need one, counted once per trip.",
+    "inNights": "The nights, at an average price for a hotel or a campsite.",
+    "notIn": "Not in the price: stickers for low-emission zones, ferries, food and entrance fees. Where a toll or a zone needs your attention, the trip says so.",
+    "includesNote": "All of it is an estimate for the usual route, with prices from {{date}}."
   },
   "cp": {
     "title": "What does the drive cost?",

@@ -5,6 +5,8 @@
 // uses the app's own classes so the first paint already looks like the page.
 // Every number comes from the same functions the API answers with (costRouteView, countryView, roadTripView), every
 // word from the app's own translations (ssrTextData.json), the destinations from the database; nothing is invented here.
+import { tripCostLinks } from './tripCostLinks';
+import { TABLES } from '../costs/tables';
 import { COST_ROUTES, ROAD_TRIPS, costRouteView, findCostRoute, findRoadTrip, roadTripView } from './roadTrips';
 import {
   COST_COUNTRIES, VEHICLE_SLUGS, costRouteText, countryFaq, countryName, countryText, countryView, findCostCountry, inCountry, placeName, planName,
@@ -257,6 +259,8 @@ function roadTripPage(p: Page, slug: string): SsrPage | null {
   const t = roadTripView(found, p.l);
   const first = t.stops[0];
   const last = t.stops[t.stops.length - 1];
+  const links = tripCostLinks(found, p.l);
+  const linkList = (title: string, items: string[]) => (items.length ? `<section class="mt-40">${h2(title, 'font-display text-[24px] text-ink')}<ul class="mt-12 flex flex-wrap gap-x-24 gap-y-12 p-0" style="list-style:none">${items.map((x) => `<li>${x}</li>`).join('')}</ul></section>` : '');
   const plan = planHref({ from: `${first.place ?? first.name}, ${countryName(first.country, 'en')}`, to: `${last.place ?? last.name}, ${countryName(last.country, 'en')}`, days: t.days, vehicle: t.vehicle });
   const nightsRow = `<table class="mt-12 w-full text-[17px]"><tbody>`
     + `<tr class="border-t border-rule"><th scope="row" class="py-8 pr-16 text-left" style="font-weight:400">${escHtml(p.t('rt.nightsCost', { count: t.stays.nights, kind: p.t(`rt.stayKind.${t.stays.kind}`), price: money(t.stays.perNight, p.l, true) }))}</th><td class="num py-8 text-right text-ink">${escHtml(money(t.stays.total, p.l))}</td></tr>`
@@ -277,7 +281,10 @@ function roadTripPage(p: Page, slug: string): SsrPage | null {
     + `<section>${h2(p.t('rt.stops'))}<ol class="mt-16 grid gap-16 p-0" style="list-style:none">${t.stops.map((s, i) => `<li class="border-t border-rule pt-16">`
       + `<h3 class="text-[21px] text-ink" style="font-weight:500">${i + 1}. ${escHtml(s.name)} <span class="text-[16px] text-muted">· ${escHtml(countryName(s.country, p.l))}${s.nights ? ` · ${escHtml(p.t('rt.nights', { count: s.nights }))}` : ''}</span></h3>`
       + ul(s.gems.map((g) => `<strong class="text-ink" style="font-weight:500">${escHtml(g.name)}</strong>: ${escHtml(g.why)}`), 'mt-8 grid gap-8 pl-24')
-      + `</li>`).join('')}</ol></section>`
+      + `</li>`).join('')}</ol>`
+      + linkList(p.t('rt.driveTo', { town: links.town }), links.toStart.map((r) => p.a(`/costs/${r.slug}`, p.t('cp.route', { from: r.from, to: r.to }), 'text-[17px] underline underline-offset-4')))
+      + linkList(p.t('cp.countries'), links.countries.map((c) => p.a(`/costs/country/${c.slug}`, c.name, 'text-[17px] underline underline-offset-4')))
+      + `</section>`
     + `<aside class="grid content-start gap-16">`
     + `<div class="rounded-card border border-rule bg-paper p-24">${h2(p.t('rt.costs'), 'font-display text-[24px] text-ink')}<div class="mt-8">${costTable(p, t.costs)}</div>${nightsRow}`
     + para(p.t('rt.estimate', { date: day(t.costs.updated, p.l) }), 'mt-12 text-[15px] text-muted')
@@ -312,6 +319,9 @@ function roadTripsOverview(p: Page): SsrPage {
         + para(`${p.t('rt.days', { count: v.days })} · ${num(v.costs.km, p.l)} km · ${p.t(`vehicle.${v.vehicle}`)} · ${p.t('rt.wholeFrom', { price: money(v.wholeTrip, p.l, true) })}`, 'mt-8 text-muted')
         + `</li>`;
     }).join('')}</ul>`
+    + `<section class="mt-56 max-w-[66ch]">${h2(p.t('rt.includes'), 'font-display text-[26px] text-ink')}${ul(['inFuel', 'inTolls', 'inVignettes', 'inNights'].map((k) => escHtml(p.t(`rt.${k}`))), 'mt-12 grid gap-8 pl-24')}`
+      + para(p.t('rt.notIn'), 'mt-16')
+      + `<p class="mt-12 text-[15px] text-muted">${escHtml(p.t('rt.includesNote', { date: day(TABLES.updated, p.l) }))} ${p.a('/costs', p.t('cp.title'), 'underline underline-offset-4')}</p></section>`
     + p.a('/plan', p.t('nav.plan'), 'btn-primary mt-32 min-h-[48px] no-underline')
     + `</div>`;
   return { html, jsonLd: [crumbs([[p.t('rt.title'), '/road-trips']])] };

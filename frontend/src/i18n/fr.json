@@ -960,7 +960,15 @@
       "hotel": "hôtel",
       "campsite": "camping"
     },
-    "tollsNotIncluded": "non inclus en {{countries}}"
+    "tollsNotIncluded": "non inclus en {{countries}}",
+    "driveTo": "Ce que coûte la route jusqu'à {{town}}",
+    "includes": "Ce que comprend l'estimation des coûts",
+    "inFuel": "Le carburant ou la recharge pour le type de véhicule du voyage, à un prix moyen par pays.",
+    "inTolls": "Les péages d'autoroute, en moyenne par kilomètre ; plus pour un camping-car ou une caravane.",
+    "inVignettes": "Les vignettes dans les pays qui en demandent une, comptées une fois par voyage.",
+    "inNights": "Les nuits, à un prix moyen pour un hôtel ou un camping.",
+    "notIn": "Non compris : les vignettes environnementales (zones à faibles émissions), les ferries, les repas et les entrées. Si un péage ou une zone demande votre attention, le voyage l'indique.",
+    "includesNote": "Tout est une estimation pour l'itinéraire habituel, avec les prix du {{date}}."
   },
   "cp": {
     "title": "Combien coûte le trajet ?",

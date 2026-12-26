@@ -241,7 +241,15 @@
     "hotel": "hotel",
     "campsite": "campsite"
    },
-   "tollsNotIncluded": "not included in {{countries}}"
+   "tollsNotIncluded": "not included in {{countries}}",
+   "driveTo": "What the drive to {{town}} costs",
+   "includes": "What the cost estimate includes",
+   "inFuel": "Fuel or charging for the kind of vehicle on the trip, at an average price per country.",
+   "inTolls": "Motorway tolls, as an average per kilometre; more for a campervan or a caravan.",
+   "inVignettes": "Vignettes in the countries that need one, counted once per trip.",
+   "inNights": "The nights, at an average price for a hotel or a campsite.",
+   "notIn": "Not in the price: stickers for low-emission zones, ferries, food and entrance fees. Where a toll or a zone needs your attention, the trip says so.",
+   "includesNote": "All of it is an estimate for the usual route, with prices from {{date}}."
   },
   "cp": {
    "title": "What does the drive cost?",
@@ -709,7 +717,15 @@
     "hotel": "hotel",
     "campsite": "camping"
    },
-   "tollsNotIncluded": "niet inbegrepen in {{countries}}"
+   "tollsNotIncluded": "niet inbegrepen in {{countries}}",
+   "driveTo": "Wat de rit naar {{town}} kost",
+   "includes": "Wat zit er in de kostenschatting",
+   "inFuel": "Brandstof of laden voor het soort voertuig van de trip, tegen een gemiddelde prijs per land.",
+   "inTolls": "Tol op de snelweg, als gemiddelde per kilometer; meer voor een camper of een caravan.",
+   "inVignettes": "Vignetten in de landen die er een vragen, één keer geteld per trip.",
+   "inNights": "De nachten, tegen een gemiddelde prijs voor een hotel of een camping.",
+   "notIn": "Niet in de prijs: stickers voor milieuzones, veerboten, eten en toegangsprijzen. Waar je op tol of een zone moet letten, staat dat bij de trip.",
+   "includesNote": "Alles is een schatting voor de gewone route, met prijzen van {{date}}."
   },
   "cp": {
    "title": "Wat kost de rit?",
@@ -1177,7 +1193,15 @@
     "hotel": "hôtel",
     "campsite": "camping"
    },
-   "tollsNotIncluded": "non inclus en {{countries}}"
+   "tollsNotIncluded": "non inclus en {{countries}}",
+   "driveTo": "Ce que coûte la route jusqu'à {{town}}",
+   "includes": "Ce que comprend l'estimation des coûts",
+   "inFuel": "Le carburant ou la recharge pour le type de véhicule du voyage, à un prix moyen par pays.",
+   "inTolls": "Les péages d'autoroute, en moyenne par kilomètre ; plus pour un camping-car ou une caravane.",
+   "inVignettes": "Les vignettes dans les pays qui en demandent une, comptées une fois par voyage.",
+   "inNights": "Les nuits, à un prix moyen pour un hôtel ou un camping.",
+   "notIn": "Non compris : les vignettes environnementales (zones à faibles émissions), les ferries, les repas et les entrées. Si un péage ou une zone demande votre attention, le voyage l'indique.",
+   "includesNote": "Tout est une estimation pour l'itinéraire habituel, avec les prix du {{date}}."
   },
   "cp": {
    "title": "Combien coûte le trajet ?",
@@ -1645,7 +1669,15 @@
     "hotel": "Hotel",
     "campsite": "Campingplatz"
    },
-   "tollsNotIncluded": "nicht enthalten in {{countries}}"
+   "tollsNotIncluded": "nicht enthalten in {{countries}}",
+   "driveTo": "Was die Fahrt nach {{town}} kostet",
+   "includes": "Was in der Kostenschätzung steckt",
+   "inFuel": "Kraftstoff oder Laden für das Fahrzeug der Reise, zu einem Durchschnittspreis pro Land.",
+   "inTolls": "Autobahnmaut, als Durchschnitt pro Kilometer; mehr für ein Wohnmobil oder einen Wohnwagen.",
+   "inVignettes": "Vignetten in den Ländern, die eine verlangen, einmal pro Reise gezählt.",
+   "inNights": "Die Nächte, zu einem Durchschnittspreis für ein Hotel oder einen Campingplatz.",
+   "notIn": "Nicht im Preis: Plaketten für Umweltzonen, Fähren, Essen und Eintritte. Wo du auf Maut oder eine Zone achten musst, steht es beim Trip.",
+   "includesNote": "Alles ist eine Schätzung für die übliche Route, mit Preisen vom {{date}}."
   },
   "cp": {
    "title": "Was kostet die Fahrt?",
@@ -2113,7 +2145,15 @@
     "hotel": "hotel",
     "campsite": "camping"
    },
-   "tollsNotIncluded": "no incluido en {{countries}}"
+   "tollsNotIncluded": "no incluido en {{countries}}",
+   "driveTo": "Cuánto cuesta el trayecto hasta {{town}}",
+   "includes": "Qué incluye la estimación de costes",
+   "inFuel": "Combustible o carga para el tipo de vehículo del viaje, a un precio medio por país.",
+   "inTolls": "Peajes de autopista, como media por kilómetro; más para una autocaravana o una caravana.",
+   "inVignettes": "Viñetas en los países que las exigen, contadas una vez por viaje.",
+   "inNights": "Las noches, a un precio medio de hotel o camping.",
+   "notIn": "No incluido: distintivos para zonas de bajas emisiones, ferris, comida y entradas. Si un peaje o una zona requiere tu atención, el viaje lo indica.",
+   "includesNote": "Todo es una estimación para la ruta habitual, con precios del {{date}}."
   },
   "cp": {
    "title": "¿Cuánto cuesta el trayecto?",
@@ -2581,7 +2621,15 @@
     "hotel": "hotel",
     "campsite": "campeggio"
    },
-   "tollsNotIncluded": "non incluso in {{countries}}"
+   "tollsNotIncluded": "non incluso in {{countries}}",
+   "driveTo": "Quanto costa il viaggio fino a {{town}}",
+   "includes": "Cosa comprende la stima dei costi",
+   "inFuel": "Carburante o ricarica per il tipo di veicolo del viaggio, a un prezzo medio per paese.",
+   "inTolls": "Pedaggi autostradali, come media al chilometro; di più per un camper o una roulotte.",
+   "inVignettes": "Vignette nei paesi che le richiedono, contate una volta per viaggio.",
+   "inNights": "Le notti, a un prezzo medio per un hotel o un campeggio.",
+   "notIn": "Non compresi: bollini per le zone a basse emissioni, traghetti, pasti e ingressi. Se un pedaggio o una zona richiede attenzione, il viaggio lo segnala.",
+   "includesNote": "Tutto è una stima per il percorso abituale, con i prezzi del {{date}}."
   },
   "cp": {
    "title": "Quanto costa il viaggio?",

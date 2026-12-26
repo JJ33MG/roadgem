@@ -960,7 +960,15 @@
       "hotel": "Hotel",
       "campsite": "Campingplatz"
     },
-    "tollsNotIncluded": "nicht enthalten in {{countries}}"
+    "tollsNotIncluded": "nicht enthalten in {{countries}}",
+    "driveTo": "Was die Fahrt nach {{town}} kostet",
+    "includes": "Was in der Kostenschätzung steckt",
+    "inFuel": "Kraftstoff oder Laden für das Fahrzeug der Reise, zu einem Durchschnittspreis pro Land.",
+    "inTolls": "Autobahnmaut, als Durchschnitt pro Kilometer; mehr für ein Wohnmobil oder einen Wohnwagen.",
+    "inVignettes": "Vignetten in den Ländern, die eine verlangen, einmal pro Reise gezählt.",
+    "inNights": "Die Nächte, zu einem Durchschnittspreis für ein Hotel oder einen Campingplatz.",
+    "notIn": "Nicht im Preis: Plaketten für Umweltzonen, Fähren, Essen und Eintritte. Wo du auf Maut oder eine Zone achten musst, steht es beim Trip.",
+    "includesNote": "Alles ist eine Schätzung für die übliche Route, mit Preisen vom {{date}}."
   },
   "cp": {
     "title": "Was kostet die Fahrt?",

@@ -52,7 +52,7 @@ describe('a page for every address (29 Nov review: every URL was one page for Go
   });
 
   it('lists the public pages and every destination in the sitemap on roamgem.com', () => {
-    const xml = sitemapXml([{ slug: 'lake-garda', updatedAt: new Date('2026-11-20T00:00:00Z') }], new Date('2026-11-29T00:00:00Z'));
+    const xml = sitemapXml([{ slug: 'lake-garda', updatedAt: new Date('2026-11-20T00:00:00Z') }]);
     expect(xml).toContain('<loc>https://roamgem.com/</loc>');
     expect(xml).toContain('<loc>https://roamgem.com/pricing</loc>');
     expect(xml).toContain('<loc>https://roamgem.com/destinations/lake-garda</loc>');
@@ -62,7 +62,7 @@ describe('a page for every address (29 Nov review: every URL was one page for Go
   });
 
   it('leaves the destinations page out while there are no destinations', () => {
-    expect(sitemapXml([], new Date('2026-12-09T00:00:00Z'))).not.toContain('/destinations<');
+    expect(sitemapXml([])).not.toContain('/destinations<');
     expect(sitemapXml([{ slug: 'lake-garda', updatedAt: new Date('2026-11-20T00:00:00Z') }])).toContain('/destinations</loc>');
   });
 
@@ -113,9 +113,34 @@ describe('one page in six languages for Google (QA 9 Dec, S13: no hreflang)', ()
     expect(out).toContain('<link rel="alternate" hreflang="x-default" href="https://roamgem.com/road-trips/norway-fjords-campervan" />');
   });
 
+  it('writes the main pages\' title and description in each language, at the length Google shows (26 Dec)', () => {
+    for (const p of ['/', '/plan', '/pricing', '/road-trips']) {
+      const seen = new Set<string>();
+      for (const l of ['en', 'nl', 'fr', 'de', 'es', 'it']) {
+        const m = pageMeta(p, l)!;
+        expect(m.title.length, `${p} ${l}`).toBeLessThanOrEqual(65);
+        expect(m.title, `${p} ${l}`).toContain('RoamGem');
+        expect(m.description.length, `${p} ${l}`).toBeGreaterThanOrEqual(70);
+        expect(m.description.length, `${p} ${l}`).toBeLessThanOrEqual(160);
+        expect(m.canonical).toBe(`https://roamgem.com${p}?lang=${l}`);
+        expect(m.index).toBe(true);
+        seen.add(m.title); seen.add(m.description);
+      }
+      expect(seen.size, p).toBe(12);
+    }
+  });
+
+  it('gives a lastmod only where the day is known, never "today" for every page (26 Dec)', () => {
+    const xml = sitemapXml([]);
+    expect(xml).not.toContain(`<lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>`);
+    expect(xml).toMatch(/<loc>https:\/\/roamgem\.com\/plan<\/loc><priority>/);
+    expect(xml).toMatch(/<loc>https:\/\/roamgem\.com\/costs<\/loc><lastmod>\d{4}-\d\d-\d\d<\/lastmod>/);
+  });
+
   it('keeps other pages\' meta English with ?lang=, and ignores a language we do not speak', () => {
     const m = pageMeta('/pricing', 'fr')!;
-    expect(m.title).toMatch(/^Pricing/);
+    expect(m.title).toBe('Tarifs\u00a0: gratuit, Trip pass ou Plus | RoamGem');
+    expect(pageMeta('/gift', 'fr')!.title).toMatch(/^Give a road trip/);
     expect(m.canonical).toBe('https://roamgem.com/pricing?lang=fr');
     expect(pageMeta('/pricing', 'xx')!.canonical).toBe('https://roamgem.com/pricing');
     expect(pageMeta('/road-trips/norway-fjords-campervan', 'en')!.title).toMatch(/^Norway's fjords/);

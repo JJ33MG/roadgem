@@ -5,6 +5,8 @@ import { langOf } from '../i18n/lang';
 import {
   COST_COUNTRIES, VEHICLE_SLUGS, costRouteText, countryName, countryText, inCountry, countryView, findCostCountry, isCostLang, placeName, planName, vehicleFromSlug,
 } from '../seo/costPages';
+import { tripCostLinks } from '../seo/tripCostLinks';
+import { TABLES } from '../costs/tables';
 import { TRAINS_OVERVIEW, TRAIN_ROUTES, findTrainRoute, trainRouteView } from '../seo/trainPages';
 
 const router = Router();
@@ -12,13 +14,14 @@ const router = Router();
 // The trips are written in each language (QA 9 Dec, S13): the app's x-lang picks one, English when missing.
 router.get('/road-trips', (req, res) => {
   res.vary('x-lang');
-  res.json({ trips: ROAD_TRIPS.map((t) => { const v = roadTripView(t, langOf(req.headers['x-lang'])); return { slug: v.slug, title: v.title, tagline: v.tagline, days: v.days, vehicle: v.vehicle, season: v.season, km: v.costs.km, total: v.costs.total, wholeTrip: v.wholeTrip }; }) });
+  res.json({ updated: TABLES.updated, trips: ROAD_TRIPS.map((t) => { const v = roadTripView(t, langOf(req.headers['x-lang'])); return { slug: v.slug, title: v.title, tagline: v.tagline, days: v.days, vehicle: v.vehicle, season: v.season, km: v.costs.km, total: v.costs.total, wholeTrip: v.wholeTrip }; }) });
 });
 router.get('/road-trips/:slug', (req, res) => {
   const t = findRoadTrip(req.params.slug);
   if (!t) return res.status(404).json({ error: 'Not found' });
   res.vary('x-lang');
-  res.json(roadTripView(t, langOf(req.headers['x-lang'])));
+  const lang = langOf(req.headers['x-lang']);
+  res.json({ ...roadTripView(t, lang), costLinks: tripCostLinks(t, isCostLang(lang) ? lang : 'en') });
 });
 // The cost pages (10 Dec: in English, Dutch and German, per vehicle, per country; French, Spanish and Italian since
 // 12 Dec). Everything is computed here from the route table and the price tables: no outside API is called, so a

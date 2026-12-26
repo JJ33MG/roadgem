@@ -55,6 +55,22 @@ export function RoadTripPage() {
               </li>
             ))}
           </ol>
+          {(trip.costLinks?.toStart.length ?? 0) > 0 && (
+            <section aria-labelledby="rt-drive" className="mt-40">
+              <h2 id="rt-drive" className="font-display text-[24px] text-ink" style={head}>{t('rt.driveTo', { town: trip.costLinks!.town })}</h2>
+              <ul className="mt-12 flex flex-wrap gap-x-24 gap-y-12 p-0" style={{ listStyle: 'none' }}>
+                {trip.costLinks!.toStart.map((r) => <li key={r.slug}><Link to={`/costs/${r.slug}`} className="text-[17px] underline underline-offset-4">{t('cp.route', { from: r.from, to: r.to })}</Link></li>)}
+              </ul>
+            </section>
+          )}
+          {(trip.costLinks?.countries.length ?? 0) > 0 && (
+            <section aria-labelledby="rt-countries" className="mt-40">
+              <h2 id="rt-countries" className="font-display text-[24px] text-ink" style={head}>{t('cp.countries')}</h2>
+              <ul className="mt-12 flex flex-wrap gap-x-24 gap-y-12 p-0" style={{ listStyle: 'none' }}>
+                {trip.costLinks!.countries.map((c) => <li key={c.slug}><Link to={`/costs/country/${c.slug}`} className="text-[17px] underline underline-offset-4">{c.name}</Link></li>)}
+              </ul>
+            </section>
+          )}
         </section>
         <aside className="grid content-start gap-16">
           <Panel>

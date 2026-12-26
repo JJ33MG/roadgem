@@ -11,6 +11,8 @@ export interface RoadTrip {
   /** The nights at the app's average price (5 Dec), and the price of the whole trip with them. */
   stays: { nights: number; kind: 'hotel' | 'campsite'; perNight: number; total: number };
   wholeTrip: number;
+  /** The cost pages of the drives that end where the trip starts, and of its countries (26 Dec). */
+  costLinks?: { town: string; toStart: { slug: string; from: string; to: string }[]; countries: { slug: string; name: string }[] };
 }
 export interface RoadTripCard { slug: string; title: string; tagline: string; days: number; vehicle: Vehicle; season: string; km: number; total: number; wholeTrip: number }
 /** A cost page's own texts (10 Dec), written by the server in each of the six languages (fr/es/it since 12 Dec). */

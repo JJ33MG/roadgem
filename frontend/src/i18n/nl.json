@@ -960,7 +960,15 @@
       "hotel": "hotel",
       "campsite": "camping"
     },
-    "tollsNotIncluded": "niet inbegrepen in {{countries}}"
+    "tollsNotIncluded": "niet inbegrepen in {{countries}}",
+    "driveTo": "Wat de rit naar {{town}} kost",
+    "includes": "Wat zit er in de kostenschatting",
+    "inFuel": "Brandstof of laden voor het soort voertuig van de trip, tegen een gemiddelde prijs per land.",
+    "inTolls": "Tol op de snelweg, als gemiddelde per kilometer; meer voor een camper of een caravan.",
+    "inVignettes": "Vignetten in de landen die er een vragen, één keer geteld per trip.",
+    "inNights": "De nachten, tegen een gemiddelde prijs voor een hotel of een camping.",
+    "notIn": "Niet in de prijs: stickers voor milieuzones, veerboten, eten en toegangsprijzen. Waar je op tol of een zone moet letten, staat dat bij de trip.",
+    "includesNote": "Alles is een schatting voor de gewone route, met prijzen van {{date}}."
   },
   "cp": {
     "title": "Wat kost de rit?",

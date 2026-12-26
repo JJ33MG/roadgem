@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { apiClient } from '@/lib/apiClient';
-import { formatMoney, formatNumber } from '@/i18n/format';
+import { formatDate, formatMoney, formatNumber } from '@/i18n/format';
 import { LoadingSpinner } from '@/components/utility/LoadingSpinner';
 import type { CostRouteCard, CountryLink, RoadTripCard } from './roadTypes';
 
@@ -14,11 +14,12 @@ export function RoadTripsPage({ list }: { list: 'trips' | 'costs' }) {
   const { t, i18n } = useTranslation();
   usePageTitle(list === 'trips' ? t('rt.title') : t('cp.title'));
   const [trips, setTrips] = useState<RoadTripCard[] | null>(null);
+  const [updated, setUpdated] = useState('');
   const [routes, setRoutes] = useState<CostRouteCard[] | null>(null);
   const [countries, setCountries] = useState<CountryLink[]>([]);
 
   useEffect(() => {
-    if (list === 'trips') apiClient.get<{ trips: RoadTripCard[] }>('/road-trips').then((r) => setTrips(Array.isArray(r.data?.trips) ? r.data.trips : [])).catch(() => setTrips([]));
+    if (list === 'trips') apiClient.get<{ trips: RoadTripCard[]; updated?: string }>('/road-trips').then((r) => { setTrips(Array.isArray(r.data?.trips) ? r.data.trips : []); setUpdated(r.data?.updated ?? ''); }).catch(() => setTrips([]));
     else apiClient.get<{ routes: CostRouteCard[]; countries?: CountryLink[] }>('/road-costs').then((r) => {
       setRoutes(Array.isArray(r.data?.routes) ? r.data.routes : []);
       setCountries(Array.isArray(r.data?.countries) ? r.data.countries : []);
@@ -33,6 +34,7 @@ export function RoadTripsPage({ list }: { list: 'trips' | 'costs' }) {
       {loading ? (
         <div className="flex justify-center py-80"><LoadingSpinner size={28} /></div>
       ) : list === 'trips' ? (
+        <>
         <ul className="mt-32 grid gap-16 p-0 md:grid-cols-3" style={{ listStyle: 'none' }}>
           {trips!.map((x) => (
             <li key={x.slug} className="rounded-card border border-rule bg-paper p-24">
@@ -43,6 +45,18 @@ export function RoadTripsPage({ list }: { list: 'trips' | 'costs' }) {
             </li>
           ))}
         </ul>
+        {/* What is and is not in the prices above (26 Dec): only what backend/src/costs really counts. */}
+        {updated && (
+          <section aria-labelledby="rt-includes" className="mt-56 max-w-[66ch]">
+            <h2 id="rt-includes" className="font-display text-[26px] text-ink" style={head}>{t('rt.includes')}</h2>
+            <ul className="mt-12 grid gap-8 pl-24">
+              {['inFuel', 'inTolls', 'inVignettes', 'inNights'].map((k) => <li key={k}>{t(`rt.${k}`)}</li>)}
+            </ul>
+            <p className="mt-16">{t('rt.notIn')}</p>
+            <p className="mt-12 text-[15px] text-muted">{t('rt.includesNote', { date: formatDate(updated) })} <Link to="/costs" className="underline underline-offset-4">{t('cp.title')}</Link></p>
+          </section>
+        )}
+        </>
       ) : (
         <>
           {/* Grouped by the city the drive starts from (10 Dec: routes from twelve cities). */}

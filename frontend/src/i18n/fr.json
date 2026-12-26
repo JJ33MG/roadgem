@@ -945,7 +945,7 @@
     "vignettes": "Vignettes",
     "total": "Total",
     "kmHours": "{{km}} km, environ {{hours}} heures de volant",
-    "estimate": "Une estimation pour l'itinéraire habituel, avec les prix du {{date}}. Planifiez le voyage pour l'itinéraire exact et les prix du jour.",
+    "estimate": "Une estimation pour l'itinéraire habituel, avec les prix du {{date}}. Planifiez le voyage pour voir les coûts de votre propre itinéraire et véhicule.",
     "notCovered": "Non compris",
     "tips": "Bon à savoir",
     "before": "Avant de partir",

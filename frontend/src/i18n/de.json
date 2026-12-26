@@ -945,7 +945,7 @@
     "vignettes": "Vignetten",
     "total": "Gesamt",
     "kmHours": "{{km}} km, etwa {{hours}} Stunden am Steuer",
-    "estimate": "Eine Schätzung für die übliche Route, mit Preisen vom {{date}}. Plane den Trip für die genaue Route und die heutigen Preise.",
+    "estimate": "Eine Schätzung für die übliche Route, mit Preisen vom {{date}}. Plane den Trip und sieh die Kosten für deine eigene Route und dein Fahrzeug.",
     "notCovered": "Nicht enthalten",
     "tips": "Gut zu wissen",
     "before": "Vor der Abfahrt",

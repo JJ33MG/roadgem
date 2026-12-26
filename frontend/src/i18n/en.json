@@ -945,7 +945,7 @@
     "vignettes": "Vignettes",
     "total": "Total",
     "kmHours": "{{km}} km, about {{hours}} hours at the wheel",
-    "estimate": "An estimate for the usual route, with prices from {{date}}. Plan the trip for the exact route and today's prices.",
+    "estimate": "An estimate for the usual route, with prices from {{date}}. Plan the trip to see the costs of your own route and vehicle.",
     "notCovered": "Not included",
     "tips": "Good to know",
     "before": "Before you go",

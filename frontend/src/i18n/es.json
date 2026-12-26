@@ -945,7 +945,7 @@
     "vignettes": "Viñetas",
     "total": "Total",
     "kmHours": "{{km}} km, unas {{hours}} horas al volante",
-    "estimate": "Una estimación para la ruta habitual, con precios del {{date}}. Planifica el viaje para la ruta exacta y los precios de hoy.",
+    "estimate": "Una estimación para la ruta habitual, con precios del {{date}}. Planifica el viaje para ver los costes de tu propia ruta y vehículo.",
     "notCovered": "No incluido",
     "tips": "Bueno saber",
     "before": "Antes de salir",

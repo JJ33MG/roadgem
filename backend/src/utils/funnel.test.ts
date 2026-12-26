@@ -95,19 +95,19 @@ describe('foldFunnel', () => {
       row('checkout_start', 'trip_pass', 7, { internal: true }),
       row('nonsense', 'trip_pass', 9),
     ]);
-    expect(real.steps).toEqual({ paywall_seen: 14, offer_open: 4, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
-    expect(real.byProduct.trip_pass).toEqual({ paywall_seen: 14, offer_open: 3, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
+    expect(real.steps).toEqual({ paywall_seen: 14, offer_open: 4, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0, ad_days_tap: 0 });
+    expect(real.byProduct.trip_pass).toEqual({ paywall_seen: 14, offer_open: 3, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0, ad_days_tap: 0 });
     expect(real.byProduct.kids_book.offer_open).toBe(1);
-    expect(real.byChannel.paid).toEqual({ paywall_seen: 10, offer_open: 3, checkout_start: 0, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
+    expect(real.byChannel.paid).toEqual({ paywall_seen: 10, offer_open: 3, checkout_start: 0, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0, ad_days_tap: 0 });
     expect(real.byChannel.organic.paywall_seen).toBe(4);
     expect(real.bySource.unknown.paywall_seen).toBe(4);
-    expect(real.bySource.youtube).toEqual({ paywall_seen: 0, offer_open: 1, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
+    expect(real.bySource.youtube).toEqual({ paywall_seen: 0, offer_open: 1, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0, ad_days_tap: 0 });
     expect(own.checkout_start).toBe(7);
   });
 });
 
 describe('engagement steps (25 Dec: ~150 ad visits a day on trip pages, 0 bought; did they leave at once or read?)', () => {
-  const steps = ['trip_view', 'stay_10s', 'stay_30s', 'scroll_half'] as const;
+  const steps = ['trip_view', 'stay_10s', 'stay_30s', 'scroll_half', 'ad_days_tap'] as const;
 
   it('are funnel steps a browser may send', () => {
     expect([...ENGAGEMENT_STEPS]).toEqual([...steps]);
@@ -145,6 +145,6 @@ describe('engagement steps (25 Dec: ~150 ad visits a day on trip pages, 0 bought
 
   it('keeps the earlier steps in the shape', () => {
     const { real } = foldFunnel([]);
-    expect(Object.keys(real.steps)).toEqual(['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done', 'trip_emailed', 'offer_popup_seen', 'trip_view', 'stay_10s', 'stay_30s', 'scroll_half']);
+    expect(Object.keys(real.steps)).toEqual(['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done', 'trip_emailed', 'offer_popup_seen', 'trip_view', 'stay_10s', 'stay_30s', 'scroll_half', 'ad_days_tap']);
   });
 });

@@ -77,4 +77,10 @@ describe('POST /api/track/funnel', () => {
     expect((await post({ step: 'stay_30s', product: 'gift' })).status).toBe(400);
     expect(db.funnelEvent.create).not.toHaveBeenCalled();
   });
+
+  it('takes the main button of an ad\'s first screen (26 Dec), for the trip page only', async () => {
+    expect((await post({ step: 'ad_days_tap', product: 'trip_pass' })).status).toBe(204);
+    expect((await post({ step: 'ad_days_tap', product: 'plus' })).status).toBe(400);
+    expect(stored().map((d) => d.step)).toEqual(['ad_days_tap']);
+  });
 });

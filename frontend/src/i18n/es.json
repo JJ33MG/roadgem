@@ -1125,7 +1125,12 @@
     "title": "Este es el viaje del vídeo",
     "body": "{{from}} a {{to}}, {{days}} días: la ruta, las paradas y las joyas están listas abajo.",
     "cta": "Planea tu propia versión",
-    "email": "Envíamelo por email"
+    "email": "Envíamelo por email",
+    "heroTitle": "De {{from}} a {{to}}, {{days}} días",
+    "seeDays": "Ver los {{days}} días",
+    "cost": "viaje y noches, estimación",
+    "km": "de carretera",
+    "gems": "joyas en ruta"
   },
   "offer": {
     "title": "Tu primer mes de Plus con un 50 % de descuento",

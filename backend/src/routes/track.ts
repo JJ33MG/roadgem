@@ -104,7 +104,7 @@ const allowFunnel = rateLimiter(30, 60_000);
 // How close people came to buying (24 Dec): the two steps only the browser sees, as a beacon: the Trip pass block came
 // into view (paywall_seen) or an offer was opened (offer_open). The checkout steps are recorded by the server itself.
 // Stored without IP, user or any id: step, product, signed in or not, and the visit's first-touch source.
-// Since 25 Dec also the trip page's engagement steps (trip_view, stay_10s, stay_30s, scroll_half; product trip_pass only).
+// Since 25 Dec also the trip page's engagement steps (trip_view, stay_10s, stay_30s, scroll_half, since 26 Dec ad_days_tap; product trip_pass only).
 router.post('/funnel', async (req: Request, res: Response) => {
   const { step, product, signedIn, internal } = (req.body ?? {}) as { step?: unknown; product?: unknown; signedIn?: unknown; internal?: unknown };
   if (!isFunnelStep(step) || !BROWSER_STEPS.includes(step) || !isFunnelProduct(product)) return res.status(400).json({ error: 'Unknown step' });

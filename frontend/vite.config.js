@@ -1,12 +1,24 @@
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { adLandingPlugin } from './adLanding.plugin';
 var __dirname = path.dirname(fileURLToPath(import.meta.url));
-export default defineConfig({
-    plugins: [
+export default defineConfig(__assign(__assign({ plugins: [
         react(),
+        adLandingPlugin(),
         // Installable on the phone's home screen: one site that opens like an app (design: approach A).
         VitePWA({
             registerType: 'autoUpdate',
@@ -28,7 +40,8 @@ export default defineConfig({
                 ],
             },
             workbox: {
-                navigateFallbackDenylist: [/^\/api\//],
+                // A trip opened from an ad comes from the server: its first screen is in that page (26 Dec).
+                navigateFallbackDenylist: [/^\/api\//, /[?&]from_ad=/],
                 skipWaiting: true,
                 clientsClaim: true,
                 cleanupOutdatedCaches: true,
@@ -36,18 +49,14 @@ export default defineConfig({
                 maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
             },
         }),
-    ],
-    resolve: {
+    ], resolve: {
         alias: {
             '@': path.resolve(__dirname, 'src'),
         },
-    },
-    server: {
+    }, server: {
         port: Number(process.env.PORT) || 5173,
-    },
-    test: {
+    } }, (process.env.VITEST ? { server: { fs: { allow: ['..'] } } } : {})), { test: {
         environment: 'jsdom',
         globals: true,
         setupFiles: ['./src/test/setup.ts'],
-    },
-});
+    } }));

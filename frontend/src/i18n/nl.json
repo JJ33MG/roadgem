@@ -1125,7 +1125,12 @@
     "title": "Dit is de reis uit de video",
     "body": "{{from}} naar {{to}}, {{days}} dagen: de route, de stops en de gems staan hieronder klaar.",
     "cta": "Plan je eigen versie",
-    "email": "Mail hem naar mij"
+    "email": "Mail hem naar mij",
+    "heroTitle": "{{from}} naar {{to}}, {{days}} dagen",
+    "seeDays": "Bekijk de {{days}} dagen",
+    "cost": "rit en nachten, schatting",
+    "km": "rijden",
+    "gems": "gems onderweg"
   },
   "offer": {
     "title": "Je eerste maand Plus aan 50% korting",

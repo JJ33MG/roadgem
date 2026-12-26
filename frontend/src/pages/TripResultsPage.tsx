@@ -47,7 +47,11 @@ import { trackEngagement, trackFunnel } from '@/lib/funnel';
 import { KeepTrip } from '@/components/trip/KeepTrip';
 import { AdTripBanner } from '@/components/trip/AdTripBanner';
 import { OfferPopup } from '@/components/trip/OfferPopup';
-import { fromAdOf } from '@/lib/adTrip';
+import { AdHero, DAYS_ID } from '@/components/trip/AdHero';
+import { MapWhenNear } from '@/components/map/MapWhenNear';
+import { useWide } from '@/hooks/useWide';
+import { dropEmbeddedTrip, embeddedTrip } from '@/lib/embeddedTrip';
+import { adSceneOf, fromAdOf } from '@/lib/adTrip';
 
 const town = (location?: string) => (location ?? '').split(',')[0].trim();
 /** Gem kinds and who they suit, by translation key (gemKind.*, audience.*). */
@@ -157,8 +161,14 @@ export function TripResultsPage() {
   const location = useLocation();
   const { tripId } = useParams<{ tripId: string }>();
   const fromState = (location.state as { trip?: GeneratedTrip } | null)?.trip ?? null;
-  const [trip, setTrip] = useState<GeneratedTrip | null>(fromState);
-  const [loading, setLoading] = useState(!fromState);
+  // The server wrote the trip into the page as an anonymous viewer sees it (26 Dec): shown at once.
+  // Someone signed in, or who planned this trip, may see more than that: they wait for their own answer as before (an ad's
+  // first screen stays, without the Trip pass bar).
+  const [mine] = useState(() => !!tripId && (!!getAuthToken() || !!editKeyFor(tripId)));
+  const [fromPage] = useState(() => (fromState || (mine && !adSceneOf(location.search, tripId)) ? null : embeddedTrip(tripId)));
+  const [trip, setTrip] = useState<GeneratedTrip | null>(fromState ?? fromPage);
+  const [loading, setLoading] = useState(!fromState && !fromPage);
+  const [asking, setAsking] = useState(!!fromPage && mine);
   const [activeDay, setActiveDay] = useState(1);
   const passReturn = new URLSearchParams(location.search).get('pass') === 'ok';
   usePurchaseEvent(passReturn, PRICE_EUR.tripPass);
@@ -166,6 +176,9 @@ export function TripResultsPage() {
   const bookPaid = new URLSearchParams(location.search).get('book') === 'ok';
   // Opened from an ad (24 Dec): the trip of its video, with a banner on top.
   const fromAd = fromAdOf(location.search);
+  // An ad we have the video's scene for (26 Dec): its photo, the trip's numbers and the days first.
+  const adScene = adSceneOf(location.search, tripId);
+  const wide = useWide();
   usePurchaseEvent(bookPaid, PRICE_EUR.kidsBook);
   const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -232,7 +245,14 @@ export function TripResultsPage() {
         .then((res) => setTrip(res.data as unknown as GeneratedTrip))
         .catch(() => setTrip(null))
         .finally(() => setLoading(false));
+    } else if (asking && tripId) {
+      tripsApi
+        .getById(tripId)
+        .then((res) => setTrip(res.data as unknown as GeneratedTrip))
+        .catch(() => undefined)
+        .finally(() => setAsking(false));
     }
+    dropEmbeddedTrip();
   }, [tripId]);
 
   // Back from paying for a Trip pass: Stripe tells us a moment after the payment page closes, so ask again
@@ -356,6 +376,7 @@ export function TripResultsPage() {
   useEffect(() => (shownTripId ? trackEngagement(shownTripId) : undefined), [shownTripId]);
 
   if (loading) {
+    if (adScene) return <div className="trip-page is-ad" role="status" aria-label={t('trip.loading')}><AdHero slug={adScene} trip={null} /></div>;
     return (
       <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label={t('trip.loading')}>
         <LoadingSpinner size={32} />
@@ -432,6 +453,7 @@ export function TripResultsPage() {
   const mapsUrl = buildGoogleMapsRouteUrl(sketchStops);
   const globe = (
     <MapBoundary>
+    <MapWhenNear>
     <Suspense fallback={<div className="rt-map" aria-hidden="true" />}>
     <GlobeMap
       stops={stops}
@@ -440,6 +462,7 @@ export function TripResultsPage() {
       dayGems={showGems.map((g) => g.name)}
     />
     </Suspense>
+    </MapWhenNear>
     </MapBoundary>
   );
   // The interactive map, big beside the plan (10 Dec); the server's Google map of the day's drive where WebGL is missing.
@@ -521,17 +544,64 @@ export function TripResultsPage() {
     }
   }
 
+  // What the traveller can do with the trip: under its numbers, or after the days on a trip opened from an ad.
+  const tripActions = (
+    <>
+    <div className="mt-16 flex flex-wrap items-center gap-8">
+      <Button
+        onClick={() => {
+          navigator.clipboard?.writeText(window.location.href);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        }}
+      >
+        {copied ? t('trip.linkCopied') : t('trip.copyLink')}
+      </Button>
+      {!canEdit && !planning && (
+        <Button variant="primary" onClick={() => void copyThisTrip()} disabled={copying}>{copying ? t('trip.copying') : t('trip.copyTrip')}</Button>
+      )}
+      {trip.tripId && (
+        <ShareTrip
+          tripId={trip.tripId}
+          from={from}
+          to={to}
+          km={trip.totalDistance ?? 0}
+          countries={[...new Set((planner?.legs ?? []).flatMap((l) => l.countries.map((c) => c.code)))]}
+          totalGems={totalGems}
+          signedIn={!!getAuthToken()}
+        />
+      )}
+      {trip.tripId && <KidsBook tripId={trip.tripId} paidReturn={bookPaid} />}
+      {isPremium ? (
+        <Button onClick={exportPdf} disabled={exporting}>{exporting ? t('trip.makingPdf') : t('trip.downloadPdf')}</Button>
+      ) : (
+        // The Trip pass on this page opens the PDF too: it is the nearest place to buy it (launch review, 16 Dec).
+        <a href="#trip-pass" className="btn-header no-underline">{t('trip.pdfWithPass')}</a>
+      )}
+      <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-header no-underline">{t('trip.openRoute')}</a>
+    </div>
+    {trip.tripId && !planning && <KeepTrip tripId={trip.tripId} signedIn={!!user || !!getAuthToken()} />}
+    </>
+  );
+  const hero = adScene && !planning ? adScene : null;
+  // On a phone an ad's visitor gets the days first: the map then sits under the day card.
+  const mapInPlan = !!hero && !wide;
+  const mapBlock = (
+    <>
+      <div className="trip-map-frame">{tripMap}</div>
+      {trip.costs?.cheaper && (
+        <CheaperRoute cheaper={trip.costs.cheaper} isPremium={isPremium} canEdit={canEdit} busy={saving} onSwitch={() => void change({ type: 'route' })} />
+      )}
+    </>
+  );
+
   return (
-    <div ref={contentRef} className="trip-page">
-      {fromAd && !planning && <AdTripBanner trip={trip} showEmail={!!trip.tripId} />}
+    <div ref={contentRef} className={`trip-page${hero ? ' is-ad' : ''}`}>
+      {hero && <AdHero slug={hero} trip={trip} />}
+      {fromAd && !hero && !planning && <AdTripBanner trip={trip} showEmail={!!trip.tripId} />}
       <div className="trip-layout">
         {/* The map: big and sticky beside the plan on a wide screen, first and shorter on a phone (10 Dec). */}
-        <div className="trip-map-col">
-          <div className="trip-map-frame">{tripMap}</div>
-          {trip.costs?.cheaper && (
-            <CheaperRoute cheaper={trip.costs.cheaper} isPremium={isPremium} canEdit={canEdit} busy={saving} onSwitch={() => void change({ type: 'route' })} />
-          )}
-        </div>
+        {!mapInPlan && <div className="trip-map-col">{mapBlock}</div>}
 
         <div className="trip-plan-col">
           <div className="trip-plan">
@@ -553,73 +623,43 @@ export function TripResultsPage() {
               </Panel>
             ))}
 
-            <header>
-              {eyebrow && <p className="trip-eyebrow">{eyebrow}</p>}
-              <h1 className="trip-title mt-8 text-ink">{t('trip.routeTitle', { from, to })}</h1>
-              <dl className="trip-stats">
-                {trip.costs && (
-                  <div className="trip-stat is-total">
-                    <dt>{t('trip.wholeTrip')}</dt>
-                    <dd>{euros(tripTotal(trip.costs, dayCount, pickedNights))}</dd>
-                    <dd className="trip-stat-note">{t('costs.estimate')}</dd>
-                  </div>
-                )}
-                {trip.totalDistance > 0 && (
-                  <div className="trip-stat">
-                    <dt>{t('trip.drive')}</dt>
-                    <dd>{formatNumber(Math.round(trip.totalDistance))} km</dd>
-                  </div>
-                )}
-                {gemsOn && totalGems > 0 && (
-                  <div className="trip-stat">
-                    <dt>{t('trip.checkedGems')}</dt>
-                    <dd>{formatNumber(totalGems)}</dd>
-                  </div>
-                )}
-              </dl>
-              <ul className="mt-12 flex flex-wrap gap-x-20 gap-y-4 p-0 text-[16px]" style={{ listStyle: 'none' }}>
-                {/* What the plan drives a day on average, not the setting (QA 9 Dec). */}
-                {planner && <li>{t('trip.kmADay', { km: trip.totalDistance > 0 ? Math.round(trip.totalDistance / Math.max(1, trip.days) / 10) * 10 : planner.kmPerDay })}</li>}
-                {rental?.rented && <li><a href="#rental" className="text-ink underline">{t('rental.label')}</a></li>}
-                {trip.costs && trip.costs.overnight > 0 && dayCount > 1 && <li className="text-muted">{t('trip.nightsAt', { price: euros(trip.costs.overnight), stay: t(`trip.nightKind.${stayTypes[0] === 'holiday_home' ? 'holiday_home' : stayTypes[0] === 'campsite' ? 'campsite' : 'hotel'}`) })}</li>}
-              </ul>
-              <div className="mt-16 flex flex-wrap items-center gap-8">
-                <Button
-                  onClick={() => {
-                    navigator.clipboard?.writeText(window.location.href);
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 2000);
-                  }}
-                >
-                  {copied ? t('trip.linkCopied') : t('trip.copyLink')}
-                </Button>
-                {!canEdit && !planning && (
-                  <Button variant="primary" onClick={() => void copyThisTrip()} disabled={copying}>{copying ? t('trip.copying') : t('trip.copyTrip')}</Button>
-                )}
-                {trip.tripId && (
-                  <ShareTrip
-                    tripId={trip.tripId}
-                    from={from}
-                    to={to}
-                    km={trip.totalDistance ?? 0}
-                    countries={[...new Set((planner?.legs ?? []).flatMap((l) => l.countries.map((c) => c.code)))]}
-                    totalGems={totalGems}
-                    signedIn={!!getAuthToken()}
-                  />
-                )}
-                {trip.tripId && <KidsBook tripId={trip.tripId} paidReturn={bookPaid} />}
-                {isPremium ? (
-                  <Button onClick={exportPdf} disabled={exporting}>{exporting ? t('trip.makingPdf') : t('trip.downloadPdf')}</Button>
-                ) : (
-                  // The Trip pass on this page opens the PDF too: it is the nearest place to buy it (launch review, 16 Dec).
-                  <a href="#trip-pass" className="btn-header no-underline">{t('trip.pdfWithPass')}</a>
-                )}
-                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-header no-underline">{t('trip.openRoute')}</a>
-              </div>
-              {trip.tripId && !planning && <KeepTrip tripId={trip.tripId} signedIn={!!user || !!getAuthToken()} />}
-            </header>
+            {/* From an ad the first screen already says this, and the buttons come after the days. */}
+            {!hero && (
+              <header>
+                {eyebrow && <p className="trip-eyebrow">{eyebrow}</p>}
+                <h1 className="trip-title mt-8 text-ink">{t('trip.routeTitle', { from, to })}</h1>
+                <dl className="trip-stats">
+                  {trip.costs && (
+                    <div className="trip-stat is-total">
+                      <dt>{t('trip.wholeTrip')}</dt>
+                      <dd>{euros(tripTotal(trip.costs, dayCount, pickedNights))}</dd>
+                      <dd className="trip-stat-note">{t('costs.estimate')}</dd>
+                    </div>
+                  )}
+                  {trip.totalDistance > 0 && (
+                    <div className="trip-stat">
+                      <dt>{t('trip.drive')}</dt>
+                      <dd>{formatNumber(Math.round(trip.totalDistance))} km</dd>
+                    </div>
+                  )}
+                  {gemsOn && totalGems > 0 && (
+                    <div className="trip-stat">
+                      <dt>{t('trip.checkedGems')}</dt>
+                      <dd>{formatNumber(totalGems)}</dd>
+                    </div>
+                  )}
+                </dl>
+                <ul className="mt-12 flex flex-wrap gap-x-20 gap-y-4 p-0 text-[16px]" style={{ listStyle: 'none' }}>
+                  {/* What the plan drives a day on average, not the setting (QA 9 Dec). */}
+                  {planner && <li>{t('trip.kmADay', { km: trip.totalDistance > 0 ? Math.round(trip.totalDistance / Math.max(1, trip.days) / 10) * 10 : planner.kmPerDay })}</li>}
+                  {rental?.rented && <li><a href="#rental" className="text-ink underline">{t('rental.label')}</a></li>}
+                  {trip.costs && trip.costs.overnight > 0 && dayCount > 1 && <li className="text-muted">{t('trip.nightsAt', { price: euros(trip.costs.overnight), stay: t(`trip.nightKind.${stayTypes[0] === 'holiday_home' ? 'holiday_home' : stayTypes[0] === 'campsite' ? 'campsite' : 'hotel'}`) })}</li>}
+                </ul>
+                {tripActions}
+              </header>
+            )}
 
-            <nav aria-label={t('trip.daysNav')} className="trip-tabs">
+            <nav id={DAYS_ID} aria-label={t('trip.daysNav')} className="trip-tabs">
               {dayNumbers.map((n) => {
                 const ready = days.some((d) => d.day === n);
                 return (
@@ -707,6 +747,8 @@ export function TripResultsPage() {
                   {!lastDay && <a href="#day-sleep" className="btn-day-alt">{t('trip.chooseSleep')}</a>}
                 </div>
               </div>
+
+              {mapInPlan && <div className="trip-map-inline">{mapBlock}</div>}
 
               {(showGems.length > 0 || (canEdit && hiddenIds.length > 0)) && (
                 <DayBlock kind="gems" id="day-gems" title={t('trip.gemsOnTheWay')} meta={t('trip.checkedOnGoogle')}>
@@ -809,7 +851,7 @@ export function TripResultsPage() {
                     <Link to="/pricing" className="btn-header no-underline">{t('trip.seePlus')}</Link>
                   </div>
                   {passError && !passStep && <p className="mt-8 text-[16px] text-home-soft" role="status">{passError}</p>}
-                  <FunnelSeen targetId="trip-pass" product="trip_pass" k={trip.tripId} onSeen={() => setPaywallSeen(true)} />
+                  {!asking && <FunnelSeen targetId="trip-pass" product="trip_pass" k={trip.tripId} onSeen={() => setPaywallSeen(true)} />}
                 </section>
               )}
 
@@ -898,6 +940,8 @@ export function TripResultsPage() {
               </DayBlock>
             </section>
 
+            {hero && <div className="mt-24">{tripActions}</div>}
+
             {/* Partners after the day plan, never above the traveller's gems: the rental (big when planned with one), data, insurance. */}
             {rental && <RentalBlock plan={rental} go={go} />}
             <div className="mt-24 grid gap-16">
@@ -965,7 +1009,7 @@ export function TripResultsPage() {
 
       {/* The sticky Trip pass bar (25 Dec): only for a viewer with gems still locked on this trip (never Plus, a pass
           or a payment on its way); a tap scrolls to #trip-pass and counts as offer_open, like the consent tick. */}
-      {!isPremium && gemsOn && !passWaiting && !passStep && (
+      {!isPremium && !asking && gemsOn && !passWaiting && !passStep && (
         <PassBar targetId="trip-pass" lockedGems={lockedGems} price={formatMoney(4.99)} onTap={() => trackFunnel('offer_open', 'trip_pass', trip.tripId)} />
       )}
     </div>

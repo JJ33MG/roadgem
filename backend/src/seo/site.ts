@@ -4,6 +4,7 @@
 import type { Request, Response } from 'express';
 import { NOT_FOUND, pageMeta, renderIndex, tripMeta } from './pages';
 import { injectSsr, ssrPage, type SsrDb } from './ssrBody';
+import { adScene, goTarget, injectAdLanding, injectTripData, pageLang, type AdAssets, type PublicTrip } from './adLanding';
 import { isLang } from '../i18n/lang';
 import type { PrismaClient } from '@prisma/client';
 import { board, feed } from '../community/service';
@@ -11,6 +12,8 @@ import { board, feed } from '../community/service';
 export interface SiteDb extends SsrDb {
   /** A shared trip's link preview. */
   trip(id: string): Promise<{ id: string; startLocation: string; destination: string; days: number; totalDistance: number } | null>;
+  /** A trip exactly as GET /api/trips/:id gives it to an anonymous viewer (26 Dec: written into the page). */
+  publicTrip?(id: string): Promise<PublicTrip | null>;
 }
 
 /** A read kept for a few minutes: crawlers may ask for the community pages often, the feed changes slowly. */
@@ -27,7 +30,8 @@ function kept<T>(ms: number, load: () => Promise<T>): () => Promise<T> {
 }
 
 /** The site's reads from Prisma. */
-export const prismaSiteDb = (prisma: PrismaClient): SiteDb => ({
+export const prismaSiteDb = (prisma: PrismaClient, publicTrip?: SiteDb['publicTrip']): SiteDb => ({
+  publicTrip,
   trip: (id) => prisma.trip.findUnique({ where: { id }, select: { id: true, startLocation: true, destination: true, days: true, totalDistance: true } }),
   destination: (slug) => prisma.destinationSeo.findUnique({ where: { slug } }),
   destinations: () => prisma.destinationSeo.findMany({ select: { slug: true, destination: true, metaDescription: true }, orderBy: { destination: 'asc' } }),
@@ -36,8 +40,11 @@ export const prismaSiteDb = (prisma: PrismaClient): SiteDb => ({
   explorers: kept(5 * 60_000, () => board(prisma, { period: 'week', take: 20 })),
 });
 
-export function siteHandler(indexHtml: string, db: SiteDb) {
+export function siteHandler(indexHtml: string, db: SiteDb, assets: AdAssets | null = null) {
   return async (req: Request, res: Response) => {
+    // An ad's short link: straight to its trip.
+    const go = goTarget(req.path, req.originalUrl);
+    if (go) return void res.redirect(302, go);
     // ?lang=xx: the page in that language (the app reads it too); road trips get their own title in it.
     let meta = pageMeta(req.path, req.query.lang);
     // A shared trip: its own title and route map for link previews (falls back to the general one).
@@ -54,6 +61,16 @@ export function siteHandler(indexHtml: string, db: SiteDb) {
     if (meta && !ssr && !dbFailed && /^\/destinations\/[^/]+\/?$/.test(req.path)) meta = null;
     let html = renderIndex(indexHtml, meta ?? NOT_FOUND);
     if (ssr) html = injectSsr(html, ssr, lang);
+    // A trip page carries its trip; one opened from its ad also its first screen (adLanding.ts). Any problem: as before.
+    const trip = shared && meta && db.publicTrip ? await db.publicTrip(shared[1]).catch(() => null) : null;
+    if (shared && trip) {
+      const scene = adScene(shared[1], req.query.from_ad);
+      const tripLang = pageLang(req.query.lang, req.headers['accept-language']);
+      res.vary('Accept-Language');
+      html = scene && assets && (trip.itinerary?.length ?? 0) > 0
+        ? injectAdLanding(html, { slug: scene, trip, lang: tripLang, assets })
+        : injectTripData(html, trip, assets, tripLang);
+    }
     res.status(meta ? 200 : 404).type('html').send(html);
   };
 }

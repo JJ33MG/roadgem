@@ -13,7 +13,7 @@ import { LandingPage } from '@/pages/LandingPage';
 // Every page but the homepage loads on its own (10 Dec: one 1.5 MB bundle made phones wait).
 const SearchFormPage = lazy(() => import('@/pages/SearchFormPage').then((m) => ({ default: m.SearchFormPage })));
 import { AdLandingPage } from '@/pages/AdLandingPage';
-const TripResultsPage = lazy(() => import('@/pages/TripResultsPage').then((m) => ({ default: m.TripResultsPage })));
+import { TripPageRoute } from '@/pages/tripPageRoute';
 const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const LoginPage = lazy(() => import('@/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const SignupPage = lazy(() => import('@/pages/SignupPage').then((m) => ({ default: m.SignupPage })));
@@ -71,7 +71,7 @@ function AnimatedRoutes() {
           <Route path="/community" element={<CommunityPage />} />
           <Route path="/community/explorers" element={<ExplorersPage />} />
 
-          <Route path="/trips/:tripId" element={<TripResultsPage />} />
+          <Route path="/trips/:tripId" element={<TripPageRoute />} />
           {/* An ad's short landing: its ready trip at once (24 Dec). */}
           <Route path="/go/:slug" element={<AdLandingPage />} />
 

@@ -5,11 +5,14 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+import { adLandingPlugin } from './adLanding.plugin';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [
     react(),
+    adLandingPlugin(),
     // Installable on the phone's home screen: one site that opens like an app (design: approach A).
     VitePWA({
       registerType: 'autoUpdate',
@@ -31,7 +34,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        navigateFallbackDenylist: [/^\/api\//],
+        // A trip opened from an ad comes from the server: its first screen is in that page (26 Dec).
+        navigateFallbackDenylist: [/^\/api\//, /[?&]from_ad=/],
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
@@ -48,6 +52,8 @@ export default defineConfig({
   server: {
     port: Number(process.env.PORT) || 5173,
   },
+  // Tests compare the ad's first screen with the backend's version of it (adHero.test.tsx).
+  ...(process.env.VITEST ? { server: { fs: { allow: ['..'] } } } : {}),
   test: {
     environment: 'jsdom',
     globals: true,

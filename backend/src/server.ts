@@ -36,7 +36,8 @@ import playRouter from './routes/play';
 import { gemRatingsRouter } from './routes/gemRatings';
 import { kidsBookRouter } from './routes/kidsBook';
 import { errorHandler, logLine } from './middleware/errors';
-import { writingTrips } from './routes/trips';
+import { readTrip, writingTrips } from './routes/trips';
+import { parseAdAssets, type PublicTrip } from './seo/adLanding';
 
 dotenv.config();
 
@@ -138,7 +139,9 @@ if (process.env.SERVE_FRONTEND === 'true') {
   app.use(express.static(site, { index: false, setHeaders: (res, file) => res.setHeader('Cache-Control', cacheFor('/' + path.relative(site, file).split(path.sep).join('/'))) }));
   // Each page gets its own title, description, canonical and server-written content (seo/site.ts); unknown addresses get a real 404.
   const indexHtml = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
-  app.get(/^\/(?!api\/).*/, siteHandler(indexHtml, prismaSiteDb(prisma)));
+  const adFile = path.join(site, 'ad-landing.json');
+  const adAssets = parseAdAssets(fs.existsSync(adFile) ? fs.readFileSync(adFile, 'utf8') : null);
+  app.get(/^\/(?!api\/).*/, siteHandler(indexHtml, prismaSiteDb(prisma, async (id) => (await readTrip(id)) as PublicTrip | null), adAssets));
 }
 
 // Error handling middleware (must be registered after routes)

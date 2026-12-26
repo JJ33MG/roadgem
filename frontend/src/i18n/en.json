@@ -1125,7 +1125,12 @@
     "title": "This is the trip from the video",
     "body": "{{from}} to {{to}}, {{days}} days: the route, the stops and the gems are ready below.",
     "cta": "Plan your own version",
-    "email": "Email it to me"
+    "email": "Email it to me",
+    "heroTitle": "{{from}} to {{to}}, {{days}} days",
+    "seeDays": "See the {{days}} days",
+    "cost": "drive and nights, estimate",
+    "km": "of driving",
+    "gems": "gems along the way"
   },
   "offer": {
     "title": "Your first month of Plus at 50% off",

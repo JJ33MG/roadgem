@@ -9,6 +9,7 @@ const LANGS = ['en', 'nl', 'fr', 'de', 'es', 'it'];
 const PICK = [
   'nav', 'gift', 'home2', 'pricing', 'vehicle', 'costWarning', 'rt', 'cp', 'privacy', 'terms', 'notFound',
   ['footer', ['label', 'privacy', 'terms']], ['cm', ['title', 'lead', 'topExplorers', 'post', 'moments', 'week']], 'ex', 'planner', 'stay', 'filter', 'filterGroup',
+  'adTrip', ['trip', ['day', 'daysNav']],
 ];
 
 function pick(all) {

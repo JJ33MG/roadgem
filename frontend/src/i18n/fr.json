@@ -1125,7 +1125,12 @@
     "title": "Voici le voyage de la vidéo",
     "body": "{{from}} à {{to}}, {{days}} jours : l’itinéraire, les étapes et les pépites sont prêts ci-dessous.",
     "cta": "Planifie ta propre version",
-    "email": "Envoie-le-moi par e-mail"
+    "email": "Recevoir par e-mail",
+    "heroTitle": "{{from}} à {{to}}, {{days}} jours",
+    "seeDays": "Voir les {{days}} jours",
+    "cost": "trajet et nuits, estimation",
+    "km": "de route",
+    "gems": "pépites en chemin"
   },
   "offer": {
     "title": "Votre premier mois de Plus à -50 %",

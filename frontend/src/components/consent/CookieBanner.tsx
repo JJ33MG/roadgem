@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CONSENT_OPEN_EVENT, clearMarketingCookies, readConsent, saveConsent } from '@/lib/consent';
+import { isAdLanding } from '@/lib/adTrip';
 import { PIXEL_ID, TIKTOK_PIXEL_ID, loadPixels, pixelEvent, pixelLoaded } from '@/lib/pixel';
 
 /**
@@ -10,20 +11,35 @@ import { PIXEL_ID, TIKTOK_PIXEL_ID, loadPixels, pixelEvent, pixelLoaded } from '
  * a yes; the footer link reopens it. 23 Dec: compact on phones (no title, small text, buttons side by side), so the
  * planner's "Plan my trip" button stays in view for visitors from the ads. 25 Dec: on phones one short line that names
  * both pixels, with the full text behind "More" (it covered a quarter of the ad landing trip); same two choices.
+ * 26 Dec: on a trip opened from an ad it comes with the first scroll or 5 seconds after the page was opened, whichever is
+ * first, so the first screen is seen whole. Until the choice nothing for marketing loads, as everywhere.
  */
+const AD_WAIT_MS = 5000;
 export function CookieBanner({ pixelId = PIXEL_ID, tiktokId = TIKTOK_PIXEL_ID }: { pixelId?: string; tiktokId?: string }) {
   const { t } = useTranslation();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const onAd = isAdLanding(pathname, search);
+  const [waited, setWaited] = useState(false);
   const any = Boolean(pixelId || tiktokId);
   const [open, setOpen] = useState(() => any && readConsent() === null);
   const [more, setMore] = useState(false);
 
   useEffect(() => {
     loadPixels({ meta: pixelId, tiktok: tiktokId });
-    const reopen = () => setOpen(true);
+    const reopen = () => { setWaited(true); setOpen(true); };
     window.addEventListener(CONSENT_OPEN_EVENT, reopen);
     return () => window.removeEventListener(CONSENT_OPEN_EVENT, reopen);
   }, [pixelId, tiktokId]);
+
+  useEffect(() => {
+    if (!onAd || waited) return;
+    const show = () => setWaited(true);
+    // The visitor may have scrolled, or looked for seconds, before the app started.
+    if (window.scrollY > 0) return show();
+    const timer = window.setTimeout(show, Math.max(0, AD_WAIT_MS - performance.now()));
+    window.addEventListener('scroll', show, { passive: true, once: true });
+    return () => { window.clearTimeout(timer); window.removeEventListener('scroll', show); };
+  }, [onAd, waited]);
 
   // A page view per page, not only the first (the site is one page app). The first page's view is sent by the
   // loaders themselves, so it is skipped here rather than counted twice.
@@ -36,7 +52,7 @@ export function CookieBanner({ pixelId = PIXEL_ID, tiktokId = TIKTOK_PIXEL_ID }:
     if (pixelLoaded()) pixelEvent('PageView');
   }, [pathname]);
 
-  if (!open || !any) return null;
+  if (!open || !any || (onAd && !waited)) return null;
 
   const choose = (marketing: boolean) => {
     const before = readConsent()?.marketing;

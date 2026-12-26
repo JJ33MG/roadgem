@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetFunnelForTest, trackEngagement, trackFunnel, whenSeen } from './funnel';
+import { ignoreOwnScroll, resetFunnelForTest, trackEngagement, trackFunnel, whenSeen } from './funnel';
 import { ATTRIBUTION_KEY } from './attribution';
 import { INTERNAL_KEY } from './internal';
 
@@ -172,5 +172,25 @@ describe('engagement on the trip page (25 Dec)', () => {
     for (const c of beacon.mock.calls) expect(await read((c as unknown as [string, Blob])[1])).toMatchObject({ internal: true });
     expect(beacon).toHaveBeenCalledTimes(3);
     stop();
+  });
+});
+
+describe('a scroll by our own button (26 Dec)', () => {
+  it('is no scroll_half; the visitor\'s own scroll after it is', async () => {
+    resetFunnelForTest();
+    const beacon = vi.fn((..._a: unknown[]) => true);
+    Object.defineProperty(navigator, 'sendBeacon', { value: beacon, configurable: true });
+    Object.defineProperty(document.documentElement, 'scrollHeight', { value: 3000, configurable: true });
+    Object.defineProperty(window, 'scrollY', { value: 1600, configurable: true, writable: true });
+    const stop = trackEngagement('t1');
+    ignoreOwnScroll();
+    window.dispatchEvent(new Event('scroll'));
+    const steps = async () => (await Promise.all(beacon.mock.calls.map((c) => read(c[1] as Blob)))).map((b) => b.step);
+    expect(await steps()).toEqual(['trip_view']);
+    window.dispatchEvent(new Event('touchmove'));
+    window.dispatchEvent(new Event('scroll'));
+    expect(await steps()).toEqual(['trip_view', 'scroll_half']);
+    stop();
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true, writable: true });
   });
 });

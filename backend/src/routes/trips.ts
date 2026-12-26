@@ -395,7 +395,8 @@ export async function fillDays(tripId: string): Promise<void> {
   await prisma.trip.update({ where: { id: tripId }, data: { planner: JSON.stringify({ ...p, planning: false, failedDays: failed, gemsDone: true }) } });
 }
 
-async function readTrip(tripId: string, userId?: string) {
+/** A trip as this viewer may see it; without a user as anyone with the link does (also written into the page, seo/site.ts). */
+export async function readTrip(tripId: string, userId?: string) {
   const trip = await prisma.trip.findUnique({
     where: { id: tripId },
     include: { itineraryDays: { include: { activities: true }, orderBy: { day: 'asc' } } },

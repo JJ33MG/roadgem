@@ -20,7 +20,8 @@ import { isArm, readArm, type Arm } from './offer';
 //   trip_view      the trip page rendered with its trip (the denominator, counted by the same rules as the rest)
 //   stay_10s / stay_30s   10 and 30 seconds of visible time on the page (a hidden tab does not count)
 //   scroll_half    the bottom of the screen passed half of the page's height
-export const ENGAGEMENT_STEPS = ['trip_view', 'stay_10s', 'stay_30s', 'scroll_half'] as const;
+//   ad_days_tap    the main button ("See the 3 days") of the first screen on a trip opened from an ad (26 Dec)
+export const ENGAGEMENT_STEPS = ['trip_view', 'stay_10s', 'stay_30s', 'scroll_half', 'ad_days_tap'] as const;
 export const FUNNEL_STEPS = ['paywall_seen', 'offer_open', 'checkout_start', 'checkout_done', 'trip_emailed', 'offer_popup_seen', ...ENGAGEMENT_STEPS] as const;
 export type FunnelStep = (typeof FUNNEL_STEPS)[number];
 export const isEngagementStep = (v: unknown): boolean => typeof v === 'string' && (ENGAGEMENT_STEPS as readonly string[]).includes(v);
@@ -128,7 +129,7 @@ export interface FunnelStats {
   ownTraffic: { last7d: StepCounts; last30d: StepCounts };
 }
 
-const steps0 = (): StepCounts => ({ paywall_seen: 0, offer_open: 0, checkout_start: 0, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0 });
+const steps0 = (): StepCounts => ({ paywall_seen: 0, offer_open: 0, checkout_start: 0, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 0, trip_view: 0, stay_10s: 0, stay_30s: 0, scroll_half: 0, ad_days_tap: 0 });
 const window0 = (): FunnelWindow => ({
   steps: steps0(),
   byProduct: { plus: steps0(), trip_pass: steps0(), kids_book: steps0(), gift: steps0() },

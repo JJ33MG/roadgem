@@ -5,12 +5,13 @@
 // Engagement on the trip page (25 Dec: ~150 ad visits a day land on a trip page and nobody buys; did they leave within
 // seconds or read?): trip_view (the trip is on the page), stay_10s / stay_30s (seconds the tab was in view) and
 // scroll_half (the bottom of the screen passed half of the page), by the same beacon and rules (`trackEngagement`).
+// ad_days_tap (26 Dec): the main button ("See the 3 days") of the first screen on a trip opened from an ad.
 import { baseURL, getAuthToken } from './apiClient';
 import { readAttribution } from './attribution';
 import { isInternal } from './internal';
 import { currentArm } from './offer';
 
-export type FunnelStep = 'paywall_seen' | 'offer_open' | 'trip_view' | 'stay_10s' | 'stay_30s' | 'scroll_half';
+export type FunnelStep = 'paywall_seen' | 'offer_open' | 'trip_view' | 'stay_10s' | 'stay_30s' | 'scroll_half' | 'ad_days_tap';
 export type FunnelProduct = 'plus' | 'trip_pass' | 'kids_book' | 'gift';
 
 const sent = new Set<string>();
@@ -18,6 +19,7 @@ const sent = new Set<string>();
 /** For tests: forget which steps were sent. */
 export function resetFunnelForTest(): void {
   sent.clear();
+  byHand();
 }
 
 /** Counts one step without delaying anything; `key` separates offers on one page (e.g. a trip id). */
@@ -47,6 +49,20 @@ export function whenSeen(el: Element | null, onSeen: () => void): () => void {
   return () => io.disconnect();
 }
 
+/** What a visitor does to scroll by hand: from then on a scroll is theirs again. */
+const BY_HAND = ['touchmove', 'wheel', 'keydown', 'pointerdown'] as const;
+let ownScroll = false;
+const byHand = () => {
+  ownScroll = false;
+  BY_HAND.forEach((e) => window.removeEventListener(e, byHand));
+};
+
+/** Our own button is about to scroll the page: that never counts as scroll_half (26 Dec). */
+export function ignoreOwnScroll(): void {
+  ownScroll = true;
+  BY_HAND.forEach((e) => window.addEventListener(e, byHand, { passive: true }));
+}
+
 /** Visible seconds after which a stay step is counted. */
 const STAYS: readonly [number, FunnelStep][] = [[10, 'stay_10s'], [30, 'stay_30s']];
 
@@ -64,7 +80,7 @@ export function trackEngagement(key: string): () => void {
   }, 1000);
   // Only a real scroll counts: a page still loading (short) or one that fits the screen is no "scrolled half".
   const onScroll = () => {
-    if (window.scrollY <= 0) return;
+    if (ownScroll || window.scrollY <= 0) return;
     if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight / 2) return;
     window.removeEventListener('scroll', onScroll);
     trackFunnel('scroll_half', 'trip_pass', key);

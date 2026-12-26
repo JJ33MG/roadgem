@@ -85,7 +85,7 @@ words ("Place 1", "Viewpoint").
 | GET | /api/kids-book/samples[/:key] | — | The ten sample books (PDF, ?lang=) |
 | GET | /api/track/go/:partner?to=&trip=&i= | — | A booking/rental link on the trip page: counted as `AffiliateClick`, credited to RoamGem, 302 to the partner (bots and prefetches not counted; `i=1` = our own session) |
 | POST | /api/track/visit | — | Visit from a new source { first, touch } (no IP/id; bots ignored) |
-| POST | /api/track/funnel | — | Funnel step from the browser { step: paywall_seen \| offer_open \| trip_view \| stay_10s \| stay_30s \| scroll_half, product, signedIn, attribution } (no IP/id; bots ignored) |
+| POST | /api/track/funnel | — | Funnel step from the browser { step: paywall_seen \| offer_open \| trip_view \| stay_10s \| stay_30s \| scroll_half \| ad_days_tap, product, signedIn, attribution } (no IP/id; bots ignored) |
 | POST | /api/trips/:tripId/email | optional | "Email me this trip" { email, followUps?: true }: the link by mail; the address is kept only with followUps (consent) |
 | GET | /api/trip-mail/status | — | { email, followUps }: the feature flag the trip page reads (RESEND_API_KEY; TRIP_FOLLOW_UPS=off) |
 | GET/POST | /api/trip-mail/unsubscribe/:token | — | GET shows a button, POST (also one-click List-Unsubscribe) deletes the stored address |
@@ -130,6 +130,32 @@ consentAt, source, sent; id = random unsubscribe key; never for internal traffic
 (`backend/src/utils/tripFollowUps.ts`): day 2 "still saved", day 5 "3 gems on your route" (only gems a free viewer sees),
 row deleted after the 2nd mail, after 9 days or on unsubscribe. Funnel step `trip_emailed` (server, product trip_pass).
 Nothing shows or runs without `RESEND_API_KEY`.
+
+**First screen of an ad's trip (26 Dec; of 265 paid visitors on `/trips/<id>?from_ad=` 22 stayed 10 s, 2 stayed 30 s, 1
+scrolled halfway; on a slow phone the page was blank for 2-3 s, then a text card and an empty map)**: for the 8 known ads
+the server's own HTML holds the first screen: a photo of the video's place, "Zurich to Grindelwald, 3 days", the trip's
+own cost, km and number of gems, the button "See the 3 days" (scrolls to the day tabs, no history entry) and two links,
+"Plan your own version" and "Email it to me". `backend/src/seo/adLanding.ts` (scenes, markup, loader) and
+`frontend/src/components/trip/AdHero.tsx` draw the same markup: change both together (`adHero.test.tsx` compares them in 6
+languages). Order: photo and inline CSS first, then a small inline loader starts the app's CSS and JS once the photo is
+there (1.2 s at most); without JavaScript the page shows the photo, numbers and days as text. The inline CSS and the list
+of files come from `ad-landing.json`, written by the frontend's build (`frontend/adLanding.plugin.ts`,
+`FIRST_SCREEN_CLASSES`); without that file, or for an unknown slug, the page works as before (`AdTripBanner`).
+- **Trip in the page**: every `/trips/:id` page carries `<script id="trip-data">`, exactly what `GET /api/trips/:id` gives
+  an anonymous viewer (`readTrip(id)`; locked gems stay a number). Signed-in viewers and planners still ask the API.
+- **Lighter for everyone**: only English is in the main bundle, the other languages load on their own (`languageReady`);
+  the map's code loads when the map is near or the page is quiet (`MapWhenNear`); on a first visit the service worker
+  waits until 10 s after load. The worker never answers a `from_ad` address.
+- **`/go/<slug>`** is a 302 by the server for the known ads, every parameter kept.
+- **Cookie banner** on ad landings: with the first scroll or 5 s after opening, whichever is first; until the choice no
+  pixel loads, texts and the two equal buttons are unchanged, other pages ask at once.
+- **Measuring**: new funnel step `ad_days_tap` (the main button, also when tapped before the app had started; trip_pass
+  only). A scroll by our own button never counts as `scroll_half`; the visitor's own scroll after it does. `trip_view` and
+  the stay clocks keep their meaning but start 2-3 s earlier on a slow phone (the app is ready sooner), so visitors who
+  used to leave before `trip_view` are now counted: numbers before and after this deploy are NOT comparable one to one.
+- **A new ad**: photo from the video's own opening shot with `frontend/scripts/ad-photos.py` (files at most 120 KB in
+  `frontend/public/ads`; Pexels or Mixkit clips, no text in the picture, never upscaled), then the slug in `AD_TRIPS` and
+  `AD_PLACES` (`frontend/src/lib/adTrip.ts`) and in `AD_SCENES` (`adLanding.ts`); a test fails while one is missing.
 
 **Discount popup (24 Dec, Jarne: "een pop-up dat als ze een tijdje, zoveel minuten op mijn website zitten, ze voor
 vandaag een ganse maand zoveel % korting krijgen"; approved as 50% off the FIRST month of Plus, €4.50 instead of €9,

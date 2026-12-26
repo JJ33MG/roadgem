@@ -49,3 +49,26 @@ export function ownVersionLink(trip: { destination?: string; days?: number; stop
   q.set('vehicle', vehicle);
   return `/plan?${q}`;
 }
+
+/** What the opening shot of each video shows (26 Dec): the place name on the first screen's photo, as in the ad itself.
+ *  The photos are frames of those same shots (public/ads, made by scripts/ad-photos.py). */
+export const AD_PLACES: Record<string, string> = {
+  'story-hallstatt': 'Hallstatt',
+  'story-split': 'Split',
+  'story-braies': 'Lago di Braies',
+  'story-dolomites': 'Seceda, Dolomites',
+  'story-lagos': 'Lagos, Portugal',
+  'story-bohinj': 'Lake Bohinj',
+  'story-grindelwald': 'Lake Brienz',
+  'story-gordes': 'Abbaye de Sénanque, Gordes',
+};
+
+/** The ad whose photo opens this trip page: a known slug on its own trip, else null (the page keeps the small banner). */
+export const adSceneOf = (search: string, tripId: string | undefined): string | null => {
+  const s = fromAdOf(search);
+  return s && tripId && AD_TRIPS[s] === tripId && AD_PLACES[s] ? s : null;
+};
+
+/** A page an ad opens: a trip with ?from_ad, or the short /go/<slug> on its way there. */
+export const isAdLanding = (pathname: string, search: string): boolean =>
+  /^\/go\/[^/]+$/.test(pathname) || (/^\/trips\/[^/]+$/.test(pathname) && fromAdOf(search) !== null);

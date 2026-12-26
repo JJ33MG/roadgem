@@ -1125,7 +1125,12 @@
     "title": "Das ist die Reise aus dem Video",
     "body": "{{from}} nach {{to}}, {{days}} Tage: Route, Stopps und Gems stehen unten bereit.",
     "cta": "Plane deine eigene Version",
-    "email": "Per E-Mail schicken"
+    "email": "Per E-Mail schicken",
+    "heroTitle": "{{from}} nach {{to}}, {{days}} Tage",
+    "seeDays": "Die {{days}} Tage ansehen",
+    "cost": "Fahrt und Nächte, geschätzt",
+    "km": "Fahrt",
+    "gems": "Gems am Weg"
   },
   "offer": {
     "title": "Dein erster Monat Plus mit 50 % Rabatt",

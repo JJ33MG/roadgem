@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as apiClientModule from '@/lib/apiClient';
 import type { GeneratedTrip } from '@/types';
 import { TripResultsPage } from './TripResultsPage';
 
@@ -207,6 +208,7 @@ describe('TripResultsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Day 2' }));
     expect(within(screen.getByRole('alert')).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
     edits.key = null;
+    tripsGet.mockReset();
   });
 
   it('offers the activity book for the kids right on the trip (15 Dec)', () => {
@@ -324,6 +326,7 @@ describe('TripResultsPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add a rest day here' }));
     await waitFor(() => expect(edits.sendEdit).toHaveBeenCalledWith('t1', { type: 'restDay', afterDay: 1 }));
     edits.key = null;
+    tripsGet.mockReset();
   });
 
   it('shows each real gem with its Google rating as proof', () => {
@@ -335,6 +338,7 @@ describe('TripResultsPage', () => {
 
   it('lets the signed-in owner change the trip on another device (no edit key here)', () => {
     edits.key = null;
+    tripsGet.mockReset();
     renderTrip({ ...trip({ ...base }), yours: true });
     expect(screen.getByRole('button', { name: 'Add a rest day here' })).toBeInTheDocument();
   });
@@ -399,6 +403,7 @@ describe('TripResultsPage', () => {
     renderTrip(trip({ ...base }));
     expect(screen.queryByRole('button', { name: 'Copy this trip' })).toBeNull();
     edits.key = null;
+    tripsGet.mockReset();
   });
 
   it('shows what the toll-free route saves; Plus switches to it in one tap', async () => {
@@ -421,6 +426,7 @@ describe('TripResultsPage', () => {
     await waitFor(() => expect(edits.sendEdit).toHaveBeenCalledWith('t1', { type: 'route' }));
     sub.isPremium = false;
     edits.key = null;
+    tripsGet.mockReset();
   });
 
   it('keeps the printable PDF for Plus', () => {
@@ -443,6 +449,7 @@ describe('TripResultsPage', () => {
 
   it('shows no change buttons to someone who did not plan the trip', () => {
     edits.key = null;
+    tripsGet.mockReset();
     renderTrip(trip({ ...base }));
     expect(screen.queryByRole('button', { name: 'Add a rest day here' })).toBeNull();
   });
@@ -917,5 +924,57 @@ describe('TripResultsPage: engagement steps (25 Dec)', () => {
       await waitFor(() => expect(beacon).toHaveBeenCalledTimes(1));
       expect(await stepsOf(beacon)).toEqual(['trip_view']);
     });
+  });
+});
+
+describe('opened from its ad (26 Dec): the place of the video, the numbers and the days before anything else', () => {
+  const ID = 'cmy1kahzb007ihjnd6259k4ei';
+  const open = (url: string) => render(
+    <MemoryRouter initialEntries={[url]}><Routes><Route path="/trips/:tripId" element={<TripResultsPage />} /></Routes></MemoryRouter>,
+  );
+  const embed = (o: object = {}) => {
+    const el = document.createElement('script');
+    el.type = 'application/json';
+    el.id = 'trip-data';
+    el.textContent = JSON.stringify({ ...trip({ ...base } as never), tripId: ID, ...o });
+    document.body.appendChild(el);
+  };
+  afterEach(() => { document.getElementById('trip-data')?.remove(); localStorage.clear(); tripsGet.mockReset(); });
+
+  it('shows the trip in the page at once, without a request, with one h1 and no banner', () => {
+    edits.key = null;
+    tripsGet.mockReset();
+    embed({ lockedGems: 4 });
+    open(`/trips/${ID}?from_ad=story-grindelwald`);
+    expect(tripsGet).not.toHaveBeenCalled();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Madrid to Brussels, 2 days');
+    expect(screen.queryByText('This is the trip from the video')).toBeNull();
+    const cta = screen.getByRole('link', { name: 'See the 2 days' });
+    const days = document.getElementById('trip-days')!;
+    expect(cta.compareDocumentPosition(days) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+    expect(document.getElementById('trip-data')).toBeNull();
+  });
+  it('asks again for someone who is signed in: the page must become theirs', async () => {
+    embed({ lockedGems: 4 });
+    localStorage.setItem('auth_token', 'x');
+    const spy = vi.spyOn(apiClientModule, 'getAuthToken').mockReturnValue('x');
+    tripsGet.mockResolvedValue({ data: { ...trip({ ...base } as never), tripId: ID, days: 5 } });
+    open(`/trips/${ID}?from_ad=story-grindelwald`);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2 days');
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('5 days'));
+    spy.mockRestore();
+  });
+  it('keeps the photo in place while a trip that is not in the page is on its way', () => {
+    tripsGet.mockReturnValue(new Promise(() => undefined));
+    open(`/trips/${ID}?from_ad=story-grindelwald`);
+    expect(screen.getByRole('img', { name: 'Lake Brienz' })).toBeInTheDocument();
+  });
+  it('another trip, or an ad we have no photo for, looks as before', () => {
+    embed();
+    open(`/trips/${ID}?from_ad=story-new`);
+    expect(screen.getByText('This is the trip from the video')).toBeInTheDocument();
+    expect(document.querySelector('.ad-hero')).toBeNull();
   });
 });

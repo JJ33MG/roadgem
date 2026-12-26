@@ -1125,7 +1125,12 @@
     "title": "Questo è il viaggio del video",
     "body": "Da {{from}} a {{to}}, {{days}} giorni: percorso, tappe e gemme sono pronti qui sotto.",
     "cta": "Pianifica la tua versione",
-    "email": "Mandamelo via email"
+    "email": "Mandamelo via email",
+    "heroTitle": "Da {{from}} a {{to}}, {{days}} giorni",
+    "seeDays": "Guarda i {{days}} giorni",
+    "cost": "viaggio e notti, stima",
+    "km": "di strada",
+    "gems": "gemme sul percorso"
   },
   "offer": {
     "title": "Il tuo primo mese di Plus al 50% di sconto",

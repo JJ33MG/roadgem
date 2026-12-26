@@ -481,6 +481,22 @@
    "interests": "Interests",
    "access": "Access",
    "car": "Car"
+  },
+  "adTrip": {
+   "label": "From the video",
+   "title": "This is the trip from the video",
+   "body": "{{from}} to {{to}}, {{days}} days: the route, the stops and the gems are ready below.",
+   "cta": "Plan your own version",
+   "email": "Email it to me",
+   "heroTitle": "{{from}} to {{to}}, {{days}} days",
+   "seeDays": "See the {{days}} days",
+   "cost": "drive and nights, estimate",
+   "km": "of driving",
+   "gems": "gems along the way"
+  },
+  "trip": {
+   "day": "Day {{n}}",
+   "daysNav": "Days"
   }
  },
  "nl": {
@@ -957,6 +973,22 @@
    "interests": "Interesses",
    "access": "Toegankelijkheid",
    "car": "Auto"
+  },
+  "adTrip": {
+   "label": "Uit de video",
+   "title": "Dit is de reis uit de video",
+   "body": "{{from}} naar {{to}}, {{days}} dagen: de route, de stops en de gems staan hieronder klaar.",
+   "cta": "Plan je eigen versie",
+   "email": "Mail hem naar mij",
+   "heroTitle": "{{from}} naar {{to}}, {{days}} dagen",
+   "seeDays": "Bekijk de {{days}} dagen",
+   "cost": "rit en nachten, schatting",
+   "km": "rijden",
+   "gems": "gems onderweg"
+  },
+  "trip": {
+   "day": "Dag {{n}}",
+   "daysNav": "Dagen"
   }
  },
  "fr": {
@@ -1433,6 +1465,22 @@
    "interests": "Centres d'intérêt",
    "access": "Accessibilité",
    "car": "Voiture"
+  },
+  "adTrip": {
+   "label": "De la vidéo",
+   "title": "Voici le voyage de la vidéo",
+   "body": "{{from}} à {{to}}, {{days}} jours : l’itinéraire, les étapes et les pépites sont prêts ci-dessous.",
+   "cta": "Planifie ta propre version",
+   "email": "Recevoir par e-mail",
+   "heroTitle": "{{from}} à {{to}}, {{days}} jours",
+   "seeDays": "Voir les {{days}} jours",
+   "cost": "trajet et nuits, estimation",
+   "km": "de route",
+   "gems": "pépites en chemin"
+  },
+  "trip": {
+   "day": "Jour {{n}}",
+   "daysNav": "Jours"
   }
  },
  "de": {
@@ -1909,6 +1957,22 @@
    "interests": "Interessen",
    "access": "Zugänglichkeit",
    "car": "Auto"
+  },
+  "adTrip": {
+   "label": "Aus dem Video",
+   "title": "Das ist die Reise aus dem Video",
+   "body": "{{from}} nach {{to}}, {{days}} Tage: Route, Stopps und Gems stehen unten bereit.",
+   "cta": "Plane deine eigene Version",
+   "email": "Per E-Mail schicken",
+   "heroTitle": "{{from}} nach {{to}}, {{days}} Tage",
+   "seeDays": "Die {{days}} Tage ansehen",
+   "cost": "Fahrt und Nächte, geschätzt",
+   "km": "Fahrt",
+   "gems": "Gems am Weg"
+  },
+  "trip": {
+   "day": "Tag {{n}}",
+   "daysNav": "Tage"
   }
  },
  "es": {
@@ -2385,6 +2449,22 @@
    "interests": "Intereses",
    "access": "Accesibilidad",
    "car": "Coche"
+  },
+  "adTrip": {
+   "label": "Del vídeo",
+   "title": "Este es el viaje del vídeo",
+   "body": "{{from}} a {{to}}, {{days}} días: la ruta, las paradas y las joyas están listas abajo.",
+   "cta": "Planea tu propia versión",
+   "email": "Envíamelo por email",
+   "heroTitle": "De {{from}} a {{to}}, {{days}} días",
+   "seeDays": "Ver los {{days}} días",
+   "cost": "viaje y noches, estimación",
+   "km": "de carretera",
+   "gems": "joyas en ruta"
+  },
+  "trip": {
+   "day": "Día {{n}}",
+   "daysNav": "Días"
   }
  },
  "it": {
@@ -2861,6 +2941,22 @@
    "interests": "Interessi",
    "access": "Accessibilità",
    "car": "Auto"
+  },
+  "adTrip": {
+   "label": "Dal video",
+   "title": "Questo è il viaggio del video",
+   "body": "Da {{from}} a {{to}}, {{days}} giorni: percorso, tappe e gemme sono pronti qui sotto.",
+   "cta": "Pianifica la tua versione",
+   "email": "Mandamelo via email",
+   "heroTitle": "Da {{from}} a {{to}}, {{days}} giorni",
+   "seeDays": "Guarda i {{days}} giorni",
+   "cost": "viaggio e notti, stima",
+   "km": "di strada",
+   "gems": "gemme sul percorso"
+  },
+  "trip": {
+   "day": "Giorno {{n}}",
+   "daysNav": "Giorni"
   }
  }
 }

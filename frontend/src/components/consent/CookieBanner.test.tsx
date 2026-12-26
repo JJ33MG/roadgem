@@ -1,5 +1,5 @@
-import { describe, expect, it, beforeEach } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, beforeEach, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import { CookieBanner } from './CookieBanner';
@@ -70,5 +70,33 @@ describe('cookie banner', () => {
     const [no, yes] = [screen.getByRole('button', { name: 'Only necessary' }), screen.getByRole('button', { name: 'Accept all' })];
     expect(no.className).toBe(yes.className);
     expect(dialog.querySelector('input')).toBeNull();
+  });
+});
+
+describe('on a trip opened from an ad the question waits for the first screen (26 Dec)', () => {
+  beforeEach(() => { localStorage.clear(); document.head.innerHTML = ''; resetPixelForTest(); vi.useFakeTimers(); vi.spyOn(performance, 'now').mockReturnValue(1500); });
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+  const open = (path: string) => render(<MemoryRouter initialEntries={[path]}><CookieBanner pixelId="123" tiktokId="TT1" /></MemoryRouter>);
+  const pixels = () => document.querySelector('script[src*="connect.facebook.net"], script[src*="tiktok"]');
+
+  it('comes 5 seconds after the page was opened, and loads nothing before the choice', () => {
+    open('/trips/t1?from_ad=story-split');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => { vi.advanceTimersByTime(3400); });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(screen.getByRole('button', { name: 'Only necessary' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Accept all' })).toBeInTheDocument();
+    expect(pixels()).toBeNull();
+  });
+  it('comes with the first scroll when that is earlier', () => {
+    open('/trips/t1?from_ad=story-split');
+    fireEvent.scroll(window);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(pixels()).toBeNull();
+  });
+  it('comes at once on every other page', () => {
+    open('/trips/t1');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 });

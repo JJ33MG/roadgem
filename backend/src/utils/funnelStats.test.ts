@@ -47,7 +47,7 @@ describe.skipIf(!url)('funnel stats', () => {
 
   it('counts real steps per window, product and channel; own traffic apart', async () => {
     const f = await buildFunnelStats(db, now);
-    expect(f.last7d.steps).toEqual({ paywall_seen: 2, offer_open: 1, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 2, trip_view: 3, stay_10s: 2, stay_30s: 1, scroll_half: 1 });
+    expect(f.last7d.steps).toEqual({ paywall_seen: 2, offer_open: 1, checkout_start: 2, checkout_done: 0, trip_emailed: 0, offer_popup_seen: 2, trip_view: 3, stay_10s: 2, stay_30s: 1, scroll_half: 1, ad_days_tap: 0 });
     expect(f.last30d.steps.offer_open).toBe(2);
     expect(f.last30d.byProduct.plus.offer_open).toBe(1);
     expect(f.last7d.byChannel.paid.checkout_start).toBe(1);

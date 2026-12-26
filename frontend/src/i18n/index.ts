@@ -1,12 +1,9 @@
 // RoamGem in six languages (27 Nov). English is the source; every text lives in <lang>.json.
+// 26 Dec: only English is in the main bundle (it is also the fallback); the visitor's own language is one extra file,
+// loaded before the first render (main.tsx waits for `languageReady`). All six together were half of the main bundle.
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './en.json';
-import nl from './nl.json';
-import fr from './fr.json';
-import de from './de.json';
-import es from './es.json';
-import it from './it.json';
 
 export type Lang = 'en' | 'nl' | 'fr' | 'de' | 'es' | 'it';
 export const LANGUAGES: { code: Lang; name: string }[] = [
@@ -51,14 +48,49 @@ const stored = (): string | null => {
 const urlLang = typeof location === 'undefined' ? null : langFromSearch(location.search);
 const start = typeof navigator === 'undefined' ? 'en' : pickLanguage(stored(), navigator.languages ?? [navigator.language], urlLang);
 
+const FILES: Record<Exclude<Lang, 'en'>, () => Promise<{ default: object }>> = {
+  nl: () => import('./nl.json'),
+  fr: () => import('./fr.json'),
+  de: () => import('./de.json'),
+  es: () => import('./es.json'),
+  it: () => import('./it.json'),
+};
+
 void i18n.use(initReactI18next).init({
-  resources: { en: { translation: en }, nl: { translation: nl }, fr: { translation: fr }, de: { translation: de }, es: { translation: es }, it: { translation: it } },
+  resources: { en: { translation: en } },
   lng: start,
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
   returnNull: false,
 });
 if (typeof document !== 'undefined') document.documentElement.lang = start;
+
+/** Makes a language's texts available; false when its file could not be fetched (the page then stays as it is). */
+export async function loadLanguage(lang: Lang): Promise<boolean> {
+  if (lang === 'en' || i18n.hasResourceBundle(lang, 'translation')) return true;
+  try {
+    i18n.addResourceBundle(lang, 'translation', (await FILES[lang]()).default);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The texts of the language this visit starts in. Never rejects: without them the page is in English. */
+export const languageReady: Promise<boolean> = loadLanguage(start);
+
+/** The latest language asked for: a slower file of an earlier choice never overrules it. */
+let wanted: Lang = start;
+function show(lang: Lang): void {
+  wanted = lang;
+  const apply = () => {
+    if (wanted !== lang) return;
+    void i18n.changeLanguage(lang);
+    if (typeof document !== 'undefined') document.documentElement.lang = lang;
+  };
+  if (lang === 'en' || i18n.hasResourceBundle(lang, 'translation')) apply();
+  else void loadLanguage(lang).then((ok) => { if (ok) apply(); });
+}
 
 export const currentLang = (): Lang => (isLang(i18n.language) ? i18n.language : 'en');
 
@@ -73,22 +105,18 @@ export const onLanguageChosen = (fn: (lang: Lang) => void) => {
 
 /** The traveller picks a language: switch now, remember it here and on the account. */
 export function setLanguage(lang: Lang): void {
-  void i18n.changeLanguage(lang);
+  show(lang);
   try {
     localStorage.setItem(STORAGE_KEY, lang);
   } catch {
     /* private mode: the choice lasts this visit */
   }
-  if (typeof document !== 'undefined') document.documentElement.lang = lang;
   listeners.forEach((fn) => fn(lang));
 }
 
 /** On sign-in: the account's language, unless this browser already has a choice or the address asked for one. */
 export function applyAccountLanguage(lang: unknown): void {
-  if (!stored() && !urlLang && isLang(lang) && lang !== currentLang()) {
-    void i18n.changeLanguage(lang);
-    if (typeof document !== 'undefined') document.documentElement.lang = lang;
-  }
+  if (!stored() && !urlLang && isLang(lang) && lang !== currentLang()) show(lang);
 }
 
 export default i18n;

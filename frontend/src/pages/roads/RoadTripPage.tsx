@@ -16,7 +16,7 @@ export function RoadTripPage() {
   const { t, i18n } = useTranslation();
   const { slug = '' } = useParams<{ slug: string }>();
   const [trip, setTrip] = useState<RoadTrip | null | 'missing'>(null);
-  usePageTitle(trip && trip !== 'missing' ? trip.title : t('rt.title'));
+  usePageTitle(trip && trip !== 'missing' ? trip.title : null);
 
   useEffect(() => {
     apiClient.get<RoadTrip>(`/road-trips/${slug}`).then((r) => setTrip(Array.isArray(r.data?.stops) ? r.data : 'missing')).catch(() => setTrip('missing'));

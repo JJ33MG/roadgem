@@ -57,7 +57,7 @@ function Interest({ route }: { route: TrainRoute }) {
 export function TrainRoutePage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const [route, setRoute] = useState<TrainRoute | null | 'missing'>(null);
-  usePageTitle(route && route !== 'missing' ? route.title : 'Train trips');
+  usePageTitle(route && route !== 'missing' ? route.title : null);
 
   useEffect(() => {
     apiClient.get<TrainRoute>(`/train-routes/${slug}`).then((r) => setRoute(r.data?.options ? r.data : 'missing')).catch(() => setRoute('missing'));

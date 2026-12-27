@@ -11,6 +11,9 @@ import { TRAINS_OVERVIEW, TRAIN_ROUTES, findTrainRoute, trainRouteView } from '.
 
 const router = Router();
 
+// Open to search engines in robots.txt, because the pages load their content here (28 Dec); the JSON itself is no result.
+router.use(['/road-trips', '/road-costs', '/train-routes'], (_req, res, next) => { res.set('X-Robots-Tag', 'noindex'); next(); });
+
 // The trips are written in each language (QA 9 Dec, S13): the app's x-lang picks one, English when missing.
 router.get('/road-trips', (req, res) => {
   res.vary('x-lang');

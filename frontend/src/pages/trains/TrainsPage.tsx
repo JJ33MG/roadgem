@@ -11,7 +11,7 @@ interface Overview { title: string; h1: string; intro: string; routes: { slug: s
 /** The train trip test pages (/trains, 22 Dec, English only). */
 export function TrainsPage() {
   const [data, setData] = useState<Overview | null | 'missing'>(null);
-  usePageTitle(data && data !== 'missing' ? data.title : 'Train trips');
+  usePageTitle(data && data !== 'missing' ? data.title : null);
   useEffect(() => {
     apiClient.get<Overview>('/train-routes').then((r) => setData(r.data?.routes ? r.data : 'missing')).catch(() => setData('missing'));
   }, []);

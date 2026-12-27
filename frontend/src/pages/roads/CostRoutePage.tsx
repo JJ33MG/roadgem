@@ -23,7 +23,7 @@ export function CostRoutePage() {
   const to = ok?.toName ?? ok?.to ?? '';
   const vehicle = ok?.vehicle ?? null;
   const fallbackH1 = vehicle ? t('cp.h1Vehicle', { from, to, vehicle: t(`vehicle.${vehicle}`) }) : t('cp.h1', { from, to });
-  usePageTitle(ok ? ok.text?.title ?? fallbackH1 : t('cp.title'));
+  usePageTitle(ok ? ok.text?.title ?? fallbackH1 : null);
 
   useEffect(() => {
     const q = vehicleSlug ? `?vehicle=${encodeURIComponent(vehicleSlug)}` : '';

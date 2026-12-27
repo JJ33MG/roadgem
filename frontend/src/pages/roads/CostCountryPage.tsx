@@ -18,7 +18,7 @@ export function CostCountryPage() {
   const [c, setC] = useState<CostCountry | null | 'missing'>(null);
   const ok = c && c !== 'missing' ? c : null;
   const fallbackH1 = ok ? t('cp.country.h1', { country: ok.name }) : '';
-  usePageTitle(ok ? ok.text?.title ?? fallbackH1 : t('cp.title'));
+  usePageTitle(ok ? ok.text?.title ?? fallbackH1 : null);
 
   useEffect(() => {
     apiClient.get<CostCountry>(`/road-costs/country/${country}`).then((r) => setC(r.data?.per100 ? r.data : 'missing')).catch(() => setC('missing'));

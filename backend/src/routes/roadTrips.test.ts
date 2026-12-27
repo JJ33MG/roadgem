@@ -87,3 +87,11 @@ describe('the cost pages\' data (10 Dec: NL, DE and EN, per vehicle, per country
     expect(de.countries.find((c: { slug: string }) => c.slug === 'austria').name).toBe('Österreich');
   });
 });
+
+describe('the open data answers stay out of the search results themselves (28 Dec)', () => {
+  it('sends X-Robots-Tag: noindex with every answer', async () => {
+    for (const p of ['/road-trips', '/road-trips/tuscany-with-kids', '/road-costs', '/road-costs/munich-to-tuscany', '/road-costs/country/austria', '/train-routes']) {
+      expect((await get(p)).headers.get('x-robots-tag'), p).toBe('noindex');
+    }
+  });
+});

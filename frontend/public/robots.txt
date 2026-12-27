@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+# The cost, road trip and train pages load their content here; without it a search engine sees an empty page (28 Dec).
+Allow: /api/road-costs
+Allow: /api/road-trips
+Allow: /api/train-routes
 
 Sitemap: https://roamgem.com/sitemap.xml

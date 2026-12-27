@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ATTRIBUTION_KEY, attributionHeader, captureAttribution, channelFromReferrer, readAttribution, sendVisit, touchFromPage } from './attribution';
 
 const memory = () => {
@@ -167,5 +167,26 @@ describe('sending it', () => {
       r.readAsText(body);
     });
     expect(JSON.parse(text)).toMatchObject({ first: true, internal: true });
+  });
+});
+
+describe('the source is kept for the page itself (27 Dec: stay_10s arrived without a source, trip_view with one)', () => {
+  afterEach(() => {
+    localStorage.clear();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('still knows the source when the browser empties or blocks its storage while the page is open', async () => {
+    vi.resetModules();
+    localStorage.clear();
+    Object.defineProperty(navigator, 'sendBeacon', { value: vi.fn(() => true), configurable: true });
+    window.history.replaceState(null, '', '/trips/x?utm_source=instagram&utm_medium=paid');
+    const fresh = await import('./attribution');
+    expect(fresh.readAttribution()).toBeNull();
+    fresh.startAttribution('/api');
+    localStorage.clear();
+    expect(fresh.readAttribution()?.first).toMatchObject({ source: 'instagram', medium: 'paid' });
+    expect(decodeURIComponent(fresh.attributionHeader())).toContain('instagram');
+    expect(fresh.readAttribution(memory())).toBeNull(); // a given store is read as it is
   });
 });

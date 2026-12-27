@@ -120,8 +120,11 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 const validTouch = (t: unknown): t is Touch => !!t && typeof t === 'object' && typeof (t as Touch).source === 'string' && !!(t as Touch).source;
 
-/** The stored first and last source, or null (nothing yet, unreadable, or storage blocked). */
-export function readAttribution(store: Store | null = safeStorage()): Attribution | null {
+/** This page view's sources, kept in memory too: some in-app browsers empty or block their storage while the page is
+ *  open, and every later step then looked like a visitor from nowhere (27 Dec). */
+let thisPage: Attribution | null = null;
+
+function readStored(store: Store | null): Attribution | null {
   try {
     const raw = store?.getItem(ATTRIBUTION_KEY);
     if (!raw) return null;
@@ -130,6 +133,11 @@ export function readAttribution(store: Store | null = safeStorage()): Attributio
   } catch {
     return null;
   }
+}
+
+/** The first and last source as stored, else as this page view found them; null for neither. A given store is read as is. */
+export function readAttribution(store?: Store | null): Attribution | null {
+  return store === undefined ? readStored(safeStorage()) ?? thisPage : readStored(store);
 }
 
 const sameSource = (a: Touch, b: Touch) => a.source === b.source && a.medium === b.medium && a.campaign === b.campaign && a.content === b.content;
@@ -214,7 +222,9 @@ export function startAttribution(apiBase?: string): void {
   started = true;
   try {
     const internal = noteInternalFlag(window.location.href);
-    sendVisit(captureAttribution(window.location.href, document.referrer), apiBase ?? '/api', internal);
+    const c = captureAttribution(window.location.href, document.referrer);
+    thisPage = c.attribution;
+    sendVisit(c, apiBase ?? '/api', internal);
   } catch {
     // Never breaks the site.
   }

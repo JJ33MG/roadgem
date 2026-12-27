@@ -632,7 +632,7 @@
     "NO": "Noorwegen: tol (AutoPASS, via je nummerplaat) en fjordveerboten zitten niet in deze schatting.",
     "DK": "Denemarken: de Grote Belt- en Sontbrug zijn tolbruggen; als je route er een neemt, zit die tol niet in deze schatting.",
     "RO": "Roemenië: je hebt een rovinieta (elektronisch wegenvignet) nodig voor snelwegen en nationale wegen. De prijs zit niet in deze schatting.",
-    "FERRY": "Deze dag neem je een veerboot. De overtocht zit niet in deze schatting; reserveer in de zomer op tijd."
+    "FERRY": "Deze dag neem je een veerboot. De overtocht zit niet in deze schatting; reserveer langere overtochten in de zomer op tijd."
   },
   "cheaper": {
     "region": "Goedkoopste route",

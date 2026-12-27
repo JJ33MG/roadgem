@@ -51,7 +51,7 @@ export const TABLES = {
     CH: 'Switzerland: vehicles over 3.5 t pay a heavy-vehicle charge instead of the vignette.',
   } as Record<string, string>,
   /** Countries whose tolls cannot be averaged per km (8 Dec): the trip says they are not included, never €0. */
-  ferryNote: 'This day takes a ferry. Ferry fares are not included in this estimate; book ahead in summer.',
+  ferryNote: 'This day takes a ferry. The ferry fare is not included in this estimate; on longer crossings, book ahead in summer.',
   tollsNotIncluded: {
     NO: 'Norway: road tolls (AutoPASS, charged to your number plate) and fjord ferries are not included in this estimate.',
     DK: 'Denmark: the Great Belt and Øresund bridges are tolled; if your route uses one, that toll is not included in this estimate.',

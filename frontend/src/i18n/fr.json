@@ -632,7 +632,7 @@
     "NO": "Norvège : les péages routiers (AutoPASS, facturés via votre plaque) et les ferries des fjords ne sont pas inclus dans cette estimation.",
     "DK": "Danemark : les ponts du Grand Belt et de l'Øresund sont payants ; si ton itinéraire en emprunte un, ce péage n'est pas inclus dans cette estimation.",
     "RO": "Roumanie : il faut une rovinieta (vignette électronique) pour les autoroutes et les routes nationales. Son prix n'est pas inclus dans cette estimation.",
-    "FERRY": "Ce jour-là, tu prends un ferry. Le prix de la traversée n'est pas inclus dans cette estimation ; réserve à l'avance en été."
+    "FERRY": "Ce jour-là, tu prends un ferry. Le prix de la traversée n'est pas inclus dans cette estimation ; pour les longues traversées, réserve à l'avance en été."
   },
   "cheaper": {
     "region": "Itinéraire le moins cher",

@@ -205,7 +205,7 @@ Every place must be in or near "${destination}" or on the way from "${startLocat
 ${areaLine(destination) ? `${areaLine(destination)}\n` : ''}
 ${plannerPrompt(planner, transportType)}
 
-Give ONLY the route now (the day-by-day texts are written later). Keep text short: "reason" and "description" under 20 words, at most 3 "activities" and 3 "localSpecialties", "highlights" and "tips" at most 5 items under 15 words. Never write distances, driving times or road numbers, and no scenic road or pass that is not on the shortest way between two stops: the real road is calculated afterwards.
+Give ONLY the route now (the day-by-day texts are written later). Keep text short: "reason" and "description" under 20 words, at most 3 "activities" and 3 "localSpecialties", "highlights" and "tips" at most 5 items under 15 words. Never write distances, driving times or road numbers, no scenic road or pass that is not on the shortest way between two stops, and never that a place is "on the route", "on the way" or "no detour" unless it is one of the stops: the real road is calculated afterwards.
 
 Respond with ONLY one JSON object:
 {

@@ -632,7 +632,7 @@
     "NO": "Norvegia: i pedaggi stradali (AutoPASS, addebitati tramite la targa) e i traghetti dei fiordi non sono inclusi in questa stima.",
     "DK": "Danimarca: i ponti del Grande Belt e dell'Øresund sono a pedaggio; se il tuo percorso ne usa uno, quel pedaggio non è incluso in questa stima.",
     "RO": "Romania: serve una rovinieta (vignetta elettronica) per autostrade e strade nazionali. Il suo prezzo non è incluso in questa stima.",
-    "FERRY": "Oggi prendi un traghetto. Il biglietto non è incluso in questa stima; prenota in anticipo d'estate."
+    "FERRY": "Oggi prendi un traghetto. Il biglietto non è incluso in questa stima; d'estate prenota in anticipo le traversate più lunghe."
   },
   "cheaper": {
     "region": "Percorso più economico",

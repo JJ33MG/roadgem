@@ -159,7 +159,7 @@ of files come from `ad-landing.json`, written by the frontend's build (`frontend
 
 **Source kept in the page (27 Dec)**: some browsers empty their storage while a trip page is open; `trip_view` then carried
 its source and `stay_10s` none (12 of 48 in 7 days fell under "unknown"/organic). `attribution.ts` now also keeps the
-sources in memory (`thisPage`). For numbers before 27 Dec ~10:45 UTC count `unknown` stay/scroll steps with the ads.
+sources in memory (`thisPage`). For numbers before 27 Dec 09:30 UTC count `unknown` stay/scroll steps with the ads.
 
 **Discount popup (24 Dec, Jarne: "een pop-up dat als ze een tijdje, zoveel minuten op mijn website zitten, ze voor
 vandaag een ganse maand zoveel % korting krijgen"; approved as 50% off the FIRST month of Plus, €4.50 instead of €9,

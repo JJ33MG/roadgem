@@ -36,6 +36,20 @@ describe('findDayGems', () => {
     expect(new Set([...day1, ...day2]).size).toBe(4); // never the same gem twice
   });
 
+  // 28 Dec: Copenhagen → Malmö, 40 km east, showed a troll in Vallensbæk, about 15 km west of the start, as "on the route".
+  it('never sends a short day back past its start or far beyond its end', async () => {
+    const cph = { lat: 55.676, lng: 12.568 }, malmo = { lat: 55.605, lng: 13.0 };
+    const short = { points: [cph, { lat: 55.63, lng: 12.68 }, { lat: 55.57, lng: 12.85 }, malmo], encoded: '', legs: [] };
+    const all = [place('behind', 55.6434, 12.3455), place('beyond', 55.62, 13.2), place('instart', 55.68, 12.55), place('onroad', 55.6, 12.75)];
+    const gems = await findDayGems({ road: short, stops: [cph, malmo], nights: [1], perDay: 4, at: async () => all });
+    expect(gems.map((g) => g.placeId).sort()).toEqual(['instart', 'onroad']);
+  });
+
+  it('still allows a stop a little before the start of a long day', async () => {
+    const gems = await findDayGems({ road, stops, nights: [1], perDay: 4, at: async () => [place('before', 48.13, 16.33)] });
+    expect(gems.map((g) => g.placeId)).toEqual(['before']); // 8 km on a day of about 110 km
+  });
+
   it('never picks a place without a photo', async () => {
     const gems = await findDayGems({ road, stops, nights: [1, 1], perDay: 5, at, photo: async () => null });
     expect(gems.some((g) => g.placeId === 'nophoto')).toBe(false);

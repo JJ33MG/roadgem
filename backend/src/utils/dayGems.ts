@@ -2,7 +2,7 @@
 // spent in one town, from around that town. A place without a photo never becomes a gem.
 import type { Attribution, CommonsPhoto } from './commonsPhoto';
 import { outsideTrip, hiddenFirst, tripCountries } from './gemTruth';
-import { kmBetween, nearLine, pickGems, samplePoints, toGem, type LatLng, type PlaceCandidate, type RoadLine, type RouteGem, type Stop } from './routeGems';
+import { kmBetween, nearLine, pickGems, samplePoints, toGem, withinEnds, type LatLng, type PlaceCandidate, type RoadLine, type RouteGem, type Stop } from './routeGems';
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(',')[0].trim();
 
@@ -60,7 +60,8 @@ export async function findDayGems(o: {
       points = samplePoints(segment, 40, 8);
     }
     const found = (await Promise.all(points.map((p) => o.at(p).catch(() => [] as PlaceCandidate[])))).flat();
-    const fresh = found.filter((c) => !used.has(c.placeId) && !outsideTrip(c, countries));
+    const allowed = found.filter((c) => !used.has(c.placeId) && !outsideTrip(c, countries));
+    const fresh = driving ? withinEnds(allowed, segment) : allowed;
     // Close to the road (or the town) first, then wider; each needs a photo (Google's, else Commons).
     const near = [...pickGems(nearLine(fresh, segment, driving ? 15 : 20), o.perDay * 4, !driving), ...pickGems(nearLine(fresh, segment, 35), o.perDay * 4, !driving)];
     // Hidden gems before the famous sights of the towns (18 Dec: Rothenburg's gates and Würzburg's Court Garden);

@@ -76,6 +76,22 @@ export function nearLine<T extends { lat: number; lng: number }>(cands: T[], lin
   return cands.filter((c) => line.some((a, i) => i > 0 && kmToSegment(c, line[i - 1], a) <= maxKm));
 }
 
+/**
+ * Drops places behind the start or past the end of a day's road (28 Dec: a troll 15 km west of Copenhagen on the 40 km
+ * east to Malmö). Around both towns a little is fine: a tenth of the day's road, at least 5 km.
+ */
+export function withinEnds<T extends { lat: number; lng: number }>(cands: T[], line: LatLng[]): T[] {
+  if (line.length < 2) return cands;
+  const km = line.reduce((sum, p, i) => (i ? sum + kmBetween(line[i - 1], p) : 0), 0);
+  const slack = Math.max(5, km * 0.1);
+  const ends = [line[0], line[line.length - 1]];
+  return cands.filter((c) => {
+    const toRoad = Math.min(...line.slice(1).map((b, i) => kmToSegment(c, line[i], b)));
+    // Nearest to an end of the road = before it or past it.
+    return toRoad <= slack || !ends.some((e) => kmToSegment(c, e, e) <= toRoad + 0.05);
+  });
+}
+
 /** Each day's overnight town as the itinerary names it ('' when missing), one entry per day. */
 export function overnightsFrom(itinerary: { overnight?: unknown }[] | undefined, days: number): string[] {
   return Array.from({ length: days }, (_, i) => {
@@ -351,7 +367,7 @@ export async function findRouteGems(road: RoadLine, total: number, perPoint = 2,
   const seen = new Set<string>();
   const spread: PlaceCandidate[] = [];
   for (const cands of perPointCands) {
-    for (const c of pickGems(nearLine(cands, line, 20).filter((x) => !seen.has(x.placeId)), perPoint)) {
+    for (const c of pickGems(withinEnds(nearLine(cands, line, 20), line).filter((x) => !seen.has(x.placeId)), perPoint)) {
       seen.add(c.placeId);
       spread.push(c);
     }

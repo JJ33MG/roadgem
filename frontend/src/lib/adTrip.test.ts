@@ -27,6 +27,10 @@ describe('the ad lands on its own trip (24 Dec)', () => {
     const plan = planFromQuery(link.slice('/plan'.length));
     expect(plan).toMatchObject({ from: 'Munich, Germany', to: 'Ortisei, Italy', days: 3 });
     expect(ownVersionLink({ ...trip, planner: { vehicle: 'car', rental: 'campervan' } })).toContain('vehicle=rental_campervan');
+    // 28 Dec: the tap on the ad's page must plan the trip it shows, not one in January at campsites.
+    const same = planFromQuery(ownVersionLink({ ...trip, startDate: '2099-06-08', planner: { vehicle: 'car', stayTypes: ['hotel'], kmPerDay: 200 } }).slice('/plan'.length));
+    expect(same).toMatchObject({ stayTypes: ['hotel'], kmPerDay: 200, startDate: '2099-06-08' });
+    expect(planFromQuery('?to=Split&start=2020-06-08&stay=tent&km=9999')).toMatchObject({ startDate: '', kmPerDay: 350, stayTypes: ['campsite', 'hotel'] });
     expect(ownVersionLink({ destination: 'Lagos', days: 99 })).toBe('/plan?to=Lagos&vehicle=car');
   });
 });

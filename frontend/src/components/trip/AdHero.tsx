@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { AD_PLACES, ownVersionLink } from '@/lib/adTrip';
+import { AD_PLACES, PLAN_KEYS, ownVersionLink } from '@/lib/adTrip';
 import { euros, tripTotal } from '@/lib/costs';
 import { ignoreOwnScroll, trackFunnel } from '@/lib/funnel';
 import { formatNumber } from '@/i18n/format';
@@ -101,7 +101,7 @@ export function AdHero({ slug, trip }: { slug: string; trip: GeneratedTrip | nul
                 <span>{t('adTrip.start')}</span>
                 <input name="from" defaultValue={route.get('from') ?? ''} maxLength={120} required autoComplete="off" enterKeyHint="go" />
               </label>
-              {['to', 'days', 'vehicle'].filter((k) => route.has(k)).map((k) => <input key={k} type="hidden" name={k} value={route.get(k)!} />)}
+              {PLAN_KEYS.filter((k) => route.has(k)).map((k) => <input key={k} type="hidden" name={k} value={route.get(k)!} />)}
               <button type="submit" className="ad-hero-cta">{t('adTrip.planTo', { to })}</button>
             </form>
             <p className="ad-hero-links">

@@ -161,7 +161,9 @@ of files come from `ad-landing.json`, written by the frontend's build (`frontend
 planner; of the ~750 clicks after they opened the ready trip 0 planned one, and `ad_days_tap` stayed 0)**: `AdHero` / `adHeroHtml`
 now carry a form `#ad-plan`: "Starting from" (the trip's start, editable) and the main button "Plan my trip to <place>", which opens
 /plan with the ad's end, days and vehicle and starts planning at once (`autoStart`); before the app has started the plain form opens
-the planner filled in, with utm_* kept. "See the 3 days" is a link (still `ad_days_tap`). New funnel step `ad_plan_tap` (trip_pass
+the planner filled in, with utm_* kept. Since the evening of 28 Dec the form also carries the shown trip's stay types, km a
+day and start date (`stay`, `km`, `start`; a past date is dropped): before that a tap on the June hotel trip planned one in
+January at campsites. "See the 3 days" is a link (still `ad_days_tap`). New funnel step `ad_plan_tap` (trip_pass
 only). `PassBar` waits while that form is in view.
 
 **Source kept in the page (27 Dec)**: some browsers empty their storage while a trip page is open; `trip_view` then carried

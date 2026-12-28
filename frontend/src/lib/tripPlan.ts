@@ -177,5 +177,12 @@ export function planFromQuery(search: string): TripPlan | undefined {
   if (Number.isInteger(days) && days >= 1 && days <= 30) plan = { ...plan, days };
   const vehicle = q.get('vehicle');
   if (VEHICLE_CHOICES.includes(vehicle as VehicleChoice)) plan = withChoice(plan, vehicle as VehicleChoice);
+  // The shown trip's own choices (28 Dec): without them an ad's trip in June with hotels was planned in January at campsites.
+  const stays = (q.get('stay') ?? '').split(',').filter((s): s is StayType => Object.keys(STAY_LABELS).includes(s));
+  if (stays.length) plan = { ...plan, stayTypes: [...new Set(stays)] };
+  const km = Number(q.get('km'));
+  if (Number.isInteger(km) && km >= KM_PER_DAY.min && km <= KM_PER_DAY.max) plan = { ...plan, kmPerDay: km };
+  const start = q.get('start') ?? '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(start) && !Number.isNaN(Date.parse(start)) && start > new Date().toISOString().slice(0, 10)) plan = { ...plan, startDate: start };
   return plan;
 }

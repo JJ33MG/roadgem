@@ -33,7 +33,8 @@ export interface PublicTrip {
   hiddenGems?: unknown[];
   lockedGems?: number;
   costs?: { legs: { total: number }[]; overnight: number } | null;
-  planner?: { vehicle?: string; rental?: string; gemsEnabled?: boolean } | null;
+  startDate?: string | null;
+  planner?: { vehicle?: string; rental?: string; gemsEnabled?: boolean; stayTypes?: string[]; kmPerDay?: number } | null;
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -91,6 +92,9 @@ function ownVersion(t: PublicTrip): string {
   const rental = t.planner?.rental;
   const vehicle = t.planner?.vehicle ?? '';
   q.set('vehicle', rental === 'car' || rental === 'campervan' ? `rental_${rental}` : ['car', 'ev', 'campervan', 'caravan'].includes(vehicle) ? vehicle : 'car');
+  if (t.planner?.stayTypes?.length) q.set('stay', t.planner.stayTypes.join(','));
+  if (t.planner?.kmPerDay) q.set('km', String(t.planner.kmPerDay));
+  if (t.startDate) q.set('start', String(t.startDate).slice(0, 10));
   return `/plan?${q}`;
 }
 
@@ -120,7 +124,7 @@ export function adHeroHtml(slug: string, trip: PublicTrip, l: Lang): string {
     // Sent before the app has started: the planner opens filled in, with the visit's own source kept in the address.
     + `<form id="ad-plan" class="ad-hero-form" action="/plan" method="get" onsubmit="var f=this;new URLSearchParams(location.search).forEach(function(v,k){if(/^(utm_[a-z]+|rg_internal)$/.test(k)){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)}})">`
     + `<label class="ad-hero-from"><span>${esc(tr(l, 'adTrip.start'))}</span><input name="from" value="${esc(route.get('from') ?? '')}" maxlength="120" required="" autocomplete="off" enterkeyhint="go"></label>`
-    + ['to', 'days', 'vehicle'].filter((k) => route.has(k)).map((k) => `<input type="hidden" name="${k}" value="${esc(route.get(k)!)}">`).join('')
+    + ['to', 'days', 'vehicle', 'stay', 'km', 'start'].filter((k) => route.has(k)).map((k) => `<input type="hidden" name="${k}" value="${esc(route.get(k)!)}">`).join('')
     + `<button type="submit" class="ad-hero-cta">${esc(tr(l, 'adTrip.planTo', { to }))}</button></form>`
     // A tap before the app has started: the same scroll, no history entry; the app counts it once it is there.
     + `<p class="ad-hero-links"><a href="#trip-days" onclick="window.__adTap=1;document.getElementById('trip-days').scrollIntoView();return false">${esc(tr(l, 'adTrip.seeDays', { days: trip.days }))}</a><a href="#keep-trip">${esc(tr(l, 'adTrip.email'))}</a></p>`

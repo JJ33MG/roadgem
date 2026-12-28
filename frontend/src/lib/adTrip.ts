@@ -36,8 +36,11 @@ export function fromAdOf(search: string): string | null {
   return SLUG.test(s) ? s : null;
 }
 
+/** What the planner form of an ad's first screen carries besides the start (adLanding.ts has the same list). */
+export const PLAN_KEYS = ['to', 'days', 'vehicle', 'stay', 'km', 'start'];
+
 /** The planner with the same route as a shown trip ("Plan your own version"), in planFromQuery's format. */
-export function ownVersionLink(trip: { destination?: string; days?: number; stops?: { location?: string }[]; planner?: { vehicle?: string; rental?: string } }): string {
+export function ownVersionLink(trip: { destination?: string; days?: number; startDate?: string; stops?: { location?: string }[]; planner?: { vehicle?: string; rental?: string; stayTypes?: readonly string[]; kmPerDay?: number } }): string {
   const q = new URLSearchParams();
   const from = trip.stops?.[0]?.location?.trim();
   const to = (trip.stops && trip.stops.length > 1 ? trip.stops[trip.stops.length - 1]?.location : undefined)?.trim() || trip.destination?.trim();
@@ -47,6 +50,9 @@ export function ownVersionLink(trip: { destination?: string; days?: number; stop
   const rental = trip.planner?.rental;
   const vehicle = rental === 'car' || rental === 'campervan' ? `rental_${rental}` : (VEHICLES as readonly string[]).includes(trip.planner?.vehicle ?? '') ? trip.planner!.vehicle! : 'car';
   q.set('vehicle', vehicle);
+  if (trip.planner?.stayTypes?.length) q.set('stay', trip.planner.stayTypes.join(','));
+  if (trip.planner?.kmPerDay) q.set('km', String(trip.planner.kmPerDay));
+  if (trip.startDate) q.set('start', trip.startDate.slice(0, 10));
   return `/plan?${q}`;
 }
 

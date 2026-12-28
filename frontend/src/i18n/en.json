@@ -1127,6 +1127,8 @@
     "cta": "Plan your own version",
     "email": "Email it to me",
     "heroTitle": "{{from}} to {{to}}, {{days}} days",
+    "start": "Starting from",
+    "planTo": "Plan my trip to {{to}}",
     "seeDays": "See the {{days}} days",
     "cost": "drive and nights, estimate",
     "km": "of driving",

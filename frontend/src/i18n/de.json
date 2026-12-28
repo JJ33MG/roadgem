@@ -1127,6 +1127,8 @@
     "cta": "Plane deine eigene Version",
     "email": "Per E-Mail schicken",
     "heroTitle": "{{from}} nach {{to}}, {{days}} Tage",
+    "start": "Start in",
+    "planTo": "Reise nach {{to}} planen",
     "seeDays": "Die {{days}} Tage ansehen",
     "cost": "Fahrt und Nächte, geschätzt",
     "km": "Fahrt",

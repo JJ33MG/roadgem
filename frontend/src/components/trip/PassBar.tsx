@@ -53,9 +53,11 @@ interface Props {
 export function PassBar({ targetId, lockedGems, price, onTap, bannerPossible = ANY_PIXEL_ID }: Props) {
   const { t } = useTranslation();
   const blockInView = useInView(targetId);
+  // On an ad's first screen planning comes first: the bar waits until that form is out of view (28 Dec).
+  const planInView = useInView('ad-plan');
   const cookieOpen = useCookieChoiceOpen(bannerPossible);
   const exists = lockedGems > 0;
-  const shown = exists && !blockInView && !cookieOpen;
+  const shown = exists && !blockInView && !planInView && !cookieOpen;
 
   // The page keeps room for the bar under its footer, and the feedback button moves above it while it shows.
   useEffect(() => {

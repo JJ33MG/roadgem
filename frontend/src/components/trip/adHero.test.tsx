@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GeneratedTrip } from '@/types';
 import i18n, { LANGUAGES } from '@/i18n';
@@ -36,7 +36,7 @@ const shape = (html: string) => {
   const box = document.createElement('div');
   box.innerHTML = html;
   const walk = (n: Node): unknown => (n instanceof Element
-    ? [n.tagName.toLowerCase(), Object.fromEntries([...n.attributes].filter((a) => a.name !== 'onclick').map((a) => [a.name.toLowerCase(), a.value]).sort()), [...n.childNodes].map(walk)]
+    ? [n.tagName.toLowerCase(), Object.fromEntries([...n.attributes].filter((a) => a.name !== 'onclick' && a.name !== 'onsubmit').map((a) => [a.name.toLowerCase(), a.value]).sort()), [...n.childNodes].map(walk)]
     : n.textContent);
   return [...box.childNodes].map(walk);
 };
@@ -84,12 +84,23 @@ describe('the first screen of an ad\'s trip', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Zurich to Grindelwald, 3 days');
     expect(screen.getByRole('list')).toHaveTextContent('€1,280drive and nights, estimate1,139 kmof driving13gems along the way');
     expect(screen.getByRole('link', { name: 'See the 3 days' })).toHaveAttribute('href', '#trip-days');
-    expect(screen.getByRole('link', { name: 'Plan your own version' }).getAttribute('href')).toMatch(/^\/plan\?from=Zurich/);
+    expect(screen.getByRole('button', { name: 'Plan my trip to Grindelwald' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Starting from' })).toHaveValue('Zurich, Switzerland');
     expect(screen.getByRole('link', { name: 'Email it to me' })).toHaveAttribute('href', '#keep-trip');
     expect(screen.getByRole('img', { name: 'Lake Brienz' })).toHaveAttribute('src', '/ads/story-grindelwald-780.jpg');
   });
 
-  it('the main button scrolls to the days without a history entry and is counted once', () => {
+  it('one tap plans the visitor\'s own trip: their start, the ad\'s end, days and vehicle, begun at once (28 Dec)', () => {
+    function Where() { const l = useLocation(); return <output>{JSON.stringify([l.pathname, l.search, l.state])}</output>; }
+    render(<MemoryRouter><AdHero slug="story-grindelwald" trip={make()} /><Where /></MemoryRouter>);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Starting from' }), { target: { value: ' Ghent, Belgium ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Plan my trip to Grindelwald' }));
+    const [path, search, state] = JSON.parse(screen.getByRole('status').textContent!);
+    expect([path, Object.fromEntries(new URLSearchParams(search)), state]).toEqual(['/plan', { from: 'Ghent, Belgium', to: 'Grindelwald, Switzerland', days: '3', vehicle: 'ev' }, { autoStart: true }]);
+    expect(beacon).toHaveBeenCalledTimes(1);
+  });
+
+  it('the days link scrolls to the days without a history entry and is counted once', () => {
     const days = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'trip-days' }));
     days.scrollIntoView = vi.fn();
     const before = window.history.length;

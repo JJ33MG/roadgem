@@ -56,6 +56,16 @@ describe('PassBar', () => {
     expect(bar()).toBeInTheDocument();
   });
 
+  it('waits while the planning form of an ad\'s first screen is in view (28 Dec)', () => {
+    render(<form id="ad-plan" />);
+    show();
+    const plan = observers.find((o) => o.el?.id === 'ad-plan')!;
+    act(() => plan.cb([{ isIntersecting: true }]));
+    expect(bar()).toBeNull();
+    act(() => plan.cb([{ isIntersecting: false }]));
+    expect(bar()).toBeInTheDocument();
+  });
+
   it('waits behind the cookie choice: hidden until a choice is made, hidden again when the settings reopen', () => {
     show(11, vi.fn(), true);
     expect(bar()).toBeNull();

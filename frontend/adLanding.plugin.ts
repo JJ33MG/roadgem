@@ -8,7 +8,7 @@ export const FIRST_SCREEN_CLASSES = [
   'mx-auto', 'max-w-[1240px]', 'items-center', 'justify-between', 'justify-center', 'gap-24', 'gap-12', 'gap-8', 'gap-[28px]', 'px-16', 'py-12', 'md:px-40', 'font-display', 'text-[24px]', 'no-underline',
   'hidden', 'lg:flex', 'lg:hidden', 'nav-link', 'whitespace-nowrap', 'text-[17px]', 'btn-header', 'lang', 'lang-button', 'h-[48px]', 'w-[48px]', 'rounded-btn',
   // the first screen and the days under it, as AdHero.tsx and TripResultsPage.tsx
-  'ad-hero', 'is-long', 'is-low', 'ad-hero-photo', 'ad-hero-tag', 'ad-hero-text', 'ad-hero-title', 'ad-hero-stats', 'ad-hero-cta', 'ad-hero-links',
+  'ad-hero', 'is-long', 'is-low', 'ad-hero-photo', 'ad-hero-tag', 'ad-hero-text', 'ad-hero-title', 'ad-hero-stats', 'ad-hero-cta', 'ad-hero-form', 'ad-hero-from', 'ad-hero-links',
   'trip-page', 'is-ad', 'trip-layout', 'trip-map-col', 'trip-map-frame', 'trip-plan-col', 'trip-plan', 'trip-tabs', 'trip-tab', 'trip-card', 'trip-day-title', 'text-[16px]', 'text-muted', 'mt-4', 'ad-day-list',
 ];
 

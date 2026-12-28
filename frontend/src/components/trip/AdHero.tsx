@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AD_PLACES, ownVersionLink } from '@/lib/adTrip';
 import { euros, tripTotal } from '@/lib/costs';
@@ -39,6 +39,7 @@ function Photo({ slug }: { slug: string }) {
  */
 export function AdHero({ slug, trip }: { slug: string; trip: GeneratedTrip | null }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const key = trip?.tripId;
 
   // A tap before the app had started (the button is then a plain link) counts too.
@@ -66,6 +67,17 @@ export function AdHero({ slug, trip }: { slug: string; trip: GeneratedTrip | nul
     trackFunnel('ad_days_tap', 'trip_pass', key);
   }
 
+  // 28 Dec: planning is the main thing again. While the ads opened the planner ~1% of the clicks became a trip; with
+  // "See the 3 days" as the main button 0 of the ~750 after it did, and nobody tapped it. One tap plans at once.
+  function plan(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const q = new URLSearchParams();
+    new FormData(e.currentTarget).forEach((v, k) => q.set(k, String(v).trim().slice(0, 120)));
+    trackFunnel('ad_plan_tap', 'trip_pass', key);
+    navigate(`/plan?${q}`, { state: { autoStart: true } });
+  }
+  const route = new URLSearchParams(trip ? ownVersionLink(trip).split('?')[1] : '');
+
   return (
     <section className={`ad-hero${title.length > LONG_TITLE ? ' is-long' : ''}${LOW.has(slug) ? ' is-low' : ''}`} aria-labelledby="ad-hero-title">
       <div className="ad-hero-photo">
@@ -84,9 +96,16 @@ export function AdHero({ slug, trip }: { slug: string; trip: GeneratedTrip | nul
               {trip.totalDistance > 0 && <li><strong>{`${formatNumber(Math.round(trip.totalDistance))} km`}</strong><span>{t('adTrip.km')}</span></li>}
               {gems > 0 && <li><strong>{formatNumber(gems)}</strong><span>{t('adTrip.gems')}</span></li>}
             </ul>
-            <a href={`#${DAYS_ID}`} className="ad-hero-cta" onClick={toDays}>{t('adTrip.seeDays', { days: trip.days })}</a>
+            <form id="ad-plan" className="ad-hero-form" action="/plan" method="get" onSubmit={plan}>
+              <label className="ad-hero-from">
+                <span>{t('adTrip.start')}</span>
+                <input name="from" defaultValue={route.get('from') ?? ''} maxLength={120} required autoComplete="off" enterKeyHint="go" />
+              </label>
+              {['to', 'days', 'vehicle'].filter((k) => route.has(k)).map((k) => <input key={k} type="hidden" name={k} value={route.get(k)!} />)}
+              <button type="submit" className="ad-hero-cta">{t('adTrip.planTo', { to })}</button>
+            </form>
             <p className="ad-hero-links">
-              <Link to={ownVersionLink(trip)}>{t('adTrip.cta')}</Link>
+              <a href={`#${DAYS_ID}`} onClick={toDays}>{t('adTrip.seeDays', { days: trip.days })}</a>
               <a href="#keep-trip">{t('adTrip.email')}</a>
             </p>
           </>

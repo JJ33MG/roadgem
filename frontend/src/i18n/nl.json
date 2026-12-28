@@ -1127,6 +1127,8 @@
     "cta": "Plan je eigen versie",
     "email": "Mail hem naar mij",
     "heroTitle": "{{from}} naar {{to}}, {{days}} dagen",
+    "start": "Vertrek vanuit",
+    "planTo": "Plan mijn reis naar {{to}}",
     "seeDays": "Bekijk de {{days}} dagen",
     "cost": "rit en nachten, schatting",
     "km": "rijden",

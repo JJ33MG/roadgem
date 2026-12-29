@@ -25,7 +25,7 @@ export async function exportAccount(db: PrismaClient, userId: string) {
     db.invite.findMany({ where: { OR: [{ inviterId: userId }, { inviteeId: userId }] } }),
     db.gemRating.findMany({ where: { userId }, select: { placeId: true, name: true, tripId: true, recommend: true, note: true, noteStatus: true, createdAt: true, updatedAt: true } }),
   ]);
-  const { password: _password, ...account } = user;
+  const { password: _password, resetTokenHash: _hash, resetTokenExpires: _expires, ...account } = user;
   return {
     exportedAt: new Date().toISOString(),
     note: 'Everything RoamGem keeps about your account. Your community photos themselves can be seen on your posts; payments are handled by Stripe, which keeps its own records.',

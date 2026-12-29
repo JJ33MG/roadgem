@@ -13,3 +13,16 @@ describe('site headers', () => {
     expect(SECURITY_HEADERS['Content-Security-Policy']).toBe("frame-ancestors 'self'");
   });
 });
+
+describe('corsOrigin: only our own sites read the API from a browser (29 Dec)', () => {
+  it('lets our sites and same-origin requests through and refuses the rest as a 403, not a server error', async () => {
+    const { corsOrigin } = await import('./headers');
+    const { errorResponse } = await import('./errors');
+    const check = corsOrigin(['https://roamgem.com']);
+    const ask = (o?: string) => new Promise<{ err: unknown; ok?: boolean }>((r) => check(o, (err, ok) => r({ err, ok })));
+    expect(await ask('https://roamgem.com')).toEqual({ err: null, ok: true });
+    expect(await ask(undefined)).toEqual({ err: null, ok: true });
+    const { err } = await ask('https://other.example');
+    expect(errorResponse(err)).toEqual({ status: 403, body: { error: 'Origin not allowed' } });
+  });
+});

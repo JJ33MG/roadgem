@@ -41,7 +41,8 @@ export async function sendEmail({ to, subject, html, from, text, headers }: Emai
     return false;
   }
 
-  console.log('[email] Sent:', subject, '→', to);
+  // Never the address: logs are no place for customer data (29 Dec).
+  console.log('[email] Sent:', subject);
   return true;
 }
 

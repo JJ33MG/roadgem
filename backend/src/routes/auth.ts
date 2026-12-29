@@ -69,24 +69,23 @@ router.post('/signup', async (req: Request, res: Response, next: NextFunction) =
   }
 });
 
+/** The hash of a thrown-away random text: no password matches it. */
+const NO_ACCOUNT = '$2b$10$Uh.dmc/296claRE7l10a7.kkqlhwRJlVh7jX8X2VeOvcmotCgkkEK';
+
 router.post('/login', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({ error: 'email and password are required' });
     }
 
     // Emails are kept lower case since 9 Dec; older accounts may differ in case only.
-    const user = typeof email === 'string'
-      ? await prisma.user.findFirst({ where: { email: { equals: email.trim(), mode: 'insensitive' } } })
-      : null;
-    if (!user) {
-      return res.status(401).json({ error: 'Invalid email or password' });
-    }
+    const user = await prisma.user.findFirst({ where: { email: { equals: email.trim(), mode: 'insensitive' } } });
 
-    const valid = await bcrypt.compare(password, user.password);
-    if (!valid) {
+    // An unknown address takes as long as a wrong password, so the time says nothing about who has an account (29 Dec).
+    const valid = await bcrypt.compare(password, user?.password ?? NO_ACCOUNT);
+    if (!user || !valid) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 

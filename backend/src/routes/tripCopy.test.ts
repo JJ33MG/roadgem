@@ -63,6 +63,12 @@ describe('copyTrip', () => {
     expect(JSON.parse(String(create.mock.calls[0][0].data.planner)).pass).toBeUndefined();
   });
 
+  it('an activity book bought for the original does not unlock the copy (29 Dec)', async () => {
+    const { db, create } = fakeDb({ planner: { kidsBook: true } });
+    await copyTrip(db as never, { tripId: 't1' });
+    expect(JSON.parse(String(create.mock.calls[0][0].data.planner)).kidsBook).toBeUndefined();
+  });
+
   it('a trip still being written cannot be copied yet (409)', async () => {
     const { db, create } = fakeDb({ planner: { planning: true } });
     await expect(copyTrip(db as never, { tripId: 't1' })).rejects.toMatchObject({ status: 409 });

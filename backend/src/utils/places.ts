@@ -35,7 +35,9 @@ export async function findPlacePhotoRefs(query: string, maxResults = 1): Promise
 }
 
 /** New photo names ("places/…/photos/…") use Places (New); older saved references the old photo service. */
-export function buildPlacePhotoUrl(photoReference: string, maxWidth = 800): string {
+export function buildPlacePhotoUrl(photoReference: string, maxWidth = 800): string | null {
+  // The reference comes from the visitor's address bar: only a photo name goes into the request (29 Dec).
+  if (!/^(places\/[\w-]+\/photos\/[\w-]+|[\w-]+)$/.test(photoReference)) return null;
   const apiKey = process.env.GOOGLE_MAPS_API_KEY;
   if (photoReference.startsWith('places/')) return photoMediaUrl(photoReference, maxWidth, apiKey ?? '');
   return `https://maps.googleapis.com/maps/api/place/photo?maxwidth=${maxWidth}&photoreference=${photoReference}&key=${apiKey}`;

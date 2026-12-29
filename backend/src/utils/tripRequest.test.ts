@@ -148,3 +148,34 @@ describe('plannerPrompt with a rented campervan', () => {
     expect(plannerPrompt(p, 'own_car')).not.toMatch(/RENTAL/);
   });
 });
+
+describe('a plan of a bounded size (29 Dec)', () => {
+  const plan = { startLocation: 'Madrid', destination: 'Brussels', startDate: '2027-06-04', endDate: '2027-06-09', budget: 1250 };
+
+  it('refuses dates that are no dates and a trip of more than 60 days', () => {
+    for (const dates of [{ startDate: 'soon' }, { endDate: 'later' }, { startDate: '2027-13-45' }, { endDate: '3027-06-09' }, { endDate: '+123456-01-01' }]) {
+      expect(parseGenerateBody({ ...plan, ...dates }).ok).toBe(false);
+      expect(parseGenerateBody({ ...plan, ...dates, days: 5 }).ok).toBe(false);
+    }
+  });
+
+  it('keeps what the site sends: plain dates and ISO date-times, up to 60 days', () => {
+    expect(parseGenerateBody({ ...plan, days: 5 })).toMatchObject({ ok: true, value: { days: 5, startDate: '2027-06-04' } });
+    expect(parseGenerateBody({ ...plan, startDate: '2027-06-04T22:00:00.000Z', endDate: '2027-06-09T22:00:00.000Z' }).ok).toBe(true);
+    expect(parseGenerateBody({ ...plan, endDate: '2027-08-03' }).ok).toBe(true);
+    expect(parseGenerateBody({ ...plan, endDate: '2027-08-05' }).ok).toBe(false);
+  });
+
+  it('keeps the texts that go into the prompt short, and the budget a real number', () => {
+    const r = parseGenerateBody({
+      ...plan, startLocation: 'A'.repeat(5000), destination: `B\n\n${'b'.repeat(5000)}`, travelStyle: 'c'.repeat(5000), priorities: Array.from({ length: 500 }, () => 'd'.repeat(500)),
+    });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.value.startLocation).toHaveLength(120);
+    expect(r.value.destination.length).toBeLessThanOrEqual(120);
+    expect(r.value.destination).not.toContain('\n');
+    expect(r.value.travelStyle.length).toBeLessThanOrEqual(40);
+    expect(r.value.priorities.join('').length).toBeLessThanOrEqual(400);
+    expect(parseGenerateBody({ ...plan, budget: 'Infinity' }).ok).toBe(false);
+  });
+});

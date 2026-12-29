@@ -39,7 +39,9 @@ export function nextFollowUp(row: { consentAt: Date; sent: number }, now: Date):
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-const town = (s: string) => s.split(',')[0].trim().slice(0, 80);
+/** A place name for a mail. The visitor typed it, and a mail app turns "name.tld", "http://…" and "a@b" into links:
+ * those characters go, a dot before a letter gets a space ("St.Moritz" reads "St. Moritz") (29 Dec). */
+export const town = (s: string) => s.split(',')[0].replace(/[/\\:@]/g, ' ').replace(/[.。．｡](?=[\p{L}\p{N}])/gu, '. ').replace(/\s+/g, ' ').trim().slice(0, 80);
 const plain = (x: string) => x.replace(/[<>\r\n]/g, '');
 
 type Copy = {
@@ -88,7 +90,7 @@ export interface FollowUpInput { link: string; unsubscribe: string; from: string
 /** The day-2 (n=1) or day-5 (n=2) mail, with an HTML and a plain-text body. */
 export function followUpEmail(n: 1 | 2, lang: Lang, i: FollowUpInput): { subject: string; html: string; text: string } {
   const t = COPY[lang] ?? COPY.en;
-  const fill = (s: string, e: (x: string) => string) => s.replace('{from}', e(town(i.from))).replace('{to}', e(town(i.to)));
+  const fill = (s: string, e: (x: string) => string) => s.replace('{from}', () => e(town(i.from))).replace('{to}', () => e(town(i.to)));
   const gems = i.gems.slice(0, 3);
   const foot = t.foot.replace('{nth}', NTH[lang]?.[n - 1] ?? NTH.en[n - 1]);
   const subject = n === 1 ? fill(t.s1, plain) : plain(gems.length >= 3 ? t.s2three : t.s2);

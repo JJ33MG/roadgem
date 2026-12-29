@@ -9,6 +9,8 @@ export function errorResponse(err: unknown): Failure {
   if (e.expose && typeof e.status === 'number' && e.status < 500) {
     return { status: e.status, body: { error: e.message || 'Bad request' } };
   }
+  // An address with broken %-encoding is the visitor's mistake, not a server error (29 Dec).
+  if (err instanceof URIError) return { status: 400, body: { error: 'Bad request' } };
   // An error from an outside API (Anthropic, Google) carries the upstream status and headers.
   if (typeof e.status === 'number' && e.headers) {
     return { status: 502, body: { error: 'Trip planning is not available right now. Please try again later.' } };

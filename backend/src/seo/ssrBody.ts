@@ -547,6 +547,6 @@ export function injectSsr(html: string, page: SsrPage, shellLang: Lang | undefin
   const p = new Page(shellLang ?? 'en', Boolean(shellLang));
   const ld = page.jsonLd.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n');
   return html
-    .replace('</head>', `${ld}\n</head>`)
-    .replace(/<div id="root"><\/div>/, `<div id="root">${shell(p, page.html)}</div>`);
+    .replace('</head>', () => `${ld}\n</head>`)
+    .replace(/<div id="root"><\/div>/, () => `<div id="root">${shell(p, page.html)}</div>`);
 }

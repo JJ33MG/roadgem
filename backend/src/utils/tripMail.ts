@@ -2,7 +2,7 @@
 // and "Email me this trip". Both go through sendEmail (Resend, RESEND_API_KEY); nothing is ever stored.
 import type { Lang } from '../i18n/lang';
 import { sendEmail } from './email';
-import { newToken, unsubscribeHeaders, unsubscribeUrl } from './tripFollowUps';
+import { newToken, town, unsubscribeHeaders, unsubscribeUrl } from './tripFollowUps';
 
 export type GrantKind = 'trip_pass' | 'kids_book' | 'gift' | 'plus';
 /** What a Stripe checkout granted the first time, and where its confirmation goes. */
@@ -127,11 +127,9 @@ const KEPT: Record<Lang, { foot: string; unsub: string }> = {
   it: { foot: 'Hai chiesto questa email su roamgem.com e hai accettato due brevi email di follow-up su questo viaggio (tra 2 e 5 giorni). Conserviamo solo il tuo indirizzo, questo viaggio e quando hai accettato.', unsub: 'Annulla l’iscrizione e cancella il mio indirizzo' },
 };
 
-const town = (s: string) => s.split(',')[0].trim().slice(0, 80);
-
 export function tripLinkEmail(lang: Lang, link: string, from: string, to: string, unsubscribe?: string) {
   const t = TRIP[lang] ?? TRIP.en;
-  const fill = (s: string, e: (x: string) => string) => s.replace('{from}', e(town(from))).replace('{to}', e(town(to)));
+  const fill = (s: string, e: (x: string) => string) => s.replace('{from}', () => e(town(from))).replace('{to}', () => e(town(to)));
   // The subject is plain text (no HTML); strip angle brackets so a crafted place name cannot look like markup.
   const plain = (x: string) => x.replace(/[<>\r\n]/g, '');
   const k = KEPT[lang] ?? KEPT.en;
@@ -146,8 +144,8 @@ type TripDb = {
     deleteMany: (a: { where: { id: string } }) => Promise<{ count: number }>;
   };
 };
-/** Rate checks: true when allowed (and counted). */
-export type TripMailLimits = { ip: (k: string) => boolean; trip: (k: string) => boolean; to: (k: string) => boolean };
+/** Rate checks: true when allowed (and counted). `day` counts the whole site. */
+export type TripMailLimits = { ip: (k: string) => boolean; trip: (k: string) => boolean; to: (k: string) => boolean; day?: () => boolean };
 
 /**
  * "Email me this trip": the link to the trip goes to the given address. The address is not stored, unless the visitor
@@ -164,7 +162,7 @@ export async function emailTrip(
   if (!to) return { status: 400, body: { error: 'Enter a valid email address.' } };
   const trip = await db.trip.findUnique({ where: { id: i.tripId }, select: { id: true, startLocation: true, destination: true } });
   if (!trip) return { status: 404, body: { error: 'Trip not found' } };
-  if (!limits.ip(i.ip) || !limits.trip(trip.id) || !limits.to(to)) {
+  if (!limits.ip(i.ip) || !limits.trip(trip.id) || !limits.to(to) || limits.day?.() === false) {
     return { status: 429, body: { error: 'Too many emails. Please try again later.', code: 'RATE_LIMITED' } };
   }
   // Kept only with an explicit yes, a store, follow-ups switched on, and never for our own traffic.

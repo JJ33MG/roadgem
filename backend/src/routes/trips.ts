@@ -16,7 +16,7 @@ import { buildBookingUrl } from '../utils/affiliates';
 import { isStay } from './accommodations';
 import { prisma } from '../utils/prisma';
 import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
-import { dailyTripCap, generateLimit, limit } from '../middleware/limits';
+import { dailyTripCap, generateLimit, limit, visitorKey } from '../middleware/limits';
 import { gemsFor } from '../utils/gems';
 import { placeSavedGems } from '../community/adds';
 import { decodePolyline, routeLine, type RoadLeg } from '../utils/routeGems';
@@ -493,6 +493,8 @@ router.post('/:tripId/claim', requireAuth, limit('claim', 60, 60 * 60_000), asyn
 const mailPerIp = rateLimiter(5, 60 * 60_000);
 const mailPerTrip = rateLimiter(10, 24 * 60 * 60_000);
 const mailPerAddress = rateLimiter(3, 24 * 60 * 60_000);
+// For the whole site (29 Dec): purchase and password mails share the same mail account and must keep working.
+const mailPerDay = rateLimiter(Number(process.env.TRIP_MAILS_PER_DAY_MAX) || 60, 24 * 60 * 60_000);
 router.post('/:tripId/email', optionalAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const internal = isInternalRequest(req);
@@ -500,12 +502,12 @@ router.post('/:tripId/email', optionalAuth, async (req: AuthRequest, res: Respon
     const out = await emailTrip(
       prisma,
       {
-        tripId: req.params.tripId, to: req.body?.email, lang: langOf(req.headers['x-lang']), ip: req.ip ?? 'unknown', site: process.env.FRONTEND_URL || 'https://roamgem.com',
+        tripId: req.params.tripId, to: req.body?.email, lang: langOf(req.headers['x-lang']), ip: visitorKey(req.ip), site: process.env.FRONTEND_URL || 'https://roamgem.com',
         // Two follow-ups only with the visitor's explicit yes (24 Dec), never for our own traffic.
         consent: req.body?.followUps, internal, source: attribution?.first.source ?? null, followUpsOn: mailStatus().followUps,
       },
       (m) => (mailingOff() ? Promise.resolve(false) : sendEmail(m)),
-      { ip: (k) => mailPerIp(`ip:${k}`), trip: (k) => mailPerTrip(`trip:${k}`), to: (k) => mailPerAddress(`to:${k}`) },
+      { ip: (k) => mailPerIp(`ip:${k}`), trip: (k) => mailPerTrip(`trip:${k}`), to: (k) => mailPerAddress(`to:${k}`), day: () => mailPerDay('all') },
     );
     if (out.status === 200) await recordFunnel(prisma, funnelEvent('trip_emailed', 'trip_pass', { signedIn: !!req.userId, internal, attribution }));
     res.status(out.status).json(out.body);
@@ -516,7 +518,8 @@ router.post('/:tripId/email', optionalAuth, async (req: AuthRequest, res: Respon
 
 // Change a planned trip: the signed-in owner, or whoever holds the edit key handed out when it was made.
 // Days that could not be written (or a plan cut short by a restart): write the missing ones again.
-router.post('/:tripId/days/retry', optionalAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
+const writingDays = new Set<string>();
+router.post('/:tripId/days/retry', optionalAuth, limit('retry', 20, 60 * 60_000), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const trip = await prisma.trip.findUnique({ where: { id: req.params.tripId } });
     if (!trip) return res.status(404).json({ error: 'Trip not found.' });
@@ -526,8 +529,16 @@ router.post('/:tripId/days/retry', optionalAuth, async (req: AuthRequest, res: R
     if (!owner && !editKeyMatches(planner.editKeyHash, key)) return res.status(403).json({ error: 'Only whoever planned this trip can do this.' });
     // A plan still being written (less than 5 minutes old) is left alone.
     if (planner.planning === true && Date.now() - trip.createdAt.getTime() < 5 * 60_000) return res.status(409).json({ error: 'Still writing your days.' });
-    await prisma.trip.update({ where: { id: trip.id }, data: { planner: JSON.stringify({ ...planner, planning: true, failedDays: [] }) } });
-    void track(fillDays(trip.id).catch((err) => console.error('[retry] fillDays', logLine(err))));
+    // One run at a time per trip (29 Dec): two at once would write, and pay for, the same days twice.
+    if (writingDays.has(trip.id)) return res.status(409).json({ error: 'Still writing your days.' });
+    writingDays.add(trip.id);
+    try {
+      await prisma.trip.update({ where: { id: trip.id }, data: { planner: JSON.stringify({ ...planner, planning: true, failedDays: [] }) } });
+    } catch (err) {
+      writingDays.delete(trip.id);
+      throw err;
+    }
+    void track(fillDays(trip.id).catch((err) => console.error('[retry] fillDays', logLine(err))).finally(() => writingDays.delete(trip.id)));
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -568,7 +579,9 @@ router.get('/:tripId/map', optionalAuth, limit('map', 200, 60 * 60_000), async (
   }
 });
 
-router.get('/:tripId/hotel-options', async (req, res: Response, next: NextFunction) => {
+// Both ask Google for places nearby: counted together (29 Dec).
+const optionsLimit = limit('options', 60, 60 * 60_000);
+router.get('/:tripId/hotel-options', optionsLimit, async (req, res: Response, next: NextFunction) => {
   try {
     const trip = await prisma.trip.findUnique({ where: { id: req.params.tripId } });
     if (!trip) {
@@ -596,7 +609,7 @@ router.get('/:tripId/hotel-options', async (req, res: Response, next: NextFuncti
   }
 });
 
-router.get('/:tripId/restaurant-options', async (req, res: Response, next: NextFunction) => {
+router.get('/:tripId/restaurant-options', optionsLimit, async (req, res: Response, next: NextFunction) => {
   try {
     const trip = await prisma.trip.findUnique({ where: { id: req.params.tripId } });
     if (!trip) {
@@ -624,10 +637,11 @@ router.get('/:tripId/restaurant-options', async (req, res: Response, next: NextF
   }
 });
 
-router.post('/:tripId/book', optionalAuth, async (req: AuthRequest, res: Response, next: NextFunction) => {
+router.post('/:tripId/book', optionalAuth, limit('book', 30, 60 * 60_000), async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const { type, optionId } = req.body;
-    if (!type || !optionId) {
+    const short = (v: unknown) => typeof v === 'string' && v.length > 0 && v.length <= 300;
+    if (!short(type) || !short(optionId)) {
       return res.status(400).json({ error: 'type and optionId are required' });
     }
 

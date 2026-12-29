@@ -47,7 +47,13 @@ function clampNumber(raw: unknown, min: number, max: number, fallback: number): 
   return Math.min(max, Math.max(min, Math.round(n)));
 }
 
-const text = (raw: unknown) => (typeof raw === 'string' ? raw.trim() : '');
+const text = (raw: unknown, max = 120) => (typeof raw === 'string' ? raw.replace(/\s+/g, ' ').trim().slice(0, max).trim() : '');
+
+// The planner writes one text per day, so the dates bound what a plan costs (29 Dec). The site offers 30 days.
+const MAX_DAYS = 60;
+const DAY_MS = 86_400_000;
+/** The start of a plain date or an ISO date-time ("2027-06-04", "2027-06-04T22:00:00.000Z"), or NaN. */
+const dayTime = (s: string) => (/^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/.test(s) ? new Date(s).getTime() : NaN);
 
 export function parseGenerateBody(body: unknown): { ok: true; value: GenerateRequest } | { ok: false; error: string } {
   const b = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
@@ -56,9 +62,12 @@ export function parseGenerateBody(body: unknown): { ok: true; value: GenerateReq
   const startDate = text(b.startDate);
   const endDate = text(b.endDate);
   const budget = Number(b.budget);
-  if (!startLocation || !destination || !startDate || !endDate || !(budget > 0)) {
+  if (!startLocation || !destination || !startDate || !endDate || !(budget > 0) || !Number.isFinite(budget)) {
     return { ok: false, error: 'startLocation, destination, startDate, endDate, and budget are required' };
   }
+  const span = (dayTime(endDate) - dayTime(startDate)) / DAY_MS;
+  if (!Number.isFinite(span)) return { ok: false, error: 'startDate and endDate must be dates (YYYY-MM-DD)' };
+  if (Math.round(span) > MAX_DAYS) return { ok: false, error: `A trip can be at most ${MAX_DAYS} days` };
 
   const stays = Array.isArray(b.stayTypes) ? (b.stayTypes.filter((s) => STAY_TYPES.includes(s as StayType)) as StayType[]) : [];
   const filters = Array.isArray(b.filters)
@@ -75,10 +84,10 @@ export function parseGenerateBody(body: unknown): { ok: true; value: GenerateReq
       destination,
       startDate,
       endDate,
-      days: b.days === undefined ? undefined : clampNumber(b.days, 1, 60, 1),
+      days: b.days === undefined ? undefined : clampNumber(b.days, 1, MAX_DAYS, 1),
       budget,
-      travelStyle: text(b.travelStyle) || 'balanced',
-      priorities: Array.isArray(b.priorities) ? b.priorities.filter((p): p is string => typeof p === 'string') : [],
+      travelStyle: text(b.travelStyle, 40) || 'balanced',
+      priorities: Array.isArray(b.priorities) ? b.priorities.filter((p): p is string => typeof p === 'string' && p.length > 0 && p.length <= 40).slice(0, 10) : [],
       transportType: transport,
       kmPerDay: clampNumber(b.kmPerDay, 100, 800, 350),
       gemsPerDay: clampNumber(b.gemsPerDay, 1, 6, 3),

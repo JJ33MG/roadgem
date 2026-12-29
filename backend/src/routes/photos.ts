@@ -7,6 +7,19 @@ import { prisma } from '../utils/prisma';
 
 const router = Router();
 
+/** Passes Google's photo on to the browser; anything that is not an image is "no photo" (29 Dec). */
+function sendImage(res: Response, from: { headers: Record<string, unknown>; data: NodeJS.ReadableStream & { destroy?: () => void } }) {
+  const type = String(from.headers['content-type'] || 'image/jpeg');
+  if (!type.startsWith('image/')) {
+    from.data.destroy?.();
+    res.status(404).json({ error: 'Photo not available' });
+    return;
+  }
+  res.set('Content-Type', type);
+  res.set('Cache-Control', 'public, max-age=86400');
+  from.data.pipe(res);
+}
+
 router.get('/', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const query = String(req.query.query || '').trim();
@@ -28,11 +41,10 @@ router.get('/image/:photoReference', async (req: Request, res: Response, next: N
   try {
     const maxWidth = Math.min(Math.max(Number(req.query.maxwidth) || 800, 100), 1600);
     const url = buildPlacePhotoUrl(req.params.photoReference, maxWidth);
+    if (!url) return res.status(404).json({ error: 'Photo not available' });
 
     const response = await axios.get(url, { responseType: 'stream' });
-    res.set('Content-Type', String(response.headers['content-type'] || 'image/jpeg'));
-    res.set('Cache-Control', 'public, max-age=86400');
-    response.data.pipe(res);
+    sendImage(res, response);
   } catch (err) {
     // Google refusing one photo (expired reference, key without permission) is not a server error: no photo.
     const status = (err as { response?: { status?: number } }).response?.status;
@@ -63,9 +75,7 @@ router.get('/place/:placeId', async (req: Request, res: Response, next: NextFunc
     const name = placePhoto.get(id);
     if (!name) return res.status(404).json({ error: 'Photo not available' });
     const response = await axios.get(photoMediaUrl(name, 800, key), { responseType: 'stream' });
-    res.set('Content-Type', String(response.headers['content-type'] || 'image/jpeg'));
-    res.set('Cache-Control', 'public, max-age=86400');
-    response.data.pipe(res);
+    sendImage(res, response);
   } catch (err) {
     const status = (err as { response?: { status?: number } }).response?.status;
     if (status && status >= 400 && status < 500) return res.status(404).json({ error: 'Photo not available' });

@@ -77,6 +77,21 @@ describe('"Email me this trip"', () => {
     expect(mail.html).not.toContain('<b>Lyon');
     expect(mail.subject).toContain('Lyon');
   });
+  it('a place name never becomes a link or a mail address, and keeps its own dots and dollars (29 Dec)', () => {
+    const m = tripLinkEmail('en', 'https://roamgem.com/trips/t1', "win.example.com/a $& $' me@example.com", 'https://example.org/x');
+    for (const text of [m.subject, m.html.split('roamgem.com').join('')]) {
+      expect(text).not.toMatch(/example\.com|example\.org|@example|https:\/\/example/);
+      expect(text).not.toContain('{to}');
+    }
+    expect(m.subject).toMatch(/\$&/);
+    expect(tripLinkEmail('en', 'l', 'St. Moritz, Switzerland', "L'Aquila, Italy").subject).toContain('St. Moritz');
+  });
+  it('stops at the site-wide number of these mails a day (29 Dec)', async () => {
+    const d = deps();
+    const out = await emailTrip(d.db as never, { tripId: 't1', to: 'a@b.co', lang: 'en', ip: 'x', site: 's' }, d.send, { ...limits(), day: () => false });
+    expect(out.status).toBe(429);
+    expect(d.send).not.toHaveBeenCalled();
+  });
   it('refuses a bad address (400), an unknown trip (404) and too many sends (429)', async () => {
     const d = deps();
     expect((await emailTrip(d.db as never, { tripId: 't1', to: 'nope', lang: 'en', ip: 'x', site: 's' }, d.send, limits())).status).toBe(400);

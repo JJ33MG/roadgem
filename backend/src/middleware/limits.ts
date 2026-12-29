@@ -8,11 +8,24 @@ import { alertError } from '../utils/brain';
 
 const HOUR = 60 * 60_000;
 
+/** The address a visitor is counted by. One IPv6 connection owns a whole /64 network, so that is one visitor (29 Dec). */
+export function visitorKey(ip: string | undefined): string {
+  if (!ip) return 'unknown';
+  const v4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (v4) return v4[1];
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right];
+  return groups.slice(0, 4).map((g) => g.toLowerCase().replace(/^0+(?=.)/, '')).join(':');
+}
+
 /** At most `max` requests per `windowMs` per visitor (signed-in user, else IP address). */
 export function limit(name: string, max: number, windowMs: number, message = 'Too many requests. Please wait a moment and try again.') {
   const allow = rateLimiter(max, windowMs);
   return (req: AuthRequest, res: Response, next: NextFunction) => {
-    const who = req.userId ? `u:${req.userId}` : `ip:${req.ip ?? 'unknown'}`;
+    const who = req.userId ? `u:${req.userId}` : `ip:${visitorKey(req.ip)}`;
     if (allow(`${name}:${who}`)) return next();
     res.status(429).json({ error: message, code: 'RATE_LIMITED' });
   };
@@ -48,12 +61,12 @@ export function generateLimit() {
   const anonymous = windowCounter(6, HOUR);
   const member = windowCounter(20, 24 * HOUR);
   return (req: AuthRequest, res: Response, next: NextFunction) => {
-    if (!attempts(`gen-try:ip:${req.ip ?? 'unknown'}`)) {
+    if (!attempts(`gen-try:ip:${visitorKey(req.ip)}`)) {
       return res.status(429).json({ error: 'Too many requests. Please wait a moment and try again.', code: 'RATE_LIMITED' });
     }
     const [counter, key, message] = req.userId
       ? [member, `u:${req.userId}`, 'You planned 20 trips today. Try again tomorrow.']
-      : [anonymous, `ip:${req.ip ?? 'unknown'}`, 'You planned 6 trips this hour. Make a free account to plan more, or try again later.'];
+      : [anonymous, `ip:${visitorKey(req.ip)}`, 'You planned 6 trips this hour. Make a free account to plan more, or try again later.'];
     if (counter.full(key)) return res.status(429).json({ error: message, code: 'RATE_LIMITED' });
     // Counted once the trip is planned and sent (the handler answers after the trip is stored).
     res.on('finish', () => {

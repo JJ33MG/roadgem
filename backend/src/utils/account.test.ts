@@ -12,7 +12,7 @@ describe.skipIf(!url)('account: export and delete', () => {
 
   async function traveller() {
     const tag = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const u = await db.user.create({ data: { email: `acc-${tag}@test.local`, password: 'hash-secret', name: 'Ann', stripeSubscriptionId: 'sub_1' } });
+    const u = await db.user.create({ data: { email: `acc-${tag}@test.local`, password: 'hash-secret', resetTokenHash: `reset-secret-${tag}`, resetTokenExpires: new Date(), name: 'Ann', stripeSubscriptionId: 'sub_1' } });
     const friend = await db.user.create({ data: { email: `friend-${tag}@test.local`, password: 'x', name: 'Bo', invitedById: u.id } });
     const trip = await db.trip.create({ data: { userId: u.id, startLocation: 'Munich', destination: 'Split', startDate: '2026-12-01', endDate: '2026-12-03', days: 3, budget: 0, travelStyle: 'balanced', priorities: '[]', totalCost: 0, totalDistance: 0, stops: '[]', highlights: '[]', tips: '[]', weather: '[]', hiddenGems: '[]' } as never });
     await db.affiliateClick.create({ data: { partner: 'booking', userId: u.id, tripId: trip.id } as never });
@@ -26,7 +26,7 @@ describe.skipIf(!url)('account: export and delete', () => {
     const { u, trip } = await traveller();
     const data = await exportAccount(db, u.id);
     expect(data.account.email).toBe(u.email);
-    expect(JSON.stringify(data)).not.toContain('hash-secret');
+    expect(JSON.stringify(data)).not.toMatch(/hash-secret|reset-secret|resetToken/);
     expect(data.trips.map((t) => t.id)).toContain(trip.id);
     expect(data.partnerClicks).toHaveLength(1);
     expect(data.feedback).toHaveLength(1);

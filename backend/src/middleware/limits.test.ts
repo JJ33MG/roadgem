@@ -124,3 +124,15 @@ describe('daily cap on AI trips for the whole site (29 Nov review)', () => {
     expect(alert.mock.calls[0][0]).toMatch(/120 of 150/);
   });
 });
+
+describe('visitorKey: one connection is one visitor (29 Dec)', () => {
+  it('counts an IPv6 network (/64) as one address and leaves IPv4 alone', async () => {
+    const { visitorKey } = await import('./limits');
+    expect(visitorKey('2001:db8:1:2:aaaa::1')).toBe(visitorKey('2001:db8:1:2:bbbb:1:2:3'));
+    expect(visitorKey('2001:db8:1:3::1')).not.toBe(visitorKey('2001:db8:1:2::1'));
+    expect(visitorKey('2001:db8::1')).toBe('2001:db8:0:0');
+    expect(visitorKey('::ffff:1.2.3.4')).toBe('1.2.3.4');
+    expect(visitorKey('1.2.3.4')).toBe('1.2.3.4');
+    expect(visitorKey(undefined)).toBe('unknown');
+  });
+});

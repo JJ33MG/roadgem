@@ -12,6 +12,10 @@ describe('errorResponse', () => {
     expect(errorResponse(bad)).toEqual({ status: 400, body: { error: 'Unexpected token in JSON' } });
   });
 
+  it('answers a badly encoded address with a 400, not a server error (29 Dec)', () => {
+    expect(errorResponse(Object.assign(new URIError("Failed to decode param '%E0'"), { status: 400, statusCode: 400 }))).toEqual({ status: 400, body: { error: 'Bad request' } });
+  });
+
   it('answers anything else with a generic 500', () => {
     expect(errorResponse(new Error('db exploded'))).toEqual({ status: 500, body: { error: 'Something went wrong on our end.' } });
   });

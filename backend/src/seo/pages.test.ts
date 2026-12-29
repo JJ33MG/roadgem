@@ -46,6 +46,7 @@ describe('a page for every address (29 Nov review: every URL was one page for Go
   });
 
   it('escapes text so a destination name cannot break the html', () => {
+    expect(renderIndex(HTML, { title: "Cash $& $' $`", description: 'd', canonical: 'https://roamgem.com/x', index: true })).toContain("<title>Cash $&amp; $' $`</title>");
     const out = renderIndex(HTML, { title: 'A "b" <c>', description: 'd & e', canonical: 'https://roamgem.com/x', index: true });
     expect(out).toContain('<title>A &quot;b&quot; &lt;c&gt;</title>');
     expect(out).toContain('content="d &amp; e"');

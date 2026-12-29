@@ -19,3 +19,9 @@ export function securityHeaders(_req: Request, res: Response, next: NextFunction
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
   next();
 }
+
+/** Which sites may read the API from a browser. Another site gets a 403: a refusal is no server error (29 Dec). */
+export const corsOrigin = (allowed: string[]) => (origin: string | undefined, cb: (err: Error | null, ok?: boolean) => void) => {
+  if (!origin || allowed.includes(origin)) return cb(null, true);
+  cb(Object.assign(new Error('Origin not allowed'), { status: 403, expose: true }));
+};

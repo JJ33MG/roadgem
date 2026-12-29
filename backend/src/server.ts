@@ -4,7 +4,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import tripsRouter from './routes/trips';
 import authRouter from './routes/auth';
-import { cacheFor, securityHeaders } from './middleware/headers';
+import { cacheFor, corsOrigin, securityHeaders } from './middleware/headers';
 import usersRouter from './routes/users';
 import subscriptionRouter from './routes/subscription';
 import photosRouter from './routes/photos';
@@ -46,6 +46,7 @@ watchGoogle();
 const app: Express = express();
 // Railway puts one proxy in front: req.ip is then the visitor's address.
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 5000;
 
 // Middleware
@@ -60,10 +61,7 @@ app.use(securityHeaders);
 
 // Only the API is cross-origin; the site's own files must load from any address it is served on.
 app.use('/api', cors({
-  origin: (origin, cb) => {
-    if (!origin || ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
-    cb(new Error(`CORS: ${origin} not allowed`));
-  },
+  origin: corsOrigin(ALLOWED_ORIGINS),
   credentials: true,
 }));
 

@@ -24,8 +24,8 @@ export async function copyTrip(
   try { planner = JSON.parse(src.planner || '{}'); } catch { /* an unreadable planner starts empty */ }
   // Days still being written would never finish in the copy: copy once the plan is done.
   if (planner.planning === true) throw Object.assign(new Error('Trip is still being planned'), { status: 409 });
-  // A Trip pass belongs to the trip it was bought for, never to copies of it.
-  const { pass: _pass, editKeyHash: _hash, ...rest } = planner;
+  // A Trip pass and a bought activity book belong to the trip they were bought for, never to copies of it.
+  const { pass: _pass, kidsBook: _book, editKeyHash: _hash, ...rest } = planner;
 
   const copy = await db.trip.create({
     data: {

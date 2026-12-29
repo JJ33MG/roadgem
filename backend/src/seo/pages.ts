@@ -196,23 +196,23 @@ export function renderIndex(html: string, m: PageMeta): string {
   const d = esc(m.description);
   const c = esc(m.canonical);
   let out = html
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${t}</title>`)
-    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${d}" />`)
-    .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${c}" />`)
-    .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${t}" />`)
-    .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${d}" />`)
-    .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${t}" />`)
-    .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${d}" />`)
-    .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${c}" />`);
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${t}</title>`)
+    .replace(/<meta name="description" content="[^"]*" \/>/, () => `<meta name="description" content="${d}" />`)
+    .replace(/<meta property="og:url" content="[^"]*" \/>/, () => `<meta property="og:url" content="${c}" />`)
+    .replace(/<meta property="og:title" content="[^"]*" \/>/, () => `<meta property="og:title" content="${t}" />`)
+    .replace(/<meta property="og:description" content="[^"]*" \/>/, () => `<meta property="og:description" content="${d}" />`)
+    .replace(/<meta name="twitter:title" content="[^"]*" \/>/, () => `<meta name="twitter:title" content="${t}" />`)
+    .replace(/<meta name="twitter:description" content="[^"]*" \/>/, () => `<meta name="twitter:description" content="${d}" />`)
+    .replace(/<link rel="canonical" href="[^"]*" \/>/, () => `<link rel="canonical" href="${c}" />`);
   if (m.image) {
     const img = esc(m.image);
     out = out
-      .replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${img}" />`)
-      .replace(/<meta name="twitter:image" content="[^"]*" \/>/, `<meta name="twitter:image" content="${img}" />`);
+      .replace(/<meta property="og:image" content="[^"]*" \/>/, () => `<meta property="og:image" content="${img}" />`)
+      .replace(/<meta name="twitter:image" content="[^"]*" \/>/, () => `<meta name="twitter:image" content="${img}" />`);
   }
   if (!m.index) out = out.replace('</head>', '<meta name="robots" content="noindex" />\n</head>');
-  else out = out.replace('</head>', `${hreflangLinks(m.canonical, m.langs)}\n</head>`);
-  if (m.lang) out = out.replace(/<html lang="[^"]*">/, `<html lang="${m.lang}">`);
+  else out = out.replace('</head>', () => `${hreflangLinks(m.canonical, m.langs)}\n</head>`);
+  if (m.lang) out = out.replace(/<html lang="[^"]*">/, () => `<html lang="${m.lang}">`);
   return out;
 }
 

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { apiErrorText } from '@/lib/apiClient';
+import { safeNext } from '@/lib/safeNext';
 import { AuthLayout } from '@/components/utility/AuthLayout';
 import { useTranslation } from 'react-i18next';
 
@@ -17,7 +18,7 @@ export function SignupPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const next = params.get('next');
+  const next = safeNext(params.get('next'));
   // Signed up through a friend's invite link: 2 weeks of Plus.
   const invite = params.get('invite')?.trim() || undefined;
 
@@ -26,7 +27,7 @@ export function SignupPage() {
     setError(null);
     try {
       await signup(email, password, name, invite);
-      navigate(next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard');
+      navigate(next ?? '/dashboard');
     } catch (err) {
       setError(apiErrorText(err, t('auth.signupFailed')));
     } finally {

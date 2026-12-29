@@ -14,7 +14,7 @@ export function parseFeedback(body: Record<string, unknown>): Feedback | null {
 }
 
 /** Fire and forget: a lost report never breaks what the visitor is doing. */
-export async function tellBrain(event: { kind: 'feedback' | 'error'; message: string; type?: string; page?: string; email?: string }): Promise<void> {
+export async function tellBrain(event: { kind: 'feedback' | 'error' | 'payment'; message: string; type?: string; page?: string; email?: string }): Promise<void> {
   const url = process.env.BRAIN_URL;
   const token = process.env.STATS_TOKEN;
   if (!url || !token) return;

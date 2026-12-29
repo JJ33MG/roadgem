@@ -5,6 +5,7 @@ import { prisma } from '../utils/prisma';
 import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
 import { sendPurchaseMail } from '../utils/tripMail';
 import { PLUS_PRICES, previewPlusForAll, applyStripeEvent, checkoutParams, planPricesFrom, plusPriceParams, yearlyOutdated, withAttribution } from '../utils/billing';
+import { tellBrain } from '../utils/brain';
 import { readAttribution } from '../utils/attribution';
 import { checkoutStarted, withOwnMark } from '../utils/funnel';
 import { ensureOfferCoupon, offerDiscount, withOfferArm, withOfferCoupon } from '../utils/offer';
@@ -174,7 +175,13 @@ router.post('/webhook', async (req: Request, res: Response) => {
   const purchase = purchaseCapiInput(event);
   if (purchase) capiInBackground(purchase);
   // One confirmation mail, only on the first grant; after the answer, so a slow or failed mail never fails the webhook.
-  if (grant) void sendPurchaseMail(grant);
+  if (grant) {
+    const sent = await sendPurchaseMail(grant);
+    const id = (event.data.object as { id?: string }).id;
+    if (sent && id) await prisma.purchase.updateMany({ where: { stripeSessionId: id }, data: { mailedAt: new Date() } }).catch(() => undefined);
+  }
+  // 29 Dec (Jarne wants to see every customer at once): the Brain reads the payments again right away. No personal data.
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') void tellBrain({ kind: 'payment', message: 'checkout' });
 });
 
 export default router;

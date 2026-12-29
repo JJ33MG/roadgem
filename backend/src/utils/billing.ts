@@ -116,7 +116,7 @@ const PURCHASE_KINDS: Record<string, string> = { plus: 'plus', trip_pass: 'trip_
 /** One Purchase row per paid checkout session, with its channel (a retried event finds it stored). Never throws. */
 async function recordPurchase(db: Db, s: Stripe.Checkout.Session): Promise<void> {
   const meta = s.metadata ?? {};
-  const kind = PURCHASE_KINDS[meta.type ?? ''] ?? (s.mode === 'subscription' ? 'plus' : null);
+  const kind = PURCHASE_KINDS[meta.type ?? ''] ?? (s.mode === 'subscription' && meta.userId ? 'plus' : null); // 29 Dec: a PlotFlight plan in the same Stripe account is no Plus
   if (!db.purchase || !kind || !s.id) return;
   try {
     await db.purchase.create({

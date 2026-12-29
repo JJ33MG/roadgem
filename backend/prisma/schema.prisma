@@ -536,6 +536,8 @@ model Purchase {
   lastMedium      String?
   lastCampaign    String?
   lastContent     String?
+  /// When the confirmation mail to the buyer was accepted by the mail service; null = not sent (29 Dec).
+  mailedAt        DateTime?
   createdAt       DateTime @default(now())
 
   @@index([createdAt])

@@ -11,6 +11,7 @@ import { userBreakdown } from './userBreakdown';
 import { buildChannelStats, type ChannelStats } from './channelStats';
 import { plannerBlock, type PlannerBlock } from '../utils/plannerHealth';
 import { buildFunnelStats, type FunnelStats } from '../utils/funnel';
+import { readPayments } from '../utils/payments';
 import { buildClickStats, type ClickStats } from './clickStats';
 
 export interface RoutifyStats {
@@ -105,6 +106,15 @@ export function statsRouter(db: PrismaClient = prisma) {
     if (!tokenMatches(req.headers['x-stats-token'])) return res.status(401).json({ error: 'Unauthorized' });
     try {
       res.json(await buildStats(db, new Date()));
+    } catch (err) {
+      next(err);
+    }
+  });
+  // 29 Dec: every paid checkout in our Stripe account with whether the buyer got it, for the Brain's customer list.
+  router.get('/payments', async (req: Request, res: Response, next: NextFunction) => {
+    if (!tokenMatches(req.headers['x-stats-token'])) return res.status(401).json({ error: 'Unauthorized' });
+    try {
+      res.json(await readPayments(db));
     } catch (err) {
       next(err);
     }

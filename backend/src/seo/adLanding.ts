@@ -11,6 +11,7 @@ import { tr } from './ssrText';
 export const AD_SCENES: Record<string, { trip: string; place: string; low?: true }> = {
   'story-hallstatt': { trip: 'cmxig7imo002sa4agvsmeqnlz', place: 'Hallstatt' },
   'story-split': { trip: 'cmxxgbyzl0004jjh8e0vmgscx', place: 'Split' },
+  'story-split-sorted': { trip: 'cmxxgbyzl0004jjh8e0vmgscx', place: 'Split' },
   'story-braies': { trip: 'cmxz19dw0003xb39s6h7btl0g', place: 'Lago di Braies', low: true },
   'story-dolomites': { trip: 'cmxz1n6hf00wyb39s6rgpbxe9', place: 'Seceda, Dolomites' },
   'story-lagos': { trip: 'cmxz19fiz0072b39sa82qn7yb', place: 'Lagos, Portugal' },

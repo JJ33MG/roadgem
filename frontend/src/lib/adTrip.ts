@@ -9,6 +9,7 @@
 export const AD_TRIPS: Record<string, string> = {
   'story-hallstatt': 'cmxig7imo002sa4agvsmeqnlz', // Munich → Hallstatt, 3 days
   'story-split': 'cmxxgbyzl0004jjh8e0vmgscx', // Zagreb → Split, 3 days
+  'story-split-sorted': 'cmxxgbyzl0004jjh8e0vmgscx', // the same trip, the ad of 29 Dec ("One tap plans it")
   'story-braies': 'cmxz19dw0003xb39s6h7btl0g', // Innsbruck → Cortina d'Ampezzo, 2 days
   'story-dolomites': 'cmxz1n6hf00wyb39s6rgpbxe9', // Munich → Ortisei, 3 days
   'story-lagos': 'cmxz19fiz0072b39sa82qn7yb', // Lisbon → Lagos, 2 days
@@ -61,6 +62,7 @@ export function ownVersionLink(trip: { destination?: string; days?: number; star
 export const AD_PLACES: Record<string, string> = {
   'story-hallstatt': 'Hallstatt',
   'story-split': 'Split',
+  'story-split-sorted': 'Split',
   'story-braies': 'Lago di Braies',
   'story-dolomites': 'Seceda, Dolomites',
   'story-lagos': 'Lagos, Portugal',

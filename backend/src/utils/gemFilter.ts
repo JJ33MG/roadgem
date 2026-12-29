@@ -26,6 +26,13 @@ const BAD_NAME = new RegExp(
   ].join('|'),
 );
 
+/**
+ * Places we never send anyone to, because the way there is forbidden or the ground gives way (add the source).
+ * Étretat, 29 Dec: a town order of 28 April 2025 closes the Trou à l'Homme, the Chambre des Demoiselles and the last five
+ * metres of the cliffs (lechotouristique.com); L'Œil du Panda is a cave in that edge.
+ */
+const OFF_LIMITS = /(œ|oe)il du panda|trou a l.homme|chambre des demoiselles/;
+
 /** Words that are no name on their own (a "Viewpoint" or a "Rastplatz" is not a place anyone can find). */
 const GENERIC = new Set(
   (
@@ -49,7 +56,7 @@ export function embarrassingGem(p: { name: string; types?: string[] }): boolean 
   const types = p.types ?? [];
   if (types.some((t) => BAD_TYPES.has(t) || t.startsWith('administrative_area_level') || t.startsWith('sublocality'))) return true;
   const name = foldName(p.name);
-  if (BAD_NAME.test(name)) return true;
+  if (BAD_NAME.test(name) || OFF_LIMITS.test(name)) return true;
   // Only generic words (and numbers) left: no real name.
   return name.split(/[^a-z]+/).filter(Boolean).every((w) => GENERIC.has(w));
 }

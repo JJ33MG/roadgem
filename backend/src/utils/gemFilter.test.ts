@@ -56,3 +56,14 @@ describe('embarrassingGem (QA 9 Dec, S10)', () => {
     expect(verifiedExperience(exp, found, { lat: 45.6, lng: 10.6 }, 1)).toBeNull();
   });
 });
+
+// 29 Dec: a planned trip Paris-Étretat showed "L'Œil du Panda", a cave in the cliff edge. A town order of 28 April 2025
+// forbids the last five metres of those cliffs, the Trou à l'Homme and the Chambre des Demoiselles.
+describe('places people may not or cannot safely go (29 Dec)', () => {
+  it.each(["L'Œil du Panda", "L'Oeil du Panda", "Trou à l'Homme", 'Le Trou à l’homme', 'La Chambre des Demoiselles'])('drops "%s"', (name) => {
+    expect(embarrassingGem({ name, types: ['tourist_attraction'] })).toBe(true);
+  });
+  it.each(["Falaise d'Aval", "Les Jardins d'Étretat", 'Panda Base Overlook Trail'])('keeps "%s"', (name) => {
+    expect(embarrassingGem({ name, types: ['tourist_attraction'] })).toBe(false);
+  });
+});

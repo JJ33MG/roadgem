@@ -216,6 +216,10 @@ const CITIES: CostRoute[] = [
   // 29 Dec: our Short about this drive passed 1,000 views. Zagreb centre to Lučko 12, the A1 to Dugopolje about 376, on to
   // Split about 20. Motorway nearly all the way: 4.2 hours at the speed our own routed trip had there (262 km in 2.8 h).
   atHours(route('Zagreb', 'Split', 'zagreb-to-split', [['HR', 410]]), 4.2),
+  // 30 Dec: our Hallstatt Short passed 600 views. A8 to Salzburg, A1 to Thalgau, B158 and B145 through Bad Ischl (208 to
+  // 209 km, 2 h 36 to 2 h 45 in two route guides); from Vienna the A1 to Regau and the B145 (about 290 km, 3 h 15 to 3 h 33).
+  atHours(route('Munich', 'Hallstatt', 'munich-to-hallstatt', [['DE', 135], ['AT', 75]]), 2.7),
+  atHours(route('Vienna', 'Hallstatt', 'vienna-to-hallstatt', [['AT', 290]]), 3.4),
 ];
 
 export const COST_ROUTES: CostRoute[] = [...FIRST, ...MORE, ...BRITAIN, ...CITIES];

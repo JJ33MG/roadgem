@@ -35,7 +35,7 @@ describe('the routes', () => {
   it('has legs whose km per country add up and stay within a sane range', () => {
     for (const r of COST_ROUTES) {
       expect(r.leg.countries.reduce((n, c) => n + c.km, 0)).toBe(r.leg.km);
-      expect(r.leg.km).toBeGreaterThan(300);
+      expect(r.leg.km).toBeGreaterThan(200);
       expect(r.leg.km).toBeLessThan(2000);
       // Consecutive stretches in one country are one entry.
       r.leg.countries.forEach((c, i) => { if (i > 0) expect(c.code).not.toBe(r.leg.countries[i - 1].code); });
@@ -365,7 +365,7 @@ describe('the routes of 19 Dec', () => {
   it('has all 56, each with real data: km per country, no empty stretch, a known place at both ends', () => {
     expect(NEW).toHaveLength(56);
     expect(routes.every(Boolean)).toBe(true);
-    expect(COST_ROUTES.length).toBe(103 + 12 + 1); // + the 12 city routes of 21 Dec, Zagreb to Split of 29 Dec
+    expect(COST_ROUTES.length).toBe(103 + 12 + 1 + 2); // + the 12 city routes of 21 Dec, Zagreb to Split of 29 Dec, Hallstatt of 30 Dec
     for (const r of routes) {
       expect(r.leg.km).toBeGreaterThan(300);
       expect(r.leg.hours).toBeGreaterThan(0);
@@ -524,5 +524,22 @@ describe('Zagreb to Split', () => {
     expect(costRouteText(r, null, 'nl').h1).toBe('Wat kost de rit van Zagreb naar Split?');
     expect(costRouteText(r, 'car', 'it').h1).toBe('Quanto costa il viaggio da Zagabria a Spalato in auto?');
     expect(sitemapXml([])).toContain('<loc>https://roamgem.com/costs/zagreb-to-split</loc>');
+  });
+});
+
+// 30 Dec: "Everyone goes to Hallstatt. 11 km away is this." passed 600 views, so the drives there have a page.
+describe('to Hallstatt', () => {
+  it('from Munich: Germany, then Austria with its vignette and no toll tunnel', () => {
+    const r = findCostRoute('munich-to-hallstatt')!;
+    expect(r.leg).toEqual({ km: 210, hours: 2.7, countries: [{ code: 'DE', km: 135 }, { code: 'AT', km: 75 }] });
+    expect(costRouteView(r).byVehicle.car.vignettes.map((v) => v.country)).toEqual(['AT']);
+    expect(r.extraTolls).toBeUndefined();
+  });
+  it('from Vienna: Austria all the way', () => {
+    const r = findCostRoute('vienna-to-hallstatt')!;
+    expect(r.leg).toEqual({ km: 290, hours: 3.4, countries: [{ code: 'AT', km: 290 }] });
+    expect(costRouteText(r, null, 'nl').h1).toBe('Wat kost de rit van Wenen naar Hallstatt?');
+    expect(costRouteText(r, 'car', 'de').h1).toMatch(/Wien nach Hallstatt/);
+    for (const slug of ['munich-to-hallstatt', 'vienna-to-hallstatt']) expect(sitemapXml([])).toContain(`<loc>https://roamgem.com/costs/${slug}</loc>`);
   });
 });

@@ -365,7 +365,7 @@ describe('the routes of 19 Dec', () => {
   it('has all 56, each with real data: km per country, no empty stretch, a known place at both ends', () => {
     expect(NEW).toHaveLength(56);
     expect(routes.every(Boolean)).toBe(true);
-    expect(COST_ROUTES.length).toBe(103 + 12); // + the 12 city routes of 21 Dec
+    expect(COST_ROUTES.length).toBe(103 + 12 + 1); // + the 12 city routes of 21 Dec, Zagreb to Split of 29 Dec
     for (const r of routes) {
       expect(r.leg.km).toBeGreaterThan(300);
       expect(r.leg.hours).toBeGreaterThan(0);
@@ -505,5 +505,24 @@ describe('the routes of 21 Dec', () => {
       expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}</loc>`);
       expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}?lang=fr</loc>`);
     }
+  });
+});
+
+// 29 Dec: YouTube and SEO share topics; a Short about this drive passed 1,000 views, so the page exists too.
+describe('Zagreb to Split', () => {
+  const r = findCostRoute('zagreb-to-split')!;
+  it('stays in Croatia, pays tolls per km and needs no vignette', () => {
+    expect(r.leg.countries).toEqual([{ code: 'HR', km: 410 }]);
+    const car = costRouteView(r).byVehicle.car;
+    expect(car.vignettes).toEqual([]);
+    expect(car.tolls).toBeCloseTo(24.6, 1);
+    expect(r.extraTolls).toBeUndefined();
+    expect(costRouteText(r, 'car', 'en').intro.join(' ')).toContain('some 4.2 hours at the wheel');
+  });
+  it('asks the question in each language and stands in the sitemap', () => {
+    expect(costRouteText(r, null, 'en').h1).toMatch(/Zagreb to Split/);
+    expect(costRouteText(r, null, 'nl').h1).toBe('Wat kost de rit van Zagreb naar Split?');
+    expect(costRouteText(r, 'car', 'it').h1).toBe('Quanto costa il viaggio da Zagabria a Spalato in auto?');
+    expect(sitemapXml([])).toContain('<loc>https://roamgem.com/costs/zagreb-to-split</loc>');
   });
 });

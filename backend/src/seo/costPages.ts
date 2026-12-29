@@ -67,7 +67,7 @@ const PLACES: Record<string, Place> = {
   Venice: { country: 'IT', nl: 'Venetië', de: 'Venedig', fr: 'Venise', es: 'Venecia', it: 'Venezia' },
   Rome: { country: 'IT', de: 'Rom', es: 'Roma', it: 'Roma' },
   Vienna: { country: 'AT', nl: 'Wenen', de: 'Wien', fr: 'Vienne', es: 'Viena', it: 'Vienna' },
-  Dubrovnik: { country: 'HR' },
+  Dubrovnik: { country: 'HR' }, Zagreb: { country: 'HR', it: 'Zagabria', to: { it: 'a Zagabria' } },
   Edinburgh: { country: 'GB', fr: 'Édimbourg', es: 'Edimburgo', it: 'Edimburgo' },
   Slovenia: { country: 'SI', nl: 'Slovenië', de: 'Slowenien', fr: 'Slovénie', es: 'Eslovenia', it: 'Slovenia', to: { en: 'to Slovenia', nl: 'naar Slovenië', de: 'nach Slowenien', fr: 'en Slovénie', es: 'a Eslovenia', it: 'in Slovenia' } },
 };

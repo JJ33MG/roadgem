@@ -200,6 +200,7 @@ const BRITAIN: CostRoute[] = [
 /** Dresden to Prague on the A17 and D8 (the way to Prague from northern Germany and the Netherlands). */
 const DRESDEN_TO_PRAGUE: Km = [['DE', 45], ['CZ', 110]];
 const withTolls = (r: CostRoute, extraTolls: ExtraToll[]): CostRoute => ({ ...r, extraTolls });
+const atHours = (r: CostRoute, hours: number): CostRoute => ({ ...r, leg: { ...r.leg, hours } });
 const CITIES: CostRoute[] = [
   london('Paris', 'paris', undefined, [['FR', 295]]), // Calais, A26 and A1
   route('Amsterdam', 'Paris', 'amsterdam-to-paris', [['NL', 120], ['BE', 140], ['FR', 245]]), // Breda, Antwerp, Ghent, Lille, A1
@@ -212,6 +213,9 @@ const CITIES: CostRoute[] = [
   route('Berlin', 'Prague', 'berlin-to-prague', [['DE', 195], ...DRESDEN_TO_PRAGUE]), // A13 to Dresden
   route('Amsterdam', 'Prague', 'amsterdam-to-prague', [['NL', 160], ['DE', 570], ...DRESDEN_TO_PRAGUE]), // Hengelo, Hanover, Magdeburg, Leipzig, Dresden
   route('London', 'Edinburgh', 'london-to-edinburgh', [['GB', 650]]), // M1 and A1(M)
+  // 29 Dec: our Short about this drive passed 1,000 views. Zagreb centre to Lučko 12, the A1 to Dugopolje about 376, on to
+  // Split about 20. Motorway nearly all the way: 4.2 hours at the speed our own routed trip had there (262 km in 2.8 h).
+  atHours(route('Zagreb', 'Split', 'zagreb-to-split', [['HR', 410]]), 4.2),
 ];
 
 export const COST_ROUTES: CostRoute[] = [...FIRST, ...MORE, ...BRITAIN, ...CITIES];

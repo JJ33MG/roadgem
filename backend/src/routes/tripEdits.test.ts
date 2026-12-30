@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { editTrip } from './tripEdits';
+import { editTrip, repairRestDayGems } from './tripEdits';
 import { newEditKey } from '../utils/edits';
 
-function fakeDb(userId: string | null, hash: string, opts: { stale?: boolean; planner?: Record<string, unknown> } = {}) {
+function fakeDb(userId: string | null, hash: string, opts: { stale?: boolean; planner?: Record<string, unknown>; hiddenGems?: string } = {}) {
   const trip = {
-    id: 't1', userId, days: 2, endDate: '2026-12-03',
+    id: 't1', userId, days: 2, endDate: '2026-12-03', hiddenGems: opts.hiddenGems ?? null,
     stops: JSON.stringify([{ location: 'Madrid, Spain' }, { location: 'Burgos, Spain' }, { location: 'Bordeaux, France' }]),
     planner: JSON.stringify(opts.planner ? { ...opts.planner, editKeyHash: hash } : { overnights: ['Burgos', 'Bordeaux'], editKeyHash: hash }),
   };
@@ -45,6 +45,20 @@ describe('editTrip', () => {
     expect(db.tripDay.create).toHaveBeenCalled();
   });
 
+  it('a rest day moves the gems and the flagged days after it along (30 Dec: Plitvice showed a trail in Sibenik)', async () => {
+    const { key, hash } = newEditKey();
+    const { db, update } = fakeDb(null, hash, {
+      planner: { overnights: ['Burgos', 'Bordeaux'], failedDays: [2], longDays: [{ day: 1, km: 400 }, { day: 2, km: 500 }] },
+      hiddenGems: JSON.stringify([{ name: 'A', day: 1 }, { name: 'B', day: 2 }, { name: 'C' }]),
+    });
+    await editTrip(db as never, { tripId: 't1', edit: { type: 'restDay', afterDay: 1 }, key });
+    const { where, data } = update.mock.calls[0][0] as { where: Record<string, unknown>; data: Record<string, unknown> };
+    expect(JSON.parse(String(data.hiddenGems))).toEqual([{ name: 'A', day: 1 }, { name: 'B', day: 3 }, { name: 'C' }]);
+    expect(JSON.parse(String(data.planner))).toMatchObject({ failedDays: [3], longDays: [{ day: 1, km: 400 }, { day: 3, km: 500 }], restGems: true });
+    // A gem added in another tab meanwhile is not lost: the write asks for the gems that were read.
+    expect(where.hiddenGems).toBeTypeOf('string');
+  });
+
   it('refuses a change made on an outdated plan (two tabs) and adds no day', async () => {
     const { key, hash } = newEditKey();
     const { db } = fakeDb(null, hash, { stale: true });
@@ -60,5 +74,34 @@ describe('editTrip', () => {
     expect(a.update).not.toHaveBeenCalled();
     await editTrip(a.db as never, { tripId: 't1', edit: { type: 'route' }, key, premium: true });
     expect(a.update).toHaveBeenCalled();
+  });
+});
+
+describe('repairRestDayGems (trips with a rest day from before 30 Dec)', () => {
+  const REST = 'No driving today. Sleep in and explore at your own pace.';
+  const db = (planner: Record<string, unknown>) => {
+    const updateMany = vi.fn(async (_: { where: Record<string, unknown>; data: Record<string, unknown> }) => ({ count: 1 }));
+    const trip = {
+      id: 't1', days: 5, planner: JSON.stringify(planner),
+      hiddenGems: JSON.stringify([{ name: 'A', day: 1 }, { name: 'B', day: 2 }, { name: 'C', day: 3 }, { name: 'own', day: 2, added: true }]),
+      itineraryDays: [{ day: 2 }, { day: 4 }],
+    };
+    return { updateMany, db: { trip: { findMany: vi.fn(async (_: unknown) => [trip]), updateMany } } };
+  };
+
+  it('puts each gem on the driving day it was found for; a gem the traveller added stays', async () => {
+    const f = db({ overnights: [] });
+    expect(await repairRestDayGems(f.db as never)).toBe(1);
+    expect(JSON.stringify(f.db.trip.findMany.mock.calls[0][0])).toContain(REST);
+    const { data } = f.updateMany.mock.calls[0][0];
+    // Days 2 and 4 are rest days: the old days 1, 2 and 3 are now 1, 3 and 5.
+    expect(JSON.parse(String(data.hiddenGems)).map((g: { day: number }) => g.day)).toEqual([1, 3, 5, 2]);
+    expect(JSON.parse(String(data.planner)).restGems).toBe(true);
+  });
+
+  it('never moves the same gems twice', async () => {
+    const f = db({ restGems: true });
+    expect(await repairRestDayGems(f.db as never)).toBe(0);
+    expect(f.updateMany).not.toHaveBeenCalled();
   });
 });

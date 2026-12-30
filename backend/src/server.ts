@@ -159,6 +159,12 @@ const server = app.listen(PORT, () => {
     }, 60_000).unref();
   }
 
+  // Trips with a rest day from before 30 Dec: their gems back on the right day (once per trip).
+  import('./routes/tripEdits')
+    .then((m) => m.repairRestDayGems(prisma))
+    .then((n) => n && console.log(`[rest days] gems moved to the right day in ${n} trips`))
+    .catch((err) => console.error('[rest days] repair failed:', logLine(err)));
+
   // Fill the gem library a little every day, within Google's free monthly usage (GEM_SEED_MONTHLY, default 600).
   import('./gems/seedRun').then((m) => m.startGemSeed()).catch((err) => console.error('[gems] seed failed:', logLine(err)));
 

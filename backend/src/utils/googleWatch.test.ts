@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { googleProblem } from './googleWatch';
+import { googleProblem, countGoogle, googleKind, takeCounts } from './googleWatch';
 
 describe('googleProblem: why Google refused (26 Nov: photos and stays empty after a new key)', () => {
   it('names the API and Google\'s own reason, never the key', () => {
@@ -20,5 +20,29 @@ describe('googleFailure: the new services answer a refusal with an HTTP error', 
     expect(googleFailure('https://places.googleapis.com/v1/places:searchNearby', 403, { error: { status: 'PERMISSION_DENIED', message: 'Places API (New) has not been used in project 1 before or it is disabled.' } }))
       .toBe('[google] places:searchNearby 403 PERMISSION_DENIED: Places API (New) has not been used in project 1 before or it is disabled.');
     expect(googleFailure('https://example.com/x', 403, {})).toBeNull();
+  });
+});
+
+describe('counting Google calls (30 Dec: a daily limit needs real numbers first)', () => {
+  it('names the billed kind of a call and nothing personal', () => {
+    expect(googleKind('https://places.googleapis.com/v1/places:searchNearby')).toBe('searchNearby');
+    expect(googleKind('https://places.googleapis.com/v1/places:searchText')).toBe('searchText');
+    expect(googleKind('https://places.googleapis.com/v1/places/ChIJabc')).toBe('placeDetails');
+    expect(googleKind('https://places.googleapis.com/v1/places/ChIJabc/photos/xyz/media?key=SECRET')).toBe('placePhoto');
+    expect(googleKind('https://routes.googleapis.com/directions/v2:computeRoutes')).toBe('computeRoutes');
+    expect(googleKind('https://maps.googleapis.com/maps/api/staticmap?key=SECRET')).toBe('staticmap');
+    expect(googleKind('https://maps.googleapis.com/maps/api/place/photo?key=SECRET')).toBe('place/photo');
+    expect(googleKind('https://api.open-meteo.com/v1/forecast')).toBeNull();
+    expect(googleKind(undefined)).toBeNull();
+  });
+
+  it('gives one line with the counts since the last one, then starts again at zero', () => {
+    takeCounts();
+    countGoogle('https://places.googleapis.com/v1/places:searchNearby');
+    countGoogle('https://places.googleapis.com/v1/places:searchNearby');
+    countGoogle('https://routes.googleapis.com/directions/v2:computeRoutes');
+    countGoogle('https://example.org/');
+    expect(takeCounts()).toBe('[google-count] computeRoutes=1 searchNearby=2');
+    expect(takeCounts()).toBeNull();
   });
 });

@@ -51,7 +51,7 @@ const titleCase = (slug: string) => slug.split('-').filter(Boolean).map((w) => w
 
 const ROUTES: Route[] = [
   { re: /^\/$/, title: () => `${BRAND}: plan a road trip with the gems on the way`, index: true },
-  { re: /^\/plan$/, title: () => `Plan your road trip | ${BRAND}`, description: 'Pick your start, your stops and your vehicle; RoamGem plans the days, the nights, the costs and the gems on the way.', index: true },
+  { re: /^\/plan$/, title: () => `Plan your Europe road trip with real costs | ${BRAND}`, description: 'Pick your start, your stops and your vehicle; RoamGem plans the days, the nights, the costs and the gems on the way.', index: true },
   // Ad short links (24 Dec): the app redirects /go/<slug> to the video's trip; an app page, never indexed.
   { re: /^\/go\/[a-z0-9-]+$/, title: () => `Your road trip | ${BRAND}`, index: false },
   { re: /^\/pricing$/, title: () => `Pricing: free, Trip pass or Plus | ${BRAND}`, description: 'Your first trip is free. A Trip pass unlocks one trip; Plus unlocks every trip, hidden gems and more.', index: true },
@@ -99,31 +99,31 @@ const COSTS_META: Record<Exclude<Lang, 'en'>, { title: string; description: stri
 const MAIN_META: Record<Exclude<Lang, 'en'>, Record<string, { title: string; description: string }>> = {
   nl: {
     "/": { title: "RoamGem: plan een roadtrip met de gems onderweg", description: "Plan een roadtrip door Europa: de dagen, elke nacht een bed, de kosten en de gems langs de route. Gratis voor je eerste trip." },
-    "/plan": { title: "Plan je roadtrip", description: "Kies je vertrekpunt, je stops en je voertuig; RoamGem plant de dagen, de nachten, de kosten en de gems onderweg." },
+    "/plan": { title: "Plan je roadtrip door Europa met echte kosten", description: "Kies je vertrekpunt, je stops en je voertuig; RoamGem plant de dagen, de nachten, de kosten en de gems onderweg." },
     "/pricing": { title: "Prijzen: gratis, Trip pass of Plus", description: "Je eerste trip is gratis. Een Trip pass opent één trip; Plus opent elke trip, de verborgen gems en meer." },
     "/road-trips": { title: "Kant-en-klare roadtrips in Europa", description: "Roadtrips dag per dag gepland, met de gems bij elke stop en de rijkosten. Open voor iedereen; plan er een als je eigen trip." },
   },
   fr: {
     "/": { title: "RoamGem\u00a0: planifie un road trip avec les pépites en chemin", description: "Planifie un road trip en Europe\u00a0: les jours, un lit chaque nuit, les coûts et les pépites sur la route. Gratuit pour ton premier voyage." },
-    "/plan": { title: "Planifie ton road trip", description: "Choisis ton départ, tes étapes et ton véhicule\u00a0; RoamGem planifie les jours, les nuits, les coûts et les pépites en chemin." },
+    "/plan": { title: "Planifie ton road trip en Europe avec les vrais coûts", description: "Choisis ton départ, tes étapes et ton véhicule\u00a0; RoamGem planifie les jours, les nuits, les coûts et les pépites en chemin." },
     "/pricing": { title: "Tarifs\u00a0: gratuit, Trip pass ou Plus", description: "Ton premier voyage est gratuit. Un Trip pass débloque un voyage\u00a0; Plus débloque tous les voyages, les pépites cachées et plus encore." },
     "/road-trips": { title: "Road trips tout prêts en Europe", description: "Des road trips planifiés jour par jour, avec les pépites à chaque étape et les frais de route. Ouverts à tous\u00a0; planifiez-en un comme le vôtre." },
   },
   de: {
     "/": { title: "RoamGem: plane einen Roadtrip mit den Gems unterwegs", description: "Plane einen Roadtrip durch Europa: die Tage, jede Nacht ein Bett, die Kosten und die Gems an der Route. Kostenlos für deine erste Reise." },
-    "/plan": { title: "Plane deinen Roadtrip", description: "Wähle Start, Stopps und Fahrzeug; RoamGem plant die Tage, die Nächte, die Kosten und die Gems unterwegs." },
+    "/plan": { title: "Plane deinen Europa-Roadtrip mit echten Kosten", description: "Wähle Start, Stopps und Fahrzeug; RoamGem plant die Tage, die Nächte, die Kosten und die Gems unterwegs." },
     "/pricing": { title: "Preise: kostenlos, Trip pass oder Plus", description: "Deine erste Reise ist kostenlos. Ein Trip pass öffnet eine Reise; Plus öffnet jede Reise, die versteckten Gems und mehr." },
     "/road-trips": { title: "Fertige Roadtrips in Europa", description: "Roadtrips, Tag für Tag geplant, mit den Gems an jedem Halt und den Fahrtkosten. Offen für alle; plane einen als deinen eigenen Trip." },
   },
   es: {
     "/": { title: "RoamGem: planea un road trip con las joyas del camino", description: "Planea un road trip por Europa: los días, una cama cada noche, los costes y las joyas de la ruta. Gratis para tu primer viaje." },
-    "/plan": { title: "Planea tu road trip", description: "Elige tu salida, tus paradas y tu vehículo; RoamGem planea los días, las noches, los costes y las joyas del camino." },
+    "/plan": { title: "Planea tu road trip por Europa con costes reales", description: "Elige tu salida, tus paradas y tu vehículo; RoamGem planea los días, las noches, los costes y las joyas del camino." },
     "/pricing": { title: "Precios: gratis, Trip pass o Plus", description: "Tu primer viaje es gratis. Un Trip pass abre un viaje; Plus abre todos los viajes, las joyas ocultas y más." },
     "/road-trips": { title: "Road trips ya planificados en Europa", description: "Road trips planificados día a día, con las joyas de cada parada y los gastos de conducción. Abiertos para todos; planifica uno como tuyo." },
   },
   it: {
     "/": { title: "RoamGem: pianifica un road trip con le gemme lungo la strada", description: "Pianifica un road trip in Europa: i giorni, un letto ogni notte, i costi e le gemme lungo il percorso. Gratis per il tuo primo viaggio." },
-    "/plan": { title: "Pianifica il tuo road trip", description: "Scegli la partenza, le tappe e il veicolo; RoamGem pianifica i giorni, le notti, i costi e le gemme lungo la strada." },
+    "/plan": { title: "Pianifica il tuo road trip in Europa con i costi reali", description: "Scegli la partenza, le tappe e il veicolo; RoamGem pianifica i giorni, le notti, i costi e le gemme lungo la strada." },
     "/pricing": { title: "Prezzi: gratis, Trip pass o Plus", description: "Il tuo primo viaggio è gratis. Un Trip pass apre un viaggio; Plus apre tutti i viaggi, le gemme nascoste e altro." },
     "/road-trips": { title: "Road trip già pronti in Europa", description: "Road trip pianificati giorno per giorno, con le gemme a ogni tappa e i costi di guida. Aperti a tutti; pianificane uno come tuo viaggio." },
   },

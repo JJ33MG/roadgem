@@ -8,7 +8,7 @@ import { planFromQuery } from '@/lib/tripPlan';
 /** The planner on its own page, for travellers who come straight to "Plan a trip". */
 export function SearchFormPage() {
   const { t } = useTranslation();
-  usePageTitle(t('nav.plan'));
+  usePageTitle(t('meta.planTitle'));
   // A ready-made trip or a cost page opens the planner with its start, end, days and vehicle filled in.
   const location = useLocation();
   const navigate = useNavigate();

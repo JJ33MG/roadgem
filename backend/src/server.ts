@@ -165,6 +165,14 @@ const server = app.listen(PORT, () => {
     .then((n) => n && console.log(`[rest days] gems moved to the right day in ${n} trips`))
     .catch((err) => console.error('[rest days] repair failed:', logLine(err)));
 
+  // PlotFlight's payment links also get their euro amount (30 Dec; does nothing once it is there).
+  if (process.env.RAILWAY_ENVIRONMENT_NAME === 'production') {
+    Promise.all([import('./routes/stripe'), import('./utils/plotflightEuro')])
+      .then(([s, m]) => m.addEuroPrices(s.getStripe()))
+      .then((r) => console.log(`[plotflight euro] ok ${r.ok.length} (${r.ok.join(' ')}), changed ${r.changed}, skipped: ${r.skipped.join('; ') || 'none'}`))
+      .catch((err) => console.error('[plotflight euro] failed:', logLine(err)));
+  }
+
   // Fill the gem library a little every day, within Google's free monthly usage (GEM_SEED_MONTHLY, default 600).
   import('./gems/seedRun').then((m) => m.startGemSeed()).catch((err) => console.error('[gems] seed failed:', logLine(err)));
 

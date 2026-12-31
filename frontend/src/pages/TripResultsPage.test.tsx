@@ -529,6 +529,19 @@ describe('TripResultsPage: the day as a timeline and the Trip pass by the locked
     expect(pass.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('shows a tile per locked gem with its kind, day and rating, and a drawn picture instead of the place (31 Dec)', () => {
+    const t = trip({ ...base });
+    t.lockedGems = 3;
+    t.lockedTeasers = [{ category: 'viewpoint', day: 1, rating: 4.8 }, { category: 'historic', day: 2, rating: 5 }, { category: 'other' }];
+    const { unmount } = renderTrip(t);
+    const list = within(screen.getByRole('region', { name: '3 more gems are waiting on this route' })).getByRole('list', { name: 'Still locked on this route' });
+    expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['ViewpointDay 1Rated 4.8 on Google', 'HistoryDay 2Rated 5.0 on Google', 'Gem']);
+    expect(list.querySelector('img')).toBeNull();
+    unmount();
+    renderTrip({ ...t, lockedTeasers: undefined });
+    expect(screen.queryByRole('list', { name: 'Still locked on this route' })).toBeNull();
+  });
+
   it('heads the vehicle, days and dates above the route, with the checked gems as a stat', () => {
     const t = trip({ ...base, vehicle: 'campervan' } as never);
     t.lockedGems = 2;

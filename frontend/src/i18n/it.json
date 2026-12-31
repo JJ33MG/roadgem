@@ -559,6 +559,8 @@
     "barGems_other": "Ancora {{count}} gemme su questo percorso",
     "barPass": "Trip pass · {{price}}",
     "barLabel": "Trip pass per questo viaggio",
+    "lockedList": "Ancora bloccate su questo percorso",
+    "lockedGem": "Gemma",
     "passBody": "Sbloccale tutte, insieme al percorso senza pedaggi e al PDF di questo viaggio.",
     "startDay": "Inizia questa giornata",
     "chooseSleep": "Scegli dove dormire",

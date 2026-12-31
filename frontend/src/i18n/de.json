@@ -559,6 +559,8 @@
     "barGems_other": "Noch {{count}} Gems auf dieser Route",
     "barPass": "Trip pass · {{price}}",
     "barLabel": "Trip pass für diese Reise",
+    "lockedList": "Auf dieser Route noch gesperrt",
+    "lockedGem": "Gem",
     "passBody": "Schalte alle frei, dazu die mautfreie Route und das PDF dieser Reise.",
     "startDay": "Diesen Tag starten",
     "chooseSleep": "Unterkunft wählen",

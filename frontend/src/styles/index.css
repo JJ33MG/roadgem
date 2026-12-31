@@ -356,6 +356,14 @@ a.trip-tab { display: inline-flex; align-items: center; }
 .trip-pass .btn-primary { background: var(--home-gold); border-color: var(--home-gold); color: var(--home-ground); font-weight: 600; }
 .trip-pass a:not([class*="btn"]) { color: var(--home-gold); }
 .trip-pass a:focus-visible, .trip-pass button:focus-visible, .trip-pass input:focus-visible { outline: 2px solid var(--home-gold); outline-offset: 2px; }
+/* One drawn, blurred tile per locked gem (31 Dec), in one row that scrolls sideways. */
+.locked-gems { display: flex; gap: 10px; margin: 16px calc(var(--space-lg) * -1) 0; padding: 2px var(--space-lg) 10px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--space-lg); scrollbar-width: thin; scrollbar-color: var(--home-soft, #8a9a96) transparent; }
+.locked-gems li { flex: 0 0 132px; scroll-snap-align: start; display: flex; flex-direction: column; font-size: 14px; line-height: 1.35; color: var(--home-cream); }
+.locked-gems strong { font-size: 16px; font-weight: 600; margin-top: 8px; }
+.locked-gems:focus-visible { outline: 2px solid var(--home-gold); outline-offset: -2px; }
+.locked-gem-photo { position: relative; display: grid; place-items: center; height: 64px; border-radius: 12px; overflow: hidden; color: var(--home-cream); }
+.locked-gem-photo::before { content: ''; position: absolute; inset: -16px; background: radial-gradient(circle at 25% 30%, var(--home-gold) 0 18%, transparent 42%), radial-gradient(circle at 80% 75%, var(--home-teal) 0 30%, transparent 60%), linear-gradient(160deg, #6f8f8a, #2f4b47); filter: blur(10px); opacity: 0.75; }
+.locked-gem-photo svg { position: relative; }
 /* The sticky Trip pass bar (25 Dec): one compact row above the bottom edge; under the header, the cookie banner and
    every dialog (z 50 and up), above the page. The footer keeps room for it and the feedback button sits above it. */
 .pass-bar { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 45; max-width: 520px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 18px; background: var(--home-ground); color: var(--home-cream); box-shadow: 0 12px 32px rgba(4, 32, 28, 0.32); animation: pass-bar-in 200ms ease-out; }

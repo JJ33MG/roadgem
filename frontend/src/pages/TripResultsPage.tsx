@@ -12,6 +12,7 @@ import { DayCosts } from '@/components/trip/DayCosts';
 import { GemProof } from '@/components/trip/GemProof';
 import { PhotoCredit } from '@/components/trip/PhotoCredit';
 import { StayPhotoPlaceholder, TripPhoto } from '@/components/trip/TripPhoto';
+import { LockedGems } from '@/components/trip/LockedGems';
 import { CheaperRoute } from '@/components/trip/CheaperRoute';
 import { dayCost, euros, tripTotal } from '@/lib/costs';
 import { BlockIcon, DayBlock } from '@/components/trip/DayBlock';
@@ -838,6 +839,7 @@ export function TripResultsPage() {
                 <section id="trip-pass" className="trip-pass theme-night" aria-labelledby="trip-pass-head">
                   <h3 id="trip-pass-head" className="trip-pass-title">{!gemsOn ? t('trip.passPlainTitle') : lockedGems > 0 ? t('trip.gemsWaiting', { count: lockedGems }) : t('trip.everyGemPlus')}</h3>
                   <p className="mt-4 text-home-soft">{t(gemsOn ? 'trip.passBody' : 'trip.passPlainBody')}</p>
+                  {gemsOn && lockedGems > 0 && <LockedGems gems={trip.lockedTeasers ?? []} kinds={GEM_KIND} />}
                   {passWaiting && <p className="mt-8 text-[16px] text-home-soft" role="status">{t('trip.passPaid')}</p>}
                   <div className="mt-16 grid gap-8 sm:max-w-[440px]">
                     {giftPasses > 0 && trip.tripId && (

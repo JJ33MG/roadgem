@@ -17,7 +17,7 @@ import { isStay } from './accommodations';
 import { prisma } from '../utils/prisma';
 import { optionalAuth, requireAuth, AuthRequest } from '../middleware/auth';
 import { dailyTripCap, generateLimit, limit, visitorKey } from '../middleware/limits';
-import { gemsFor } from '../utils/gems';
+import { gemsView } from '../utils/gems';
 import { placeSavedGems } from '../community/adds';
 import { decodePolyline, routeLine, type RoadLeg } from '../utils/routeGems';
 import { closedRoadsOnTrip, dropClosedRoadGems, planTexts } from '../utils/seasonalRoads';
@@ -242,7 +242,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       tips: tripData.tips,
       weather,
       viewerPlus: isPremium,
-      ...gemsFor<(typeof hiddenGems)[number]>(hiddenGems, isPremium),
+      ...gemsView<(typeof hiddenGems)[number]>(hiddenGems, isPremium),
       planner: savedPlanner,
       costs: costsOfPlanner(savedPlanner),
       roadClosures: closedRoadsOnTrip({ startDate, endDate, texts: planTexts(tripData), points: road.points }),
@@ -439,7 +439,7 @@ export async function readTrip(tripId: string, userId?: string) {
     weather: weatherForTrip(JSON.parse(trip.weather || '[]'), trip.startDate, trip.createdAt),
     // Gems saved before 9 Dec hotlink Wikimedia: through our proxy, or Google's photo when the file shows another place.
     // Gems added later (saved, edited, filled in) or stored before a pass joined the list: a closed pass is left out here too (22 Dec).
-    ...gemsFor(dropClosedRoadGems((trip.hiddenGems ? JSON.parse(trip.hiddenGems) : []).map(fixGemPhoto), trip.startDate, trip.endDate), viewerIsPremium),
+    ...gemsView(dropClosedRoadGems((trip.hiddenGems ? JSON.parse(trip.hiddenGems) : []).map(fixGemPhoto), trip.startDate, trip.endDate), viewerIsPremium),
     planner,
     costs: costsOfPlanner(planner),
     // A seasonal road the plan names or drives over, closed on the trip's dates (QA 9 Dec, S11).

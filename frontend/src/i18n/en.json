@@ -559,6 +559,8 @@
     "barGems_other": "{{count}} more gems on this route",
     "barPass": "Trip pass · {{price}}",
     "barLabel": "Trip pass for this trip",
+    "lockedList": "Still locked on this route",
+    "lockedGem": "Gem",
     "passBody": "Open them all, the toll-free route and the PDF for this trip.",
     "startDay": "Start this day",
     "chooseSleep": "Choose where to sleep",

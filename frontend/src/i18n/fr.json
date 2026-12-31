@@ -559,6 +559,8 @@
     "barGems_other": "Encore {{count}} pépites sur cet itinéraire",
     "barPass": "Trip pass · {{price}}",
     "barLabel": "Trip pass pour ce voyage",
+    "lockedList": "Encore verrouillées sur cet itinéraire",
+    "lockedGem": "Pépite",
     "passBody": "Débloquez-les toutes, l’itinéraire sans péage et le PDF de ce voyage.",
     "startDay": "Commencer cette journée",
     "chooseSleep": "Choisir où dormir",

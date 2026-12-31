@@ -559,6 +559,8 @@
     "barGems_other": "{{count}} joyas más en esta ruta",
     "barPass": "Trip pass · {{price}}",
     "barLabel": "Trip pass para este viaje",
+    "lockedList": "Aún bloqueadas en esta ruta",
+    "lockedGem": "Joya",
     "passBody": "Desbloquéalas todas, la ruta sin peajes y el PDF de este viaje.",
     "startDay": "Empezar este día",
     "chooseSleep": "Elegir dónde dormir",

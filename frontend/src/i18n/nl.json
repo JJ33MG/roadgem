@@ -559,6 +559,8 @@
     "barGems_other": "Nog {{count}} gems op deze route",
     "barPass": "Trip pass · {{price}}",
     "barLabel": "Trip pass voor deze trip",
+    "lockedList": "Nog op slot op deze route",
+    "lockedGem": "Gem",
     "passBody": "Open ze allemaal, de tolvrije route en de pdf voor deze reis.",
     "startDay": "Start deze dag",
     "chooseSleep": "Kies waar je slaapt",

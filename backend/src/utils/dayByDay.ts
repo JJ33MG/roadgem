@@ -68,6 +68,8 @@ export function dayPrompt(i: { day: number; from: string; to: string; destinatio
   road?: { km: number; hours: number; roads: string[] } | null;
   /** What other days of the trip already do. */
   already?: string[];
+  /** What is not allowed at places around this day (placeRules.ts). */
+  localRules?: string;
   /** Written before and refused for these reasons. */
   fix?: string[];
 }): string {
@@ -76,8 +78,9 @@ export function dayPrompt(i: { day: number; from: string; to: string; destinatio
     i.road
       ? `THE ROAD: this day's route is fixed: ${i.road.km} km, about ${i.road.hours} hours${i.road.roads.length ? `, over ${i.road.roads.join(', ')}` : ''}. ` +
         `Name no other road, pass or scenic route. Every stop on the way lies on this road between ${i.from} and ${i.to}, at most 10 km from it: ` +
-        `nothing behind ${i.from}, beyond ${i.to} or in another direction.`
+        `nothing behind ${i.from}, beyond ${i.to} or in another direction, and the stops come in the order the road passes them.`
       : '',
+    i.localRules ?? '',
     i.already?.length ? `ALREADY PLANNED on other days, so never plan these places again; choose other places: ${i.already.join('; ')}.` : '',
     'Never write a distance or driving time in any text: the page shows the real ones.',
     i.fix?.length ? `An earlier version of this day was refused. Write it without these mistakes: ${i.fix.join('. ')}.` : '',

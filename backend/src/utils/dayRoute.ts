@@ -7,9 +7,13 @@ import type { PlannedDay } from './dayByDay';
 import { nightIndexes } from './dayGems';
 import { decodePolyline, kmBetween, nearLine, type LatLng, type RoadLeg } from './routeGems';
 import { NAMED_ROAD, sameRoad } from './roadNumbers';
+import { allowedText, brokenRules, withoutBroken } from './placeRules';
 import { closedRoadsBetween, roadsIn } from './seasonalRoads';
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(',')[0].trim();
+
+/** As fold, for a whole text (commas kept). */
+const fold2 = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export { roadsFromSteps } from './roadNumbers';
 
@@ -79,6 +83,56 @@ export function dropWrongDistances(day: PlannedDay, known: number[]): PlannedDay
   return out;
 }
 
+/** A day without anything a place forbids (what a second attempt still gets wrong is left out, 31 Dec). */
+export function dropForbidden(day: PlannedDay): PlannedDay {
+  const out = { ...day };
+  for (const k of SLOTS) if (day[k]) out[k] = withoutBroken(day[k]!);
+  return out;
+}
+
+// ---- The order along the road ----
+
+/** Going back less than this is a detour in a town, not the wrong way. */
+const BACK_KM = 15;
+/** Farther than this behind the start or beyond the end is another direction, not the edge of the town. */
+const OUTSIDE_KM = 5;
+
+/** Where a place lies along the road: the closest kilometre, the first and last that pass about as close, and how far off. */
+function along(line: LatLng[], p: LatLng): { first: number; last: number; at: number; off: number; total: number } {
+  let km = 0;
+  const at = line.map((q, i) => { if (i) km += kmBetween(line[i - 1], q); return { km, off: kmBetween(q, p) }; });
+  const off = Math.min(...at.map((x) => x.off));
+  // A road that comes back (a loop) passes a place twice: both count.
+  const near = at.filter((x) => x.off <= off + 1);
+  return { first: near[0].km, last: near[near.length - 1].km, at: at.find((x) => x.off === off)!.km, off, total: km };
+}
+
+/** Stops against the direction of the drive (31 Dec: "drive south from Plitvice, stopping at Rastoke", which lies north of
+ *  it): behind the start, beyond the end before the evening, or in the wrong order. */
+export function againstTheWay(d: PlannedDay, line: LatLng[]): string[] {
+  if (line.length < 2) return [];
+  const daytime = fold2(SLOTS.slice(0, 2).map((k) => (d[k] ? `${d[k]!.activity}. ${d[k]!.location}. ${d[k]!.description}` : '')).join(' '));
+  const base = fold(d.overnight);
+  const seen = (d.places ?? [])
+    .filter((p) => Number.isFinite(p.latitude) && Number.isFinite(p.longitude))
+    .map((p) => ({ name: p.name, said: daytime.indexOf(fold(p.name)), ...along(line, { lat: p.latitude, lng: p.longitude }) }))
+    .filter((p) => p.said >= 0 && !(base && fold(p.name).includes(base)))
+    .sort((a, b) => a.said - b.said);
+  const out: string[] = [];
+  const outside = seen.filter((p) => p.off > OUTSIDE_KM && (p.at <= 0.5 || p.at >= p.total - 0.5));
+  if (outside.length) out.push(`${outside.map((p) => p.name).join(', ')} is not between the start and the end of this day's drive but behind the start or beyond the end`);
+  // The towns at both ends are named anywhere in a text ("leave Zagreb for Split").
+  const onWay = seen.filter((p) => !outside.includes(p) && p.last > OUTSIDE_KM && p.first < p.total - OUTSIDE_KM);
+  for (let i = 1; i < onWay.length; i++) {
+    const before = onWay.slice(0, i).find((p) => p.first - onWay[i].last > BACK_KM);
+    if (before) {
+      out.push(`wrong order: the drive reaches ${onWay[i].name} before ${before.name}, so visit them in that order`);
+      break;
+    }
+  }
+  return out;
+}
+
 // ---- What is wrong with a written day ----
 
 /** Farther from the day's road than this is another road, not a short stop on the way. */
@@ -102,10 +156,13 @@ export function dayProblems(d: PlannedDay, o: { road: DayRoad | null; earlier: P
       const seen = (d.places ?? []).filter((p) => Number.isFinite(p.latitude) && Number.isFinite(p.longitude));
       const off = seen.filter((p) => !nearLine([{ lat: p.latitude, lng: p.longitude }], o.road!.line, OFF_ROAD_KM).length);
       if (off.length) out.push(`${off.map((p) => p.name).join(', ')} is not on the way: more than ${OFF_ROAD_KM} km from the route`);
+      const wrongWay = againstTheWay({ ...d, overnight: o.base, places: seen.filter((p) => !off.includes(p)) }, o.road.line);
+      out.push(...wrongWay);
     }
     const wrong = wrongDistance(text, [o.road.km]);
     if (wrong) out.push(`"${wrong}" is wrong: the route is ${o.road.km} km`);
   }
+  out.push(...brokenRules(slots));
   // The evening is dinner in the same town every night, and the town itself is no sight.
   const town = fold(o.base);
   const seen = new Set(o.earlier.flatMap((e) => [e.morning, e.afternoon]).flatMap((s) => (s ? [fold(s.activity), fold(s.location ?? '')] : [])).filter((x) => x && x !== town));
@@ -134,6 +191,12 @@ const NEAR_PASS_KM = 1.5;
 /** Those texts are written before the road is known: a mountain road the route does not take and distances that do not
  * match the page are left out. A tip about a pass that is closed on these dates stays (it warns). */
 export function tidyPlan<T extends { stops: { description?: unknown; [k: string]: unknown }[]; highlights?: string[]; tips?: string[] }>(plan: T, o: { points: LatLng[]; legKm: number[]; dayKm?: number[]; startDate?: string; endDate?: string }): T {
+  plan = {
+    ...plan,
+    stops: plan.stops.map((s) => (Array.isArray(s.activities) ? { ...s, activities: s.activities.filter((a) => allowedText(String(a), String(s.location ?? ''))) } : s)),
+    highlights: (plan.highlights ?? []).filter((h) => allowedText(h)),
+    tips: (plan.tips ?? []).filter((t) => allowedText(t)),
+  };
   if (!o.legKm.length) return plan;
   const known = [...o.legKm, ...(o.dayKm ?? []), o.legKm.reduce((n, k) => n + k, 0)];
   const closed = new Set(closedRoadsBetween(o.startDate, o.endDate).map((r) => r.id));

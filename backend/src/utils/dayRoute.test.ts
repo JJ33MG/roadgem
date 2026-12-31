@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlannedDay } from './dayByDay';
 import { dayPrompt } from './dayByDay';
-import { dayRoad, dayProblems, dropWrongDistances, roadsFromSteps, stayChains, tidyPlan, wrongDistance } from './dayRoute';
+import { dayRoad, dayProblems, dropWrongDistances, roadsFromSteps, stayChains, tidyPlan, wrongDistance, dropForbidden } from './dayRoute';
 import type { LatLng } from './routeGems';
 
 const slot = (activity: string, location = '', description = '', notes = '') => ({ time: '9:00', activity, location, description, estimatedCost: 0, notes });
@@ -141,5 +141,37 @@ describe('dayPrompt with the road and the other days', () => {
     const p = dayPrompt({ ...base, from: 'Portree', to: 'Portree', already: ['Old Man of Storr Hike (The Storr)'], fix: ['Kilt Rock is already planned'] });
     expect(p).toContain('Old Man of Storr Hike');
     expect(p).toContain('Kilt Rock is already planned');
+  });
+});
+
+describe('the direction of the drive (31 Dec: day 2 of the Zagreb → Split ad trip)', () => {
+  const slot = (activity: string, location: string, description = '') => ({ time: '', activity, location, description, estimatedCost: 0, notes: '' });
+  const at = (name: string, latitude: number, longitude: number) => ({ name, latitude, longitude });
+  const RASTOKE = at('Rastoke', 45.1213, 15.5866), KORENICA = at('Korenica', 44.7453, 15.7076), SKRADIN = at('Skradin', 43.8174, 15.9235);
+  const road = (...p: [number, number][]) => ({ km: 262, hours: 2.8, roads: [], line: p.flatMap(([lat, lng], i) => (i === 0 ? [{ lat, lng }] : Array.from({ length: 40 }, (_, k) => ({ lat: p[i - 1][0] + ((lat - p[i - 1][0]) * (k + 1)) / 40, lng: p[i - 1][1] + ((lng - p[i - 1][1]) * (k + 1)) / 40 })))) });
+  // Plitvice, Korenica, Skradin, Split
+  const south = road([44.8654, 15.582], [44.7453, 15.7076], [43.8174, 15.9235], [43.5081, 16.4402]);
+  const day = (morning: ReturnType<typeof slot>, afternoon: ReturnType<typeof slot>, places: ReturnType<typeof at>[]) => ({ day: 2, overnight: 'Split, Croatia', morning, afternoon, evening: slot('Dinner', 'Split'), places });
+  const problems = (d: ReturnType<typeof day>, r = south) => dayProblems(d, { road: r, earlier: [], base: d.overnight });
+
+  it('refuses a stop that lies behind the start', () => {
+    const p = problems(day(slot('Drive south from Plitvice Lakes, stopping at Rastoke', 'Rastoke, Croatia'), slot('Skradin harbour', 'Skradin'), [RASTOKE, SKRADIN]));
+    expect(p.join()).toMatch(/Rastoke is not on the way/);
+    // Closer than the 10 km that count as off the road (as Viviers, 9 km past Montélimar).
+    expect(problems(day(slot('Stop at Mill village', 'Mill village'), slot('Skradin harbour', 'Skradin'), [at('Mill village', 44.93, 15.56), SKRADIN])).join()).toMatch(/Mill village is not between the start and the end/);
+  });
+  it('refuses stops in the wrong order, and takes the right one', () => {
+    expect(problems(day(slot('Skradin harbour', 'Skradin'), slot('Coffee in Korenica', 'Korenica'), [KORENICA, SKRADIN]))).toEqual([expect.stringMatching(/reaches Korenica before Skradin/)]);
+    expect(problems(day(slot('Leave Plitvice for Split, coffee in Korenica', 'Korenica'), slot('Skradin harbour', 'Skradin'), [at('Split', 43.5081, 16.4402), at('Plitvice Lakes', 44.8654, 15.582), KORENICA, SKRADIN]))).toEqual([]);
+  });
+  it('a road that comes back past a place may visit it on the way back', () => {
+    const loop = road([44.8654, 15.582], [44.7453, 15.7076], [43.8174, 15.9235], [44.7453, 15.7076], [44.8654, 15.582]);
+    expect(problems(day(slot('Skradin harbour', 'Skradin'), slot('Coffee in Korenica', 'Korenica'), [KORENICA, SKRADIN]), loop)).toEqual([]);
+  });
+  it('refuses what a place forbids, also on a day without a drive, and leaves it out if it is written again', () => {
+    const d = day(slot('Marjan Hill', 'Split'), slot('Swim at Krka', 'Lozovac, Croatia', 'Swim beneath the waterfalls.'), []);
+    expect(dayProblems(d, { road: null, earlier: [], base: 'Split' })).toEqual([expect.stringMatching(/may not swim in Krka/)]);
+    expect(dropForbidden(d).afternoon).toMatchObject({ activity: 'Lozovac, Croatia', description: '' });
+    expect(tidyPlan({ stops: [{ location: 'Plitvice Lakes', activities: ['Swim in the lakes', 'Walk the lower lakes'] }], highlights: ['Swim at Krka', 'Riva'], tips: [] }, { points: [], legKm: [] })).toMatchObject({ stops: [{ activities: ['Walk the lower lakes'] }], highlights: ['Riva'] });
   });
 });

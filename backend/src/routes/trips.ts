@@ -22,7 +22,7 @@ import { placeSavedGems } from '../community/adds';
 import { decodePolyline, routeLine, type RoadLeg } from '../utils/routeGems';
 import { closedRoadsOnTrip, dropClosedRoadGems, planTexts } from '../utils/seasonalRoads';
 import { findDayGems, nightIndexes } from '../utils/dayGems';
-import { dayProblems, dayRoad, dropWrongDistances, gist, stayChains, tidyPlan } from '../utils/dayRoute';
+import { dayProblems, dayRoad, dropForbidden, dropWrongDistances, gist, stayChains, tidyPlan } from '../utils/dayRoute';
 import type { PlannedDay } from '../utils/dayByDay';
 import { dayKms, googleTownNear, maxDayKm, rebalanceTrip, type LongDay } from '../utils/dayDistance';
 import { commonsPhotoNear, fixGemPhoto } from '../utils/commonsPhoto';
@@ -43,6 +43,7 @@ import { funnelEvent, recordFunnel } from '../utils/funnel';
 import { sendEmail } from '../utils/email';
 import { fetchGoogleImage, tripMapImage } from './tripMap';
 import { parseGenerateBody } from '../utils/tripRequest';
+import { rulesLine } from '../utils/placeRules';
 import { fixedNights } from '../utils/viaStops';
 import { cameFromPaid, classifyPlannerError, recordPlannerOutcome } from '../utils/plannerHealth';
 
@@ -353,6 +354,7 @@ export async function fillDays(tripId: string): Promise<void> {
           lang: isLang(planner.language) ? planner.language : 'en' as const,
           road: road && { km: road.km, hours: road.hours, roads: road.roads },
           already: written.flatMap(gist),
+          localRules: rulesLine([...(road?.line ?? []), ...stops.filter((s) => (s.location === from || s.location === to) && s.latitude && s.longitude).map((s) => ({ lat: Number(s.latitude), lng: Number(s.longitude) }))]),
         };
         const check = (x: PlannedDay) => dayProblems(x, { road, earlier: written, base: to });
         let day = await generateTripDay(ask);
@@ -363,6 +365,7 @@ export async function fillDays(tripId: string): Promise<void> {
           if (again && check(again).length < fix.length) day = again;
         }
         if (road) day = dropWrongDistances(day, [road.km]);
+        day = dropForbidden(day);
         written.push(day);
         await prisma.tripDay.create({
           data: {

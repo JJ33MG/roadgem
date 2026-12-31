@@ -245,13 +245,14 @@ export async function generateTripDay(i: {
   /** The day's routed road, what other days already do, and why an earlier version was refused (dayRoute.ts). */
   road?: { km: number; hours: number; roads: string[] } | null;
   already?: string[];
+  localRules?: string;
   fix?: string[];
 }): Promise<PlannedDay> {
   const rules = `${transportNoteFor(i.transportType)}\n${plannerPrompt(i.planner, i.transportType)}`;
   const message = await create({
     model: MODEL,
     max_tokens: 1500,
-    messages: [{ role: 'user', content: dayPrompt({ day: i.day, from: i.from, to: i.to, destination: i.destination, rules, style: i.travelStyle, priorities: i.priorities, lang: i.lang, road: i.road, already: i.already, fix: i.fix }) }],
+    messages: [{ role: 'user', content: dayPrompt({ day: i.day, from: i.from, to: i.to, destination: i.destination, rules, style: i.travelStyle, priorities: i.priorities, lang: i.lang, road: i.road, already: i.already, localRules: i.localRules, fix: i.fix }) }],
   });
   const content = message.content[0];
   return parseDay(content.type === 'text' ? content.text : '', i.day, i.to);

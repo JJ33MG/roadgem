@@ -17,18 +17,11 @@ interface RouteResult {
 export async function calculateRoute(stops: RouteStop[]): Promise<RouteResult> {
   const apiKey = process.env.GOOGLE_MAPS_API_KEY;
 
-  if (!apiKey || stops.length < 2) {
-    const totalDistance = Math.round((stops.length - 1) * (50 + Math.random() * 100) * 10) / 10;
-    const totalTime = Math.round((stops.length - 1) * (1 + Math.random() * 2) * 10) / 10;
-    return { totalDistance, totalTime };
-  }
-
-  const route = await computeRoute(stops.map((s) => ({ lat: s.latitude, lng: s.longitude })), apiKey).catch(() => null);
-  if (!route) {
-    const totalDistance = Math.round((stops.length - 1) * (50 + Math.random() * 100) * 10) / 10;
-    const totalTime = Math.round((stops.length - 1) * (1 + Math.random() * 2) * 10) / 10;
-    return { totalDistance, totalTime };
-  }
+  // Not known is 0 (the page then shows no distance), never a guess.
+  const route = apiKey && stops.length > 1
+    ? await computeRoute(stops.map((s) => ({ lat: s.latitude, lng: s.longitude })), apiKey).catch(() => null)
+    : null;
+  if (!route) return { totalDistance: 0, totalTime: 0 };
   const totalDistanceMeters = route.legs.reduce((sum, leg) => sum + leg.meters, 0);
   const totalTimeSeconds = route.legs.reduce((sum, leg) => sum + leg.seconds, 0);
 

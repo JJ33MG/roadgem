@@ -12,6 +12,7 @@ import { formatMoney } from '@/i18n/format';
 import { pixelEvent } from '@/lib/pixel';
 import { trackFunnel } from '@/lib/funnel';
 import { ConsentStep } from '@/components/checkout/ConsentStep';
+import { lastTrip } from '@/lib/lastTrip';
 import { OFFER_EUR, activeOffer, countdown, endOffer } from '@/lib/offer';
 
 const FREE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `pricing.free${n}`);
@@ -27,6 +28,7 @@ export function PricingPage() {
   const { user } = useAuth();
   const { isPremium } = useSubscription();
   const navigate = useNavigate();
+  const [seen] = useState(lastTrip);
   const [params] = useSearchParams();
   // Back from signup with the plan chosen before (launch review, 16 Dec). The consent box is never ticked for the
   // buyer: the EU withdrawal waiver must be an explicit tick on this page, so it starts unticked and we say so.
@@ -119,7 +121,9 @@ export function PricingPage() {
           <ul className="mt-16 grid gap-8 p-0" style={{ listStyle: 'none' }}>
             {PASS.map((f) => <li key={f} className="border-t border-rule pt-8">{t(f)}</li>)}
           </ul>
-          <Link to="/plan" className="btn-header mt-24 w-full no-underline" aria-label={t('pricing.passCta')}>{t('pricing.passCta')}</Link>
+          {seen
+            ? <Link to={`/trips/${seen.id}#trip-pass`} className="btn-primary mt-24 w-full no-underline">{t('pricing.passCtaTrip', { from: seen.from, to: seen.to })}</Link>
+            : <Link to="/plan" className="btn-header mt-24 w-full no-underline" aria-label={t('pricing.passCta')}>{t('pricing.passCta')}</Link>}
           <p className="mt-8 text-[15px] text-muted">{t('pricing.passNote')}</p>
         </section>
 

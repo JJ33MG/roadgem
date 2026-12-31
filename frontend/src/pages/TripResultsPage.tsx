@@ -45,6 +45,7 @@ import { PassBar } from '@/components/trip/PassBar';
 import { KidsBook } from '@/components/trip/KidsBook';
 import { FunnelSeen } from '@/components/trip/FunnelSeen';
 import { trackEngagement, trackFunnel } from '@/lib/funnel';
+import { rememberTrip } from '@/lib/lastTrip';
 import { KeepTrip } from '@/components/trip/KeepTrip';
 import { AdTripBanner } from '@/components/trip/AdTripBanner';
 import { OfferPopup } from '@/components/trip/OfferPopup';
@@ -55,6 +56,7 @@ import { dropEmbeddedTrip, embeddedTrip } from '@/lib/embeddedTrip';
 import { adSceneOf, fromAdOf } from '@/lib/adTrip';
 
 const town = (location?: string) => (location ?? '').split(',')[0].trim();
+const roundTrip = (a?: string, b?: string) => town(a) === town(b);
 /** Gem kinds and who they suit, by translation key (gemKind.*, audience.*). */
 const GEM_KIND: Record<string, string> = Object.fromEntries(['experience', 'food', 'nightlife', 'wellness', 'culture', 'nature', 'hike', 'viewpoint', 'historic', 'family'].map((k) => [k, `gemKind.${k}`]));
 const AUDIENCE: Record<string, string> = Object.fromEntries(['family', 'couples', 'friends'].map((k) => [k, `audience.${k}`]));
@@ -377,6 +379,15 @@ export function TripResultsPage() {
   // Engagement (25 Dec): the view, 10 and 30 seconds of staying and a scroll past half, once the trip is on the page.
   const shownTripId = !loading && trip ? trip.tripId : undefined;
   useEffect(() => (shownTripId ? trackEngagement(shownTripId) : undefined), [shownTripId]);
+  // /pricing offers the pass of this trip and comes back to #trip-pass (31 Dec); the block is only there once the trip is.
+  useEffect(() => {
+    const all = trip?.stops ?? [];
+    rememberTrip(shownTripId && !isPremium && all.length > 1 ? { id: shownTripId, from: town(all[0].location), to: roundTrip(all[0].location, all[all.length - 1].location) ? town(trip?.destination) : town(all[all.length - 1].location) } : null);
+  }, [shownTripId, isPremium, trip?.stops, trip?.destination]);
+  const toPass = !!shownTripId && location.hash === '#trip-pass';
+  useEffect(() => {
+    if (toPass) document.getElementById('trip-pass')?.scrollIntoView?.({ block: 'start' });
+  }, [toPass]);
 
   if (loading) {
     if (adScene) return <div className="trip-page is-ad" role="status" aria-label={t('trip.loading')}><AdHero slug={adScene} trip={null} /></div>;

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError, AxiosHeaders } from 'axios';
+import { rememberTrip } from '@/lib/lastTrip';
 import { PricingPage } from './PricingPage';
 
 const auth = vi.hoisted(() => ({ user: null as null | { id: string } }));
@@ -23,6 +24,18 @@ const at = (url: string) => render(
 );
 
 describe('PricingPage', () => {
+  // 31 Dec: whoever came from a planned trip was told to plan one first.
+  it('sells the pass of the trip the visitor just looked at, and the planner only without one', () => {
+    rememberTrip({ id: 'abc', from: 'Zurich', to: 'Grindelwald' });
+    const { unmount } = render(<MemoryRouter><PricingPage /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Get the pass for Zurich to Grindelwald' })).toHaveAttribute('href', '/trips/abc#trip-pass');
+    expect(screen.queryByRole('link', { name: 'Plan a trip, then get its pass' })).toBeNull();
+    unmount();
+    rememberTrip(null);
+    render(<MemoryRouter><PricingPage /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: 'Plan a trip, then get its pass' })).toHaveAttribute('href', '/plan');
+  });
+
   it('shows Free and Plus with their prices and what Plus adds', () => {
     const { container } = render(<MemoryRouter><PricingPage /></MemoryRouter>);
     expect(screen.getByText('€0')).toBeInTheDocument();

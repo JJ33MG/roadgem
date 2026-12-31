@@ -251,6 +251,7 @@
     "plus9": "Deine Reisen auf jedem Gerät, auf dem du dich anmeldest",
     "once": "einmalig, pro Reise",
     "passCta": "Plane eine Reise und hol dir dann den Pass",
+    "passCtaTrip": "Pass für {{from}} nach {{to}} holen",
     "passNote": "Den Pass kaufst du auf der Seite der Reise, ohne Konto.",
     "aYear": "im Jahr",
     "aMonth": "im Monat",

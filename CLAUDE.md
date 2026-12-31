@@ -347,6 +347,9 @@ Updated 22 Dec (checked against the code):
   kilometres. A ferry = Google's `FERRY` maneuver or "Take the … ferry", never a street name. Romania's rovinieta is
   named as not included (`TABLES.vignetteNotIncluded`) until its price is read from the official shop.
 
+- **Pricing knows the trip (31 Dec)**: whoever comes to /pricing from a trip gets "Get the pass for Zagreb to Split" →
+  `/trips/<id>#trip-pass` instead of "Plan a trip, then get its pass" (`lib/lastTrip.ts`, in the page's memory only).
+
 - **Planner truth (31 Dec, found on real trips)**: `utils/borders.ts`: a day text, highlight or tip never sends the
   traveller through a country the routed road does not pass (countries from the road line, no API call; asked again once,
   then cut). `costs/tollKm.ts`: toll = the km where the road differs from the toll-free road (already fetched), minus

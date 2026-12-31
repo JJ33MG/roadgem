@@ -251,6 +251,7 @@
     "plus9": "Tus viajes en cada dispositivo donde inicies sesión",
     "once": "una vez, por viaje",
     "passCta": "Planea un viaje y luego compra su pase",
+    "passCtaTrip": "Comprar el pase para {{from}} – {{to}}",
     "passNote": "El pase se compra en la página del viaje, sin cuenta.",
     "aYear": "al año",
     "aMonth": "al mes",

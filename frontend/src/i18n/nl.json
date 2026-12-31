@@ -251,6 +251,7 @@
     "plus9": "Je trips op elk toestel waarop je inlogt",
     "once": "eenmalig, per trip",
     "passCta": "Plan een trip en neem dan de pass",
+    "passCtaTrip": "Neem de pass voor {{from}} naar {{to}}",
     "passNote": "Je koopt de pass op de pagina van je trip, geen account nodig.",
     "aYear": "per jaar",
     "aMonth": "per maand",

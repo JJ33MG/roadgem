@@ -251,6 +251,7 @@
     "plus9": "Your trips on every device you sign in on",
     "once": "once, per trip",
     "passCta": "Plan a trip, then get its pass",
+    "passCtaTrip": "Get the pass for {{from}} to {{to}}",
     "passNote": "You buy the pass on the trip page, no account needed.",
     "aYear": "a year",
     "aMonth": "a month",

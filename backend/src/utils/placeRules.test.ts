@@ -41,3 +41,15 @@ describe('what is not allowed at a place', () => {
     expect(rulesLine([{ lat: 51, lng: 3.7 }])).toBe('');
   });
 });
+
+describe('the Forth Road Bridge (31 Dec, Edinburgh → Inverness): cars on the M90 take the Queensferry Crossing', () => {
+  it('catches the text as it was written, and in the other languages', () => {
+    expect(ids(slot('Depart Edinburgh', 'Edinburgh, United Kingdom', 'Head north from Edinburgh on the M90, crossing the Forth Road Bridge for stunning estuary views.'))).toEqual(['forth-road-bridge-drive']);
+    for (const t of ['Rijd over de Forth Road Bridge naar Fife.', 'Fahren Sie über die Forth Road Bridge.', 'Traversez le Forth Road Bridge.', 'Cruza el Forth Road Bridge.', 'Attraversa il Forth Road Bridge.', 'Drive north via the Forth Road Bridge.'])
+      expect(ids(slot('Vertrek', 'Edinburgh', t)), t).toEqual(['forth-road-bridge-drive']);
+  });
+  it('leaves seeing, walking and cycling it, and the bridge cars do take', () => {
+    for (const t of ['Stop in South Queensferry for views of the Forth Road Bridge.', 'Enjoy the view over the Forth Road Bridge.', 'Walk across the Forth Road Bridge.', 'Cycle over the Forth Road Bridge.', 'Cross the Queensferry Crossing, beside the Forth Road Bridge.', 'Drive to the harbour with the Forth Road Bridge above you.'])
+      expect(ids(slot('Stop', 'Edinburgh', t)), t).toEqual([]);
+  });
+});

@@ -56,6 +56,17 @@ export const PLACE_RULES: PlaceRule[] = [
     sources: ['https://www.alpen-paesse.ch/en/alpenpaesse/grosse-scheidegg', 'https://en.wikipedia.org/wiki/Grosse_Scheidegg'],
     checked: '2026-12-31',
   },
+  {
+    id: 'forth-road-bridge-drive',
+    at: { lat: 56.0014, lng: -3.4036 },
+    place: /\bforth road bridge\b/,
+    // Going over it: "views over the bridge" and "drive to the harbour with the bridge above you" are fine.
+    action: /\b(cross|crosses|crossing|via|take|taking|steek|neem|uberquer\w*|nimm|nehmen sie|travers\w*|franchi\w*|empruntez|prenez|cruz\w*|atravies\w*|toma|attravers\w*|prendi|prendete|(driv\w*|head\w*|rijd\w*|fahr\w*|roulez|conduisez|conduc\w*|guid\w*)\b[^.!?;]{0,30}\b(over|across|uber|sur|par|por|sobre|su|sul|sopra)) ((the|de|die|der|le|la|el|il|lo|sul) )?forth road bridge\b/,
+    unless: /\b(bus|buses|taxi|taxis|walk\w*|foot|cycl\w*|bike|bikes|wandel\w*|fiets\w*|te voet|zu fuss|rad|fahrrad|a pied|velo|a pie|bici\w*|a piedi)\b/,
+    says: 'Cars may not use the Forth Road Bridge near Edinburgh (Scotland), since February 2018 only buses, taxis, cyclists and walkers: the M90 crosses the Forth over the Queensferry Crossing, so name that bridge for the drive.',
+    sources: ['https://en.wikipedia.org/wiki/Forth_Road_Bridge', 'https://www.theforthbridges.org/media/5rgb0w3f/m90_its_leaflet_final_web_v4.pdf'],
+    checked: '2026-12-31',
+  },
 ];
 
 /** "Swimming is not allowed": a text that states the rule breaks nothing. */

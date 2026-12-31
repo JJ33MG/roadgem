@@ -4,6 +4,7 @@
 // (kilometres, hours, road numbers) and what the other days already do; a day that still leaves the road, repeats a day or
 // gives a wrong distance is written once more.
 import type { PlannedDay } from './dayByDay';
+import { abroadProblems, routeCountries, staysOnRoute } from './borders';
 import { nightIndexes } from './dayGems';
 import { decodePolyline, kmBetween, nearLine, type LatLng, type RoadLeg } from './routeGems';
 import { NAMED_ROAD, sameRoad } from './roadNumbers';
@@ -142,7 +143,7 @@ export const gist = (d: PlannedDay): string[] =>
   [d.morning, d.afternoon].flatMap((s) => (s?.activity ? [s.location ? `${s.activity} (${s.location.split(',')[0]})` : s.activity] : []));
 
 /** Why a day should be written again, in the words the writer gets; empty when it is fine. */
-export function dayProblems(d: PlannedDay, o: { road: DayRoad | null; earlier: PlannedDay[]; base: string }): string[] {
+export function dayProblems(d: PlannedDay, o: { road: DayRoad | null; earlier: PlannedDay[]; base: string; /** The countries the whole trip passes (borders.ts). */ countries?: Set<string> }): string[] {
   const out: string[] = [];
   const slots = SLOTS.flatMap((k) => (d[k] ? [d[k]!] : []));
   if (o.road) {
@@ -161,6 +162,7 @@ export function dayProblems(d: PlannedDay, o: { road: DayRoad | null; earlier: P
     }
     const wrong = wrongDistance(text, [o.road.km]);
     if (wrong) out.push(`"${wrong}" is wrong: the route is ${o.road.km} km`);
+    if (o.countries) out.push(...abroadProblems(d, o.countries));
   }
   out.push(...brokenRules(slots));
   // The evening is dinner in the same town every night, and the town itself is no sight.
@@ -190,7 +192,7 @@ const NEAR_PASS_KM = 1.5;
 
 /** Those texts are written before the road is known: a mountain road the route does not take and distances that do not
  * match the page are left out. A tip about a pass that is closed on these dates stays (it warns). */
-export function tidyPlan<T extends { stops: { description?: unknown; [k: string]: unknown }[]; highlights?: string[]; tips?: string[] }>(plan: T, o: { points: LatLng[]; legKm: number[]; dayKm?: number[]; startDate?: string; endDate?: string }): T {
+export function tidyPlan<T extends { stops: { description?: unknown; [k: string]: unknown }[]; highlights?: string[]; tips?: string[] }>(plan: T, o: { points: LatLng[]; legKm: number[]; dayKm?: number[]; legs?: RoadLeg[]; startDate?: string; endDate?: string }): T {
   plan = {
     ...plan,
     stops: plan.stops.map((s) => (Array.isArray(s.activities) ? { ...s, activities: s.activities.filter((a) => allowedText(String(a), String(s.location ?? ''))) } : s)),
@@ -199,13 +201,14 @@ export function tidyPlan<T extends { stops: { description?: unknown; [k: string]
   };
   if (!o.legKm.length) return plan;
   const known = [...o.legKm, ...(o.dayKm ?? []), o.legKm.reduce((n, k) => n + k, 0)];
+  const countries = routeCountries(o.points, o.legs ?? []);
   const closed = new Set(closedRoadsBetween(o.startDate, o.endDate).map((r) => r.id));
   const notTaken = (text: string) =>
     o.points.length > 1 ? roadsIn(text).filter((r) => r.at && !nearLine([r.at], o.points, NEAR_PASS_KM).length) : [];
   return {
     ...plan,
     stops: plan.stops.map((s) => (typeof s.description === 'string' ? { ...s, description: withoutWrong(s.description, known) } : s)),
-    highlights: (plan.highlights ?? []).filter((h) => !wrongDistance(h, known) && !notTaken(h).length),
-    tips: (plan.tips ?? []).filter((t) => !wrongDistance(t, known) && !notTaken(t).some((r) => !closed.has(r.id))),
+    highlights: (plan.highlights ?? []).filter((h) => !wrongDistance(h, known) && !notTaken(h).length && staysOnRoute(h, countries)),
+    tips: (plan.tips ?? []).filter((t) => !wrongDistance(t, known) && !notTaken(t).some((r) => !closed.has(r.id)) && staysOnRoute(t, countries)),
   };
 }

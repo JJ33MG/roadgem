@@ -3,8 +3,9 @@
 // mass-tourism hotspots are kept. Every gem is a real Google place with its own coordinates,
 // rating and Maps link, so a traveller can check it.
 import { computeRoute, searchNearby } from './google';
-import { embarrassingGem, servesRatherThanSight, stayRatherThanSight } from './gemFilter';
-import { roadsFromSteps } from './roadNumbers';
+import { embarrassingGem, justAPlayground, servesRatherThanSight, stayRatherThanSight } from './gemFilter';
+import { cleanGemName } from './gemName';
+import { ordinaryRoads, roadsFromSteps } from './roadNumbers';
 import { iso1A2Code } from '@rapideditor/country-coder';
 
 export type LatLng = { lat: number; lng: number };
@@ -149,6 +150,7 @@ export function qualifies(c: PlaceCandidate, allowFamous = false): boolean {
     !c.types.some((t) => BLOCKED.has(t)) &&
     !servesRatherThanSight(c.types) &&
     !stayRatherThanSight(c) &&
+    !justAPlayground(c) &&
     !embarrassingGem(c)
   );
 }
@@ -182,7 +184,7 @@ const categoryOf = (types: string[], name = '') =>
 
 export function toGem(c: PlaceCandidate): RouteGem {
   return {
-    name: c.name,
+    name: cleanGemName(c.name),
     description: `Rated ${c.rating.toFixed(1)} by ${c.reviews.toLocaleString('en')} Google reviewers.`,
     address: c.address,
     latitude: c.lat,
@@ -219,7 +221,7 @@ export interface RoadLeg {
   km: number;
   hours: number;
   /** Kilometres per country on this leg, in driving order. */
-  countries: { code: string; km: number }[];
+  countries: { code: string; km: number; /** The car's toll there, once the toll-free road is known (costs/tollKm.ts). */ toll?: number }[];
   /** The numbers of the roads it drives ("DN7", "E81"), so the day texts can follow them (25 Dec). */
   roads?: string[];
   /** Ferries taken on this leg (their fares are not in the estimate). */
@@ -232,6 +234,8 @@ export interface RoadLine {
   encoded: string;
   /** One per pair of stops (empty when Directions did not answer). */
   legs: RoadLeg[];
+  /** Per leg, the stretches [from km, to km] on ordinary numbered roads: never tolled. Not stored. */
+  ordinary?: [number, number][][];
 }
 
 const COUNTRY_CODES: Record<string, string> = {
@@ -328,6 +332,7 @@ async function directions(stops: Stop[], key: string, avoidTolls = false): Promi
     const route = await computeRoute(stops, key, avoidTolls);
     if (route) {
       let lastCode = 'XX';
+      const ordinary: [number, number][][] = [];
       const legs: RoadLeg[] = route.legs.map((leg, i) => {
         // The new Routes API gives no addresses: the stop's own name ("Kotor, Montenegro") or else its coordinates say where a leg starts.
         const start = countryOfStop(stops[i]) ?? lastCode;
@@ -336,9 +341,10 @@ async function directions(stops: Stop[], key: string, avoidTolls = false): Promi
         lastCode = countries[countries.length - 1]?.code ?? start;
         const ferries = ferriesFromSteps(steps);
         const roads = roadsFromSteps(steps);
+        ordinary.push(ordinaryRoads(steps));
         return { km: Math.round(leg.meters / 1000), hours: Math.round((leg.seconds / 3600) * 10) / 10, countries, ...(roads.length ? { roads } : {}), ...(ferries ? { ferries } : {}) };
       });
-      return { points: decodePolyline(route.encoded), encoded: route.encoded, legs };
+      return { points: decodePolyline(route.encoded), encoded: route.encoded, legs, ordinary };
     }
   } catch {
     // Fall back to the stops themselves.

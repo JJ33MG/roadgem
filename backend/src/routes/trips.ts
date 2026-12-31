@@ -22,6 +22,8 @@ import { placeSavedGems } from '../community/adds';
 import { decodePolyline, routeLine, type RoadLeg } from '../utils/routeGems';
 import { closedRoadsOnTrip, dropClosedRoadGems, planTexts } from '../utils/seasonalRoads';
 import { findDayGems, nightIndexes } from '../utils/dayGems';
+import { withTolls } from '../costs/tollKm';
+import { dropAbroad, routeCountries } from '../utils/borders';
 import { dayProblems, dayRoad, dropForbidden, dropWrongDistances, gist, stayChains, tidyPlan } from '../utils/dayRoute';
 import type { PlannedDay } from '../utils/dayByDay';
 import { dayKms, googleTownNear, maxDayKm, rebalanceTrip, type LongDay } from '../utils/dayDistance';
@@ -171,7 +173,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     // The highlights, tips and stop texts were written before the road was known (25 Dec): what does not match it goes.
     if ((transportType || 'own_car') !== 'public' && road.legs.length) {
       const legKm = road.legs.map((l) => l.km);
-      Object.assign(tripData, tidyPlan(tripData, { points: road.points, legKm, dayKm: dayKms(legKm, nightIndexes(tripData.stops, tripData.overnights, days)), startDate, endDate }));
+      Object.assign(tripData, tidyPlan(tripData, { points: road.points, legKm, legs: road.legs, dayKm: dayKms(legKm, nightIndexes(tripData.stops, tripData.overnights, days)), startDate, endDate }));
     }
     let totalDistance = road.legs.reduce((n, l) => n + l.km, 0);
     if (!totalDistance && Array.isArray(tripData.stops) && tripData.stops.length > 1) {
@@ -191,6 +193,8 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
         : Promise.resolve([]),
       weatherP,
     ]);
+    // Tolls only where the road without them is another road (31 Dec); without that road the average per km stays.
+    if (free) savedPlanner.legs = withTolls(road, free);
     if (free?.legs.length) savedPlanner.alt = { route: free.encoded, legs: free.legs, tollFree: true };
     console.log(`[generate] ${days} days: plan ${tPlan - t0} ms, road and gems ${Date.now() - tPlan} ms`);
 
@@ -340,6 +344,8 @@ export async function fillDays(tripId: string): Promise<void> {
     return { day: d.day, overnight: overnights[d.day - 1] ?? '', morning: at('morning') ?? { time: '', description: '', estimatedCost: 0, notes: '', activity: '', location: '' }, afternoon: at('afternoon') };
   });
   const byCar = (planner.transportType ?? 'own_car') !== 'public';
+  // The road's own countries; the start and end of the trip are on it.
+  const countries = byCar && typeof planner.route === 'string' && planner.route ? routeCountries(decodePolyline(planner.route), planner.legs ?? []) : new Set<string>();
   const work = async () => {
     for (let chain = queue.shift(); chain !== undefined; chain = queue.shift()) for (const d of chain) {
       const from = d === 1 ? stops[0]?.location ?? trip.destination : overnights[d - 2] ?? trip.destination;
@@ -352,11 +358,11 @@ export async function fillDays(tripId: string): Promise<void> {
           planner: { ...planner, startDate: trip.startDate, endDate: trip.endDate },
           // A trip stays in the language it was planned in.
           lang: isLang(planner.language) ? planner.language : 'en' as const,
-          road: road && { km: road.km, hours: road.hours, roads: road.roads },
+          road: road && { km: road.km, hours: road.hours, roads: road.roads, countries: [...countries] },
           already: written.flatMap(gist),
           localRules: rulesLine([...(road?.line ?? []), ...stops.filter((s) => (s.location === from || s.location === to) && s.latitude && s.longitude).map((s) => ({ lat: Number(s.latitude), lng: Number(s.longitude) }))]),
         };
-        const check = (x: PlannedDay) => dayProblems(x, { road, earlier: written, base: to });
+        const check = (x: PlannedDay) => dayProblems(x, { road, earlier: written, base: to, countries });
         let day = await generateTripDay(ask);
         const fix = check(day);
         if (fix.length) {
@@ -364,7 +370,7 @@ export async function fillDays(tripId: string): Promise<void> {
           const again = await generateTripDay({ ...ask, fix }).catch(() => null);
           if (again && check(again).length < fix.length) day = again;
         }
-        if (road) day = dropWrongDistances(day, [road.km]);
+        if (road) day = dropAbroad(dropWrongDistances(day, [road.km]), countries, to);
         day = dropForbidden(day);
         written.push(day);
         await prisma.tripDay.create({

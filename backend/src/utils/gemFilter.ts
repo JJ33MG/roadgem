@@ -113,3 +113,16 @@ export function stayRatherThanSight(p: { name: string; types?: string[] }): bool
   if (types.some((t) => SIGHT.has(t))) return false;
   return types.some((t) => STAY_TYPES.has(t)) || STAY_NAME.test(foldName(p.name));
 }
+
+// 31 Dec: "Whin Park" (Inverness), a playground, came up as nature. A place with a kind of its own (garden, beach, castle,
+// national park, zoo) or a crowd that comes for more than the swings keeps its playground.
+const PLAYGROUND = /\b(play ?grounds?|play ?parks?|speeltuin\w*|speelplaats\w*|speelbos\w*|\w*spielpl(atz|atze)|(aires?|plaines?) de jeux|parques? infantil(es)?|parc[oh]?i? giochi|plac zabaw|igraliste|igrisce|detske hriste|detske ihrisko|lekplass?|lekplats|legeplads|jatszoter)\b/;
+const OWN_KIND = new Set([...SIGHT, 'garden', 'botanical_garden', 'state_park', 'beach', 'observation_deck', 'scenic_spot', 'natural_feature', 'amusement_park', 'wildlife_park', 'sculpture']);
+const MORE_THAN_SWINGS = 5000;
+
+/** True when a place is a children's playground by its Google type or its name, and nothing more. */
+export function justAPlayground(p: { name: string; types?: string[]; reviews?: number }): boolean {
+  const types = p.types ?? [];
+  if (types.some((t) => OWN_KIND.has(t)) || (p.reviews ?? 0) >= MORE_THAN_SWINGS) return false;
+  return types.includes('playground') || types.includes('indoor_playground') || PLAYGROUND.test(foldName(p.name));
+}

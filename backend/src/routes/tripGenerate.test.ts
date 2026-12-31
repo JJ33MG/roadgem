@@ -1,5 +1,7 @@
 // Planning a trip (launch review, 15 Dec): a plan that comes back with fewer than 2 stops is no road trip; it is
 // refused with the usual "not available" answer and never stored.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import express from 'express';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,6 +24,7 @@ vi.mock('../utils/googleMaps', () => ({ calculateRoute: vi.fn(async () => ({ tot
 vi.mock('../utils/dayGems', async (orig) => ({ ...(await orig<object>()), findDayGems: vi.fn(async () => []) }));
 const goog = vi.hoisted(() => ({ searchNearby: vi.fn(async (..._a: unknown[]) => [] as unknown[]) }));
 vi.mock('../utils/google', async (orig) => ({ ...(await orig<object>()), searchNearby: goog.searchNearby }));
+import { decodePolyline } from '../utils/routeGems';
 import tripsRouter from './trips';
 
 const body = { startLocation: 'Ghent', destination: 'Lyon', startDate: '2027-06-01', endDate: '2027-06-03', budget: 800, travelStyle: 'balanced', priorities: [], transportType: 'own_car' };
@@ -60,6 +63,24 @@ describe('POST /api/trips/generate', () => {
     const trip = (await r.json()) as { stops: { location: string }[]; planner: { overnights: string[] } };
     expect(trip.stops.map((s) => s.location)).toEqual(plan.stops.map((s) => s.location));
     expect(trip.planner.overnights).toEqual(plan.overnights);
+    ext.routeLine.mockResolvedValue({ points: [], encoded: '', legs: [] });
+  });
+
+  it('stores tolls only where the toll-free road is another road (31 Dec: Split → Dubrovnik €14 instead of €7.30)', async () => {
+    const r = JSON.parse(readFileSync(join(__dirname, '../costs/fixtures/tollRoutes.json'), 'utf8'))['split-dubrovnik'];
+    const at = (location: string, latitude: number, longitude: number) => ({ location, latitude, longitude, activities: [] });
+    claude.generateTripSkeleton.mockResolvedValue({ stops: [at('Split, Croatia', 43.5081, 16.4402), at('Dubrovnik, Croatia', 42.6507, 18.0944)], overnights: ['Dubrovnik, Croatia', 'Dubrovnik, Croatia'], totalCost: 0, highlights: ['Crossing into Bosnia at Neum', 'City walls'], tips: [] });
+    ext.routeLine.mockImplementation(async (_stops: unknown, o?: unknown) => ((o as { avoidTolls?: boolean })?.avoidTolls ? { points: [], encoded: r.free, legs: r.freeLegs } : { points: decodePolyline(r.route), encoded: r.route, legs: r.legs }) as never);
+    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.10' }, body: JSON.stringify({ ...body, startLocation: 'Split, Croatia', destination: 'Dubrovnik, Croatia' }) });
+    expect(res.status).toBe(200);
+    const { data } = db.trip.create.mock.calls[0][0] as { data: { planner: string; highlights: string } };
+    const planner = JSON.parse(data.planner);
+    expect(planner.legs[0].countries[0].toll).toBeGreaterThan(5);
+    expect(planner.legs[0].countries[0].toll).toBeLessThan(9);
+    expect(planner.alt.tollFree).toBe(true);
+    expect(JSON.parse(data.highlights)).toEqual(['City walls']);
+    expect(ext.routeLine).toHaveBeenCalledTimes(2);
+    ext.routeLine.mockReset();
     ext.routeLine.mockResolvedValue({ points: [], encoded: '', legs: [] });
   });
 

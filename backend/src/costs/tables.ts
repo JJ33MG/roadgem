@@ -29,6 +29,12 @@ export const TABLES = {
   } as Record<string, { petrol: number; diesel: number; kwh: number }>,
   /** Average motorway toll per km driven in the country (part of the km is toll-free; class 1 car). */
   tollPerKm: { FR: 0.07, IT: 0.06, ES: 0.02, PT: 0.07, HR: 0.06, PL: 0.01, GR: 0.04 } as Record<string, number>,
+  /** Toll per kilometre that is really tolled (class 1 car), for trips where the toll-free road is known (tollKm.ts).
+   * 31 Dec, from published tolls over the routed kilometres: FR Paris-Lyon 41.30, Aix-Nice 21.20 (selectra.info, mondial.paris);
+   * IT Milan-Florence 24.40, Bologna-Florence 8.90 (unipolmove, Altroconsumo); PT Lisbon-Algarve 23.80 (Brisa 2026);
+   * HR Zagreb-Dugopolje 24.00, 26.40 from July to September (HAC); ES AP-9 A Coruña-Vigo 21.40, C-32 Garraf 8.42;
+   * PL A2 Świecko-Konin 138 zł, A4 Kraków-Katowice 36 zł; GR Patras-Elefsina 13.80 (Olympia Odos 2026). */
+  tollPerTollKm: { FR: 0.1, IT: 0.075, ES: 0.13, PT: 0.095, HR: 0.065, PL: 0.13, GR: 0.065 } as Record<string, number>,
   /** Campervans and cars with a caravan pay a higher class. */
   tollFactor: { car: 1, ev: 1, campervan: 1.5, caravan: 1.5 },
   /** The shortest vignette a road-tripper buys (bought once per trip). */

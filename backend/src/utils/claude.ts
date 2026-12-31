@@ -243,7 +243,7 @@ export async function generateTripDay(i: {
   planner: PlannerOptions;
   lang?: Lang;
   /** The day's routed road, what other days already do, and why an earlier version was refused (dayRoute.ts). */
-  road?: { km: number; hours: number; roads: string[] } | null;
+  road?: { km: number; hours: number; roads: string[]; countries?: string[] } | null;
   already?: string[];
   localRules?: string;
   fix?: string[];

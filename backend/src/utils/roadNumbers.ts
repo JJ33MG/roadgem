@@ -20,3 +20,24 @@ export function roadsFromSteps(steps: { distanceKm: number; instruction: string 
   }
   return [...km].filter(([, n]) => n >= MIN_ROAD_KM).map(([c]) => c).slice(0, 12);
 }
+
+/** Numbers no toll motorway carries (D8, N202, SS1, SP62, DK7, S7); "E65" alone may be either. */
+const ORDINARY = /^(D|DN|DJ|DK|DW|N|RN|SS|SP|SR|S|B|L|K|CV)\d/;
+const MOTORWAY = /^(A|AP|M)\d/;
+
+/** The stretches of a leg [from km, to km] on numbered roads that are never a toll motorway (31 Dec, costs/tollKm.ts). */
+export function ordinaryRoads(steps: { distanceKm: number; instruction: string }[]): [number, number][] {
+  const out: [number, number][] = [];
+  let at = 0;
+  for (const st of steps) {
+    const codes = [...st.instruction.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').matchAll(DRIVEN)].flatMap((m) => m[1].split('/')).map(sameRoad);
+    const to = at + st.distanceKm;
+    if (codes.some((c) => ORDINARY.test(c)) && !codes.some((c) => MOTORWAY.test(c))) {
+      const last = out[out.length - 1];
+      if (last && last[1] === at) last[1] = to;
+      else out.push([at, to]);
+    }
+    at = to;
+  }
+  return out;
+}

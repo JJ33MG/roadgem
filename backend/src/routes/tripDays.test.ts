@@ -1,5 +1,7 @@
 // Writing the day texts (25 Dec): each day gets its routed road, days in one town know each other, and a day that
 // repeats another or leaves the road is written once more.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const db = vi.hoisted(() => ({
@@ -59,5 +61,22 @@ describe('fillDays', () => {
     await fillDays('t1');
     expect(claude.generateTripDay).toHaveBeenCalledTimes(1);
     expect((claude.generateTripDay.mock.calls[0][0] as Ask).already).toContain('Sight 3 (Place 3)');
+  });
+
+  it('sends nobody through Bosnia on a road that stays in Croatia: asked again, then cut (31 Dec)', async () => {
+    const r = JSON.parse(readFileSync(join(__dirname, '../costs/fixtures/tollRoutes.json'), 'utf8'))['split-dubrovnik'];
+    db.trip.findUnique.mockResolvedValue({
+      ...trip, days: 1, destination: 'Dubrovnik, Croatia', startLocation: 'Split', stops: JSON.stringify([{ location: 'Split, Croatia', latitude: 43.5081, longitude: 16.4402 }, { location: 'Dubrovnik, Croatia', latitude: 42.6507, longitude: 18.0944 }]),
+      planner: JSON.stringify({ gemsEnabled: false, transportType: 'own_car', overnights: ['Dubrovnik, Croatia'], route: r.route, legs: r.legs }),
+    });
+    claude.generateTripDay.mockImplementation(async (i: Ask) => ({ day: i.day, overnight: '', morning: slot('Leave Split', 'Split, Croatia', 'Follow the coast. Cross briefly into Bosnia at Neum.'), afternoon: slot('Lunch in Neum', 'Neum, Bosnia and Herzegovina', 'Eat by the sea.') }));
+    await fillDays('t1');
+    const asks = claude.generateTripDay.mock.calls.map((c) => c[0] as Ask & { road: { countries: string[] } });
+    expect(asks).toHaveLength(2);
+    expect(asks[0].road.countries).toEqual(['HR']);
+    expect(asks[1].fix!.join()).toContain('stays in Croatia');
+    const [morning, afternoon] = saved()[0].activities.create;
+    expect(morning).toMatchObject({ activity: 'Leave Split', description: 'Follow the coast.' });
+    expect(afternoon).toMatchObject({ activity: 'Dubrovnik', description: '' });
   });
 });

@@ -277,6 +277,8 @@
     "a4": "Un road trip par an : le Trip pass débloque tout pour ce voyage, une fois. Plusieurs voyages, ou beaucoup de planification et de comparaisons : Plus.",
     "q5": "Comment marche l'itinéraire le moins cher ?",
     "a5": "RoamGem demande aussi à Google l'itinéraire sans péages et chiffre les deux. Si tu économises, tu vois combien et combien de temps en plus, et tu changes en un geste.",
+    "q6": "Que comprennent les coûts du voyage ?",
+    "a6": "Le carburant ou la recharge pour le véhicule choisi : essence pour une voiture, électricité pour une voiture électrique, diesel pour un van aménagé ou une caravane. Les péages d'autoroute moyens en France, en Italie, en Espagne, au Portugal, en Croatie, en Pologne et en Grèce, et les vignettes d'Autriche, de Suisse, de Tchéquie, de Slovaquie, de Slovénie et de Hongrie. Ce sont des estimations, et chaque voyage affiche la date de ses prix. Les ferries, les péages en Norvège et les grands ponts danois ne sont pas compris ; le voyage te le dit si ton itinéraire en emprunte un.",
     "resume": "Ton compte est prêt. Coche la case pour démarrer Plus.",
     "paymentsSoon": "Les paiements ouvrent bientôt. Plus n’est pas encore en vente."
   },

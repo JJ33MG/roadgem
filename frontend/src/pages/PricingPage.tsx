@@ -20,7 +20,7 @@ import { OFFER_EUR, activeOffer, countdown, endOffer } from '@/lib/offer';
 const FREE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `pricing.free${n}`);
 const PASS = ['pricing.pass1', 'pricing.everyGem', 'pricing.filters', 'pricing.cheapest', 'pricing.pdf', 'pricing.pass6'];
 const PLUS = ['pricing.plus1', 'pricing.everyGem', 'pricing.filters', 'pricing.cheapest', 'pricing.pdf', 'pricing.plus6', 'pricing.plus7', 'pricing.plus8', 'pricing.plus9'];
-const FAQS = [1, 2, 3, 4, 5].map((n) => ({ q: `pricing.q${n}`, a: `pricing.a${n}` }));
+const FAQS = [1, 2, 3, 4, 5, 6].map((n) => ({ q: `pricing.q${n}`, a: `pricing.a${n}` }));
 
 const head = { fontWeight: 400, letterSpacing: '-0.035em' } as const;
 

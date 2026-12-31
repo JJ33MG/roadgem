@@ -277,6 +277,8 @@
     "a4": "One road trip a year: the Trip pass unlocks everything for that trip, once. Several trips, or planning and comparing a lot: Plus.",
     "q5": "How does the cheapest route work?",
     "a5": "RoamGem also asks Google for the route without toll roads and prices both. When it saves money, you see how much and how much longer it takes, and switch in one tap.",
+    "q6": "What do the trip costs cover?",
+    "a6": "Fuel or charging for the vehicle you pick: petrol for a car, power for an electric car, diesel for a campervan or a caravan. Average motorway tolls in France, Italy, Spain, Portugal, Croatia, Poland and Greece, and the vignettes of Austria, Switzerland, Czechia, Slovakia, Slovenia and Hungary. They are estimates, and every trip shows the date of its prices. Ferries, Norwegian road tolls and the big Danish bridges are not included; the trip tells you when your route uses one.",
     "resume": "Your account is ready. Tick the box to start Plus.",
     "paymentsSoon": "Payments open soon. Plus is not for sale yet."
   },

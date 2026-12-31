@@ -488,7 +488,7 @@ function pricingPage(p: Page): SsrPage {
   const FREE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `pricing.free${n}`);
   const PASS = ['pricing.pass1', 'pricing.everyGem', 'pricing.filters', 'pricing.cheapest', 'pricing.pdf', 'pricing.pass6'];
   const PLUS = ['pricing.plus1', 'pricing.everyGem', 'pricing.filters', 'pricing.cheapest', 'pricing.pdf', 'pricing.plus6', 'pricing.plus7', 'pricing.plus8', 'pricing.plus9'];
-  const FAQ = [1, 2, 3, 4, 5].map((n) => ({ q: p.t(`pricing.q${n}`), a: p.t(`pricing.a${n}`) }));
+  const FAQ = [1, 2, 3, 4, 5, 6].map((n) => ({ q: p.t(`pricing.q${n}`), a: p.t(`pricing.a${n}`) }));
   const list = (keys: string[]) => `<ul class="mt-16 grid gap-8 p-0" style="list-style:none">${keys.map((k) => `<li class="border-t border-rule pt-8">${escHtml(p.t(k))}${keys === PASS && k === 'pricing.cheapest' ? `<span class="mt-[4px] block text-[15px] text-muted">${escHtml(p.t('pricing.tollExample', { amount: money(95, p.l, true), hours: 2 }))}</span>` : ''}</li>`).join('')}</ul>`;
   const plan = (title: string, price: string, keys: string[], cta: string) => `<section class="rounded-card border border-rule bg-paper p-24"><h2 class="text-[20px] text-ink" style="font-weight:500">${escHtml(title)}</h2>`
     + `<p class="mt-8 text-ink"><span class="num font-display text-[56px]" style="${HEAD}">${escHtml(price)}</span></p>${list(keys)}${cta}</section>`;

@@ -33,8 +33,11 @@ export const TABLES = {
   tollFactor: { car: 1, ev: 1, campervan: 1.5, caravan: 1.5 },
   /** The shortest vignette a road-tripper buys (bought once per trip). */
   vignettes: {
-    AT: { label: 'Austrian 10-day vignette', price: 12.8 },
-    CH: { label: 'Swiss yearly vignette', price: 43 },
+    // 31 Dec: the 2027 prices. AT 13.00 from 1 January 2027 (ÖAMTC's table; the National Council held the rise to 2%);
+    // CH CHF 40, valid 1 December 2026 to 31 January 2028 (ch.ch), about €43 at the rate of December. The other prices
+    // here and the fuel prices are those of `updated`, so these two carry their year in the label.
+    AT: { label: 'Austrian 10-day vignette 2027', price: 13 },
+    CH: { label: 'Swiss yearly vignette 2027', price: 43 },
     CZ: { label: 'Czech 10-day vignette', price: 12.5 },
     SK: { label: 'Slovak 10-day vignette', price: 12 },
     SI: { label: 'Slovenian 7-day vignette', price: 16 },

@@ -619,8 +619,8 @@
     "pricesOf": "Estimate, prices of {{date}}"
   },
   "vignette": {
-    "AT": "Austrian 10-day vignette",
-    "CH": "Swiss yearly vignette",
+    "AT": "Austrian 10-day vignette 2027",
+    "CH": "Swiss yearly vignette 2027",
     "CZ": "Czech 10-day vignette",
     "SK": "Slovak 10-day vignette",
     "SI": "Slovenian 7-day vignette",
@@ -1014,6 +1014,53 @@
       "per100Note": "Fuel or charging and tolls for 100 km of motorway, and the vignette once.",
       "routes": "Routes through this country",
       "estimate": "Averages from RoamGem's price tables, rounded: an estimate, with prices from {{date}}."
+    },
+    "readyTrip": "See a trip we planned on this route",
+    "checked": "Checked on {{date}}.",
+    "fact": {
+      "peljesac": "Over the Pelješac bridge you stay in Croatia the whole way: no border at Neum. The bridge is free. The old coast road through Neum crosses a strip of Bosnia and Herzegovina, with a border check in and out.",
+      "splitToll": "You pay toll on one part only: the A1 motorway from Dugopolje, just outside Split, to Karamatići near Ploče. That is about €7.30 for a car, some 10% more in summer. The roads after it, to the bridge and on to Dubrovnik, are toll-free.",
+      "croatia2027": "From 1 March 2027 Croatia is due to switch to electronic tolls without barriers. Look at hac.hr shortly before you leave to see how to pay with a foreign number plate.",
+      "neuschwansteinFree": "Germany has no motorway toll and no vignette for cars and campervans. On this route you pay for fuel and for parking.",
+      "neuschwansteinWay": "The usual way is the A96 to Landsberg and then the B17 past Schongau, about 120 km. The A95 also works. Count on up to two hours with traffic.",
+      "neuschwansteinPark": "You cannot drive up to the castle: the roads to it are closed to visitors' cars. You park in Hohenschwangau (P1 to P4, paid), campervans only on P2, and go up on foot, by shuttle bus or by horse carriage. Parking is not in the estimate.",
+      "swissVignette": "Switzerland has only a yearly vignette: CHF 40, about €43. The 2027 vignette is valid from 1 December 2026 to 31 January 2028; the 2026 one stops on 31 January 2027. There is no version for a day or a week.",
+      "brunig": "The shortest way goes by Lucerne and over the Brünig pass to Interlaken. The pass is normally open in winter too; check the road before you go when it snows."
+    },
+    "calc": {
+      "open": "Trip cost calculator: your own route",
+      "withYours": "Calculate it with your own consumption",
+      "route": "Route",
+      "own": "My own route: km per country",
+      "ownKm": "Or your own route: the km you drive in each country",
+      "country": "Country",
+      "add": "Add a country",
+      "useFuel": "Your fuel use, litres per 100 km (30 mpg US = 7.8)",
+      "useEv": "Your consumption, kWh per 100 km",
+      "back": "There and back (each vignette counted once)",
+      "submit": "Calculate",
+      "result": "What it costs",
+      "oneWay": "{{km}} km one way",
+      "bothWays": "{{km}} km there and back",
+      "empty": "Fill in the km for at least one country to see the costs.",
+      "failed": "The costs could not be loaded. Please try again.",
+      "plan": "Plan this trip for free",
+      "routePage": "More about this route",
+      "how": "How the calculator works",
+      "howFuel": "Fuel: the km in a country, times your use per 100 km, times the average price there. An example: 500 km in Germany with a car that uses {{use}} litres per 100 km, at {{price}} a litre, is {{total}}.",
+      "howTolls": "Tolls: an average per kilometre driven in countries with toll motorways, and {{factor}} times that for a campervan or a caravan. If you stay on toll motorways all the way, you pay more than this average.",
+      "howVignettes": "Vignettes: the shortest one for a car in each country that needs it, counted once per trip. For a longer stay you may need a longer one.",
+      "howNot": "Not included: tolls in Norway, the big bridges in Denmark, the Romanian rovinieta, separate tolls for tunnels and mountain roads such as the Brenner, ferries, parking and stickers for low-emission zones.",
+      "howAverage": "For {{countries}} (Ø) we have no fuel price of their own, so the calculator uses a European average.",
+      "prices": "Fuel, tolls and vignettes in {{count}} countries",
+      "col": {
+        "petrol": "Petrol, litre",
+        "diesel": "Diesel, litre",
+        "toll": "Toll, 100 km by car",
+        "vignette": "Vignette"
+      },
+      "average": "Ø",
+      "notIn": "extra"
     }
   },
   "consent": {

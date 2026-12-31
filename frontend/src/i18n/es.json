@@ -619,8 +619,8 @@
     "pricesOf": "Estimación, precios del {{date}}"
   },
   "vignette": {
-    "AT": "Viñeta austriaca de 10 días",
-    "CH": "Viñeta suiza anual",
+    "AT": "Viñeta austriaca 2027 de 10 días",
+    "CH": "Viñeta suiza anual 2027",
     "CZ": "Viñeta checa de 10 días",
     "SK": "Viñeta eslovaca de 10 días",
     "SI": "Viñeta eslovena de 7 días",
@@ -1014,6 +1014,53 @@
       "per100Note": "Combustible o recarga y peajes para 100 km de autopista, y la viñeta una vez.",
       "routes": "Rutas que cruzan este país",
       "estimate": "Promedios de las tablas de precios de RoamGem, redondeados: una estimación, con precios del {{date}}."
+    },
+    "readyTrip": "Mira un viaje que planificamos en esta ruta",
+    "checked": "Comprobado el {{date}}.",
+    "fact": {
+      "peljesac": "Por el puente de Pelješac no sales de Croacia en todo el camino: sin frontera en Neum. El puente es gratis. La antigua carretera de la costa por Neum cruza una franja de Bosnia y Herzegovina, con control al entrar y al salir.",
+      "splitToll": "Solo pagas peaje en una parte: la autopista A1 desde Dugopolje, justo a las afueras de Split, hasta Karamatići, cerca de Ploče. Son unos 7,30 € para un coche, alrededor de un 10 % más en verano. Las carreteras siguientes, hasta el puente y Dubrovnik, no tienen peaje.",
+      "croatia2027": "A partir del 1 de marzo de 2027, Croacia prevé pasar al peaje electrónico sin barreras. Mira en hac.hr poco antes de salir cómo se paga con matrícula extranjera.",
+      "neuschwansteinFree": "Alemania no tiene peaje de autopista ni viñeta para coches y autocaravanas. En esta ruta pagas el combustible y el aparcamiento.",
+      "neuschwansteinWay": "El camino habitual es la A96 hasta Landsberg y luego la B17 por Schongau, unos 120 km. La A95 también sirve. Cuenta con hasta dos horas si hay tráfico.",
+      "neuschwansteinPark": "No puedes subir en coche hasta el castillo: las carreteras de acceso están cerradas a los coches de los visitantes. Se aparca en Hohenschwangau (P1 a P4, de pago), las autocaravanas solo en el P2, y se sube a pie, en autobús lanzadera o en coche de caballos. El aparcamiento no está en la estimación.",
+      "swissVignette": "Suiza solo tiene una viñeta anual: 40 CHF, unos 43 €. La viñeta de 2027 vale del 1 de diciembre de 2026 al 31 de enero de 2028; la de 2026 termina el 31 de enero de 2027. No hay versión para un día o una semana.",
+      "brunig": "El camino más corto pasa por Lucerna y el puerto de Brünig hasta Interlaken. El puerto suele estar abierto también en invierno; comprueba la carretera antes de salir si nieva."
+    },
+    "calc": {
+      "open": "Calcula el coste de tu propia ruta",
+      "withYours": "Calcúlalo con tu propio consumo",
+      "route": "Ruta",
+      "own": "Mi propia ruta: km por país",
+      "ownKm": "O tu propia ruta: los km que haces en cada país",
+      "country": "País",
+      "add": "Añadir un país",
+      "useFuel": "Tu consumo, litros cada 100 km",
+      "useEv": "Tu consumo, kWh cada 100 km",
+      "back": "Ida y vuelta (cada viñeta se cuenta una vez)",
+      "submit": "Calcular",
+      "result": "Lo que cuesta",
+      "oneWay": "{{km}} km solo ida",
+      "bothWays": "{{km}} km ida y vuelta",
+      "empty": "Indica los km de al menos un país para ver los costes.",
+      "failed": "No se pudieron cargar los costes. Inténtalo de nuevo.",
+      "plan": "Planifica este viaje gratis",
+      "routePage": "Más sobre esta ruta",
+      "how": "Cómo calcula la calculadora",
+      "howFuel": "Combustible: los km en un país, por tu consumo cada 100 km, por el precio medio allí. Un ejemplo: 500 km en Alemania con un coche que gasta {{use}} litros cada 100 km, a {{price}} el litro, son {{total}}.",
+      "howTolls": "Peajes: una media por kilómetro recorrido en los países con autopistas de peaje, y {{factor}} veces esa media para una autocaravana o una caravana. Si vas todo el camino por autopistas de peaje, pagas más que esta media.",
+      "howVignettes": "Viñetas: la más corta para un coche en cada país que la exige, contada una vez por viaje. Para una estancia más larga quizá necesites una de mayor duración.",
+      "howNot": "No incluido: los peajes de Noruega, los grandes puentes de Dinamarca, la rovinieta rumana, los peajes propios de túneles y carreteras de montaña como el Brennero, ferris, aparcamiento y distintivos para zonas de bajas emisiones.",
+      "howAverage": "Para {{countries}} (Ø) no tenemos un precio propio del combustible; ahí la calculadora usa una media europea.",
+      "prices": "Combustible, peajes y viñetas en {{count}} países",
+      "col": {
+        "petrol": "Gasolina, litro",
+        "diesel": "Diésel, litro",
+        "toll": "Peaje, 100 km en coche",
+        "vignette": "Viñeta"
+      },
+      "average": "Ø",
+      "notIn": "aparte"
     }
   },
   "consent": {

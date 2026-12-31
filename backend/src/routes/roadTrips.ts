@@ -6,6 +6,7 @@ import {
   COST_COUNTRIES, VEHICLE_SLUGS, costRouteText, countryName, countryText, inCountry, countryView, findCostCountry, isCostLang, placeName, planName, vehicleFromSlug,
 } from '../seo/costPages';
 import { tripCostLinks } from '../seo/tripCostLinks';
+import { calcView, parseCalc } from '../seo/calculator';
 import { TABLES } from '../costs/tables';
 import { TRAINS_OVERVIEW, TRAIN_ROUTES, findTrainRoute, trainRouteView } from '../seo/trainPages';
 
@@ -57,6 +58,11 @@ router.get('/road-costs/country/:country', (req, res) => {
     routes: view.routes.map((r) => ({ ...r, fromName: placeName(r.from, l ?? 'en'), toName: placeName(r.to, l ?? 'en') })),
     text: l ? countryText(c.code, l) : null,
   });
+});
+// The calculator (31 Dec): a route or km per country, vehicle and consumption, straight from the tables.
+router.get('/road-costs/calculator', (req, res) => {
+  const l = cacheable(res, langOf(req.headers['x-lang'])) ?? 'en';
+  res.json(calcView(parseCalc(req.query), l));
 });
 router.get('/road-costs/:slug', (req, res) => {
   const r = findCostRoute(req.params.slug);

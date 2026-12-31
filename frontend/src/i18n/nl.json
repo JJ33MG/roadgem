@@ -619,8 +619,8 @@
     "pricesOf": "Schatting, prijzen van {{date}}"
   },
   "vignette": {
-    "AT": "Oostenrijks vignet (10 dagen)",
-    "CH": "Zwitsers jaarvignet",
+    "AT": "Oostenrijks vignet 2027 (10 dagen)",
+    "CH": "Zwitsers jaarvignet 2027",
     "CZ": "Tsjechisch vignet (10 dagen)",
     "SK": "Slowaaks vignet (10 dagen)",
     "SI": "Sloveens vignet (7 dagen)",
@@ -1014,6 +1014,53 @@
       "per100Note": "Brandstof of laden en tol voor 100 km snelweg, en het vignet één keer.",
       "routes": "Routes door dit land",
       "estimate": "Gemiddelden uit de prijstabellen van RoamGem, afgerond: een schatting, met prijzen van {{date}}."
+    },
+    "readyTrip": "Bekijk een trip die we op deze route planden",
+    "checked": "Nagekeken op {{date}}.",
+    "fact": {
+      "peljesac": "Over de Pelješac-brug blijf je de hele weg in Kroatië: geen grens bij Neum. De brug is gratis. De oude kustweg door Neum gaat door een strook van Bosnië en Herzegovina, met een grenscontrole erin en eruit.",
+      "splitToll": "Je betaalt maar op één stuk tol: de snelweg A1 van Dugopolje, net buiten Split, tot Karamatići bij Ploče. Dat is ongeveer € 7,30 voor een auto, in de zomer zo'n 10% meer. De wegen daarna, naar de brug en verder naar Dubrovnik, zijn tolvrij.",
+      "croatia2027": "Vanaf 1 maart 2027 wil Kroatië overstappen op elektronische tol zonder slagbomen. Kijk kort voor vertrek op hac.hr hoe je met een buitenlandse nummerplaat betaalt.",
+      "neuschwansteinFree": "Duitsland heeft geen tol en geen vignet voor auto's en campers. Op deze route betaal je brandstof en parkeren.",
+      "neuschwansteinWay": "De gebruikelijke weg is de A96 tot Landsberg en dan de B17 langs Schongau, ongeveer 120 km. Via de A95 kan ook. Reken met verkeer op zo'n twee uur.",
+      "neuschwansteinPark": "Je kunt niet tot bij het kasteel rijden: de wegen ernaartoe zijn afgesloten voor auto's van bezoekers. Je parkeert in Hohenschwangau (P1 tot P4, betaald), campers alleen op P2, en gaat te voet, met de pendelbus of met de paardenkoets naar boven. Parkeren zit niet in de schatting.",
+      "swissVignette": "Zwitserland heeft alleen een jaarvignet: CHF 40, ongeveer € 43. Het vignet 2027 is geldig van 1 december 2026 tot en met 31 januari 2028; dat van 2026 stopt op 31 januari 2027. Een versie voor een dag of een week bestaat niet.",
+      "brunig": "De kortste weg gaat langs Luzern en over de Brünigpas naar Interlaken. De pas is normaal ook in de winter open; kijk de weg na voor je vertrekt als het sneeuwt."
+    },
+    "calc": {
+      "open": "Bereken de kosten van je eigen route",
+      "withYours": "Bereken het met je eigen verbruik",
+      "route": "Route",
+      "own": "Mijn eigen route: km per land",
+      "ownKm": "Of je eigen route: de km die je in elk land rijdt",
+      "country": "Land",
+      "add": "Land toevoegen",
+      "useFuel": "Je verbruik, liter per 100 km",
+      "useEv": "Je verbruik, kWh per 100 km",
+      "back": "Heen en terug (elk vignet telt één keer)",
+      "submit": "Bereken",
+      "result": "Wat het kost",
+      "oneWay": "{{km}} km enkele reis",
+      "bothWays": "{{km}} km heen en terug",
+      "empty": "Vul de km voor minstens één land in om de kosten te zien.",
+      "failed": "De kosten konden niet geladen worden. Probeer het opnieuw.",
+      "plan": "Plan deze trip gratis",
+      "routePage": "Meer over deze route",
+      "how": "Zo rekent de calculator",
+      "howFuel": "Brandstof: de km in een land, maal je verbruik per 100 km, maal de gemiddelde prijs daar. Een voorbeeld: 500 km in Duitsland met een auto die {{use}} liter per 100 km verbruikt, aan {{price}} per liter, is {{total}}.",
+      "howTolls": "Tol: een gemiddelde per gereden kilometer in landen met tolwegen, en {{factor}} keer zoveel voor een camper of een caravan. Blijf je de hele weg op tolwegen, dan betaal je meer dan dit gemiddelde.",
+      "howVignettes": "Vignetten: het kortste voor een auto in elk land dat er een vraagt, één keer per trip geteld. Voor een langer verblijf heb je misschien een langer vignet nodig.",
+      "howNot": "Niet meegerekend: tol in Noorwegen, de grote bruggen in Denemarken, de Roemeense rovinieta, aparte tol voor tunnels en bergwegen zoals de Brenner, veerboten, parkeren en stickers voor milieuzones.",
+      "howAverage": "Voor {{countries}} (Ø) hebben we geen eigen brandstofprijs; daar rekent de calculator met een Europees gemiddelde.",
+      "prices": "Brandstof, tol en vignetten in {{count}} landen",
+      "col": {
+        "petrol": "Benzine, liter",
+        "diesel": "Diesel, liter",
+        "toll": "Tol, 100 km met de auto",
+        "vignette": "Vignet"
+      },
+      "average": "Ø",
+      "notIn": "extra"
     }
   },
   "consent": {

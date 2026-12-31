@@ -56,7 +56,7 @@ export function siteHandler(indexHtml: string, db: SiteDb, assets: AdAssets | nu
     // The content only for pages Google may show; a database hiccup leaves the page as the app alone.
     const lang = isLang(req.query.lang) ? req.query.lang : undefined;
     let dbFailed = false;
-    const ssr = meta?.index ? await ssrPage(req.path, lang, db).catch(() => { dbFailed = true; return null; }) : null;
+    const ssr = meta?.index ? await ssrPage(req.path, lang, db, req.query).catch(() => { dbFailed = true; return null; }) : null;
     // A destination the database does not hold is a 404, not an empty page (soft 404).
     if (meta && !ssr && !dbFailed && /^\/destinations\/[^/]+\/?$/.test(req.path)) meta = null;
     let html = renderIndex(indexHtml, meta ?? NOT_FOUND);

@@ -619,8 +619,8 @@
     "pricesOf": "Stima, prezzi del {{date}}"
   },
   "vignette": {
-    "AT": "Vignetta austriaca (10 giorni)",
-    "CH": "Vignetta svizzera annuale",
+    "AT": "Vignetta austriaca 2027 (10 giorni)",
+    "CH": "Vignetta svizzera annuale 2027",
     "CZ": "Vignetta ceca (10 giorni)",
     "SK": "Vignetta slovacca (10 giorni)",
     "SI": "Vignetta slovena (7 giorni)",
@@ -1014,6 +1014,53 @@
       "per100Note": "Carburante o ricarica e pedaggi per 100 km di autostrada, e la vignetta una volta.",
       "routes": "Percorsi che attraversano questo paese",
       "estimate": "Medie delle tabelle prezzi di RoamGem, arrotondate: una stima, con i prezzi del {{date}}."
+    },
+    "readyTrip": "Guarda un viaggio che abbiamo pianificato su questo percorso",
+    "checked": "Controllato il {{date}}.",
+    "fact": {
+      "peljesac": "Dal ponte di Pelješac resti in Croazia per tutto il percorso: nessuna frontiera a Neum. Il ponte è gratuito. La vecchia strada costiera per Neum attraversa una striscia di Bosnia ed Erzegovina, con un controllo in entrata e uno in uscita.",
+      "splitToll": "Paghi il pedaggio solo su un tratto: l'autostrada A1 da Dugopolje, appena fuori Spalato, a Karamatići vicino a Ploče. Sono circa 7,30 € per un'auto, più o meno il 10% in più in estate. Le strade dopo, fino al ponte e a Dubrovnik, sono senza pedaggio.",
+      "croatia2027": "Dal 1° marzo 2027 la Croazia prevede di passare al pedaggio elettronico senza barriere. Guarda su hac.hr poco prima di partire come si paga con una targa straniera.",
+      "neuschwansteinFree": "La Germania non ha pedaggi autostradali né vignetta per auto e camper. Su questo percorso paghi il carburante e il parcheggio.",
+      "neuschwansteinWay": "La strada abituale è l'A96 fino a Landsberg e poi la B17 per Schongau, circa 120 km. Va bene anche l'A95. Con il traffico calcola fino a due ore.",
+      "neuschwansteinPark": "Non puoi salire al castello in auto: le strade che ci arrivano sono chiuse alle auto dei visitatori. Si parcheggia a Hohenschwangau (da P1 a P4, a pagamento), i camper solo al P2, e si sale a piedi, con la navetta o in carrozza. Il parcheggio non è nella stima.",
+      "swissVignette": "La Svizzera ha solo una vignetta annuale: 40 CHF, circa 43 €. La vignetta 2027 vale dal 1° dicembre 2026 al 31 gennaio 2028; quella del 2026 finisce il 31 gennaio 2027. Non esiste una versione per un giorno o una settimana.",
+      "brunig": "La strada più corta passa per Lucerna e il passo del Brünig fino a Interlaken. Il passo di solito è aperto anche in inverno; se nevica, controlla la strada prima di partire."
+    },
+    "calc": {
+      "open": "Calcola il costo del tuo percorso",
+      "withYours": "Calcolalo con i tuoi consumi",
+      "route": "Percorso",
+      "own": "Il mio percorso: km per paese",
+      "ownKm": "O il tuo percorso: i km che fai in ogni paese",
+      "country": "Paese",
+      "add": "Aggiungi un paese",
+      "useFuel": "I tuoi consumi, litri per 100 km",
+      "useEv": "I tuoi consumi, kWh per 100 km",
+      "back": "Andata e ritorno (ogni vignetta conta una volta)",
+      "submit": "Calcola",
+      "result": "Quanto costa",
+      "oneWay": "{{km}} km di sola andata",
+      "bothWays": "{{km}} km andata e ritorno",
+      "empty": "Indica i km di almeno un paese per vedere i costi.",
+      "failed": "Non è stato possibile caricare i costi. Riprova.",
+      "plan": "Pianifica questo viaggio gratis",
+      "routePage": "Di più su questo percorso",
+      "how": "Come calcola il calcolatore",
+      "howFuel": "Carburante: i km in un paese, per i tuoi consumi ogni 100 km, per il prezzo medio sul posto. Un esempio: 500 km in Germania con un'auto che consuma {{use}} litri per 100 km, a {{price}} al litro, fanno {{total}}.",
+      "howTolls": "Pedaggi: una media per chilometro percorso nei paesi con autostrade a pagamento, e {{factor}} volte quella media per un camper o una roulotte. Se resti sempre su autostrade a pagamento, paghi più di questa media.",
+      "howVignettes": "Vignette: la più breve per un'auto in ogni paese che la richiede, contata una volta per viaggio. Per un soggiorno più lungo può servirti una di durata maggiore.",
+      "howNot": "Non compresi: i pedaggi in Norvegia, i grandi ponti in Danimarca, la rovinieta rumena, i pedaggi separati di tunnel e strade di montagna come il Brennero, traghetti, parcheggi e bollini per le zone a basse emissioni.",
+      "howAverage": "Per {{countries}} (Ø) non abbiamo un prezzo del carburante proprio; lì il calcolatore usa una media europea.",
+      "prices": "Carburante, pedaggi e vignette in {{count}} paesi",
+      "col": {
+        "petrol": "Benzina, litro",
+        "diesel": "Gasolio, litro",
+        "toll": "Pedaggio, 100 km in auto",
+        "vignette": "Vignetta"
+      },
+      "average": "Ø",
+      "notIn": "a parte"
     }
   },
   "consent": {

@@ -14,6 +14,7 @@ import {
 } from './costPages';
 import type { Vehicle } from '../costs/costs';
 import type { Lang } from '../i18n/lang';
+import { CALC_COUNTRIES, calcView, parseCalc } from './calculator';
 import { PRICES, has, tr } from './ssrText';
 import { TRAINS_OVERVIEW, TRAIN_ROUTES, findTrainRoute, trainRouteView } from './trainPages';
 
@@ -45,6 +46,7 @@ const money = (n: number, l: Lang, whole = false) =>
   new Intl.NumberFormat(LOCALE[l], { style: 'currency', currency: 'EUR', minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }).format(n);
 const num = (n: number, l: Lang) => new Intl.NumberFormat(LOCALE[l]).format(n);
 const day = (iso: string, l: Lang) => new Intl.DateTimeFormat(LOCALE[l], { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${iso}T12:00:00Z`));
+const longDay = (iso: string, l: Lang) => new Intl.DateTimeFormat(LOCALE[l], { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(`${iso}T12:00:00Z`));
 
 /** Builds one page: links keep the ?lang= the page was opened with, so a crawler stays in that language. */
 class Page {
@@ -52,7 +54,8 @@ class Page {
   t = (key: string, vars?: Record<string, string | number>) => tr(this.l, key, vars);
   href(path: string): string {
     if (!this.keepLang) return path;
-    return `${path}${path.includes('?') ? '&' : '?'}lang=${this.l}`;
+    const [page, hash] = path.split('#');
+    return `${page}${page.includes('?') ? '&' : '?'}lang=${this.l}${hash ? `#${hash}` : ''}`;
   }
   a(path: string, text: string, cls = '', extra = ''): string {
     return `<a href="${escHtml(this.href(path))}"${cls ? ` class="${cls}"` : ''}${extra}>${escHtml(text)}</a>`;
@@ -194,7 +197,8 @@ function costRoutePage(p: Page, slug: string, vehicleSlug?: string): SsrPage | n
     + `</ul></nav>`
     + `<div class="mt-24 grid gap-16 md:grid-cols-2">${order.map((x) => `<section class="rounded-card border bg-paper p-24 ${x === vehicle ? 'border-ink md:col-span-2' : 'border-rule'}">`
       + `<h2 class="text-[21px] text-ink" style="font-weight:500">${escHtml(p.t(`vehicle.${x}`))}</h2><div class="mt-8">${costTable(p, v.byVehicle[x])}</div></section>`).join('')}</div>`
-    + `<p class="mt-16 text-[17px]">${p.a(plan, p.t('cp.planRoute'))}</p>`
+    + `<p class="mt-16 flex flex-wrap gap-x-24 gap-y-8 text-[17px]">${p.a(plan, p.t('cp.planRoute'))}${p.a(`/costs/calculator#route=${r.slug}${vehicle ? `&vehicle=${vehicle}` : ''}`, p.t('cp.calc.withYours'))}${r.trip ? p.a(`/trips/${r.trip}`, p.t('cp.readyTrip')) : ''}</p>`
+    + ((r.facts ?? []).length ? `<section class="mt-40">${h2(p.t('rt.tips'))}${ul(r.facts!.map((k) => escHtml(p.t(`cp.fact.${k}`))), 'mt-12 grid max-w-[68ch] gap-12 pl-24 text-[17px]')}${para(p.t('cp.checked', { date: longDay(r.checked!, p.l) }), 'mt-12 text-[15px] text-muted')}</section>` : '')
     + ((r.extraTolls ?? []).length ? ul(r.extraTolls!.map((k) => escHtml(p.t(`cp.extraToll.${k}`))), 'mt-24 grid gap-8 pl-24 text-[17px]') : '')
     + (warnings.length ? `<section class="mt-40">${h2(p.t('rt.before'))}${ul(warnings.map((w, i) => warning(p, w, v.byVehicle.car.warningCountries[i])))}</section>` : '')
     + (countries.length ? `<section class="mt-40">${h2(p.t('cp.countries'))}<ul class="mt-12 flex flex-wrap gap-x-24 gap-y-8 p-0" style="list-style:none">${countries.map((c) => `<li>${p.a(`/costs/country/${c.slug}`, countryName(c.code, p.l), 'text-[17px]')}</li>`).join('')}</ul></section>` : '')
@@ -205,6 +209,64 @@ function costRoutePage(p: Page, slug: string, vehicleSlug?: string): SsrPage | n
   return {
     html,
     jsonLd: [crumbs([[p.t('cp.title'), '/costs'], [name, `/costs/${r.slug}`], ...(vehicle ? [[p.t(`vehicle.${vehicle}`), `/costs/${r.slug}/${VEHICLE_SLUGS[vehicle]}`] as [string, string]] : [])])],
+  };
+}
+
+/** CalculatorPage.tsx: the same page as a plain form that works without JavaScript (the server reads the address). */
+function calculatorPage(p: Page, query: Record<string, unknown>): SsrPage {
+  const v = calcView(parseCalc(query), p.l);
+  const { input, result } = v;
+  const route = v.routes.find((r) => r.slug === input.route);
+  const field = 'h-[52px] w-full min-w-0 rounded-input border border-rule bg-paper px-12 text-[17px] text-ink';
+  const label = 'flex min-w-0 flex-col gap-[6px] text-[16px] text-muted';
+  const opt = (value: string, text: string, on: boolean) => `<option value="${escHtml(value)}"${on ? ' selected' : ''}>${escHtml(text)}</option>`;
+  const plan = v.plan ? planHref(v.plan) : '/plan';
+  const name = (r: { from: string; to: string }) => p.t('cp.route', { from: r.from, to: r.to });
+  const cell = (x: string) => `<td class="num py-8 pl-8 text-right text-ink">${escHtml(x)}</td>`;
+  const own = v.countries.filter((c) => c.petrol === null).map((c) => c.name).join(', ');
+  const html = `<div class="mx-auto max-w-[1040px] px-16 py-40 md:py-[64px]">`
+    + `<p class="text-[16px] text-muted">${p.a('/costs', p.t('cp.all'))}</p>`
+    + h1(v.text.h1, 'mt-12 font-display text-[34px] leading-[1.08] text-ink md:text-[50px]')
+    + `<div class="mt-16 grid max-w-[68ch] gap-12 text-[19px]">${v.text.intro.map((x) => para(x)).join('')}</div>`
+    + `<div class="mt-32 grid items-start gap-24 md:grid-cols-2">`
+    + `<form action="/costs/calculator" method="get" class="grid gap-16 rounded-card border border-rule bg-paper p-16 md:p-24">`
+      + (p.keepLang ? `<input type="hidden" name="lang" value="${p.l}" />` : '')
+      + `<label class="${label}">${escHtml(p.t('cp.calc.route'))}<select name="route" class="${field}">${opt('own', p.t('cp.calc.own'), !route)}${v.routes.map((r) => opt(r.slug, name(r), r.slug === input.route)).join('')}</select></label>`
+      + `<fieldset class="grid gap-8 border-0 p-0"><legend class="text-[16px] text-muted">${escHtml(p.t('cp.calc.ownKm'))}</legend>${[0, 1, 2, 3].map((i) => `<div class="mt-8 grid grid-cols-[minmax(0,1fr)_110px] gap-8">`
+        + `<select name="country" aria-label="${escHtml(p.t('cp.calc.country'))}" class="${field}"><option value=""></option>${v.countries.map((c) => opt(c.code, c.name, input.rows[i]?.code === c.code)).join('')}</select>`
+        + `<input name="km" type="number" min="1" max="5000" aria-label="km" placeholder="km" value="${input.rows[i]?.km ?? ''}" class="${field}" /></div>`).join('')}</fieldset>`
+      + `<label class="${label}">${escHtml(p.t('cp.vehicle'))}<select name="vehicle" class="${field}">${VEHICLES.map((x) => opt(x, p.t(`vehicle.${x}`), x === input.vehicle)).join('')}</select></label>`
+      + `<label class="${label}">${escHtml(p.t(input.vehicle === 'ev' ? 'cp.calc.useEv' : 'cp.calc.useFuel'))}<input name="use" type="number" min="1" max="60" step="0.1" value="${input.use ?? ''}" placeholder="${num(v.use[input.vehicle], p.l)}" class="${field}" /></label>`
+      + `<label class="flex min-h-[44px] items-center gap-12 text-[17px] text-ink"><input type="checkbox" name="back" value="1"${input.back ? ' checked' : ''} class="h-[22px] w-[22px] shrink-0" />${escHtml(p.t('cp.calc.back'))}</label>`
+      + `<button type="submit" class="btn-primary min-h-[48px]">${escHtml(p.t('cp.calc.submit'))}</button></form>`
+    + `<section class="rounded-card border border-ink bg-paper p-16 md:p-24">${h2(p.t('cp.calc.result'), 'font-display text-[26px] text-ink')}`
+      + (result
+        ? para(`${route ? `${name(route)}, ` : ''}${p.t(input.back ? 'cp.calc.bothWays' : 'cp.calc.oneWay', { km: num(result.km, p.l) })} · ${p.t(`vehicle.${input.vehicle}`)}`, 'mt-8 text-[17px]')
+          + `<div class="mt-12">${costTable(p, result.costs)}</div>`
+          + (v.extraTolls.length ? ul(v.extraTolls.map((k) => escHtml(p.t(`cp.extraToll.${k}`))), 'mt-12 grid gap-8 pl-24 text-[16px]') : '')
+        : para(p.t('cp.calc.empty'), 'mt-12 text-[17px]'))
+      + p.a(plan, p.t('cp.calc.plan'), 'btn-primary mt-24 min-h-[48px] w-full no-underline')
+      + para(p.t('home2.formNote'), 'mt-12 text-[15px] text-muted')
+      + (route ? `<p class="mt-12 text-[16px]">${p.a(`/costs/${route.slug}`, p.t('cp.calc.routePage'))}</p>` : '')
+      + para(p.t('cp.country.estimate', { date: day(v.updated, p.l) }), 'mt-12 text-[15px] text-muted')
+    + `</section></div>`
+    + (result?.costs.warnings.length ? `<section class="mt-40">${h2(p.t('rt.before'))}${ul(result.costs.warnings.map((w, i) => warning(p, w, result.costs.warningCountries[i])))}</section>` : '')
+    + `<section class="mt-40">${h2(p.t('cp.calc.how'))}${ul([
+      p.t('cp.calc.howFuel', { use: num(v.example.use, p.l), price: money(v.example.price, p.l), total: money(v.example.total, p.l) }),
+      p.t('cp.calc.howTolls', { factor: num(v.tollFactor, p.l) }), p.t('cp.calc.howVignettes'), p.t('cp.calc.howNot'), p.t('cp.calc.howAverage', { countries: own }),
+    ].map(escHtml), 'mt-12 grid max-w-[68ch] gap-12 pl-24 text-[17px]')}</section>`
+    + `<section class="mt-40">${h2(p.t('cp.calc.prices', { count: CALC_COUNTRIES.length }))}<div class="mt-12 overflow-x-auto"><table class="w-full text-[14px] md:text-[16px]"><thead><tr class="align-bottom">`
+      + `<th scope="col" class="py-8 text-left" style="font-weight:500">${escHtml(p.t('cp.calc.country'))}</th>${['petrol', 'diesel', 'toll', 'vignette'].map((k) => `<th scope="col" class="py-8 pl-8 text-right" style="font-weight:500">${escHtml(p.t(`cp.calc.col.${k}`))}</th>`).join('')}</tr></thead>`
+      + `<tbody>${v.countries.map((c) => `<tr class="border-t border-rule"><th scope="row" class="py-8 text-left" style="font-weight:400">${c.slug ? p.a(`/costs/country/${c.slug}`, c.name) : escHtml(c.name)}</th>`
+        + cell(c.petrol === null ? p.t('cp.calc.average') : money(c.petrol, p.l)) + cell(c.diesel === null ? p.t('cp.calc.average') : money(c.diesel, p.l))
+        + cell(c.tollKnown ? (c.toll100 ? money(c.toll100, p.l) : '–') : p.t('cp.calc.notIn')) + cell(c.vignetteKnown ? (c.vignette ? money(c.vignette, p.l) : '–') : p.t('cp.calc.notIn')) + `</tr>`).join('')}</tbody></table></div></section>`
+    + `</div>`;
+  return {
+    html,
+    jsonLd: [
+      crumbs([[p.t('cp.title'), '/costs'], [v.text.h1, '/costs/calculator']]),
+      { '@context': 'https://schema.org', '@type': 'WebApplication', name: v.text.h1, description: v.text.description, url: `${SITE}/costs/calculator`, applicationCategory: 'TravelApplication', operatingSystem: 'Any', inLanguage: p.l, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' } },
+    ],
   };
 }
 
@@ -244,6 +306,7 @@ function costsOverview(p: Page): SsrPage {
   const html = `<div class="mx-auto max-w-[1040px] px-16 py-40 md:py-[64px]">`
     + h1(p.t('cp.title'), 'font-display text-[40px] leading-[1.05] text-ink md:text-[56px]')
     + para(p.t('cp.lead'), 'mt-12 max-w-[56ch] text-[19px]')
+    + p.a('/costs/calculator', p.t('cp.calc.open'), 'btn-primary mt-24 min-h-[48px] no-underline')
     + ul(routes.map(({ r, car }) => `${p.a(`/costs/${r.slug}`, p.t('cp.route', { from: placeName(r.from, p.l), to: placeName(r.to, p.l) }))}: ${escHtml(p.t('cp.byCar', { price: money(car, p.l, true) }))}`), 'mt-32 grid gap-8 pl-24')
     + `<section class="mt-40">${h2(p.t('cp.countriesTitle'))}${ul(COST_COUNTRIES.map((c) => p.a(`/costs/country/${c.slug}`, countryName(c.code, p.l))))}</section>`
     + p.a('/plan', p.t('cp.planGemsAny'), 'btn-primary mt-32 min-h-[48px] no-underline')
@@ -515,11 +578,12 @@ function legalPage(p: Page, which: 'privacy' | 'terms'): SsrPage {
 // ---------- entry ----------
 
 /** The server-written content of a public page, or null where the app alone shows the page (accounts, trips, 404s). */
-export async function ssrPage(rawPath: string, lang: Lang | undefined, db: SsrDb): Promise<SsrPage | null> {
+export async function ssrPage(rawPath: string, lang: Lang | undefined, db: SsrDb, query: Record<string, unknown> = {}): Promise<SsrPage | null> {
   const path = rawPath.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
   const p = new Page(lang ?? 'en', Boolean(lang));
   let m: RegExpMatchArray | null;
   if ((m = path.match(/^\/costs\/country\/([a-z0-9-]+)$/))) return costCountryPage(p, m[1]);
+  if (path === '/costs/calculator') return calculatorPage(p, query);
   if ((m = path.match(/^\/costs\/([a-z0-9-]+)(?:\/([a-z-]+))?$/))) return costRoutePage(p, m[1], m[2]);
   if ((m = path.match(/^\/road-trips\/([a-z0-9-]+)$/))) return roadTripPage(p, m[1]);
   if ((m = path.match(/^\/trains\/([a-z0-9-]+)$/))) return trainRoutePage(p, m[1]);

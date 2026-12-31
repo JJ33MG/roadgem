@@ -76,7 +76,7 @@ describe('the cost pages\' data (10 Dec: NL, DE and EN, per vehicle, per country
   it('sends a country page with the tables\' facts and the routes through it', async () => {
     const de = await json(await get('/road-costs/country/austria', 'de'));
     expect(de.name).toBe('Österreich');
-    expect(de.vignette).toEqual({ label: '10-Tages-Vignette Österreich', price: 12.8 });
+    expect(de.vignette).toEqual({ label: '10-Tages-Vignette Österreich 2027', price: 13 });
     expect(de.text.h1).toMatch(/Österreich/);
     expect(de.routes.length).toBeGreaterThan(10);
   });

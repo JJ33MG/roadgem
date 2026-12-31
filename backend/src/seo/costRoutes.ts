@@ -20,6 +20,12 @@ export interface CostRoute {
   leg: LegInput;
   note?: string;
   extraTolls?: ExtraToll[];
+  /** What a driver should know about this very route (texts: cp.fact.<key> in the app's translations), each from two sources
+   * read on `checked`. */
+  facts?: string[];
+  checked?: string;
+  /** A trip planned with RoamGem on this route, open for everyone. */
+  trip?: string;
 }
 
 /** One leg from km per country; consecutive stretches in the same country become one. Hours at 75 km/h on average. */
@@ -220,6 +226,17 @@ const CITIES: CostRoute[] = [
   // 209 km, 2 h 36 to 2 h 45 in two route guides); from Vienna the A1 to Regau and the B145 (about 290 km, 3 h 15 to 3 h 33).
   atHours(route('Munich', 'Hallstatt', 'munich-to-hallstatt', [['DE', 135], ['AT', 75]]), 2.7),
   atHours(route('Vienna', 'Hallstatt', 'vienna-to-hallstatt', [['AT', 290]]), 3.4),
+  // 31 Dec: three drives people search for by name.
+  // Over the Pelješac bridge 227 to 236 km, 3 to 3.5 hours in three guides. Toll only on the A1 from Dugopolje to
+  // Karamatići (Ploče): €7.30 for a car outside the summer (HAC's Zagreb to Karamatići 33.70 minus Dugopolje 26.40).
+  { ...route('Split', 'Dubrovnik', 'split-to-dubrovnik', []), leg: { km: 230, hours: 3.2, countries: [{ code: 'HR', km: 230, toll: 7.3 }] },
+    facts: ['peljesac', 'splitToll', 'croatia2027'], checked: '2026-12-31' },
+  // A96 to Landsberg, B17 by Schongau: 123 km and 1 h 44 to Schwangau (ADAC), about 120 km (Sixt).
+  { ...atHours(route('Munich', 'Neuschwanstein', 'munich-to-neuschwanstein', [['DE', 123]]), 1.8), town: 'Hohenschwangau',
+    facts: ['neuschwansteinFree', 'neuschwansteinWay', 'neuschwansteinPark'], checked: '2026-12-31' },
+  // Lucerne, the Brünig pass and Interlaken: 135 to 137 km, about 1 h 45 (Rome2Rio, Daytrip); our own trip was routed at 139.
+  { ...atHours(route('Zurich', 'Grindelwald', 'zurich-to-grindelwald', [['CH', 137]]), 1.8),
+    facts: ['swissVignette', 'brunig'], checked: '2026-12-31', trip: 'cmy1kahzb007ihjnd6259k4ei' },
 ];
 
 export const COST_ROUTES: CostRoute[] = [...FIRST, ...MORE, ...BRITAIN, ...CITIES];

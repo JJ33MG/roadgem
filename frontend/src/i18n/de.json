@@ -619,8 +619,8 @@
     "pricesOf": "Schätzung, Preise vom {{date}}"
   },
   "vignette": {
-    "AT": "Österreichische 10-Tages-Vignette",
-    "CH": "Schweizer Jahresvignette",
+    "AT": "Österreichische 10-Tages-Vignette 2027",
+    "CH": "Schweizer Jahresvignette 2027",
     "CZ": "Tschechische 10-Tages-Vignette",
     "SK": "Slowakische 10-Tages-Vignette",
     "SI": "Slowenische 7-Tages-Vignette",
@@ -1014,6 +1014,53 @@
       "per100Note": "Sprit oder Strom und Maut für 100 km Autobahn, die Vignette einmal.",
       "routes": "Routen durch dieses Land",
       "estimate": "Durchschnittswerte aus den Preistabellen von RoamGem, gerundet: eine Schätzung, mit Preisen vom {{date}}."
+    },
+    "readyTrip": "Sieh dir eine Reise an, die wir auf dieser Route geplant haben",
+    "checked": "Geprüft am {{date}}.",
+    "fact": {
+      "peljesac": "Über die Pelješac-Brücke bleibst du die ganze Strecke in Kroatien: keine Grenze bei Neum. Die Brücke ist kostenlos. Die alte Küstenstraße durch Neum führt durch einen Streifen von Bosnien und Herzegowina, mit Grenzkontrolle bei der Ein- und Ausreise.",
+      "splitToll": "Maut zahlst du nur auf einem Teil: auf der Autobahn A1 von Dugopolje, gleich außerhalb von Split, bis Karamatići bei Ploče. Das sind etwa 7,30 € für ein Auto, im Sommer rund 10 % mehr. Die Straßen danach, zur Brücke und weiter nach Dubrovnik, sind mautfrei.",
+      "croatia2027": "Ab dem 1. März 2027 will Kroatien auf elektronische Maut ohne Schranken umstellen. Sieh kurz vor der Abfahrt auf hac.hr nach, wie du mit ausländischem Kennzeichen zahlst.",
+      "neuschwansteinFree": "Deutschland hat für Autos und Wohnmobile keine Autobahnmaut und keine Vignette. Auf dieser Route zahlst du Sprit und Parken.",
+      "neuschwansteinWay": "Der übliche Weg ist die A96 bis Landsberg und dann die B17 über Schongau, etwa 120 km. Über die A95 geht es auch. Rechne mit Verkehr mit bis zu zwei Stunden.",
+      "neuschwansteinPark": "Bis zum Schloss kannst du nicht fahren: Die Straßen dorthin sind für Autos von Besuchern gesperrt. Du parkst in Hohenschwangau (P1 bis P4, kostenpflichtig), Wohnmobile nur auf P2, und kommst zu Fuß, mit dem Pendelbus oder mit der Pferdekutsche hinauf. Parken ist nicht in der Schätzung.",
+      "swissVignette": "Die Schweiz hat nur eine Jahresvignette: 40 CHF, etwa 43 €. Die Vignette 2027 gilt vom 1. Dezember 2026 bis 31. Januar 2028; die von 2026 endet am 31. Januar 2027. Eine Version für einen Tag oder eine Woche gibt es nicht.",
+      "brunig": "Der kürzeste Weg führt über Luzern und den Brünigpass nach Interlaken. Der Pass ist normalerweise auch im Winter offen; prüfe bei Schnee vor der Abfahrt die Straße."
+    },
+    "calc": {
+      "open": "Fahrtkosten-Rechner für deine eigene Route",
+      "withYours": "Mit deinem eigenen Verbrauch berechnen",
+      "route": "Route",
+      "own": "Meine eigene Route: km pro Land",
+      "ownKm": "Oder deine eigene Route: die km, die du in jedem Land fährst",
+      "country": "Land",
+      "add": "Land hinzufügen",
+      "useFuel": "Dein Verbrauch, Liter pro 100 km",
+      "useEv": "Dein Verbrauch, kWh pro 100 km",
+      "back": "Hin und zurück (jede Vignette zählt einmal)",
+      "submit": "Berechnen",
+      "result": "Was es kostet",
+      "oneWay": "{{km}} km einfache Strecke",
+      "bothWays": "{{km}} km hin und zurück",
+      "empty": "Gib die km für mindestens ein Land ein, um die Kosten zu sehen.",
+      "failed": "Die Kosten konnten nicht geladen werden. Bitte versuche es noch einmal.",
+      "plan": "Diese Reise kostenlos planen",
+      "routePage": "Mehr zu dieser Route",
+      "how": "So rechnet der Rechner",
+      "howFuel": "Sprit: die km in einem Land, mal dein Verbrauch pro 100 km, mal der Durchschnittspreis dort. Ein Beispiel: 500 km in Deutschland mit einem Auto, das {{use}} Liter pro 100 km braucht, bei {{price}} pro Liter, sind {{total}}.",
+      "howTolls": "Maut: ein Durchschnitt pro gefahrenem Kilometer in Ländern mit Mautautobahnen, und das {{factor}}-Fache für ein Wohnmobil oder einen Wohnwagen. Fährst du nur auf Mautautobahnen, zahlst du mehr als diesen Durchschnitt.",
+      "howVignettes": "Vignetten: die kürzeste für ein Auto in jedem Land, das eine verlangt, einmal pro Reise gezählt. Für einen längeren Aufenthalt brauchst du vielleicht eine längere.",
+      "howNot": "Nicht eingerechnet: Maut in Norwegen, die großen Brücken in Dänemark, die rumänische Rovinieta, eigene Maut für Tunnel und Bergstraßen wie den Brenner, Fähren, Parken und Plaketten für Umweltzonen.",
+      "howAverage": "Für {{countries}} (Ø) haben wir keinen eigenen Spritpreis; dort rechnet der Rechner mit einem europäischen Durchschnitt.",
+      "prices": "Sprit, Maut und Vignetten in {{count}} Ländern",
+      "col": {
+        "petrol": "Benzin, Liter",
+        "diesel": "Diesel, Liter",
+        "toll": "Maut, 100 km mit dem Auto",
+        "vignette": "Vignette"
+      },
+      "average": "Ø",
+      "notIn": "extra"
     }
   },
   "consent": {

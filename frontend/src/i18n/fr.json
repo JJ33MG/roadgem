@@ -619,8 +619,8 @@
     "pricesOf": "Estimation, prix du {{date}}"
   },
   "vignette": {
-    "AT": "Vignette autrichienne (10 jours)",
-    "CH": "Vignette suisse annuelle",
+    "AT": "Vignette autrichienne 2027 (10 jours)",
+    "CH": "Vignette suisse annuelle 2027",
     "CZ": "Vignette tchèque (10 jours)",
     "SK": "Vignette slovaque (10 jours)",
     "SI": "Vignette slovène (7 jours)",
@@ -1014,6 +1014,53 @@
       "per100Note": "Carburant ou recharge et péages pour 100 km d'autoroute, et la vignette une fois.",
       "routes": "Itinéraires qui traversent ce pays",
       "estimate": "Moyennes des tableaux de prix de RoamGem, arrondies : une estimation, avec les prix du {{date}}."
+    },
+    "readyTrip": "Vois un voyage que nous avons planifié sur cet itinéraire",
+    "checked": "Vérifié le {{date}}.",
+    "fact": {
+      "peljesac": "Par le pont de Pelješac, tu restes en Croatie tout le long : pas de frontière à Neum. Le pont est gratuit. L'ancienne route côtière par Neum traverse une bande de Bosnie-Herzégovine, avec un contrôle à l'entrée et à la sortie.",
+      "splitToll": "Tu ne paies un péage que sur une partie : l'autoroute A1 de Dugopolje, juste à côté de Split, à Karamatići près de Ploče. C'est environ 7,30 € pour une voiture, à peu près 10 % de plus en été. Les routes suivantes, vers le pont puis Dubrovnik, sont sans péage.",
+      "croatia2027": "À partir du 1er mars 2027, la Croatie prévoit de passer au péage électronique sans barrières. Regarde sur hac.hr peu avant le départ comment payer avec une plaque étrangère.",
+      "neuschwansteinFree": "L'Allemagne n'a ni péage d'autoroute ni vignette pour les voitures et les camping-cars. Sur cet itinéraire, tu paies le carburant et le parking.",
+      "neuschwansteinWay": "Le chemin habituel est l'A96 jusqu'à Landsberg puis la B17 par Schongau, environ 120 km. L'A95 convient aussi. Compte jusqu'à deux heures avec la circulation.",
+      "neuschwansteinPark": "Tu ne peux pas monter au château en voiture : les routes qui y mènent sont fermées aux voitures des visiteurs. Tu te gares à Hohenschwangau (P1 à P4, payants), les camping-cars seulement au P2, puis tu montes à pied, en navette ou en calèche. Le parking n'est pas compris dans l'estimation.",
+      "swissVignette": "La Suisse n'a qu'une vignette annuelle : 40 CHF, environ 43 €. La vignette 2027 est valable du 1er décembre 2026 au 31 janvier 2028 ; celle de 2026 s'arrête le 31 janvier 2027. Il n'existe pas de version pour un jour ou une semaine.",
+      "brunig": "Le chemin le plus court passe par Lucerne et le col du Brünig jusqu'à Interlaken. Le col est normalement ouvert en hiver aussi ; vérifie la route avant de partir s'il neige."
+    },
+    "calc": {
+      "open": "Calcule le coût de ton propre itinéraire",
+      "withYours": "Calculer avec ta propre consommation",
+      "route": "Itinéraire",
+      "own": "Mon propre itinéraire : km par pays",
+      "ownKm": "Ou ton propre itinéraire : les km dans chaque pays",
+      "country": "Pays",
+      "add": "Ajouter un pays",
+      "useFuel": "Ta consommation, litres aux 100 km",
+      "useEv": "Ta consommation, kWh aux 100 km",
+      "back": "Aller et retour (chaque vignette comptée une fois)",
+      "submit": "Calculer",
+      "result": "Ce que ça coûte",
+      "oneWay": "{{km}} km en aller simple",
+      "bothWays": "{{km}} km aller et retour",
+      "empty": "Indique les km pour au moins un pays pour voir les coûts.",
+      "failed": "Les coûts n'ont pas pu être chargés. Réessaie.",
+      "plan": "Planifie ce voyage gratuitement",
+      "routePage": "En savoir plus sur cet itinéraire",
+      "how": "Comment le calcul est fait",
+      "howFuel": "Carburant : les km dans un pays, multipliés par ta consommation aux 100 km et par le prix moyen sur place. Un exemple : 500 km en Allemagne avec une voiture qui consomme {{use}} litres aux 100 km, à {{price}} le litre, font {{total}}.",
+      "howTolls": "Péages : une moyenne par kilomètre parcouru dans les pays à autoroutes payantes, et {{factor}} fois plus pour un camping-car ou une caravane. Si tu restes tout le long sur des autoroutes payantes, tu paies plus que cette moyenne.",
+      "howVignettes": "Vignettes : la plus courte pour une voiture dans chaque pays qui en demande une, comptée une fois par voyage. Pour un séjour plus long, il te faudra peut-être une vignette plus longue.",
+      "howNot": "Non compris : les péages en Norvège, les grands ponts du Danemark, la rovinieta roumaine, les péages séparés de tunnels et de routes de montagne comme le Brenner, les ferries, le parking et les vignettes environnementales.",
+      "howAverage": "Pour {{countries}} (Ø), nous n'avons pas de prix du carburant propre au pays : le calcul utilise une moyenne européenne.",
+      "prices": "Carburant, péages et vignettes dans {{count}} pays",
+      "col": {
+        "petrol": "Essence, litre",
+        "diesel": "Diesel, litre",
+        "toll": "Péage, 100 km en voiture",
+        "vignette": "Vignette"
+      },
+      "average": "Ø",
+      "notIn": "en plus"
     }
   },
   "consent": {

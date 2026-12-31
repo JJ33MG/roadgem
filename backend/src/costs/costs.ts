@@ -3,7 +3,8 @@
 import { TABLES } from './tables';
 
 export type Vehicle = 'car' | 'ev' | 'campervan' | 'caravan';
-export interface LegInput { km: number; hours: number; countries: { code: string; km: number }[]; ferries?: number }
+export interface LegInput { km: number; hours: number; countries: { code: string; km: number; toll?: number }[]; ferries?: number }
+/** A country's `toll`: the car toll of that stretch where we know it, instead of the average per km. */
 /** warningCountries: the country of each warning, so the app can show it in the traveller's language. */
 export interface LegCost { fuel: number; tolls: number; tollsNotIncluded: string[]; ferries?: number; vignettes: { country: string; label: string; price: number }[]; warnings: string[]; warningCountries: string[]; total: number }
 /** The toll-free route against the fastest: what it saves on the trip and what it costs in time. */
@@ -12,7 +13,8 @@ export interface TripCosts { legs: LegCost[]; overnight: number; updated: string
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-export function costsForLegs({ vehicle, legs, stayTypes, tollFree = false }: { vehicle: Vehicle; legs: LegInput[]; stayTypes: string[]; tollFree?: boolean }): TripCosts {
+/** use: the traveller's own litres or kWh per 100 km, instead of the tables' average. */
+export function costsForLegs({ vehicle, legs, stayTypes, tollFree = false, use = TABLES.use[vehicle] }: { vehicle: Vehicle; legs: LegInput[]; stayTypes: string[]; tollFree?: boolean; use?: number }): TripCosts {
   const bought = new Set<string>();
   const warned = new Set<string>();
   const out = legs.map((leg) => {
@@ -22,7 +24,7 @@ export function costsForLegs({ vehicle, legs, stayTypes, tollFree = false }: { v
     const warnings: string[] = [];
     const warningCountries: string[] = [];
     const tollsNotIncluded: string[] = [];
-    for (const { code, km } of leg.countries) {
+    for (const { code, km, toll } of leg.countries) {
       const nt = TABLES.tollsNotIncluded[code];
       if (nt && !tollFree) {
         tollsNotIncluded.push(code);
@@ -37,9 +39,9 @@ export function costsForLegs({ vehicle, legs, stayTypes, tollFree = false }: { v
         warningCountries.push(code);
       }
       const price = TABLES.fuel[code] ?? TABLES.fuel.default;
-      const perKm = (TABLES.use[vehicle] / 100) * (vehicle === 'ev' ? price.kwh : vehicle === 'car' ? price.petrol : price.diesel);
+      const perKm = (use / 100) * (vehicle === 'ev' ? price.kwh : vehicle === 'car' ? price.petrol : price.diesel);
       fuel += km * perKm;
-      if (!tollFree) tolls += km * (TABLES.tollPerKm[code] ?? 0) * TABLES.tollFactor[vehicle];
+      if (!tollFree) tolls += (toll ?? km * (TABLES.tollPerKm[code] ?? 0)) * TABLES.tollFactor[vehicle];
       const v = TABLES.vignettes[code];
       if (v && !bought.has(code)) {
         bought.add(code);

@@ -37,6 +37,7 @@ const RoadTripPage = lazy(() => import('@/pages/roads/RoadTripPage').then((m) =>
 const CostRoutePage = lazy(() => import('@/pages/roads/CostRoutePage').then((m) => ({ default: m.CostRoutePage })));
 const TrainsPage = lazy(() => import('@/pages/trains/TrainsPage').then((m) => ({ default: m.TrainsPage })));
 const TrainRoutePage = lazy(() => import('@/pages/trains/TrainRoutePage').then((m) => ({ default: m.TrainRoutePage })));
+const CalculatorPage = lazy(() => import('@/pages/roads/CalculatorPage').then((m) => ({ default: m.CalculatorPage })));
 const CostCountryPage = lazy(() => import('@/pages/roads/CostCountryPage').then((m) => ({ default: m.CostCountryPage })));
 
 // Pages change without a transition: Ribbon keeps motion for state, not navigation.
@@ -60,6 +61,7 @@ function AnimatedRoutes() {
           <Route path="/road-trips" element={<RoadTripsPage list="trips" />} />
           <Route path="/road-trips/:slug" element={<RoadTripPage />} />
           <Route path="/costs" element={<RoadTripsPage list="costs" />} />
+          <Route path="/costs/calculator" element={<CalculatorPage />} />
           <Route path="/costs/country/:country" element={<CostCountryPage />} />
           <Route path="/costs/:slug" element={<CostRoutePage />} />
           <Route path="/costs/:slug/:vehicle" element={<CostRoutePage />} />

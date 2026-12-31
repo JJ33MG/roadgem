@@ -11,6 +11,7 @@ import type { Lang } from '../i18n/lang';
 import { COST_ROUTES, type CostRoute } from './costRoutes';
 import { costRouteView, sumCosts } from './roadTrips';
 
+import { CALC_PATH, CALC_TEXT } from './calculatorText';
 import { fitDescription, fitTitle } from './fit';
 
 export type CostLang = 'en' | 'nl' | 'de' | 'fr' | 'es' | 'it';
@@ -67,6 +68,9 @@ const PLACES: Record<string, Place> = {
   Venice: { country: 'IT', nl: 'Venetië', de: 'Venedig', fr: 'Venise', es: 'Venecia', it: 'Venezia' },
   Rome: { country: 'IT', de: 'Rom', es: 'Roma', it: 'Roma' },
   Vienna: { country: 'AT', nl: 'Wenen', de: 'Wien', fr: 'Vienne', es: 'Viena', it: 'Vienna' },
+  // 31 Dec: the three searched routes.
+  Neuschwanstein: { country: 'DE' }, Hohenschwangau: { country: 'DE' }, Grindelwald: { country: 'CH' },
+  Zurich: { country: 'CH', nl: 'Zürich', de: 'Zürich', es: 'Zúrich', it: 'Zurigo' },
   Hallstatt: { country: 'AT' }, Dubrovnik: { country: 'HR' }, Zagreb: { country: 'HR', it: 'Zagabria', to: { it: 'a Zagabria' } },
   Edinburgh: { country: 'GB', fr: 'Édimbourg', es: 'Edimburgo', it: 'Edimburgo' },
   Slovenia: { country: 'SI', nl: 'Slovenië', de: 'Slowenien', fr: 'Slovénie', es: 'Eslovenia', it: 'Slovenia', to: { en: 'to Slovenia', nl: 'naar Slovenië', de: 'nach Slowenien', fr: 'en Slovénie', es: 'a Eslovenia', it: 'in Slovenia' } },
@@ -358,8 +362,8 @@ export const findCostCountry = (slug: string) => COST_COUNTRIES.find((c) => c.sl
 
 /** The tables' vignette labels in the other languages (the same vignette, the same duration). */
 const VIGNETTE_LABELS: Record<string, Record<Exclude<CostLang, 'en'>, string>> = {
-  AT: { nl: 'Oostenrijks vignet voor 10 dagen', de: '10-Tages-Vignette Österreich', fr: 'Vignette autrichienne 10 jours', es: 'Viñeta austriaca de 10 días', it: 'Vignetta austriaca da 10 giorni' },
-  CH: { nl: 'Zwitsers jaarvignet', de: 'Jahresvignette Schweiz', fr: 'Vignette suisse annuelle', es: 'Viñeta suiza anual', it: 'Vignetta svizzera annuale' },
+  AT: { nl: 'Oostenrijks vignet 2027 voor 10 dagen', de: '10-Tages-Vignette Österreich 2027', fr: 'Vignette autrichienne 2027, 10 jours', es: 'Viñeta austriaca 2027 de 10 días', it: 'Vignetta austriaca 2027 da 10 giorni' },
+  CH: { nl: 'Zwitsers jaarvignet 2027', de: 'Jahresvignette Schweiz 2027', fr: 'Vignette suisse annuelle 2027', es: 'Viñeta suiza anual 2027', it: 'Vignetta svizzera annuale 2027' },
   CZ: { nl: 'Tsjechisch vignet voor 10 dagen', de: '10-Tages-Vignette Tschechien', fr: 'Vignette tchèque 10 jours', es: 'Viñeta checa de 10 días', it: 'Vignetta ceca da 10 giorni' },
   SK: { nl: 'Slowaaks vignet voor 10 dagen', de: '10-Tages-Vignette Slowakei', fr: 'Vignette slovaque 10 jours', es: 'Viñeta eslovaca de 10 días', it: 'Vignetta slovacca da 10 giorni' },
   SI: { nl: 'Sloveens vignet voor 7 dagen', de: '7-Tages-Vignette Slowenien', fr: 'Vignette slovène 7 jours', es: 'Viñeta eslovena de 7 días', it: 'Vignetta slovena da 7 giorni' },
@@ -480,9 +484,10 @@ export function countryText(code: string, lang: CostLang): PageText {
 
 // ---------- the pages, for the sitemap ----------
 
-/** Every cost page's address: each route, each route per vehicle, each country. */
+/** Every cost page's address: the calculator, each route, each route per vehicle, each country. */
 export function costPagePaths(): string[] {
   return [
+    CALC_PATH,
     ...COST_ROUTES.flatMap((r) => [`/costs/${r.slug}`, ...VEHICLES.map((v) => `/costs/${r.slug}/${VEHICLE_SLUGS[v]}`)]),
     ...COST_COUNTRIES.map((c) => `/costs/country/${c.slug}`),
   ];
@@ -490,6 +495,7 @@ export function costPagePaths(): string[] {
 
 /** The text of a cost page at a path in a language, or null when no such page exists. */
 export function costPageText(path: string, lang: CostLang): PageText | null {
+  if (path === CALC_PATH) return CALC_TEXT[lang];
   const country = path.match(/^\/costs\/country\/([a-z0-9-]+)$/);
   if (country) {
     const c = findCostCountry(country[1]);

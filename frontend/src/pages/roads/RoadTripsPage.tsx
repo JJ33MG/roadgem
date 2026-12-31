@@ -31,6 +31,7 @@ export function RoadTripsPage({ list }: { list: 'trips' | 'costs' }) {
     <div className="mx-auto max-w-[1040px] px-16 py-40 md:py-[64px]">
       <h1 className="font-display text-[40px] leading-[1.05] text-ink md:text-[56px]" style={head}>{list === 'trips' ? t('rt.title') : t('cp.title')}</h1>
       <p className="mt-12 max-w-[56ch] text-[19px]">{list === 'trips' ? t('rt.lead') : t('cp.lead')}</p>
+      {list === 'costs' && <Link to="/costs/calculator" className="btn-primary mt-24 min-h-[48px] no-underline">{t('cp.calc.open')}</Link>}
       {loading ? (
         <div className="flex justify-center py-80"><LoadingSpinner size={28} /></div>
       ) : list === 'trips' ? (

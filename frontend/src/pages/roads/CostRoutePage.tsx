@@ -70,7 +70,18 @@ export function CostRoutePage() {
           </section>
         ))}
       </div>
-      <p className="mt-16 text-[17px]"><Link to={plan}>{t('cp.planRoute')}</Link></p>
+      <p className="mt-16 flex flex-wrap gap-x-24 gap-y-8 text-[17px]">
+        <Link to={plan}>{t('cp.planRoute')}</Link>
+        <Link to={`/costs/calculator#route=${route.slug}${vehicle ? `&vehicle=${vehicle}` : ''}`}>{t('cp.calc.withYours')}</Link>
+        {route.trip && <Link to={`/trips/${route.trip}`}>{t('cp.readyTrip')}</Link>}
+      </p>
+      {(route.facts ?? []).length > 0 && (
+        <section aria-labelledby="cp-facts" className="mt-40">
+          <h2 id="cp-facts" className="font-display text-[30px] text-ink" style={head}>{t('rt.tips')}</h2>
+          <ul className="mt-12 grid max-w-[68ch] gap-12 pl-24 text-[17px]">{route.facts!.map((k) => <li key={k}>{t(`cp.fact.${k}`)}</li>)}</ul>
+          {route.checked && <p className="mt-12 text-[15px] text-muted">{t('cp.checked', { date: formatDate(route.checked, undefined, { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>}
+        </section>
+      )}
       {(route.extraTolls ?? []).length > 0 && (
         <ul className="mt-24 grid gap-8 pl-24 text-[17px]">{route.extraTolls!.map((k) => <li key={k}>{t(`cp.extraToll.${k}`)}</li>)}</ul>
       )}

@@ -35,7 +35,7 @@ describe('the routes', () => {
   it('has legs whose km per country add up and stay within a sane range', () => {
     for (const r of COST_ROUTES) {
       expect(r.leg.countries.reduce((n, c) => n + c.km, 0)).toBe(r.leg.km);
-      expect(r.leg.km).toBeGreaterThan(200);
+      expect(r.leg.km).toBeGreaterThan(100); // Munich to Neuschwanstein is 123 km (31 Dec)
       expect(r.leg.km).toBeLessThan(2000);
       // Consecutive stretches in one country are one entry.
       r.leg.countries.forEach((c, i) => { if (i > 0) expect(c.code).not.toBe(r.leg.countries[i - 1].code); });
@@ -132,7 +132,7 @@ describe('a page per country', () => {
 
   it('shows only the facts of the tables: vignette, toll per km, fuel prices, with their date', () => {
     const at = countryView('AT', 'nl');
-    expect(at.vignette).toEqual({ label: 'Oostenrijks vignet voor 10 dagen', price: TABLES.vignettes.AT.price });
+    expect(at.vignette).toEqual({ label: 'Oostenrijks vignet 2027 voor 10 dagen', price: TABLES.vignettes.AT.price });
     expect(at.fuel).toEqual(TABLES.fuel.AT);
     expect(at.tollPerKm).toBe(0);
     expect(at.updated).toBe(TABLES.updated);
@@ -166,8 +166,8 @@ describe('a page per country', () => {
     expect(countryText('AT', 'nl').title).toBe('Vignet en brandstofprijzen in Oostenrijk');
     expect(countryText('DE', 'de').title).toBe('Umweltzonen und Spritpreise in Deutschland');
     expect(countryText('FR', 'en').title).toBe('Tolls, low-emission zones and fuel prices in France');
-    expect(countryText('AT', 'nl').description.replace(/\s/g, ' ')).toContain('€ 12,80');
-    expect(countryText('AT', 'de').description.replace(/\s/g, ' ')).toContain('12,80 €');
+    expect(countryText('AT', 'nl').description.replace(/\s/g, ' ')).toContain('€ 13,00');
+    expect(countryText('AT', 'de').description.replace(/\s/g, ' ')).toContain('13,00 €');
     for (const lang of COST_LANGS) expect(countryText('CH', lang).description).toMatch(/2026/);
   });
 });
@@ -259,8 +259,8 @@ describe('a cost page in French, Spanish and Italian (12 Dec)', () => {
     expect(countryText('NL', 'es').title).toMatch(/en los Países Bajos/);
     expect(countryText('IT', 'it').h1).toBe('Pedaggi, zone ZTL e prezzi del carburante in Italia: quanto costa guidare?');
     expect(countryText('NL', 'it').title).toMatch(/nei Paesi Bassi/);
-    expect(countryView('AT', 'fr').vignette!.label).toBe('Vignette autrichienne 10 jours');
-    expect(countryView('CH', 'it').vignette!.label).toBe('Vignetta svizzera annuale');
+    expect(countryView('AT', 'fr').vignette!.label).toBe('Vignette autrichienne 2027, 10 jours');
+    expect(countryView('CH', 'it').vignette!.label).toBe('Vignetta svizzera annuale 2027');
     for (const l of ['fr', 'es', 'it'] as const) {
       expect(countryText('AT', l).description).toContain(EUR2[l](TABLES.vignettes.AT.price));
       // The fuel prices and the date are dropped from the meta description first when it passes 160 characters
@@ -324,7 +324,7 @@ describe('what Google sees', () => {
 
   it('puts every cost page in the sitemap in each language, with its alternates', () => {
     const paths = costPagePaths();
-    expect(paths.length).toBe(COST_ROUTES.length * 5 + COST_COUNTRIES.length);
+    expect(paths.length).toBe(COST_ROUTES.length * 5 + COST_COUNTRIES.length + 1); // + the calculator
     const xml = sitemapXml([]);
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     for (const p of paths) {
@@ -365,7 +365,7 @@ describe('the routes of 19 Dec', () => {
   it('has all 56, each with real data: km per country, no empty stretch, a known place at both ends', () => {
     expect(NEW).toHaveLength(56);
     expect(routes.every(Boolean)).toBe(true);
-    expect(COST_ROUTES.length).toBe(103 + 12 + 1 + 2); // + the 12 city routes of 21 Dec, Zagreb to Split of 29 Dec, Hallstatt of 30 Dec
+    expect(COST_ROUTES.length).toBe(103 + 12 + 1 + 2 + 3); // + the 12 city routes of 21 Dec, Zagreb to Split of 29 Dec, Hallstatt of 30 Dec, the three of 31 Dec
     for (const r of routes) {
       expect(r.leg.km).toBeGreaterThan(300);
       expect(r.leg.hours).toBeGreaterThan(0);

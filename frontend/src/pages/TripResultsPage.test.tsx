@@ -309,7 +309,7 @@ describe('TripResultsPage', () => {
     expect(total).toHaveTextContent('Estimate');
     fireEvent.click(screen.getByRole('button', { name: 'Day 2' }));
     const day2 = screen.getByRole('region', { name: 'Costs of day 2' });
-    expect(within(day2).getByText('Austrian 10-day vignette')).toBeInTheDocument();
+    expect(within(day2).getByText('Austrian 10-day vignette 2027')).toBeInTheDocument();
     expect(within(day2).getByText('France: many cities need a Crit’Air sticker.')).toBeInTheDocument();
   });
 

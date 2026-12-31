@@ -157,8 +157,8 @@ export { COST_ROUTES, findCostRoute, type CostRoute } from './costRoutes';
 const VEHICLES: Vehicle[] = ['car', 'ev', 'campervan', 'caravan'];
 const round = (n: number) => Math.round(n * 100) / 100;
 
-export function sumCosts(vehicle: Vehicle, legs: LegInput[]) {
-  const c = costsForLegs({ vehicle, legs, stayTypes: ['hotel'] });
+export function sumCosts(vehicle: Vehicle, legs: LegInput[], use?: number) {
+  const c = costsForLegs({ vehicle, legs, stayTypes: ['hotel'], use });
   const fuel = round(c.legs.reduce((n, l) => n + l.fuel, 0));
   const tolls = round(c.legs.reduce((n, l) => n + l.tolls, 0));
   const vignettes = c.legs.flatMap((l) => l.vignettes);

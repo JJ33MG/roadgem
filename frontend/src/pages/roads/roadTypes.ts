@@ -26,6 +26,8 @@ export interface CostRoute {
   plan?: { from: string; to: string };
   countries?: CountryLink[];
   extraTolls?: ('brenner' | 'tauern' | 'karawanken' | 'channel')[];
+  /** What to know about this very route (cp.fact.<key>), read on `checked`; trip: one planned on it, open for everyone (31 Dec). */
+  facts?: string[]; checked?: string; trip?: string;
   vehicleSlugs?: Record<Vehicle, string>;
   text?: CostText | null;
 }
@@ -40,6 +42,16 @@ export interface CostCountry {
   per100: Record<Vehicle, DriveCosts>;
   routes: { slug: string; from: string; to: string; fromName?: string; toName?: string }[];
   text: CostText | null;
+}
+/** GET /road-costs/calculator (backend: src/seo/calculator.ts). */
+export interface CostCalculator {
+  input: { route: string | null; rows: { code: string; km: number }[]; vehicle: Vehicle; use: number | null; back: boolean };
+  result: { km: number; costs: DriveCosts } | null;
+  extraTolls: string[];
+  plan: { from: string; to: string; vehicle: Vehicle } | null;
+  routes: { slug: string; from: string; to: string }[];
+  countries: { code: string; name: string; slug: string | null; petrol: number | null; diesel: number | null; toll100: number; tollKnown: boolean; vignette: number | null; vignetteKnown: boolean }[];
+  use: Record<Vehicle, number>; tollFactor: number; example: { use: number; price: number; total: number }; updated: string; text: CostText;
 }
 export const VEHICLE_ORDER: Vehicle[] = ['car', 'ev', 'campervan', 'caravan'];
 

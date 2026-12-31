@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { formatMoney } from '@/i18n/format';
 import type { TripCosts } from '@/types';
 import { euros } from '@/lib/costs';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +20,8 @@ function duration(hours: number): string {
   return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
 }
 
-/** The toll-free road against the fastest: what it saves and what it costs in time. Plus switches. */
+/** The toll-free road against the fastest: what it saves and what it costs in time. The Trip pass switches this trip
+ * (31 Dec: the card named only Plus, at €9 a month, while the €4.99 pass includes it), Plus every trip. */
 export function CheaperRoute({ cheaper, isPremium, canEdit, busy, onSwitch }: Props) {
   const { t } = useTranslation();
   const extra = cheaper.extraKm > 0 ? t('cheaper.longerKm', { time: duration(cheaper.extraHours), km: cheaper.extraKm }) : t('cheaper.longer', { time: duration(cheaper.extraHours) });
@@ -29,7 +31,7 @@ export function CheaperRoute({ cheaper, isPremium, canEdit, busy, onSwitch }: Pr
       <div className="min-w-0 flex-[1_1_220px]">
         <h2>{cheaper.using ? t('cheaper.using', { amount: euros(cheaper.saves) }) : t('cheaper.skip', { amount: euros(cheaper.saves) })}</h2>
         <p>{cheaper.using ? t('cheaper.followsRoute') : extra}</p>
-        {!isPremium && <p className="mt-[2px]">{t('cheaper.plusNote')}</p>}
+        {!isPremium && !cheaper.using && <p className="mt-[2px]">{t('cheaper.passNote', { price: formatMoney(4.99) })}</p>}
       </div>
       {isPremium ? (
         canEdit && (
@@ -38,7 +40,10 @@ export function CheaperRoute({ cheaper, isPremium, canEdit, busy, onSwitch }: Pr
           </button>
         )
       ) : (
-        <Link to="/pricing" className="whitespace-nowrap">{t('trip.seePlus')}</Link>
+        <span className="flex flex-wrap items-center gap-x-16 gap-y-4">
+          <a href="#trip-pass" className="toll-pass">{t('trip.barPass', { price: formatMoney(4.99) })}</a>
+          <Link to="/pricing" className="whitespace-nowrap">{t('trip.seePlus')}</Link>
+        </span>
       )}
     </div>
   );

@@ -644,7 +644,7 @@
     "followsRoute": "I costi e la mappa qui sotto seguono questo percorso.",
     "longer": "Circa {{time}} in più.",
     "longerKm": "Circa {{time}} in più, {{km}} km in più.",
-    "plusNote": "Plus trova il percorso più economico e ci sposta il viaggio con un tocco.",
+    "passNote": "Il Trip pass ({{price}}) sposta questo viaggio sul percorso senza pedaggi con un tocco. Con Plus puoi farlo per ogni viaggio.",
     "back": "Torna al percorso più veloce",
     "use": "Usa il percorso senza pedaggi"
   },

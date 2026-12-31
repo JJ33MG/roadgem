@@ -644,7 +644,7 @@
     "followsRoute": "The costs and the map below follow this route.",
     "longer": "About {{time}} longer.",
     "longerKm": "About {{time}} longer, {{km}} km more.",
-    "plusNote": "Plus finds the cheapest route and switches your trip to it in one tap.",
+    "passNote": "The Trip pass ({{price}}) switches this trip to the toll-free route in one tap. Plus does it for every trip.",
     "back": "Back to the fastest route",
     "use": "Use the toll-free route"
   },

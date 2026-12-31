@@ -644,7 +644,7 @@
     "followsRoute": "De kosten en de kaart hieronder volgen deze route.",
     "longer": "Ongeveer {{time}} langer.",
     "longerKm": "Ongeveer {{time}} langer, {{km}} km meer.",
-    "plusNote": "Plus vindt de goedkoopste route en zet je trip er met één tik op.",
+    "passNote": "Met de Trip pass ({{price}}) zet je deze trip met één tik op de tolvrije route. Met Plus kan dat voor elke trip.",
     "back": "Terug naar de snelste route",
     "use": "Neem de route zonder tol"
   },

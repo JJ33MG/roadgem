@@ -413,7 +413,9 @@ describe('TripResultsPage', () => {
     let box = screen.getByRole('region', { name: 'Cheapest route' });
     expect(within(box).getByText('Skip the toll roads and save about €58')).toBeInTheDocument();
     expect(within(box).getByText('About 1 h 40 min longer, 40 km more.')).toBeInTheDocument();
-    expect(within(box).getByRole('link', { name: 'See Plus' })).toBeInTheDocument();
+    // The €4.99 Trip pass includes it (tripEdits.ts): it comes first, Plus second (31 Dec).
+    expect(within(box).getByText('The Trip pass (€4.99) switches this trip to the toll-free route in one tap. Plus does it for every trip.')).toBeInTheDocument();
+    expect(within(box).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')])).toEqual([['Trip pass · €4.99', '#trip-pass'], ['See Plus', '/pricing']]);
     expect(within(box).queryByRole('button')).toBeNull();
     unmount();
 

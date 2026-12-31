@@ -644,7 +644,7 @@
     "followsRoute": "Los costes y el mapa de abajo siguen esta ruta.",
     "longer": "Unos {{time}} más.",
     "longerKm": "Unos {{time}} más, {{km}} km más.",
-    "plusNote": "Plus encuentra la ruta más barata y cambia tu viaje con un toque.",
+    "passNote": "El Trip pass ({{price}}) cambia este viaje a la ruta sin peajes con un toque. Con Plus puedes hacerlo en todos tus viajes.",
     "back": "Volver a la ruta más rápida",
     "use": "Usar la ruta sin peajes"
   },

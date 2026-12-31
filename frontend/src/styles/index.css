@@ -435,5 +435,7 @@ a.trip-tab { display: inline-flex; align-items: center; }
 .toll-chip p { margin: 0; font-size: 15px; color: var(--home-ground); }
 .toll-chip a { color: var(--home-ground); font-weight: 600; }
 .toll-chip button { min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill); border: 0; background: var(--home-ground); color: var(--home-cream); font-weight: 600; font-size: 16px; }
+a.toll-pass { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill); background: var(--home-ground); color: var(--home-cream); font-size: 16px; text-decoration: none; white-space: nowrap; }
+.toll-chip a.toll-pass { color: var(--home-cream); }
 .toll-chip button:disabled { opacity: 0.6; }
 .toll-chip a:focus-visible, .toll-chip button:focus-visible { outline: 2px solid var(--home-ground); outline-offset: 2px; }

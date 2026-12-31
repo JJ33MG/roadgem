@@ -644,7 +644,7 @@
     "followsRoute": "Les coûts et la carte ci-dessous suivent cet itinéraire.",
     "longer": "Environ {{time}} de plus.",
     "longerKm": "Environ {{time}} de plus, {{km}} km en plus.",
-    "plusNote": "Plus trouve l'itinéraire le moins cher et y bascule ton voyage en un geste.",
+    "passNote": "Le Trip pass ({{price}}) fait passer ce voyage sur l’itinéraire sans péage en un geste. Avec Plus, c’est possible pour chaque voyage.",
     "back": "Revenir à l'itinéraire le plus rapide",
     "use": "Prendre l'itinéraire sans péage"
   },

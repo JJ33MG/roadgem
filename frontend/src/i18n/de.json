@@ -644,7 +644,7 @@
     "followsRoute": "Die Kosten und die Karte unten folgen dieser Route.",
     "longer": "Etwa {{time}} länger.",
     "longerKm": "Etwa {{time}} länger, {{km}} km mehr.",
-    "plusNote": "Plus findet die günstigste Route und stellt deine Reise mit einem Tipp um.",
+    "passNote": "Mit dem Trip pass ({{price}}) stellst du diese Reise mit einem Tipp auf die mautfreie Route um. Mit Plus geht das bei jeder Reise.",
     "back": "Zurück zur schnellsten Route",
     "use": "Mautfreie Route nehmen"
   },

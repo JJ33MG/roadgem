@@ -117,7 +117,7 @@ describe('server-written content for crawlers that do not run JavaScript (17 Dec
       { mainEntity: { name: string; acceptedAnswer: { text: string } }[] } | undefined;
     const sk = faq((await page('/costs/country/slovakia')).html);
     expect(sk?.mainEntity.map((q) => q.name)).toEqual(['Do you need a vignette in Slovakia?']);
-    expect(sk?.mainEntity[0].acceptedAnswer.text).toMatch(/^Yes\. Slovak 10-day vignette: €12/);
+    expect(sk?.mainEntity[0].acceptedAnswer.text).toMatch(/^Yes\. Slovak 10-day vignette: €10\.80/);
     const fr = faq((await page('/costs/country/france?lang=nl')).html);
     expect(fr?.mainEntity.map((q) => q.name)).toEqual(['Betaal je tol in Frankrijk?']);
     expect(fr?.mainEntity[0].acceptedAnswer.text).toMatch(/^Ja\. Tol op de snelweg/);

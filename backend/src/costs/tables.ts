@@ -39,7 +39,7 @@ export const TABLES = {
     AT: { label: 'Austrian 10-day vignette 2027', price: 13 },
     CH: { label: 'Swiss yearly vignette 2027', price: 43 },
     CZ: { label: 'Czech 10-day vignette', price: 12.5 },
-    SK: { label: 'Slovak 10-day vignette', price: 12 },
+    SK: { label: 'Slovak 10-day vignette', price: 10.8 }, // 31 Dec: ADAC; unchanged for 2027 (eznamka)
     SI: { label: 'Slovenian 7-day vignette', price: 16 },
     HU: { label: 'Hungarian 10-day vignette', price: 16 },
   } as Record<string, { label: string; price: number }>,

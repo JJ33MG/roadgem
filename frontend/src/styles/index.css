@@ -27,7 +27,7 @@ body { font-size: max(18px, var(--text-md)); color: var(--color-ink-2); }
 @layer components {
   /* Machined pill, the one primary style (Ribbon § Controls). */
   .btn-primary {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-8 rounded-btn border border-accent bg-accent px-24 text-accent-ink font-body;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-8 rounded-btn border border-accent bg-accent px-24 py-8 text-center text-accent-ink font-body;
     font-weight: 500;
     box-shadow: inset 0 1px 0 color-mix(in oklab, white 25%, transparent), var(--shadow-part);
   }

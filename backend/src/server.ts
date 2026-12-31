@@ -165,6 +165,12 @@ const server = app.listen(PORT, () => {
     .then((n) => n && console.log(`[rest days] gems moved to the right day in ${n} trips`))
     .catch((err) => console.error('[rest days] repair failed:', logLine(err)));
 
+  // Mistakes in the day texts of the trips our ads open (31 Dec): corrected once, only those exact texts.
+  import('./utils/adTripTexts')
+    .then((m) => m.fixAdTripTexts(prisma))
+    .then((n) => n && console.log(`[ad trips] ${n} texts corrected`))
+    .catch((err) => console.error('[ad trips] correction failed:', logLine(err)));
+
   // Fill the gem library a little every day, within Google's free monthly usage (GEM_SEED_MONTHLY, default 600).
   import('./gems/seedRun').then((m) => m.startGemSeed()).catch((err) => console.error('[gems] seed failed:', logLine(err)));
 

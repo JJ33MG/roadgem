@@ -167,6 +167,14 @@ day and start date (`stay`, `km`, `start`; a past date is dropped): before that 
 January at campsites. "See the 3 days" is a link (still `ad_days_tap`). New funnel step `ad_plan_tap` (trip_pass
 only). `PassBar` waits while that form is in view.
 
+**Four barriers before paying (31 Dec; ~536 trip views a week, 0 payments)**: (1) `#trip-pass` shows one tile per locked
+gem (`LockedGems.tsx`); the API sends only `lockedTeasers` { category, day, rating } (`gems.ts`), never a name, place id,
+position or photo. (2) An ad's form and /plan carry the shown trip's stops and nights (`via`, `nights`; `viaStops.ts`), and
+the planner keeps them; the visitor can leave them out. (3) `dayProblems` also refuses stops against the drive's direction
+and what a place forbids (`placeRules.ts`: Krka, Plitvice, Grosse Scheidegg; a new rule needs two sources); the stored ad
+trips are corrected once at start-up (`adTripTexts.ts`). (4) The toll card names the Trip pass first, Plus second. A pass
+bought on someone else's trip is for the buyer's own copy, so they can switch the route.
+
 **Source kept in the page (27 Dec)**: some browsers empty their storage while a trip page is open; `trip_view` then carried
 its source and `stay_10s` none (12 of 48 in 7 days fell under "unknown"/organic). `attribution.ts` now also keeps the
 sources in memory (`thisPage`). For numbers before 27 Dec 09:30 UTC count `unknown` stay/scroll steps with the ads.

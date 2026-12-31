@@ -208,6 +208,8 @@ export function TripResultsPage() {
   // "Copy this trip" (10 Dec): someone who opened a shared trip makes it their own to change it.
   const navigate = useNavigate();
   const [copying, setCopying] = useState(false);
+  /** The buyer's own copy of someone else's trip, made at the first try to pay (ownTripId). */
+  const passCopy = useRef<{ of: string; id: string } | null>(null);
   async function copyThisTrip() {
     if (!tripId || !trip) return;
     setCopying(true);
@@ -501,6 +503,22 @@ export function TripResultsPage() {
   const go = (href: string) => goLink(href, trip!.tripId);
   const roamingOut = outsideRoamingCodes(planner?.legs).map((c) => countryName(c));
 
+  /**
+   * The trip a Trip pass is bought for. A pass opens one trip, and only whoever may change that trip can switch it to the
+   * toll-free route; "Copy this trip" leaves a pass behind (31 Dec). So a buyer on someone else's trip (an ad's, a shared
+   * one) first gets their own copy, and the pass is for that. A copy made before is used again on a second try.
+   */
+  async function ownTripId(): Promise<string> {
+    const id = trip!.tripId;
+    if (canEdit) return id;
+    if (passCopy.current?.of !== id) {
+      const res = await apiClient.post<{ tripId: string; editKey: string }>(`/trips/${id}/copy`);
+      saveEditKey(res.data.tripId, res.data.editKey);
+      passCopy.current = { of: id, id: res.data.tripId };
+    }
+    return passCopy.current.id;
+  }
+
   async function buyPass() {
     // EU consumer law: never a checkout without the buyer's express tick. Without it, the step asks for it.
     if (!passAgree) {
@@ -511,7 +529,7 @@ export function TripResultsPage() {
     setPassError(null);
     try {
       pixelEvent('InitiateCheckout');
-      const res = await apiClient.post<{ url: string }>('/stripe/trip-pass', { tripId: trip!.tripId, consent: passAgree });
+      const res = await apiClient.post<{ url: string }>('/stripe/trip-pass', { tripId: await ownTripId(), consent: passAgree });
       window.location.href = res.data.url;
     } catch {
       setPassError(t('trip.passSoon'));

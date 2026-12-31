@@ -813,6 +813,7 @@ describe('TripResultsPage: the Trip pass bar and the consent after the click (25
 
   it('after the tick, "Continue to payment" starts the same checkout as before, once', async () => {
     api.post.mockClear();
+    edits.key = 'k';
     api.post.mockImplementation(async (url: unknown) => ({ data: url === '/stripe/trip-pass' ? { url: '#paid' } : { ok: true } }) as never);
     renderTrip(locked(11));
     fireEvent.click(screen.getByRole('button', { name: 'Get the Trip pass for this trip, €4.99' }));
@@ -821,6 +822,31 @@ describe('TripResultsPage: the Trip pass bar and the consent after the click (25
     fireEvent.click(within(step).getByRole('button', { name: 'Continue to payment' }));
     await waitFor(() => expect(passCalls().length).toBe(1));
     expect(passCalls()[0]).toEqual(['/stripe/trip-pass', { tripId: 't1', consent: true }]);
+    expect(api.post.mock.calls.some((c) => String(c[0]).endsWith('/copy'))).toBe(false);
+    api.post.mockImplementation(async () => ({ data: { ok: true } }));
+    edits.key = null;
+  });
+
+  it('on someone else\'s trip the pass is bought for the buyer\'s own copy, so everything it promises works; no second copy', async () => {
+    api.post.mockClear();
+    edits.saveEditKey.mockClear();
+    api.post.mockImplementation(async (url: unknown) => {
+      if (url === '/trips/t1/copy') return { data: { tripId: 't2', editKey: 'k2' } } as never;
+      if (url === '/stripe/trip-pass') throw new Error('not now');
+      return { data: { ok: true } } as never;
+    });
+    renderTrip(locked(11));
+    fireEvent.click(screen.getByRole('button', { name: 'Get the Trip pass for this trip, €4.99' }));
+    const step = screen.getByRole('dialog', { name: 'One step before payment' });
+    fireEvent.click(within(step).getByRole('checkbox'));
+    fireEvent.click(within(step).getByRole('button', { name: 'Continue to payment' }));
+    await waitFor(() => expect(passCalls().length).toBe(1));
+    await waitFor(() => expect((within(step).getByRole('button', { name: 'Continue to payment' }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(within(step).getByRole('button', { name: 'Continue to payment' }));
+    await waitFor(() => expect(passCalls().length).toBe(2));
+    expect(passCalls()).toEqual(Array.from({ length: 2 }, () => ['/stripe/trip-pass', { tripId: 't2', consent: true }]));
+    expect(api.post.mock.calls.filter((c) => c[0] === '/trips/t1/copy')).toHaveLength(1);
+    expect(edits.saveEditKey).toHaveBeenCalledWith('t2', 'k2');
     api.post.mockImplementation(async () => ({ data: { ok: true } }));
   });
 

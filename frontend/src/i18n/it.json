@@ -252,7 +252,7 @@
     "once": "una volta, per viaggio",
     "passCta": "Pianifica un viaggio, poi prendi il pass",
     "passCtaTrip": "Prendi il pass per {{from}} – {{to}}",
-    "passNote": "Il pass si compra nella pagina del viaggio, senza account.",
+    "passNote": "Paghi nella pagina del viaggio con Stripe, senza account. Il viaggio si apre subito e ricevi il link anche per email.",
     "tollExample": "Per esempio da Utrecht ad Annecy in camper: {{amount}} in meno, {{hours}} ore di viaggio in più.",
     "contact": "Una domanda prima di pagare? Scrivi a <m>{{email}}</m>. RoamGem nasce a Praga.",
     "aYear": "all'anno",

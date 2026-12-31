@@ -252,7 +252,7 @@
     "once": "eenmalig, per trip",
     "passCta": "Plan een trip en neem dan de pass",
     "passCtaTrip": "Neem de pass voor {{from}} naar {{to}}",
-    "passNote": "Je koopt de pass op de pagina van je trip, geen account nodig.",
+    "passNote": "Je betaalt op de pagina van je trip via Stripe, geen account nodig. Je trip gaat meteen open en de link krijg je ook per mail.",
     "tollExample": "Bijvoorbeeld Utrecht naar Annecy met de camper: {{amount}} minder, {{hours}} uur langer onderweg.",
     "contact": "Een vraag voor je betaalt? Schrijf naar <m>{{email}}</m>. RoamGem wordt gemaakt in Praag.",
     "aYear": "per jaar",

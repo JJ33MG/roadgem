@@ -40,6 +40,7 @@ describe('PricingPage', () => {
   it('shows what the toll-free route saves on a real trip, and whom to ask before paying', () => {
     render(<MemoryRouter><PricingPage /></MemoryRouter>);
     expect(screen.getAllByText('For example Utrecht to Annecy by campervan: €95 less, 2 hours longer on the road.')).toHaveLength(1);
+    expect(screen.getByText('You pay on the trip page by Stripe, no account needed. Your trip opens right after, and the link comes by email.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'hello@roamgem.com' })).toHaveAttribute('href', 'mailto:hello@roamgem.com');
   });
 

@@ -35,7 +35,7 @@ body { font-size: max(18px, var(--text-md)); color: var(--color-ink-2); }
   .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .btn-header, .btn-light {
-    @apply inline-flex min-h-[48px] items-center justify-center gap-8 rounded-btn border border-rule px-24 text-ink font-body;
+    @apply inline-flex min-h-[48px] items-center justify-center gap-8 rounded-btn border border-rule px-24 py-8 text-center text-ink font-body;
     font-weight: 500;
     background: linear-gradient(to bottom, var(--metal-hi), var(--metal-lo));
     box-shadow: var(--edge-light), var(--shadow-part);

@@ -398,6 +398,8 @@
    "prize": "The best explorer of each month wins a year of RoamGem Plus."
   },
   "planner": {
+   "via": "Via {{places}}",
+   "noVia": "Leave out these stops",
    "pageLead": "Where you start, where you end and how you like to travel.",
    "form": "Plan a trip",
    "from": "From",
@@ -892,6 +894,8 @@
    "prize": "De beste ontdekker van elke maand wint een jaar RoamGem Plus."
   },
   "planner": {
+   "via": "Via {{places}}",
+   "noVia": "Laat deze stops weg",
    "pageLead": "Waar je vertrekt, waar je aankomt en hoe je graag reist.",
    "form": "Plan een trip",
    "from": "Van",
@@ -1386,6 +1390,8 @@
    "prize": "Le meilleur explorateur de chaque mois gagne un an de RoamGem Plus."
   },
   "planner": {
+   "via": "Via {{places}}",
+   "noVia": "Retirer ces étapes",
    "pageLead": "D'où tu pars, où tu arrives et comment tu aimes voyager.",
    "form": "Planifier un voyage",
    "from": "Départ",
@@ -1880,6 +1886,8 @@
    "prize": "Der beste Entdecker jedes Monats gewinnt ein Jahr RoamGem Plus."
   },
   "planner": {
+   "via": "Über {{places}}",
+   "noVia": "Diese Stopps weglassen",
    "pageLead": "Wo du startest, wo du ankommst und wie du gern reist.",
    "form": "Reise planen",
    "from": "Von",
@@ -2374,6 +2382,8 @@
    "prize": "El mejor explorador de cada mes gana un año de RoamGem Plus."
   },
   "planner": {
+   "via": "Pasando por {{places}}",
+   "noVia": "Quitar estas paradas",
    "pageLead": "Dónde empiezas, dónde terminas y cómo te gusta viajar.",
    "form": "Planear un viaje",
    "from": "Desde",
@@ -2868,6 +2878,8 @@
    "prize": "Il miglior esploratore di ogni mese vince un anno di RoamGem Plus."
   },
   "planner": {
+   "via": "Passando per {{places}}",
+   "noVia": "Togli queste tappe",
    "pageLead": "Da dove parti, dove arrivi e come ti piace viaggiare.",
    "form": "Pianifica un viaggio",
    "from": "Da",

@@ -489,7 +489,7 @@ function pricingPage(p: Page): SsrPage {
   const PASS = ['pricing.pass1', 'pricing.everyGem', 'pricing.filters', 'pricing.cheapest', 'pricing.pdf', 'pricing.pass6'];
   const PLUS = ['pricing.plus1', 'pricing.everyGem', 'pricing.filters', 'pricing.cheapest', 'pricing.pdf', 'pricing.plus6', 'pricing.plus7', 'pricing.plus8', 'pricing.plus9'];
   const FAQ = [1, 2, 3, 4, 5].map((n) => ({ q: p.t(`pricing.q${n}`), a: p.t(`pricing.a${n}`) }));
-  const list = (keys: string[]) => `<ul class="mt-16 grid gap-8 p-0" style="list-style:none">${keys.map((k) => `<li class="border-t border-rule pt-8">${escHtml(p.t(k))}</li>`).join('')}</ul>`;
+  const list = (keys: string[]) => `<ul class="mt-16 grid gap-8 p-0" style="list-style:none">${keys.map((k) => `<li class="border-t border-rule pt-8">${escHtml(p.t(k))}${keys === PASS && k === 'pricing.cheapest' ? `<span class="mt-[4px] block text-[15px] text-muted">${escHtml(p.t('pricing.tollExample', { amount: money(95, p.l, true), hours: 2 }))}</span>` : ''}</li>`).join('')}</ul>`;
   const plan = (title: string, price: string, keys: string[], cta: string) => `<section class="rounded-card border border-rule bg-paper p-24"><h2 class="text-[20px] text-ink" style="font-weight:500">${escHtml(title)}</h2>`
     + `<p class="mt-8 text-ink"><span class="num font-display text-[56px]" style="${HEAD}">${escHtml(price)}</span></p>${list(keys)}${cta}</section>`;
   const html = `<div class="mx-auto max-w-[1040px] px-16 py-40 md:px-40 md:py-[64px]">`
@@ -500,6 +500,7 @@ function pricingPage(p: Page): SsrPage {
     + plan('Trip pass', `${money(PRICES.tripPass, p.l)} ${p.t('pricing.once')}`, PASS, p.a('/plan', p.t('pricing.passCta'), 'btn-header mt-24 w-full no-underline') + para(p.t('pricing.passNote'), 'mt-8 text-[15px] text-muted'))
     + plan('Plus', `${money(PRICES.plusMonthly, p.l, true)} ${p.t('pricing.aMonth')} · ${money(PRICES.plusYearly, p.l, true)} ${p.t('pricing.aYear')}`, PLUS, '')
     + `</div>`
+    + `<p class="mt-24 text-[17px]">${p.t('pricing.contact', { email: 'hello@roamgem.com' }).replace('<m>', '<a href="mailto:hello@roamgem.com">').replace('</m>', '</a>')}</p>`
     + `<section class="mt-80">${h2(p.t('pricing.questions'), 'font-display text-[32px] text-ink md:text-[40px]')}<dl class="mt-16">${FAQ.map((f) => `<div class="border-t border-rule py-20"><dt class="text-[19px] text-ink" style="font-weight:500">${escHtml(f.q)}</dt><dd class="mt-[6px] max-w-[60ch]" style="margin-left:0">${escHtml(f.a)}</dd></div>`).join('')}</dl></section>`
     + `</div>`;
   return {

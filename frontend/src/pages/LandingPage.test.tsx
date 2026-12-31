@@ -72,10 +72,10 @@ describe('LandingPage', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Utrecht to Reims' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: 'A day in Annecy' })).toBeInTheDocument();
     const costs = screen.getByRole('heading', { level: 2, name: 'No surprise at the toll gate.' }).closest('section')!;
-    for (const [what, price] of [['Diesel', '€184'], ['Tolls in France', '€73'], ['2 campsite nights', '€70']]) {
+    for (const [what, price] of [['Diesel', '€183'], ['Tolls in France', '€83'], ['2 campsite nights', '€70']]) {
       expect(within(costs).getByText(what).closest('div')).toHaveTextContent(price);
     }
-    expect(within(costs).getByText('€326')).toBeInTheDocument();
+    expect(within(costs).getByText('€336')).toBeInTheDocument();
   });
 
   it('links the ready-made road trips with their real days and distance', async () => {

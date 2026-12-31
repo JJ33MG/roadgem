@@ -1,18 +1,20 @@
-// The example on the homepage: Utrecht to Annecy by campervan in three days, as RoamGem planned it.
+// The example on the homepage: Utrecht to Annecy by campervan in three days, as RoamGem planned it (costs planned again on
+// 31 Dec 2026 with the measured toll kilometres; the server's /pricing carries the same saving, seo/ssrBody.ts).
 // Numbers only; the words are in the translations (home2.*).
 export const DEMO = {
-  km: 974,
-  total: 326,
+  km: 970,
+  total: 336,
   gems: 15,
-  tollFreeSaves: 84,
+  tollFreeSaves: 95,
+  tollFreeHours: 2,
   costs: [
-    { key: 'diesel', eur: 184, colour: 'var(--home-gold)' },
-    { key: 'tolls', eur: 73, colour: 'var(--home-mint)' },
+    { key: 'diesel', eur: 183, colour: 'var(--home-gold)' },
+    { key: 'tolls', eur: 83, colour: 'var(--home-mint)' },
     { key: 'nights', eur: 70, colour: 'var(--home-cream)' },
   ],
   days: [
-    { from: 'Utrecht', to: 'Reims', km: 407, h: 4, m: '42', eur: 126, photo: 'verzy' },
-    { from: 'Reims', to: 'Annecy', km: 567, h: 5, m: '30', eur: 201, photo: 'chateau-chalon' },
+    { from: 'Utrecht', to: 'Reims', km: 402, h: 4, m: '42', eur: 112, photo: 'verzy' },
+    { from: 'Reims', to: 'Annecy', km: 568, h: 5, m: '36', eur: 224, photo: 'chateau-chalon' },
     { to: 'Annecy', km: 0, h: 0, m: '00', eur: 0, photo: 'annecy' },
   ],
   gemCards: [

@@ -7,12 +7,14 @@ import { useSubscription } from '@/hooks/useSubscription';
 import axios from 'axios';
 import { apiClient, apiErrorText } from '@/lib/apiClient';
 import { Button, Panel } from '@/components/ui';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { formatMoney } from '@/i18n/format';
 import { pixelEvent } from '@/lib/pixel';
 import { trackFunnel } from '@/lib/funnel';
 import { ConsentStep } from '@/components/checkout/ConsentStep';
 import { lastTrip } from '@/lib/lastTrip';
+import { DEMO } from '@/components/home/demoTrip';
+import { OPERATOR } from '@/pages/legal/LegalLayout';
 import { OFFER_EUR, activeOffer, countdown, endOffer } from '@/lib/offer';
 
 const FREE = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `pricing.free${n}`);
@@ -119,7 +121,12 @@ export function PricingPage() {
             <span className="ml-8 text-[18px] text-muted">{t('pricing.once')}</span>
           </p>
           <ul className="mt-16 grid gap-8 p-0" style={{ listStyle: 'none' }}>
-            {PASS.map((f) => <li key={f} className="border-t border-rule pt-8">{t(f)}</li>)}
+            {PASS.map((f) => (
+              <li key={f} className="border-t border-rule pt-8">
+                {t(f)}
+                {f === 'pricing.cheapest' && <span className="mt-[4px] block text-[15px] text-muted">{t('pricing.tollExample', { amount: formatMoney(DEMO.tollFreeSaves, undefined, { whole: true }), hours: DEMO.tollFreeHours })}</span>}
+              </li>
+            ))}
           </ul>
           {seen
             ? <Link to={`/trips/${seen.id}#trip-pass`} className="btn-primary mt-24 w-full no-underline">{t('pricing.passCtaTrip', { from: seen.from, to: seen.to })}</Link>
@@ -193,6 +200,9 @@ export function PricingPage() {
           {error && !(step && user) && <p className="mt-12 text-error" role="alert">{error}</p>}
         </Panel>
       </div>
+      <p className="mt-24 text-[17px]">
+        <Trans i18nKey="pricing.contact" values={{ email: OPERATOR.email }} components={{ m: <a href={`mailto:${OPERATOR.email}`} /> }} />
+      </p>
 
       <section aria-labelledby="faq-head" className="mt-80">
         <h2 id="faq-head" className="font-display text-[32px] text-ink md:text-[40px]" style={head}>{t('pricing.questions')}</h2>

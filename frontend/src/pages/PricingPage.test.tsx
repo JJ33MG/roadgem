@@ -36,6 +36,13 @@ describe('PricingPage', () => {
     expect(screen.getByRole('link', { name: 'Plan a trip, then get its pass' })).toHaveAttribute('href', '/plan');
   });
 
+  // 31 Dec: 18 people opened an offer in a week, nobody went on to pay.
+  it('shows what the toll-free route saves on a real trip, and whom to ask before paying', () => {
+    render(<MemoryRouter><PricingPage /></MemoryRouter>);
+    expect(screen.getAllByText('For example Utrecht to Annecy by campervan: €95 less, 2 hours longer on the road.')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'hello@roamgem.com' })).toHaveAttribute('href', 'mailto:hello@roamgem.com');
+  });
+
   it('shows Free and Plus with their prices and what Plus adds', () => {
     const { container } = render(<MemoryRouter><PricingPage /></MemoryRouter>);
     expect(screen.getByText('€0')).toBeInTheDocument();

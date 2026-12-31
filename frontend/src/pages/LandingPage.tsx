@@ -243,7 +243,7 @@ export function LandingPage() {
                 ))}
               </dl>
               <p className="hm-tollfree">
-                {t('home2.tollFreeA')} <strong className="text-ink">{t('home2.tollFreeB', { amount: whole(DEMO.tollFreeSaves) })}</strong>{t('home2.tollFreeC', { time: hm(2, '10') })}
+                {t('home2.tollFreeA')} <strong className="text-ink">{t('home2.tollFreeB', { amount: whole(DEMO.tollFreeSaves) })}</strong>{t('home2.tollFreeC', { time: hm(DEMO.tollFreeHours, '00') })}
               </p>
               <Link to="/costs" className="hm-link mt-16 inline-block">{t('home2.costsLink')}</Link>
             </div>

@@ -10,6 +10,8 @@ export interface Skeleton {
   totalCost: number;
   highlights: string[];
   tips: string[];
+  /** Stops the traveller chose that lie far off the way from their start (viaStops.ts). */
+  leftOut?: string[];
 }
 
 export interface DaySlot {
@@ -57,6 +59,7 @@ export function parseSkeleton(text: string, days: number): Skeleton {
     totalCost: Number(o.totalCost) || 0,
     highlights: Array.isArray(o.highlights) ? (o.highlights as unknown[]).map(String) : [],
     tips: Array.isArray(o.tips) ? (o.tips as unknown[]).map(String) : [],
+    ...(Array.isArray(o.leftOut) && o.leftOut.length ? { leftOut: (o.leftOut as unknown[]).map(String) } : {}),
   };
 }
 

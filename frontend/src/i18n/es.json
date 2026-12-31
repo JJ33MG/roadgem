@@ -299,6 +299,8 @@
     "sending": "Enviando"
   },
   "planner": {
+    "via": "Pasando por {{places}}",
+    "noVia": "Quitar estas paradas",
     "pageLead": "Dónde empiezas, dónde terminas y cómo te gusta viajar.",
     "form": "Planear un viaje",
     "from": "Desde",

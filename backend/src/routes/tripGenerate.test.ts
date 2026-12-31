@@ -32,6 +32,7 @@ describe('POST /api/trips/generate', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     const app = express();
+    app.set('trust proxy', 1); // a test may come from its own address (6 plans an hour per address)
     app.use(express.json());
     app.use('/api/trips', tripsRouter);
     server = app.listen(0);
@@ -45,6 +46,21 @@ describe('POST /api/trips/generate', () => {
     expect(r.status).toBe(502);
     expect(((await r.json()) as { error: string }).error).toBe('Trip planning is not available right now. Please try again later.');
     expect(db.trip.create).not.toHaveBeenCalled();
+  });
+
+  it('keeps the stops and nights of the trip an ad showed (31 Dec: the night at Plitvice Lakes had moved)', async () => {
+    const at = (location: string, latitude: number, longitude: number) => ({ location, latitude, longitude, activities: [] });
+    const plan = { stops: [at('Zagreb, Croatia', 45.815, 15.98), at('Plitvice Lakes, Croatia', 44.865, 15.58), at('Split, Croatia', 43.508, 16.44)], overnights: ['Plitvice Lakes, Croatia', 'Split, Croatia', 'Split, Croatia'], totalCost: 0, highlights: [], tips: [] };
+    claude.generateTripSkeleton.mockResolvedValue(structuredClone(plan));
+    ext.routeLine.mockResolvedValue({ points: [], encoded: 'x', legs: [{ km: 132, hours: 2, countries: [] }, { km: 262, hours: 2.8, countries: [] }] });
+    const via = [{ place: 'Plitvice Lakes, Croatia', nights: 1 }];
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9' }, body: JSON.stringify({ ...body, startLocation: 'Zagreb, Croatia', destination: 'Split, Croatia', endDate: '2027-06-04', days: 3, kmPerDay: 200, via }) });
+    expect(r.status).toBe(200);
+    expect(claude.generateTripSkeleton.mock.calls[0][7]).toMatchObject({ via });
+    const trip = (await r.json()) as { stops: { location: string }[]; planner: { overnights: string[] } };
+    expect(trip.stops.map((s) => s.location)).toEqual(plan.stops.map((s) => s.location));
+    expect(trip.planner.overnights).toEqual(plan.overnights);
+    ext.routeLine.mockResolvedValue({ points: [], encoded: '', legs: [] });
   });
 
   // 23-24 Dec: the Anthropic credit ran out; every plan failed for ~13 hours while paid ads sent visitors.

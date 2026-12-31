@@ -72,7 +72,7 @@ export function AdHero({ slug, trip }: { slug: string; trip: GeneratedTrip | nul
   function plan(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const q = new URLSearchParams();
-    new FormData(e.currentTarget).forEach((v, k) => q.set(k, String(v).trim().slice(0, 120)));
+    new FormData(e.currentTarget).forEach((v, k) => q.set(k, String(v).trim().slice(0, k === 'via' ? 700 : 120)));
     trackFunnel('ad_plan_tap', 'trip_pass', key);
     navigate(`/plan?${q}`, { state: { autoStart: true } });
   }

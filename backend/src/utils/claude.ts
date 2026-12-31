@@ -8,6 +8,7 @@ import { classifyPlannerError, recordClaudeCall } from './plannerHealth';
 import { dayPrompt, parseDay, parseSkeleton, type PlannedDay, type Skeleton } from './dayByDay';
 import { experiencePrompt, parseExperiences, type Experience } from './experiences';
 import { seasonLine } from './seasonalRoads';
+import { missedStops, viaLine, type ViaStop } from './viaStops';
 
 dotenv.config();
 
@@ -44,6 +45,8 @@ export interface PlannerOptions {
   /** The travel dates: the prompt names the season and the seasonal roads closed then (QA 9 Dec, S11). */
   startDate?: string;
   endDate?: string;
+  /** Stops the route goes through (viaStops.ts); only the route's prompt uses them. */
+  via?: ViaStop[];
 }
 
 const VEHICLE_RULES: Record<NonNullable<PlannerOptions['vehicle']>, string> = {
@@ -197,12 +200,12 @@ export async function generateTripSkeleton(
   planner: PlannerOptions,
   lang: Lang = 'en',
 ): Promise<Skeleton> {
-  const prompt = `You are a travel planning assistant. Plan the ROUTE of a road trip from "${startLocation}" to/around "${destination}", ${days} days, total budget €${budget}, style "${travelStyle}", priorities: ${priorities.join(', ')}.
+  const prompt = (missed: string[]) => `You are a travel planning assistant. Plan the ROUTE of a road trip from "${startLocation}" to/around "${destination}", ${days} days, total budget €${budget}, style "${travelStyle}", priorities: ${priorities.join(', ')}.
 
 Transport: ${transportNoteFor(transportType)}
 
-Every place must be in or near "${destination}" or on the way from "${startLocation}". The "stops" array begins with "${startLocation}" and lists the stops in travel order, at most ${Math.min(15, days + 1)} stops.
-${areaLine(destination) ? `${areaLine(destination)}\n` : ''}
+Every place must be in or near "${destination}" or on the way from "${startLocation}". The "stops" array begins with "${startLocation}" and lists the stops in travel order, at most ${Math.min(15, Math.max(days + 1, (planner.via?.length ?? 0) + 2))} stops.
+${planner.via?.length ? `${viaLine(planner.via, missed)}\n` : ''}${areaLine(destination) ? `${areaLine(destination)}\n` : ''}
 ${plannerPrompt(planner, transportType)}
 
 Give ONLY the route now (the day-by-day texts are written later). Keep text short: "reason" and "description" under 20 words, at most 3 "activities" and 3 "localSpecialties", "highlights" and "tips" at most 5 items under 15 words. Never write distances, driving times or road numbers, no scenic road or pass that is not on the shortest way between two stops, and never that a place is "on the route", "on the way" or "no detour" unless it is one of the stops: the real road is calculated afterwards.
@@ -215,9 +218,17 @@ Respond with ONLY one JSON object:
   "highlights": [string],
   "tips": [string]
 }${lang === 'en' ? '' : `\n${languageLine(lang).trim()} Exception: stops[].location and overnights stay in English, as Google Maps names them.`}`;
-  const message = await create({ model: MODEL, max_tokens: 4000, messages: [{ role: 'user', content: prompt }] });
-  const content = message.content[0];
-  return parseSkeleton(content.type === 'text' ? content.text : '', days);
+  const ask = async (missed: string[]) => {
+    const message = await create({ model: MODEL, max_tokens: 4000, messages: [{ role: 'user', content: prompt(missed) }] });
+    const content = message.content[0];
+    return parseSkeleton(content.type === 'text' ? content.text : '', days);
+  };
+  const plan = await ask([]);
+  const missed = missedStops(plan, planner.via);
+  if (!missed.length) return plan;
+  // Once more, naming what it forgot; the plan that forgot less stays.
+  const again = await ask(missed).catch(() => null);
+  return again && missedStops(again, planner.via).length < missed.length ? again : plan;
 }
 
 /** One day's morning, afternoon and evening. */

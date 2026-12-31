@@ -299,6 +299,8 @@
     "sending": "Envoi…"
   },
   "planner": {
+    "via": "Via {{places}}",
+    "noVia": "Retirer ces étapes",
     "pageLead": "D'où tu pars, où tu arrives et comment tu aimes voyager.",
     "form": "Planifier un voyage",
     "from": "Départ",

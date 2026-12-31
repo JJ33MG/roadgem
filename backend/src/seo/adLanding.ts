@@ -29,13 +29,13 @@ export interface PublicTrip {
   destination?: string;
   days: number;
   totalDistance?: number;
-  stops?: { location?: string }[];
+  stops?: { location?: string; overnightOnRoad?: boolean }[];
   itinerary?: ({ day: number } & Partial<Record<'morning' | 'afternoon' | 'evening', { activity?: string } | unknown>>)[];
   hiddenGems?: unknown[];
   lockedGems?: number;
   costs?: { legs: { total: number }[]; overnight: number } | null;
   startDate?: string | null;
-  planner?: { vehicle?: string; rental?: string; gemsEnabled?: boolean; stayTypes?: string[]; kmPerDay?: number } | null;
+  planner?: { vehicle?: string; rental?: string; gemsEnabled?: boolean; stayTypes?: string[]; kmPerDay?: number; overnights?: string[] } | null;
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -82,6 +82,16 @@ const euros = (n: number, l: Lang) => new Intl.NumberFormat(LOCALE[l], { style: 
 const town = (s?: string) => (s ?? '').split(',')[0].trim();
 const lastStop = (t: PublicTrip) => (t.stops && t.stops.length > 1 ? t.stops[t.stops.length - 1]?.location : undefined);
 
+/** The stops between start and end with the nights at each, as viaOf in frontend/src/lib/adTrip.ts. */
+function viaOf(t: PublicTrip): { place: string; nights: number }[] {
+  const same = (s?: string) => town(s).toLowerCase();
+  const nights = t.planner?.overnights ?? [];
+  return (t.stops ?? []).slice(1, -1)
+    .filter((s) => s.location?.trim() && !s.location.includes('|') && s.overnightOnRoad !== true)
+    .slice(0, 8)
+    .map((s) => ({ place: s.location!.trim().slice(0, 80), nights: nights.filter((n) => same(n) === same(s.location)).length }));
+}
+
 /** "Plan your own version", as ownVersionLink in frontend/src/lib/adTrip.ts. */
 function ownVersion(t: PublicTrip): string {
   const q = new URLSearchParams();
@@ -89,6 +99,11 @@ function ownVersion(t: PublicTrip): string {
   const to = lastStop(t)?.trim() || t.destination?.trim();
   if (from) q.set('from', from.slice(0, 120));
   if (to) q.set('to', to.slice(0, 120));
+  const via = viaOf(t);
+  if (via.length) {
+    q.set('via', via.map((v) => v.place).join('|'));
+    q.set('nights', via.map((v) => v.nights).join(','));
+  }
   if (Number.isInteger(t.days) && t.days >= 1 && t.days <= 30) q.set('days', String(t.days));
   const rental = t.planner?.rental;
   const vehicle = t.planner?.vehicle ?? '';
@@ -125,7 +140,7 @@ export function adHeroHtml(slug: string, trip: PublicTrip, l: Lang): string {
     // Sent before the app has started: the planner opens filled in, with the visit's own source kept in the address.
     + `<form id="ad-plan" class="ad-hero-form" action="/plan" method="get" onsubmit="var f=this;new URLSearchParams(location.search).forEach(function(v,k){if(/^(utm_[a-z]+|rg_internal)$/.test(k)){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i)}})">`
     + `<label class="ad-hero-from"><span>${esc(tr(l, 'adTrip.start'))}</span><input name="from" value="${esc(route.get('from') ?? '')}" maxlength="120" required="" autocomplete="off" enterkeyhint="go"></label>`
-    + ['to', 'days', 'vehicle', 'stay', 'km', 'start'].filter((k) => route.has(k)).map((k) => `<input type="hidden" name="${k}" value="${esc(route.get(k)!)}">`).join('')
+    + ['to', 'via', 'nights', 'days', 'vehicle', 'stay', 'km', 'start'].filter((k) => route.has(k)).map((k) => `<input type="hidden" name="${k}" value="${esc(route.get(k)!)}">`).join('')
     + `<button type="submit" class="ad-hero-cta">${esc(tr(l, 'adTrip.planTo', { to }))}</button></form>`
     // A tap before the app has started: the same scroll, no history entry; the app counts it once it is there.
     + `<p class="ad-hero-links"><a href="#trip-days" onclick="window.__adTap=1;document.getElementById('trip-days').scrollIntoView();return false">${esc(tr(l, 'adTrip.seeDays', { days: trip.days }))}</a><a href="#keep-trip">${esc(tr(l, 'adTrip.email'))}</a></p>`

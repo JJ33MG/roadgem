@@ -1,6 +1,8 @@
 // Validates the body of POST /api/trips/generate, including the RoamGem planner fields
 // (kilometres a day, gems a day, the gems switch, sleep types, filters), with safe defaults.
 
+import { town, type ViaStop } from './viaStops';
+
 export type StayType = 'campsite' | 'hotel' | 'holiday_home';
 export type Vehicle = 'car' | 'ev' | 'campervan' | 'caravan';
 const VEHICLES: Vehicle[] = ['car', 'ev', 'campervan', 'caravan'];
@@ -36,6 +38,16 @@ export interface GenerateRequest {
   rental?: Rental;
   /** People travelling together (1 to 9). */
   travellers: number;
+  /** Stops the route goes through, with the nights at each: those of the trip an ad showed (31 Dec). */
+  via?: ViaStop[];
+}
+
+/** At most 8 stops; the same names twice, the start and the end are left out. */
+function viaOf(raw: unknown, ends: string[]): ViaStop[] {
+  const seen = new Set(ends.map(town));
+  return (Array.isArray(raw) ? raw.slice(0, 8) : [])
+    .map((v) => ({ place: text((v as { place?: unknown } | null)?.place, 80), nights: clampNumber((v as { nights?: unknown } | null)?.nights, 0, 30, 0) }))
+    .filter((v) => v.place && !seen.has(town(v.place)) && seen.add(town(v.place)));
 }
 
 const STAY_TYPES: StayType[] = ['campsite', 'hotel', 'holiday_home'];
@@ -74,6 +86,7 @@ export function parseGenerateBody(body: unknown): { ok: true; value: GenerateReq
     ? b.filters.filter((f): f is string => typeof f === 'string' && f.length > 0 && f.length <= 40).slice(0, 30)
     : [];
   const { vehicle, rental } = vehicleOf(b);
+  const via = viaOf(b.via, [startLocation, destination]);
   // A rented car uses the existing rental_car prompt; a rented campervan has its own line (claude.ts).
   const transport = rental === 'car' ? 'rental_car' : b.transportType === 'rental_car' || b.transportType === 'public' ? b.transportType : 'own_car';
 
@@ -97,6 +110,7 @@ export function parseGenerateBody(body: unknown): { ok: true; value: GenerateReq
       vehicle,
       ...(rental ? { rental } : {}),
       travellers: b.travellers === undefined ? 2 : clampNumber(b.travellers, 1, 9, 2),
+      ...(via.length ? { via } : {}),
     },
   };
 }

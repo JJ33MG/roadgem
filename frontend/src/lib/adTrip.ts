@@ -38,15 +38,33 @@ export function fromAdOf(search: string): string | null {
 }
 
 /** What the planner form of an ad's first screen carries besides the start (adLanding.ts has the same list). */
-export const PLAN_KEYS = ['to', 'days', 'vehicle', 'stay', 'km', 'start'];
+export const PLAN_KEYS = ['to', 'via', 'nights', 'days', 'vehicle', 'stay', 'km', 'start'];
+
+const sameTown = (s?: string) => (s ?? '').split(',')[0].trim().toLowerCase();
+
+/** The stops between a shown trip's start and end, with the nights slept at each (adLanding.ts has the same rule). Until
+ *  31 Dec they were dropped: "Plan my trip to Split" lost Plitvice Lakes. Towns the planner itself put in only to keep a
+ *  day short (overnightOnRoad) stay out: another start moves them. */
+export function viaOf(trip: { stops?: { location?: string; overnightOnRoad?: boolean }[]; planner?: { overnights?: readonly string[] } | null }): { place: string; nights: number }[] {
+  const nights = trip.planner?.overnights ?? [];
+  return (trip.stops ?? []).slice(1, -1)
+    .filter((s) => s.location?.trim() && !s.location.includes('|') && s.overnightOnRoad !== true)
+    .slice(0, 8)
+    .map((s) => ({ place: s.location!.trim().slice(0, 80), nights: nights.filter((n) => sameTown(n) === sameTown(s.location)).length }));
+}
 
 /** The planner with the same route as a shown trip ("Plan your own version"), in planFromQuery's format. */
-export function ownVersionLink(trip: { destination?: string; days?: number; startDate?: string; stops?: { location?: string }[]; planner?: { vehicle?: string; rental?: string; stayTypes?: readonly string[]; kmPerDay?: number } }): string {
+export function ownVersionLink(trip: { destination?: string; days?: number; startDate?: string; stops?: { location?: string; overnightOnRoad?: boolean }[]; planner?: { vehicle?: string; rental?: string; stayTypes?: readonly string[]; kmPerDay?: number; overnights?: readonly string[] } }): string {
   const q = new URLSearchParams();
   const from = trip.stops?.[0]?.location?.trim();
   const to = (trip.stops && trip.stops.length > 1 ? trip.stops[trip.stops.length - 1]?.location : undefined)?.trim() || trip.destination?.trim();
   if (from) q.set('from', from.slice(0, 120));
   if (to) q.set('to', to.slice(0, 120));
+  const via = viaOf(trip);
+  if (via.length) {
+    q.set('via', via.map((v) => v.place).join('|'));
+    q.set('nights', via.map((v) => v.nights).join(','));
+  }
   if (trip.days && Number.isInteger(trip.days) && trip.days >= 1 && trip.days <= 30) q.set('days', String(trip.days));
   const rental = trip.planner?.rental;
   const vehicle = rental === 'car' || rental === 'campervan' ? `rental_${rental}` : (VEHICLES as readonly string[]).includes(trip.planner?.vehicle ?? '') ? trip.planner!.vehicle! : 'car';

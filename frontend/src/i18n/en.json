@@ -299,6 +299,8 @@
     "sending": "Sending"
   },
   "planner": {
+    "via": "Via {{places}}",
+    "noVia": "Leave out these stops",
     "pageLead": "Where you start, where you end and how you like to travel.",
     "form": "Plan a trip",
     "from": "From",

@@ -299,6 +299,8 @@
     "sending": "Bezig met versturen"
   },
   "planner": {
+    "via": "Via {{places}}",
+    "noVia": "Laat deze stops weg",
     "pageLead": "Waar je vertrekt, waar je aankomt en hoe je graag reist.",
     "form": "Plan een trip",
     "from": "Van",

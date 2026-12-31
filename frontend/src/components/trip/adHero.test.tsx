@@ -26,7 +26,7 @@ const make = (o: Partial<GeneratedTrip> = {}) => ({
   itinerary: [{ day: 1, morning: { activity: 'Drive <south> & "up"' } }, { day: 2 }, { day: 3 }],
   hiddenGems: [{ name: 'a' }, { name: 'b' }], lockedGems: 11,
   costs: { updated: 'x', overnight: 110.5, legs: [{ total: 20.4 }, { total: 1038.2 }] },
-  planner: { vehicle: 'ev', gemsEnabled: true, stayTypes: ['hotel', 'holiday_home'], kmPerDay: 200 }, startDate: '2099-06-08T00:00:00.000Z',
+  planner: { vehicle: 'ev', gemsEnabled: true, stayTypes: ['hotel', 'holiday_home'], kmPerDay: 200, overnights: ['Lucerne', 'Grindelwald, Switzerland', 'Grindelwald, Switzerland'] }, startDate: '2099-06-08T00:00:00.000Z',
   ...o,
 }) as unknown as GeneratedTrip;
 
@@ -68,6 +68,7 @@ describe('the first screen of an ad\'s trip', () => {
       make({ costs: undefined, totalDistance: 0, hiddenGems: [], lockedGems: 0, planner: undefined } as never),
       make({ days: 2, stops: [{ location: "Innsbruck, Austria" }, { location: "Cortina d'Ampezzo & co, Italy" }] as never, planner: { rental: 'campervan', gemsEnabled: false } as never }),
       make({ stops: [], days: 40 } as never),
+      make({ stops: ['A & "b"', 'C, D', 'Pipe | town', 'E'].map((location) => ({ location })).concat([{ location: 'Road town', overnightOnRoad: true } as never, { location: 'F' }]) as never, planner: { overnights: ['C', 'C, D', 'F'] } as never }),
     ];
     for (const { code } of LANGUAGES) {
       await i18n.changeLanguage(code);
@@ -96,7 +97,7 @@ describe('the first screen of an ad\'s trip', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Starting from' }), { target: { value: ' Ghent, Belgium ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Plan my trip to Grindelwald' }));
     const [path, search, state] = JSON.parse(screen.getByRole('status').textContent!);
-    expect([path, Object.fromEntries(new URLSearchParams(search)), state]).toEqual(['/plan', { from: 'Ghent, Belgium', to: 'Grindelwald, Switzerland', days: '3', vehicle: 'ev', stay: 'hotel,holiday_home', km: '200', start: '2099-06-08' }, { autoStart: true }]);
+    expect([path, Object.fromEntries(new URLSearchParams(search)), state]).toEqual(['/plan', { from: 'Ghent, Belgium', to: 'Grindelwald, Switzerland', via: 'Lucerne', nights: '1', days: '3', vehicle: 'ev', stay: 'hotel,holiday_home', km: '200', start: '2099-06-08' }, { autoStart: true }]);
     expect(beacon).toHaveBeenCalledTimes(1);
   });
 

@@ -37,9 +37,9 @@ export type NightPlan = { stop: number } | { atKm: number };
  * New nights so that no day drives more than the limit, when the road allows it: the smallest run of days around a
  * long day is split evenly (a night moves along the road), each new night on a stop of the plan when one lies near
  * the right kilometre. Null when the nights cannot be read in road order; `changed` false when nothing needs to move
- * or no split keeps every day under the limit.
+ * or no split keeps every day under the limit. A `fixed` night (one the traveller chose, viaStops.ts) never moves.
  */
-export function planNights(o: { legKm: number[]; nights: number[]; kmPerDay: number }): { nights: NightPlan[]; changed: boolean } | null {
+export function planNights(o: { legKm: number[]; nights: number[]; kmPerDay: number; fixed?: boolean[] }): { nights: NightPlan[]; changed: boolean } | null {
   const { legKm, nights, kmPerDay } = o;
   const cum = cumulative(legKm);
   const D = nights.length;
@@ -56,6 +56,7 @@ export function planNights(o: { legKm: number[]; nights: number[]; kmPerDay: num
       for (let a = Math.max(1, d - L + 1); a <= Math.min(d, D - L + 1); a++) {
         const b = a + L - 1;
         if ((pos[b] - pos[a - 1]) / L > max) continue;
+        if (o.fixed?.slice(a - 1, b - 1).some(Boolean)) continue;
         // Among runs of the same length, the one that takes the fewest rest days away.
         const rest = Array.from({ length: L }, (_, i) => a + i).filter((x) => km(x) < 15).length;
         if (!best || rest < best.rest) best = { a, b, rest };
@@ -149,6 +150,8 @@ export async function rebalanceTrip<S extends PlanStop>(o: {
   kmPerDay: number;
   townNear: (p: LatLng) => Promise<Town | null>;
   reroute: (stops: S[]) => Promise<RoadLine>;
+  /** Per night: chosen by the traveller, so it stays. */
+  fixed?: boolean[];
 }): Promise<{ stops: S[]; overnights: string[]; road: RoadLine; longDays: LongDay[]; moved: boolean }> {
   const D = o.overnights.length;
   const legKm = o.road.legs.map((l) => l.km);
@@ -157,7 +160,7 @@ export async function rebalanceTrip<S extends PlanStop>(o: {
   const nights = nightIndexes(o.stops, o.overnights, D);
   const before = longDays(legKm, nights, o.kmPerDay);
   if (!before.length) return keep([]);
-  const plan = planNights({ legKm, nights, kmPerDay: o.kmPerDay });
+  const plan = planNights({ legKm, nights, kmPerDay: o.kmPerDay, fixed: o.fixed });
   if (!plan?.changed) return keep(before);
   const at = o.stops.map((s) => ({ lat: Number(s.latitude), lng: Number(s.longitude) }));
   const cum = cumulative(legKm);

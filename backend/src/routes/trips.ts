@@ -43,6 +43,7 @@ import { funnelEvent, recordFunnel } from '../utils/funnel';
 import { sendEmail } from '../utils/email';
 import { fetchGoogleImage, tripMapImage } from './tripMap';
 import { parseGenerateBody } from '../utils/tripRequest';
+import { fixedNights } from '../utils/viaStops';
 import { cameFromPaid, classifyPlannerError, recordPlannerOutcome } from '../utils/plannerHealth';
 
 const HOTEL_PRICE_BY_LEVEL = [45, 70, 110, 170, 260];
@@ -80,7 +81,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
     }
     const {
       startLocation, destination, startDate, endDate, budget, travelStyle, priorities, transportType, days: reqDays,
-      kmPerDay, gemsPerDay, gemsEnabled, stayTypes, filters, vehicle, rental, travellers,
+      kmPerDay, gemsPerDay, gemsEnabled, stayTypes, filters, vehicle, rental, travellers, via,
     } = parsed.value;
     // rental: the trip page shows the rental block for these dates and places (10 Dec).
     const planner = { kmPerDay, gemsPerDay, gemsEnabled, stayTypes, filters, vehicle, ...(rental ? { rental } : {}), travellers };
@@ -118,7 +119,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       travelStyle || 'balanced',
       priorities || [],
       transportType || 'own_car',
-      { ...planner, startDate, endDate },
+      { ...planner, startDate, endDate, via },
       lang
     );
     // A plan with fewer than 2 stops is no road trip: refused like a failed plan, never stored (the slot stays free).
@@ -150,6 +151,8 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       const fixed = await rebalanceTrip({
         stops: tripData.stops, overnights: tripData.overnights, road, kmPerDay,
         townNear: googleTownNear,
+        // The visitor's version of a shown trip keeps the nights it was shown (31 Dec).
+        fixed: fixedNights(tripData.overnights, via, dayKms(road.legs.map((l) => l.km), nightIndexes(tripData.stops, tripData.overnights, days)), kmPerDay),
         reroute: (stops) => routeLine(stops.map((st) => routingStop(st))),
       }).catch(() => null);
       if (fixed?.moved) {

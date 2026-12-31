@@ -299,6 +299,8 @@
     "sending": "Wird gesendet"
   },
   "planner": {
+    "via": "Über {{places}}",
+    "noVia": "Diese Stopps weglassen",
     "pageLead": "Wo du startest, wo du ankommst und wie du gern reist.",
     "form": "Reise planen",
     "from": "Von",

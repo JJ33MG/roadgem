@@ -22,6 +22,8 @@ export interface TripPlan {
   rental?: Rental;
   /** Leaving day, yyyy-mm-dd ('' until the planner fills in its default). */
   startDate: string;
+  /** Stops of the shown trip this plan started from, with the nights at each (31 Dec): the plan goes through them. */
+  via?: { place: string; nights: number }[];
   /** People travelling together (1 to 9): stays and rental cars are booked for all of them. */
   travellers: number;
 }
@@ -163,6 +165,7 @@ export function toGenerateRequest(plan: TripPlan, startDate: Date): TripSearchPa
     vehicle: plan.vehicle,
     ...(plan.rental ? { rental: plan.rental } : {}),
     travellers: plan.travellers,
+    ...(plan.via?.length ? { via: plan.via } : {}),
   };
 }
 
@@ -173,6 +176,11 @@ export function planFromQuery(search: string): TripPlan | undefined {
   const to = (q.get('to')?.trim() || q.get('destination')?.trim())?.slice(0, 120);
   if (!to) return undefined;
   let plan: TripPlan = { ...DEFAULT_PLAN, to, from: q.get('from')?.trim().slice(0, 120) ?? '' };
+  const nights = (q.get('nights') ?? '').split(',').map(Number);
+  const via = (q.get('via') ?? '').split('|').map((p) => p.trim().slice(0, 80)).slice(0, 8)
+    .map((place, i) => ({ place, nights: Number.isInteger(nights[i]) && nights[i] >= 0 && nights[i] <= 30 ? nights[i] : 0 }))
+    .filter((v) => v.place);
+  if (via.length) plan = { ...plan, via };
   const days = Number(q.get('days'));
   if (Number.isInteger(days) && days >= 1 && days <= 30) plan = { ...plan, days };
   const vehicle = q.get('vehicle');

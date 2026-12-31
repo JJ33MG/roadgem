@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AD_TRIPS, adLandingTarget, fromAdOf, ownVersionLink } from './adTrip';
-import { planFromQuery } from './tripPlan';
+import { planFromQuery, toGenerateRequest } from './tripPlan';
 
 describe('the ad lands on its own trip (24 Dec)', () => {
   it('/go/<slug> opens the trip of the video, and keeps every utm parameter', () => {
@@ -23,7 +23,7 @@ describe('the ad lands on its own trip (24 Dec)', () => {
   it('"Plan your own version" opens the planner with the same route, days and vehicle', () => {
     const trip = { destination: 'Ortisei, Italy', days: 3, stops: [{ location: 'Munich, Germany' }, { location: 'Innsbruck, Austria' }, { location: 'Ortisei, Italy' }], planner: { vehicle: 'car' } };
     const link = ownVersionLink(trip);
-    expect(link).toBe('/plan?from=Munich%2C+Germany&to=Ortisei%2C+Italy&days=3&vehicle=car');
+    expect(link).toBe('/plan?from=Munich%2C+Germany&to=Ortisei%2C+Italy&via=Innsbruck%2C+Austria&nights=0&days=3&vehicle=car');
     const plan = planFromQuery(link.slice('/plan'.length));
     expect(plan).toMatchObject({ from: 'Munich, Germany', to: 'Ortisei, Italy', days: 3 });
     expect(ownVersionLink({ ...trip, planner: { vehicle: 'car', rental: 'campervan' } })).toContain('vehicle=rental_campervan');
@@ -31,6 +31,13 @@ describe('the ad lands on its own trip (24 Dec)', () => {
     const same = planFromQuery(ownVersionLink({ ...trip, startDate: '2099-06-08', planner: { vehicle: 'car', stayTypes: ['hotel'], kmPerDay: 200 } }).slice('/plan'.length));
     expect(same).toMatchObject({ stayTypes: ['hotel'], kmPerDay: 200, startDate: '2099-06-08' });
     expect(planFromQuery('?to=Split&start=2020-06-08&stay=tent&km=9999')).toMatchObject({ startDate: '', kmPerDay: 350, stayTypes: ['campsite', 'hotel'] });
+    // 31 Dec: the stops and nights in between come along ("Plan my trip to Split" had dropped Plitvice Lakes).
+    const split = ownVersionLink({ days: 3, stops: [{ location: 'Zagreb, Croatia' }, { location: 'Plitvice Lakes, Croatia' }, { location: 'Zadar', overnightOnRoad: true }, { location: 'Split, Croatia' }], planner: { overnights: ['Plitvice Lakes, Croatia', 'Split, Croatia', 'Split, Croatia'] } });
+    const own = planFromQuery(split.slice('/plan'.length))!;
+    expect(own.via).toEqual([{ place: 'Plitvice Lakes, Croatia', nights: 1 }]);
+    expect(toGenerateRequest(own, new Date('2099-06-08')).via).toEqual(own.via);
+    expect(planFromQuery('?to=Split&via=%7C+%7CKnin&nights=x,,99')!.via).toEqual([{ place: 'Knin', nights: 0 }]);
+    expect(planFromQuery('?to=Split')).not.toHaveProperty('via');
     expect(ownVersionLink({ destination: 'Lagos', days: 99 })).toBe('/plan?to=Lagos&vehicle=car');
   });
 });

@@ -123,12 +123,19 @@ export function PlannerPanel({ initial = DEFAULT_PLAN, routeKm, busy, onSubmit, 
       >
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_96px]">
           <CityField id={ids.from} label={t('planner.from')} value={plan.from} placeholder="Madrid" onChange={(v) => set('from', v)} />
-          <CityField id={ids.to} label={t('planner.to')} value={plan.to} placeholder={t('planner.toPlaceholder')} onChange={(v) => set('to', v)} />
+          <CityField id={ids.to} label={t('planner.to')} value={plan.to} placeholder={t('planner.toPlaceholder')} onChange={(v) => setPlan((p) => ({ ...p, to: v, via: undefined }))} />
           <label htmlFor={ids.days} className={labelClass} style={{ fontWeight: 500 }}>
             {t('planner.days')}
             <input id={ids.days} className={inputClass} type="number" min={1} max={30} value={plan.days} onChange={(e) => set('days', Math.min(30, Math.max(1, Number(e.target.value) || 1)))} />
           </label>
         </div>
+        {/* The stops of the trip this plan started from (31 Dec); another end or one tap leaves them out. */}
+        {!!plan.via?.length && (
+          <p className="mt-8 flex flex-wrap items-center gap-x-12 text-[16px] text-ink-2">
+            <span>{t('planner.via', { places: plan.via.map((v) => v.place.split(',')[0].trim()).join(', ') })}</span>
+            <button type="button" onClick={() => set('via', undefined)} className="min-h-[44px] text-ink underline">{t('planner.noVia')}</button>
+          </p>
+        )}
         <div className="mt-12 grid grid-cols-[minmax(0,1fr)_120px] gap-12">
           <label htmlFor={ids.date} className={labelClass} style={{ fontWeight: 500 }}>
             {t('planner.leaving')}

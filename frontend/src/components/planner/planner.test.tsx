@@ -24,6 +24,23 @@ describe('PlannerPanel', () => {
     expect(onSubmit).toHaveBeenCalledWith({ ...DEFAULT_PLAN, from: 'Madrid', to: 'Brussels', startDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/) });
   });
 
+  it('goes through the stops of the shown trip; one tap or another end leaves them out (31 Dec)', () => {
+    const via = [{ place: 'Plitvice Lakes, Croatia', nights: 1 }];
+    const initial = { ...DEFAULT_PLAN, from: 'Zagreb', to: 'Split', via };
+    const onSubmit = vi.fn();
+    const plan = () => { fireEvent.click(screen.getByRole('button', { name: 'Plan my trip' })); return onSubmit.mock.lastCall![0].via; };
+    const { unmount } = render(<PlannerPanel initial={initial} onSubmit={onSubmit} />);
+    expect(screen.getByText('Via Plitvice Lakes')).toBeInTheDocument();
+    expect(plan()).toEqual(via);
+    fireEvent.click(screen.getByRole('button', { name: 'Leave out these stops' }));
+    expect(screen.queryByText('Via Plitvice Lakes')).toBeNull();
+    expect(plan()).toBeUndefined();
+    unmount();
+    render(<PlannerPanel initial={initial} onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText('To'), { target: { value: 'Vienna' } });
+    expect(plan()).toBeUndefined();
+  });
+
   it('hides the gems slider when gems are switched off', () => {
     render(<PlannerPanel onSubmit={() => {}} />);
     fireEvent.click(screen.getByRole('switch', { name: 'Road gems on the way' }));

@@ -299,6 +299,8 @@
     "sending": "Invio in corso"
   },
   "planner": {
+    "via": "Passando per {{places}}",
+    "noVia": "Togli queste tappe",
     "pageLead": "Da dove parti, dove arrivi e come ti piace viaggiare.",
     "form": "Pianifica un viaggio",
     "from": "Da",

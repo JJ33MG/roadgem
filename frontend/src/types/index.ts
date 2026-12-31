@@ -71,6 +71,8 @@ export interface TripSearchParams {
   /** The car or campervan is rented for the trip. */
   rental?: 'car' | 'campervan';
   travellers?: number;
+  /** Stops the route must go through, with the nights at each. */
+  via?: { place: string; nights: number }[];
 }
 
 export interface GeoPoint {

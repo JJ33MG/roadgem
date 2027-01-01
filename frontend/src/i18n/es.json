@@ -254,7 +254,7 @@
     "passCtaTrip": "Comprar el pase para {{from}} – {{to}}",
     "passNote": "Pagas en la página del viaje con Stripe, sin cuenta. Tu viaje se abre enseguida y también recibes el enlace por correo.",
     "tollExample": "Por ejemplo, de Utrecht a Annecy en autocaravana: {{amount}} menos, {{hours}} horas más de viaje.",
-    "contact": "¿Una pregunta antes de pagar? Escribe a <m>{{email}}</m>. RoamGem se hace en Praga.",
+    "contact": "¿Una pregunta antes de pagar? Escribe a <m>{{email}}</m>. Si algo no funciona, lo arreglamos. RoamGem se hace en Praga.",
     "aYear": "al año",
     "aMonth": "al mes",
     "pay": "Pago",
@@ -307,6 +307,7 @@
     "via": "Pasando por {{places}}",
     "noVia": "Quitar estas paradas",
     "pageLead": "Dónde empiezas, dónde terminas y cómo te gusta viajar.",
+    "title": "Planear un viaje: días, noches y costes reales",
     "form": "Planear un viaje",
     "from": "Desde",
     "to": "Hasta",
@@ -1098,6 +1099,7 @@
     "terms": "Condiciones",
     "consentBook": "Quiero el cuaderno de juegos de inmediato y sé que entonces pierdo mi derecho de desistimiento de 14 días.",
     "stepTitle": "Un paso antes de pagar",
+    "help": "Si algo no funciona, escribe a {{email}} y lo arreglamos.",
     "continue": "Continuar al pago"
   },
   "report": {

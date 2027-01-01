@@ -254,7 +254,7 @@
     "passCtaTrip": "Neem de pass voor {{from}} naar {{to}}",
     "passNote": "Je betaalt op de pagina van je trip via Stripe, geen account nodig. Je trip gaat meteen open en de link krijg je ook per mail.",
     "tollExample": "Bijvoorbeeld Utrecht naar Annecy met de camper: {{amount}} minder, {{hours}} uur langer onderweg.",
-    "contact": "Een vraag voor je betaalt? Schrijf naar <m>{{email}}</m>. RoamGem wordt gemaakt in Praag.",
+    "contact": "Een vraag voor je betaalt? Schrijf naar <m>{{email}}</m>. Werkt er iets niet, dan zetten we het recht. RoamGem wordt gemaakt in Praag.",
     "aYear": "per jaar",
     "aMonth": "per maand",
     "pay": "Betalen",
@@ -307,6 +307,7 @@
     "via": "Via {{places}}",
     "noVia": "Laat deze stops weg",
     "pageLead": "Waar je vertrekt, waar je aankomt en hoe je graag reist.",
+    "title": "Plan een trip: dagen, bedden en echte kosten",
     "form": "Plan een trip",
     "from": "Van",
     "to": "Naar",
@@ -1098,6 +1099,7 @@
     "terms": "Voorwaarden",
     "consentBook": "Ik wil het spelletjesboek meteen, en ik weet dat mijn herroepingsrecht van 14 dagen dan vervalt.",
     "stepTitle": "Nog één stap voor je betaalt",
+    "help": "Werkt er iets niet, mail dan {{email}} en we zetten het recht.",
     "continue": "Verder naar betalen"
   },
   "report": {

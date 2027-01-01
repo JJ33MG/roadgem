@@ -254,7 +254,7 @@
     "passCtaTrip": "Pass für {{from}} nach {{to}} holen",
     "passNote": "Du zahlst auf der Seite der Reise über Stripe, ohne Konto. Deine Reise ist danach sofort offen, den Link bekommst du auch per E-Mail.",
     "tollExample": "Zum Beispiel Utrecht nach Annecy mit dem Wohnmobil: {{amount}} weniger, {{hours}} Stunden länger unterwegs.",
-    "contact": "Eine Frage vor dem Bezahlen? Schreib an <m>{{email}}</m>. RoamGem entsteht in Prag.",
+    "contact": "Eine Frage vor dem Bezahlen? Schreib an <m>{{email}}</m>. Wenn etwas nicht funktioniert, bringen wir es in Ordnung. RoamGem entsteht in Prag.",
     "aYear": "im Jahr",
     "aMonth": "im Monat",
     "pay": "Zahlung",
@@ -307,6 +307,7 @@
     "via": "Über {{places}}",
     "noVia": "Diese Stopps weglassen",
     "pageLead": "Wo du startest, wo du ankommst und wie du gern reist.",
+    "title": "Reise planen: Tage, Betten und echte Kosten",
     "form": "Reise planen",
     "from": "Von",
     "to": "Nach",
@@ -1098,6 +1099,7 @@
     "terms": "Bedingungen",
     "consentBook": "Ich möchte das Rätselheft sofort, und ich weiß, dass mein 14-tägiges Widerrufsrecht dann erlischt.",
     "stepTitle": "Ein Schritt vor der Zahlung",
+    "help": "Wenn etwas nicht funktioniert, schreib an {{email}} und wir bringen es in Ordnung.",
     "continue": "Weiter zur Zahlung"
   },
   "report": {

@@ -154,7 +154,7 @@ describe('server-written content for crawlers that do not run JavaScript (17 Dec
     expect(hrefs(home.html)).toContain('/plan');
     expect(types(home.html)).toEqual(['WebSite', 'Organization']);
     const plan = await page('/plan');
-    expect(h1s(plan.html)).toEqual(['Plan a trip']);
+    expect(h1s(plan.html)).toEqual(['Plan a trip: days, beds and real costs']);
     expect(plan.html).toContain('<form action="/plan" method="get"');
     expect(words(plan.html)).toBeGreaterThan(100);
     const pricing = await page('/pricing');

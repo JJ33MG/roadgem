@@ -254,7 +254,7 @@
     "passCtaTrip": "Get the pass for {{from}} to {{to}}",
     "passNote": "You pay on the trip page by Stripe, no account needed. Your trip opens right after, and the link comes by email.",
     "tollExample": "For example Utrecht to Annecy by campervan: {{amount}} less, {{hours}} hours longer on the road.",
-    "contact": "A question before you pay? Write to <m>{{email}}</m>. RoamGem is made in Prague.",
+    "contact": "A question before you pay? Write to <m>{{email}}</m>. If something does not work, we put it right. RoamGem is made in Prague.",
     "aYear": "a year",
     "aMonth": "a month",
     "pay": "Pay",
@@ -307,6 +307,7 @@
     "via": "Via {{places}}",
     "noVia": "Leave out these stops",
     "pageLead": "Where you start, where you end and how you like to travel.",
+    "title": "Plan a trip: days, beds and real costs",
     "form": "Plan a trip",
     "from": "From",
     "to": "To",
@@ -1098,6 +1099,7 @@
     "terms": "Terms",
     "consentBook": "I want the activity book right away, and I know that my 14-day right of withdrawal then ends.",
     "stepTitle": "One step before payment",
+    "help": "If something does not work, email {{email}} and we put it right.",
     "continue": "Continue to payment"
   },
   "report": {

@@ -22,8 +22,8 @@ export function SearchFormPage() {
   }, []);
   return (
     <section className="mx-auto max-w-[760px] px-16 py-40 md:py-[64px]">
-      <h1 className="font-display text-[40px] leading-[1.05] text-ink md:text-[56px]" style={{ fontWeight: 400, letterSpacing: '-0.035em' }}>
-        {t('nav.plan')}
+      <h1 className="font-display text-[34px] leading-[1.05] text-ink md:text-[50px]" style={{ fontWeight: 400, letterSpacing: '-0.035em', textWrap: 'balance', hyphens: 'manual' }}>
+        {t('planner.title')}
       </h1>
       <p className="mt-12 max-w-[44ch] text-[19px]">{t('planner.pageLead')}</p>
       <div className="mt-32">

@@ -24,6 +24,7 @@ describe('ConsentStep', () => {
     const dialog = screen.getByRole('dialog', { name: 'One step before payment' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByText('Trip pass for this trip, €4.99')).toBeInTheDocument();
+    expect(screen.getByText('If something does not work, email hello@roamgem.com and we put it right.')).toBeInTheDocument(); // the promise of the Terms, at the moment of paying
     const box = screen.getByRole('checkbox', { name: /I want Plus or the Trip pass to start right away, and I know that my 14-day right of withdrawal then ends\./ });
     expect(box).not.toBeChecked();
     expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');

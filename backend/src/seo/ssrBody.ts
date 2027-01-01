@@ -468,7 +468,7 @@ function planPage(p: Page): SsrPage {
     ['car', ['ev_charging', 'no_tolls', 'no_motorways']],
   ];
   const html = `<section class="mx-auto max-w-[760px] px-16 py-40 md:py-[64px]">`
-    + h1(p.t('nav.plan'), 'font-display text-[40px] leading-[1.05] text-ink md:text-[56px]')
+    + h1(p.t('planner.title'), 'font-display text-[34px] leading-[1.05] text-ink md:text-[50px]')
     + para(p.t('planner.pageLead'), 'mt-12 max-w-[44ch] text-[19px]')
     + `<form action="/plan" method="get" class="mt-32 grid gap-16">`
     + `<label class="block text-ink">${escHtml(p.t('planner.from'))}<input name="from" class="${field}" /></label>`

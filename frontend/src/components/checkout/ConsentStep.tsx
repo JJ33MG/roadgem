@@ -5,6 +5,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
+import { OPERATOR } from '@/pages/legal/LegalLayout';
 import { CheckoutConsent } from './CheckoutConsent';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -85,6 +86,7 @@ export function ConsentStep({ open, id, summary, note, text, checked, onChange, 
         <button type="button" className="btn-primary offer-cta" disabled={busy || !checked} onClick={() => { if (checked && !busy) onContinue(); }}>
           {busy ? busyLabel ?? t('offer.opening') : t('checkout.continue')}
         </button>
+        <p className="offer-small">{t('checkout.help', { email: OPERATOR.email })}</p>
         {error && <p className="offer-small" role="alert">{error}</p>}
         <button type="button" className="offer-no" onClick={onClose}>{t('paywall.notNow')}</button>
       </div>

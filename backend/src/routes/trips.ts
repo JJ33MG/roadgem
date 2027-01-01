@@ -20,7 +20,7 @@ import { dailyTripCap, generateLimit, limit, visitorKey } from '../middleware/li
 import { gemsView } from '../utils/gems';
 import { placeSavedGems } from '../community/adds';
 import { decodePolyline, routeLine, type RoadLeg } from '../utils/routeGems';
-import { closedRoadsOnTrip, dropClosedRoadGems, planTexts } from '../utils/seasonalRoads';
+import { closedRoadsOnTrip, dropClosedRoadGems, dropClosedStops, planTexts } from '../utils/seasonalRoads';
 import { findDayGems, nightIndexes } from '../utils/dayGems';
 import { withTolls } from '../costs/tollKm';
 import { dropAbroad, routeCountries } from '../utils/borders';
@@ -134,9 +134,13 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
 
     // The page follows each day's overnight town as the plan names it.
     const editKey = newEditKey();
-    const savedPlanner: typeof planner & { overnights: string[]; longDays?: LongDay[]; planning?: boolean; transportType?: string; route?: string; legs?: RoadLeg[]; hiddenGems?: string[]; alt?: { route: string; legs: RoadLeg[]; tollFree: boolean }; language?: string } = { ...planner, transportType: transportType || 'own_car', overnights: tripData.overnights, planning: true, language: lang };
+    const savedPlanner: typeof planner & { overnights: string[]; longDays?: LongDay[]; planning?: boolean; transportType?: string; route?: string; legs?: RoadLeg[]; hiddenGems?: string[]; alt?: { route: string; legs: RoadLeg[]; tollFree: boolean }; language?: string; closedStops?: string[] } = { ...planner, transportType: transportType || 'own_car', overnights: tripData.overnights, planning: true, language: lang };
 
     const tPlan = Date.now();
+    // A pass the traveller asked for, closed on these dates: the road goes round it and the page says why (1 Jan).
+    const open = dropClosedStops(tripData.stops, tripData.overnights ?? [], startDate, endDate);
+    tripData.stops = open.stops;
+    if (open.closed.length) savedPlanner.closedStops = open.closed;
 
     // The real road (also drawn on the trip map); its legs give the distance, so no second route call.
     // A stop named after an area (a lake, a coast, a region) drives to that area's town and is shown there (22 Dec).
@@ -253,7 +257,7 @@ router.post('/generate', optionalAuth, generateLimit(), dailyTripCap(prisma), as
       ...gemsView<(typeof hiddenGems)[number]>(hiddenGems, isPremium),
       planner: savedPlanner,
       costs: costsOfPlanner(savedPlanner),
-      roadClosures: closedRoadsOnTrip({ startDate, endDate, texts: planTexts(tripData), points: road.points }),
+      roadClosures: closedRoadsOnTrip({ startDate, endDate, texts: [...planTexts(tripData), ...open.closed], points: road.points }),
       gemsFilling: gemsEnabled,
       // Handed out once: the browser keeps it to change this trip later without an account.
       editKey: editKey.key,
@@ -458,7 +462,7 @@ export async function readTrip(tripId: string, userId?: string) {
     roadClosures: closedRoadsOnTrip({
       startDate: trip.startDate,
       endDate: trip.endDate,
-      texts: planTexts({ stops: JSON.parse(trip.stops), overnights: stored.overnights, itinerary, highlights: JSON.parse(trip.highlights), tips: JSON.parse(trip.tips) }),
+      texts: [...planTexts({ stops: JSON.parse(trip.stops), overnights: stored.overnights, itinerary, highlights: JSON.parse(trip.highlights), tips: JSON.parse(trip.tips) }), ...(Array.isArray(stored.closedStops) ? stored.closedStops.map(String) : [])],
       points: typeof stored.route === 'string' && stored.route ? decodePolyline(stored.route) : [],
     }),
     // Gems still being added in the background: the page asks again every 10 s (live check 22 Dec).

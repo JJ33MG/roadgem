@@ -66,6 +66,28 @@ describe('POST /api/trips/generate', () => {
     ext.routeLine.mockResolvedValue({ points: [], encoded: '', legs: [] });
   });
 
+  // 1 Jan: Merano → Como over the Stelvio in April. Google finds no road over a closed pass, so the trip had no distance, time or costs.
+  it('leaves a pass that is closed on the dates out of the road, and keeps saying it is closed', async () => {
+    const at = (location: string, latitude: number, longitude: number) => ({ location, latitude, longitude, activities: [] });
+    const plan = { stops: [at('Merano, Italy', 46.67, 11.16), at('Stelvio Pass, Italy', 46.5285, 10.4528), at('Como, Italy', 45.81, 9.08)], overnights: ['Como, Italy', 'Como, Italy'], totalCost: 0, highlights: [], tips: [] };
+    ext.routeLine.mockImplementation(async (stops: unknown) => ((stops as unknown[]).length === 2 ? { points: [], encoded: 'x', legs: [{ km: 340, hours: 4, countries: [] }] } : { points: [], encoded: '', legs: [] }));
+    const ask = (dates: object, ip: string) => {
+      claude.generateTripSkeleton.mockResolvedValue(structuredClone(plan));
+      return fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': ip }, body: JSON.stringify({ ...body, startLocation: 'Merano, Italy', destination: 'Como, Italy', via: [{ place: 'Stelvio Pass, Italy', nights: 0 }], ...dates }) }).then((r) => r.json() as Promise<{ stops: { location: string }[]; totalDistance: number; roadClosures: { id: string }[] }>);
+    };
+    const april = await ask({ startDate: '2027-04-20', endDate: '2027-04-22' }, '203.0.113.21');
+    expect(april.stops.map((s) => s.location)).toEqual(['Merano, Italy', 'Como, Italy']);
+    expect(april.totalDistance).toBe(340);
+    expect(april.roadClosures.map((r) => r.id)).toEqual(['stelvio']);
+    const { data } = db.trip.create.mock.calls[0][0] as { data: { planner: string } };
+    expect(JSON.parse(data.planner).closedStops).toEqual(['Stelvio Pass, Italy']); // the stored trip keeps the warning
+    const july = await ask({ startDate: '2027-07-20', endDate: '2027-07-22' }, '203.0.113.22');
+    expect(july.stops).toHaveLength(3);
+    expect(july.roadClosures).toEqual([]);
+    ext.routeLine.mockReset();
+    ext.routeLine.mockResolvedValue({ points: [], encoded: '', legs: [] });
+  });
+
   it('stores tolls only where the toll-free road is another road (31 Dec: Split → Dubrovnik €14 instead of €7.30)', async () => {
     const r = JSON.parse(readFileSync(join(__dirname, '../costs/fixtures/tollRoutes.json'), 'utf8'))['split-dubrovnik'];
     const at = (location: string, latitude: number, longitude: number) => ({ location, latitude, longitude, activities: [] });

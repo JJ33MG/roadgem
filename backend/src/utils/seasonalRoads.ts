@@ -95,6 +95,20 @@ export function closedRoadsOnTrip(o: { startDate?: string; endDate?: string; tex
     .map((r) => ({ id: r.id, name: r.name, open: r.open }));
 }
 
+/** A plan without the stops on the way that are a road closed on its dates: no road leads over them, so the whole trip would
+ * lose its distance and costs (1 Jan, the Stelvio in April). `closed` keeps their names for the warning. Never the start, the end or a night. */
+export function dropClosedStops<T extends { location?: unknown }>(stops: T[], overnights: string[], startDate?: string, endDate?: string): { stops: T[]; closed: string[] } {
+  const ids = new Set(closedRoadsBetween(startDate, endDate).map((r) => r.id));
+  const closed: string[] = [];
+  const kept = stops.filter((s, i) => {
+    const name = String(s?.location ?? '');
+    if (i === 0 || i === stops.length - 1 || overnights.includes(name) || !roadsIn(name).some((r) => ids.has(r.id))) return true;
+    closed.push(name);
+    return false;
+  });
+  return { stops: kept, closed };
+}
+
 /** Gems on a seasonal road that is closed on the trip's dates are left out (by name, or by place). */
 export function dropClosedRoadGems<T extends { name: string; description?: string; latitude: number; longitude: number }>(gems: T[], startDate?: string, endDate?: string): T[] {
   const closed = new Set(closedRoadsBetween(startDate, endDate).map((r) => r.id));

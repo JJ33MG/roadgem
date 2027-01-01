@@ -493,6 +493,9 @@ export function costPagePaths(): string[] {
   ];
 }
 
+/** The ones the sitemap asks search engines to read: one page per route, not one per vehicle. */
+export const sitemapCostPaths = (): string[] => costPagePaths().filter((p) => p.startsWith('/costs/country/') || p.split('/').length === 3);
+
 /** The text of a cost page at a path in a language, or null when no such page exists. */
 export function costPageText(path: string, lang: CostLang): PageText | null {
   if (path === CALC_PATH) return CALC_TEXT[lang];

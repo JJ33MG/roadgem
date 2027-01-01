@@ -7,6 +7,7 @@ import { TABLES } from '../costs/tables';
 import { COST_ROUTES, costRouteView, findCostRoute } from './roadTrips';
 import {
   COST_COUNTRIES, COST_LANGS, VEHICLE_SLUGS, costPagePaths, costRouteText, countryText, countryView, findCostCountry, placeName, planName, vehicleFromSlug,
+  sitemapCostPaths,
 } from './costPages';
 import { pageMeta, renderIndex, sitemapXml } from './pages';
 
@@ -295,7 +296,7 @@ describe('what Google sees', () => {
     const out = renderIndex(HTML, pageMeta('/costs/utrecht-to-lake-garda/campervan', 'nl')!);
     const base = 'https://roamgem.com/costs/utrecht-to-lake-garda/campervan';
     expect(out).toContain(`<link rel="alternate" hreflang="x-default" href="${base}" />`);
-    for (const l of ['en', 'nl', 'de', 'fr', 'es', 'it']) expect(out).toContain(`<link rel="alternate" hreflang="${l}" href="${base}?lang=${l}" />`);
+    for (const l of ['en', 'nl', 'de', 'fr', 'es', 'it']) expect(out).toContain(`<link rel="alternate" hreflang="${l}" href="${base}${l === 'en' ? '' : `?lang=${l}`}" />`);
     expect(out.match(/rel="alternate" hreflang=/g)).toHaveLength(7);
     expect(out).toContain('<html lang="nl">');
   });
@@ -322,25 +323,33 @@ describe('what Google sees', () => {
     expect(pageMeta('/costs', 'nl')!.title).toBe('Wat kost de rit? Tol, vignetten en brandstof | RoamGem');
   });
 
-  it('puts every cost page in the sitemap in each language, with its alternates', () => {
-    const paths = costPagePaths();
-    expect(paths.length).toBe(COST_ROUTES.length * 5 + COST_COUNTRIES.length + 1); // + the calculator
+  it('puts one page per route, country and the calculator in the sitemap in each language, English at the plain address', () => {
+    const paths = sitemapCostPaths();
+    expect(paths.length).toBe(COST_ROUTES.length + COST_COUNTRIES.length + 1); // + the calculator
     const xml = sitemapXml([]);
     expect(xml).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"');
     for (const p of paths) {
       expect(xml).toContain(`<loc>https://roamgem.com${p}</loc>`);
-      expect(xml).toContain(`<loc>https://roamgem.com${p}?lang=nl</loc>`);
-      for (const l of ['de', 'fr', 'es', 'it']) expect(xml).toContain(`<loc>https://roamgem.com${p}?lang=${l}</loc>`);
+      for (const l of ['nl', 'de', 'fr', 'es', 'it']) expect(xml).toContain(`<loc>https://roamgem.com${p}?lang=${l}</loc>`);
     }
-    expect(xml).toContain('<xhtml:link rel="alternate" hreflang="de" href="https://roamgem.com/costs/munich-to-lake-garda/campervan?lang=de" />');
+    expect(xml).not.toContain('?lang=en');
+    expect(xml).not.toMatch(/\/(car|campervan|caravan|electric-car)(\?lang=..)?<\/loc>/);
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://roamgem.com/costs/country/austria" />');
+    expect(xml).toContain('<xhtml:link rel="alternate" hreflang="en" href="https://roamgem.com/costs/utrecht-to-lake-garda" />');
     expect(xml).toContain('<xhtml:link rel="alternate" hreflang="it" href="https://roamgem.com/costs/utrecht-to-lake-garda?lang=it" />');
-    // Each cost-page entry carries its 7 alternates (x-default and six languages); every address appears once.
+    // Each entry carries its 7 alternates (x-default and six languages); every address appears once.
     const entry = xml.split('<url>').find((u) => u.includes('<loc>https://roamgem.com/costs/country/austria?lang=fr</loc>'))!;
     expect(entry.match(/xhtml:link/g)).toHaveLength(7);
     const costLocs = [...xml.matchAll(/<loc>(https:\/\/roamgem\.com\/costs\/[^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(costLocs).toHaveLength(paths.length * 7);
+    expect(costLocs).toHaveLength(paths.length * 6);
     expect(new Set(costLocs).size).toBe(costLocs.length);
+  });
+
+  it('has one original per page: ?lang=en points at the plain address, a vehicle page stays its own (1 Jan)', () => {
+    expect(pageMeta('/costs/zagreb-to-split', 'en')!.canonical).toBe('https://roamgem.com/costs/zagreb-to-split');
+    expect(pageMeta('/', 'en')!.canonical).toBe('https://roamgem.com/');
+    expect(pageMeta('/costs/zagreb-to-split', 'de')!.canonical).toBe('https://roamgem.com/costs/zagreb-to-split?lang=de');
+    expect(pageMeta('/costs/zagreb-to-split/campervan')!).toMatchObject({ canonical: 'https://roamgem.com/costs/zagreb-to-split/campervan', index: true });
   });
 });
 
@@ -426,7 +435,7 @@ describe('the routes of 19 Dec', () => {
 
   it('puts the new pages in the sitemap', () => {
     const xml = sitemapXml([]);
-    for (const s of NEW) for (const v of ['', '/campervan', '/electric-car']) {
+    for (const s of NEW) for (const v of ['']) {
       expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}</loc>`);
       expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}?lang=de</loc>`);
     }
@@ -501,7 +510,7 @@ describe('the routes of 21 Dec', () => {
 
   it('puts the new pages in the sitemap', () => {
     const xml = sitemapXml([]);
-    for (const [s] of NEW) for (const v of ['', '/car', '/caravan']) {
+    for (const [s] of NEW) for (const v of ['']) {
       expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}</loc>`);
       expect(xml).toContain(`<loc>https://roamgem.com/costs/${s}${v}?lang=fr</loc>`);
     }

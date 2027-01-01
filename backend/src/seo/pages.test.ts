@@ -85,7 +85,7 @@ describe('one page in six languages for Google (QA 9 Dec, S13: no hreflang)', ()
     const out = renderIndex(HTML_LANG, pageMeta('/road-trips/norway-fjords-campervan')!);
     const base = 'https://roamgem.com/road-trips/norway-fjords-campervan';
     expect(out).toContain(`<link rel="alternate" hreflang="x-default" href="${base}" />`);
-    for (const l of ['en', 'nl', 'fr', 'de', 'es', 'it']) expect(out).toContain(`<link rel="alternate" hreflang="${l}" href="${base}?lang=${l}" />`);
+    for (const l of ['en', 'nl', 'fr', 'de', 'es', 'it']) expect(out).toContain(`<link rel="alternate" hreflang="${l}" href="${base}${l === 'en' ? '' : `?lang=${l}`}" />`);
     expect(out.match(/rel="alternate" hreflang=/g)).toHaveLength(7);
     expect(renderIndex(HTML_LANG, pageMeta('/')!)).toContain('<link rel="alternate" hreflang="de" href="https://roamgem.com/?lang=de" />');
   });
@@ -123,7 +123,7 @@ describe('one page in six languages for Google (QA 9 Dec, S13: no hreflang)', ()
         expect(m.title, `${p} ${l}`).toContain('RoamGem');
         expect(m.description.length, `${p} ${l}`).toBeGreaterThanOrEqual(70);
         expect(m.description.length, `${p} ${l}`).toBeLessThanOrEqual(160);
-        expect(m.canonical).toBe(`https://roamgem.com${p}?lang=${l}`);
+        expect(m.canonical).toBe(`https://roamgem.com${p}${l === 'en' ? '' : `?lang=${l}`}`);
         expect(m.index).toBe(true);
         seen.add(m.title); seen.add(m.description);
       }

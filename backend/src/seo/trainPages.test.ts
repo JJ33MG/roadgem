@@ -83,7 +83,7 @@ describe('meta and sitemap for the train pages', () => {
     const m = pageMeta('/trains/amsterdam-to-vienna', 'nl')!;
     expect(m.canonical).toBe('https://roamgem.com/trains/amsterdam-to-vienna');
     const html = renderIndex('<html lang="en"><head><link rel="canonical" href="x" /></head><body></body></html>', pageMeta('/trains/amsterdam-to-vienna')!);
-    expect(html).toContain('hreflang="en" href="https://roamgem.com/trains/amsterdam-to-vienna?lang=en"');
+    expect(html).toContain('hreflang="en" href="https://roamgem.com/trains/amsterdam-to-vienna"');
     expect(html).not.toContain('hreflang="nl"');
   });
 

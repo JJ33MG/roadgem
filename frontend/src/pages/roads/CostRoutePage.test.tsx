@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import i18n from '@/i18n';
 import nl from '@/i18n/nl.json';
@@ -47,7 +47,8 @@ describe('a cost page per vehicle in Dutch (10 Dec)', () => {
     expect(screen.getByText(/naar schatting € 254/)).toBeTruthy();
     expect(screen.getByText(nl.cp.extraToll.brenner)).toBeTruthy();
     // The server's short title (17 Dec: at most 65 characters with the brand).
-    expect(document.title).toBe('Utrecht naar het Gardameer met de camper: kosten en tol | RoamGem');
+    // Set just after the page is drawn; on a busy machine the check came first (1 Jan, twice).
+    await waitFor(() => expect(document.title).toBe('Utrecht naar het Gardameer met de camper: kosten en tol | RoamGem'));
   });
 
   it('plans the trip with nights and gems, from the planner\'s names and with the vehicle', async () => {

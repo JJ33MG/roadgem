@@ -8,7 +8,7 @@ import roadTripsRouter from '../routes/roadTrips';
 import { siteHandler, type SiteDb } from './site';
 import { ssrPage } from './ssrBody';
 import { pageMeta, sitemapXml } from './pages';
-import { COST_LANGS, costPagePaths } from './costPages';
+import { COST_LANGS, costPagePaths, sitemapCostPaths } from './costPages';
 import { ROAD_TRIPS } from './roadTrips';
 import { trainPagePaths } from './trainPages';
 import { DESC_MAX, DESC_MIN, TITLE_MAX } from './fit';
@@ -258,7 +258,7 @@ describe('titles and descriptions that fit Google (17 Dec: 20 of 25 titles were 
   });
 
   it('lists the same pages in the sitemap as before, plus the train pages (22 Dec)', () => {
-    expect(sitemapXml([{ slug: 'lake-garda', updatedAt: new Date('2026-12-01') }]).match(/<loc>/g)!.length).toBe(11 + 1 + ROAD_TRIPS.length + costPagePaths().length * 7 + trainPagePaths().length);
+    expect(sitemapXml([{ slug: 'lake-garda', updatedAt: new Date('2026-12-01') }]).match(/<loc>/g)!.length).toBe(11 + 1 + ROAD_TRIPS.length + sitemapCostPaths().length * 6 + trainPagePaths().length);
     expect(LANGS).toHaveLength(6);
   });
 });

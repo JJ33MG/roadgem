@@ -4,7 +4,7 @@
 // One address per page, the language chosen in the app; ?lang=xx opens it in that language (QA 9 Dec, S13), so
 // public pages list those addresses as hreflang alternates, with the plain address as x-default.
 import { ROAD_TRIPS, findRoadTrip } from './roadTrips';
-import { COST_LANGS, costPagePaths, costPageText, isCostLang } from './costPages';
+import { COST_LANGS, costPageText, isCostLang, sitemapCostPaths } from './costPages';
 import { TABLES } from '../costs/tables';
 import { TRAINS_CHECKED, TRAINS_OVERVIEW, findTrainRoute, trainPagePaths } from './trainPages';
 import { localizeRoadTrip } from './roadTripsI18n';
@@ -136,7 +136,8 @@ export function pageMeta(rawPath: string, rawLang?: unknown): PageMeta | null {
   if (!meta || !isLang(rawLang)) return meta;
   // A page not written in that language (one with fewer `langs`) points Google to its English address.
   if (meta.langs && !meta.langs.includes(rawLang)) return { ...meta, lang: rawLang };
-  return { ...meta, lang: rawLang, canonical: `${meta.canonical}?lang=${rawLang}` };
+  // English lives at the plain address (1 Jan: /x and /x?lang=en were the same page twice, each calling itself the original).
+  return { ...meta, lang: rawLang, canonical: rawLang === 'en' ? meta.canonical : `${meta.canonical}?lang=${rawLang}` };
 }
 
 function pageMetaFor(rawPath: string, lang?: Lang): PageMeta | null {
@@ -186,7 +187,7 @@ function hreflangLinks(canonical: string, langs: readonly Lang[] = LANGS): strin
   const base = esc(canonical.split('?')[0]);
   return [
     `<link rel="alternate" hreflang="x-default" href="${base}" />`,
-    ...langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${base}?lang=${l}" />`),
+    ...langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${base}${l === 'en' ? '' : `?lang=${l}`}" />`),
   ].join('\n');
 }
 
@@ -228,16 +229,17 @@ export function sitemapXml(destinations: { slug: string; updatedAt: Date }[]): s
     ...PUBLIC.filter((p) => p !== '/destinations' || destinations.length > 0).map((p) => ({ loc: `${SITE}${p}`, ...(p === '/costs' ? { lastmod: TABLES.updated } : {}), priority: p === '/' ? '1.0' : '0.8' })),
     ...destinations.map((d) => ({ loc: `${SITE}/destinations/${d.slug}`, lastmod: day(new Date(d.updatedAt)), priority: '0.7' })),
     ...ROAD_TRIPS.map((t) => ({ loc: `${SITE}/road-trips/${t.slug}`, priority: '0.8' })),
-    // Cost pages (10 Dec): the plain address and each language's, each listing all of them as alternates; dated
-    // with the price tables.
-    ...costPagePaths().flatMap((p) => {
-      const base = `${SITE}${p}`;
+    // Cost pages: the plain (English) address and the five other languages', each listing all as alternates; dated with
+    // the price tables. Only the route, country and calculator pages (1 Jan: 4,386 addresses, 4 in 5 of them the same
+    // route per vehicle, and a search for the site showed one page); the vehicle pages are linked from their route.
+    ...sitemapCostPaths().flatMap((p) => {
+      const at = (l: string) => `${SITE}${p}${l === 'en' ? '' : `?lang=${l}`}`;
       const link = (hreflang: string, href: string) => `\n    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${esc(href)}" />`;
-      const alternates = link('x-default', base) + COST_LANGS.map((l) => link(l, `${base}?lang=${l}`)).join('');
-      return [base, ...COST_LANGS.map((l) => `${base}?lang=${l}`)].map((loc) => ({ loc, lastmod: TABLES.updated, priority: '0.6', alternates }));
+      const alternates = link('x-default', at('en')) + COST_LANGS.map((l) => link(l, at(l))).join('');
+      return COST_LANGS.map((l) => ({ loc: at(l), lastmod: TABLES.updated, priority: '0.6', alternates }));
     }),
     // Train trip test pages (22 Dec): English only, dated with the day their sources were checked.
-    ...trainPagePaths().map((p) => ({ loc: `${SITE}${p}`, lastmod: TRAINS_CHECKED, priority: '0.6', alternates: `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${p}" />\n    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${p}?lang=en" />` })),
+    ...trainPagePaths().map((p) => ({ loc: `${SITE}${p}`, lastmod: TRAINS_CHECKED, priority: '0.6', alternates: `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${p}" />\n    <xhtml:link rel="alternate" hreflang="en" href="${SITE}${p}" />` })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">

@@ -154,7 +154,7 @@
   .hm-tariff ul { padding: 4px 18px; }
   .hm-tariff li { grid-template-columns: 1fr auto; }
   .hm-tariff li p { grid-column: 1 / -1; grid-row: 2; }
-  .hm-tariff .hm-num { font-size: 40px; }
+  .hm-tariff li .hm-num { grid-column: 2; grid-row: 1; font-size: 40px; } /* the price is a p too: keep it beside the name */
 }
 
 .hm-end { text-align: center; padding-block: 96px 112px; }

@@ -879,6 +879,8 @@ export function TripResultsPage() {
                     <Button variant={giftPasses > 0 ? 'secondary' : 'primary'} disabled={passBusy} onClick={() => { setPassError(null); setPassStep(true); }} aria-label={t('trip.passLabel', { price: formatMoney(4.99) })}>
                       {passBusy ? t('trip.openingCheckout') : t('trip.passFor', { price: formatMoney(4.99) })}
                     </Button>
+                    {/* Said at the button itself (2 Jan): 7 opened the offer in a week, nobody went on to pay. */}
+                    <p className="text-[15px] text-home-soft">{t('trip.passOnce')}</p>
                     <Link to="/pricing" className="btn-header no-underline">{t('trip.seePlus')}</Link>
                   </div>
                   {passError && !passStep && <p className="mt-8 text-[16px] text-home-soft" role="status">{passError}</p>}
@@ -1028,6 +1030,7 @@ export function TripResultsPage() {
           open={passStep}
           id="consent-pass"
           summary={t('trip.passFor', { price: formatMoney(4.99) })}
+          note={t('trip.passOnce')}
           checked={passAgree}
           onChange={(v) => { setPassAgree(v); if (v) trackFunnel('offer_open', 'trip_pass', trip.tripId); }}
           busy={passBusy}

@@ -31,6 +31,8 @@ describe('TripPlanner', () => {
     render(<MemoryRouter><TripPlanner /></MemoryRouter>);
     const box = screen.getByRole('region', { name: 'Your trip was not planned' });
     expect(within(box).getByRole('alert')).toHaveTextContent('Could not reach the server');
+    // Never a dead end (2 Jan: the planner was down for hours): a ready-made trip to look at meanwhile.
+    expect(within(box).getByRole('link', { name: 'Meanwhile, look at a ready-made road trip' })).toHaveAttribute('href', '/road-trips');
     gen.error = null;
   });
 });

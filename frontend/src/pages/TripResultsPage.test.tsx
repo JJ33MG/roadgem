@@ -524,6 +524,7 @@ describe('TripResultsPage: the day as a timeline and the Trip pass by the locked
     const pass = screen.getByRole('region', { name: '12 more gems are waiting on this route' });
     expect(within(pass).getByText('Open them all, the toll-free route and the PDF for this trip.')).toBeInTheDocument();
     expect(within(pass).getByRole('button', { name: 'Get the Trip pass for this trip, €4.99' })).toBeInTheDocument();
+    expect(within(pass).getByText('You pay once. No subscription, no account needed.')).toBeInTheDocument();
     expect(pass).toHaveAttribute('id', 'trip-pass');
     const gems = screen.getByRole('region', { name: 'Gems on the way' });
     const plan = screen.getByRole('heading', { level: 3, name: 'The day' });

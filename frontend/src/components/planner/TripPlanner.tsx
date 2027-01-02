@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTripGeneration } from '@/hooks/useTripGeneration';
 import { apiClient } from '@/lib/apiClient';
 import { Panel } from '@/components/ui';
@@ -49,6 +49,7 @@ export function TripPlanner({ initial, autoStart }: { initial?: TripPlan; autoSt
       {error && !limitReached && (
         <Panel role="region" aria-label={t('planner.notPlanned')} className="mt-16">
           <p className="text-error" role="alert">{error}</p>
+          <p className="mt-8 text-[17px]"><Link to="/road-trips" className="underline underline-offset-4">{t('planner.readyLink')}</Link>, {t('planner.readyRest')}</p>
         </Panel>
       )}
       <PaywallModal isOpen={limitReached} onClose={dismissLimit} title={t('paywall.limitTitle')} message={t('paywall.limitMessage')} />

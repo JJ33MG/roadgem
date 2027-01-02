@@ -20,7 +20,7 @@ export { roadsFromSteps } from './roadNumbers';
 
 // ---- What a day drives ----
 
-export type DayRoad = { km: number; hours: number; roads: string[]; line: LatLng[] };
+export type DayRoad = { km: number; hours: number; roads: string[]; line: LatLng[]; /** Ferries the routed road takes that day (none: left out). */ ferries?: number };
 type PlanStop = { location: string; latitude?: number; longitude?: number };
 
 /** The part of the road between two shares of its length (0-1); by length, so a round trip's way back is its own part. */
@@ -44,12 +44,14 @@ export function dayRoad(planner: { route?: unknown; legs?: unknown; overnights?:
   const sum = (list: RoadLeg[]) => list.reduce((n, l) => n + (Number(l.km) || 0), 0);
   const driven = legs.slice(from, to);
   const total = sum(legs) || 1;
+  const ferries = driven.reduce((n, l) => n + (Number(l.ferries) || 0), 0);
   const line = typeof planner.route === 'string' && planner.route ? decodePolyline(planner.route) : [];
   return {
     km: sum(driven),
     hours: Math.round(driven.reduce((n, l) => n + (Number(l.hours) || 0), 0) * 10) / 10,
     roads: [...new Set(driven.flatMap((l) => l.roads ?? []))],
     line: line.length > 1 ? part(line, sum(legs.slice(0, from)) / total, sum(legs.slice(0, to)) / total) : [],
+    ...(ferries ? { ferries } : {}),
   };
 }
 
@@ -142,6 +144,9 @@ const OFF_ROAD_KM = 10;
 export const gist = (d: PlannedDay): string[] =>
   [d.morning, d.afternoon].flatMap((s) => (s?.activity ? [s.location ? `${s.activity} (${s.location.split(',')[0]})` : s.activity] : []));
 
+/** A ferry in our six languages; with its umlaut, because "Fahre nach Split" means drive. */
+const FERRY = /\b(ferry|ferries|veer(?:boot|pont|dienst)\p{L}*|(?:auto)?fähren?|traversier|transbordador|traghetto|traghetti)(?!\p{L})/iu;
+
 /** Why a day should be written again, in the words the writer gets; empty when it is fine. */
 export function dayProblems(d: PlannedDay, o: { road: DayRoad | null; earlier: PlannedDay[]; base: string; /** The countries the whole trip passes (borders.ts). */ countries?: Set<string> }): string[] {
   const out: string[] = [];
@@ -160,6 +165,7 @@ export function dayProblems(d: PlannedDay, o: { road: DayRoad | null; earlier: P
       const wrongWay = againstTheWay({ ...d, overnight: o.base, places: seen.filter((p) => !off.includes(p)) }, o.road.line);
       out.push(...wrongWay);
     }
+    if (!o.road.ferries && FERRY.test(text.normalize('NFC'))) out.push('the drive of this day takes no ferry: leave the ferry out');
     const wrong = wrongDistance(text, [o.road.km]);
     if (wrong) out.push(`"${wrong}" is wrong: the route is ${o.road.km} km`);
     if (o.countries) out.push(...abroadProblems(d, o.countries));

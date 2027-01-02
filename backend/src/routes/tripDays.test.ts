@@ -55,6 +55,25 @@ describe('fillDays', () => {
     expect(saved().find((d) => d.day === 1)!.activities.create[0].description).toBe('Head north.');
   });
 
+  it('asks once more when an answer is not valid JSON, so the day is not lost (2 Jan: Narvik to Svolvaer)', async () => {
+    let first = true;
+    claude.generateTripDay.mockImplementation(async (i: Ask) => {
+      if (i.day === 1 && first) { first = false; throw new SyntaxError('Expected double-quoted property name in JSON at position 1648'); }
+      return { day: i.day, overnight: '', morning: slot(`Sight ${i.day}`, `Place ${i.day}`) };
+    });
+    await fillDays('t1');
+    expect(saved().map((d) => d.day).sort()).toEqual([1, 2, 3, 4]);
+  });
+
+  it('does not ask again when the model itself refuses (no credit, outage)', async () => {
+    claude.generateTripDay.mockImplementation(async (i: Ask) => {
+      if (i.day === 1) throw new Error('400 Your credit balance is too low');
+      return { day: i.day, overnight: '', morning: slot(`Sight ${i.day}`, `Place ${i.day}`) };
+    });
+    await fillDays('t1');
+    expect(claude.generateTripDay.mock.calls.filter((c) => (c[0] as Ask).day === 1)).toHaveLength(1);
+  });
+
   it('writes only the missing day on a retry, knowing the days already there', async () => {
     db.trip.findUnique.mockResolvedValue({ ...trip, itineraryDays: [1, 2, 3].map((day) => ({ day, activities: [{ slot: 'morning', activity: `Sight ${day}`, location: `Place ${day}` }] })) });
     claude.generateTripDay.mockImplementation(async (i: Ask) => ({ day: i.day, overnight: '', morning: slot('New', 'Elsewhere') }));

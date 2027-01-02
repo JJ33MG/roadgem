@@ -65,6 +65,18 @@ describe('dayProblems: what is wrong with a written day', () => {
     expect(dayProblems({ ...d, day: 2, places: [{ name: 'Vidraru Dam', latitude: 45.3667, longitude: 24.6306 }] }, { road: null, earlier: [], base: ARGES.location })).toEqual([]);
   });
 
+  it('finds a ferry the road does not take (2 Jan: "short ferry on the E10", Narvik to Svolvær), in any of our languages', () => {
+    const road = (ferries?: number) => ({ km: 221, hours: 3.4, roads: ['E10'], line: [], ...(ferries ? { ferries } : {}) });
+    const d = (text: string) => day(1, 'Svolvær', slot('Drive the E10', 'Lødingen', text));
+    for (const text of ['Take the short ferry on the E10.', 'Neem de veerboot.', 'Mit der Fähre weiter.', 'Prenez le traversier.', 'Toma el transbordador.', 'Prendi il traghetto.']) {
+      expect(dayProblems(d(text), { road: road(), earlier: [], base: 'Svolvær' }).join()).toContain('no ferry');
+      expect(dayProblems(d(text), { road: road(1), earlier: [], base: 'Svolvær' })).toEqual([]);
+    }
+    expect(dayProblems(d('Fahre auf der E10 nach Svolvær.'), { road: road(), earlier: [], base: 'Svolvær' })).toEqual([]); // "drive", no ferry
+    expect(dayProblems(d('Cross the bridge by the harbour.'), { road: road(), earlier: [], base: 'Svolvær' })).toEqual([]);
+    expect(dayRoad({ legs: [{ km: 10, hours: 1, countries: [], ferries: 1 }], overnights: ['B'] }, [{ location: 'A' }, { location: 'B' }], 1, 1)).toMatchObject({ ferries: 1 });
+  });
+
   it('finds a day that repeats an earlier one (Brașov, trip cmy2gchw600tw11ah3vxx0kyl), never the evening in town', () => {
     const d2 = day(2, 'Brașov, Romania', slot('Visit Bran Castle', 'Bran, Romania'), slot('Explore Râșnov Fortress', 'Râșnov, Romania'));
     const d3 = day(3, 'Brașov, Romania', slot('See the castle of Bran', 'Bran, Brașov County, Romania'), slot('Explore Râșnov Fortress and Old Town', 'Râșnov, Brașov County, Romania'));

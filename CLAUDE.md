@@ -347,6 +347,10 @@ Updated 22 Dec (checked against the code):
   kilometres. A ferry = Google's `FERRY` maneuver or "Take the … ferry", never a street name. Romania's rovinieta is
   named as not included (`TABLES.vignetteNotIncluded`) until its price is read from the official shop.
 
+- **Day texts, two more guards (2 Jan, found on a planned Lofoten trip)**: an answer that is not valid JSON is asked once more in
+  `fillDays` (any other error, such as no credit, is not); a driving day that names a ferry while Google's route has none
+  (`DayRoad.ferries`) is written again. "Fahre nach Split" is no ferry: the umlaut counts.
+
 - **Pricing knows the trip (31 Dec)**: whoever comes to /pricing from a trip gets "Get the pass for Zagreb to Split" →
   `/trips/<id>#trip-pass` instead of "Plan a trip, then get its pass" (`lib/lastTrip.ts`, in the page's memory only).
 

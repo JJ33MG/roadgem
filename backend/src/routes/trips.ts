@@ -367,7 +367,8 @@ export async function fillDays(tripId: string): Promise<void> {
           localRules: rulesLine([...(road?.line ?? []), ...stops.filter((s) => (s.location === from || s.location === to) && s.latitude && s.longitude).map((s) => ({ lat: Number(s.latitude), lng: Number(s.longitude) }))]),
         };
         const check = (x: PlannedDay) => dayProblems(x, { road, earlier: written, base: to, countries });
-        let day = await generateTripDay(ask);
+        // An answer that is not valid JSON costs one more try, not the whole day; any other error (no credit, outage) does not.
+        let day = await generateTripDay(ask).catch((err) => { if (err instanceof SyntaxError) return generateTripDay(ask); throw err; });
         const fix = check(day);
         if (fix.length) {
           // Once more with the reasons; the version with fewer mistakes stays.

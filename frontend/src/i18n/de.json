@@ -1028,7 +1028,9 @@
     "checked": "Geprüft am {{date}}.",
     "fact": {
       "peljesac": "Über die Pelješac-Brücke bleibst du die ganze Strecke in Kroatien: keine Grenze bei Neum. Die Brücke ist kostenlos. Die alte Küstenstraße durch Neum führt durch einen Streifen von Bosnien und Herzegowina, mit Grenzkontrolle bei der Ein- und Ausreise.",
-      "splitToll": "Maut zahlst du nur auf einem Teil: auf der Autobahn A1 von Dugopolje, gleich außerhalb von Split, bis Karamatići bei Ploče. Das sind etwa 7,30 € für ein Auto, im Sommer rund 10 % mehr. Die Straßen danach, zur Brücke und weiter nach Dubrovnik, sind mautfrei.",
+      "splitToll": "Maut zahlst du nur auf einem Teil: auf der Autobahn A1 von Dugopolje, gleich außerhalb von Split, bis Karamatići bei Ploče. Das sind etwa 7,30 € für ein Auto, das ganze Jahr gleich. Die Straßen danach, zur Brücke und weiter nach Dubrovnik, sind mautfrei.",
+      "zagrebToll": "Maut zahlst du auf einem Abschnitt: auf der Autobahn A1 von Lučko, gleich außerhalb von Zagreb, bis Dugopolje bei Split. Das sind 26,40 € für ein Auto, im Sommer so viel wie im Winter.",
+      "zagrebFree": "Es geht auch ohne Maut: auf der D1 über Karlovac, die Plitvicer Seen und Knin. Die Strecke ist kürzer, etwa 360 km, dauert aber fast 6 Stunden statt gut 4. Du sparst die 26,40 € und kommst an Plitvice vorbei.",
       "croatia2027": "Ab dem 1. März 2027 will Kroatien auf elektronische Maut ohne Schranken umstellen. Sieh kurz vor der Abfahrt auf hac.hr nach, wie du mit ausländischem Kennzeichen zahlst.",
       "neuschwansteinFree": "Deutschland hat für Autos und Wohnmobile keine Autobahnmaut und keine Vignette. Auf dieser Route zahlst du Sprit und Parken.",
       "neuschwansteinWay": "Der übliche Weg ist die A96 bis Landsberg und dann die B17 über Schongau, etwa 120 km. Über die A95 geht es auch. Rechne mit Verkehr mit bis zu zwei Stunden.",

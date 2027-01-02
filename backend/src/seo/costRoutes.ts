@@ -221,14 +221,18 @@ const CITIES: CostRoute[] = [
   route('London', 'Edinburgh', 'london-to-edinburgh', [['GB', 650]]), // M1 and A1(M)
   // 29 Dec: our Short about this drive passed 1,000 views. Zagreb centre to Lučko 12, the A1 to Dugopolje about 376, on to
   // Split about 20. Motorway nearly all the way: 4.2 hours at the speed our own routed trip had there (262 km in 2.8 h).
-  atHours(route('Zagreb', 'Split', 'zagreb-to-split', [['HR', 410]]), 4.2),
+  // 2 Jan: the real toll instead of the average. HAC kept its summer price of 2024 all year (26.40 instead of 24, Nacional and
+  // Morski.hr of 30 Sept 2024; the same in two price lists for 2026). Without tolls Google's route over the D1 (our own trip
+  // below, its toll-free variant) is 359 km and 5.7 hours.
+  { ...route('Zagreb', 'Split', 'zagreb-to-split', []), leg: { km: 410, hours: 4.2, countries: [{ code: 'HR', km: 410, toll: 26.4 }] },
+    facts: ['zagrebToll', 'zagrebFree', 'croatia2027'], checked: '2027-01-02', trip: 'cmxxgbyzl0004jjh8e0vmgscx' },
   // 30 Dec: our Hallstatt Short passed 600 views. A8 to Salzburg, A1 to Thalgau, B158 and B145 through Bad Ischl (208 to
   // 209 km, 2 h 36 to 2 h 45 in two route guides); from Vienna the A1 to Regau and the B145 (about 290 km, 3 h 15 to 3 h 33).
   atHours(route('Munich', 'Hallstatt', 'munich-to-hallstatt', [['DE', 135], ['AT', 75]]), 2.7),
   atHours(route('Vienna', 'Hallstatt', 'vienna-to-hallstatt', [['AT', 290]]), 3.4),
   // 31 Dec: three drives people search for by name.
   // Over the Pelješac bridge 227 to 236 km, 3 to 3.5 hours in three guides. Toll only on the A1 from Dugopolje to
-  // Karamatići (Ploče): €7.30 for a car outside the summer (HAC's Zagreb to Karamatići 33.70 minus Dugopolje 26.40).
+  // Karamatići (Ploče): €7.30 for a car, all year (HAC's Zagreb to Karamatići 33.70 minus Dugopolje 26.40).
   { ...route('Split', 'Dubrovnik', 'split-to-dubrovnik', []), leg: { km: 230, hours: 3.2, countries: [{ code: 'HR', km: 230, toll: 7.3 }] },
     facts: ['peljesac', 'splitToll', 'croatia2027'], checked: '2026-12-31' },
   // A96 to Landsberg, B17 by Schongau: 123 km and 1 h 44 to Schwangau (ADAC), about 120 km (Sixt).

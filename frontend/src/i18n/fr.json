@@ -1028,7 +1028,9 @@
     "checked": "Vérifié le {{date}}.",
     "fact": {
       "peljesac": "Par le pont de Pelješac, tu restes en Croatie tout le long : pas de frontière à Neum. Le pont est gratuit. L'ancienne route côtière par Neum traverse une bande de Bosnie-Herzégovine, avec un contrôle à l'entrée et à la sortie.",
-      "splitToll": "Tu ne paies un péage que sur une partie : l'autoroute A1 de Dugopolje, juste à côté de Split, à Karamatići près de Ploče. C'est environ 7,30 € pour une voiture, à peu près 10 % de plus en été. Les routes suivantes, vers le pont puis Dubrovnik, sont sans péage.",
+      "splitToll": "Tu ne paies un péage que sur une partie : l'autoroute A1 de Dugopolje, juste à côté de Split, à Karamatići près de Ploče. C'est environ 7,30 € pour une voiture, le même prix toute l'année. Les routes suivantes, vers le pont puis Dubrovnik, sont sans péage.",
+      "zagrebToll": "Tu paies un péage sur une seule partie : l'autoroute A1 de Lučko, juste à côté de Zagreb, à Dugopolje près de Split. C'est 26,40 € pour une voiture, en été comme en hiver.",
+      "zagrebFree": "Tu peux aussi rouler sans péage : par la D1, via Karlovac, les lacs de Plitvice et Knin. Cette route est plus courte, environ 360 km, mais prend près de 6 heures au lieu d'un peu plus de 4. Tu économises les 26,40 € et tu passes par Plitvice.",
       "croatia2027": "À partir du 1er mars 2027, la Croatie prévoit de passer au péage électronique sans barrières. Regarde sur hac.hr peu avant le départ comment payer avec une plaque étrangère.",
       "neuschwansteinFree": "L'Allemagne n'a ni péage d'autoroute ni vignette pour les voitures et les camping-cars. Sur cet itinéraire, tu paies le carburant et le parking.",
       "neuschwansteinWay": "Le chemin habituel est l'A96 jusqu'à Landsberg puis la B17 par Schongau, environ 120 km. L'A95 convient aussi. Compte jusqu'à deux heures avec la circulation.",

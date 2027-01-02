@@ -1028,7 +1028,9 @@
     "checked": "Controllato il {{date}}.",
     "fact": {
       "peljesac": "Dal ponte di Pelješac resti in Croazia per tutto il percorso: nessuna frontiera a Neum. Il ponte è gratuito. La vecchia strada costiera per Neum attraversa una striscia di Bosnia ed Erzegovina, con un controllo in entrata e uno in uscita.",
-      "splitToll": "Paghi il pedaggio solo su un tratto: l'autostrada A1 da Dugopolje, appena fuori Spalato, a Karamatići vicino a Ploče. Sono circa 7,30 € per un'auto, più o meno il 10% in più in estate. Le strade dopo, fino al ponte e a Dubrovnik, sono senza pedaggio.",
+      "splitToll": "Paghi il pedaggio solo su un tratto: l'autostrada A1 da Dugopolje, appena fuori Spalato, a Karamatići vicino a Ploče. Sono circa 7,30 € per un'auto, lo stesso prezzo tutto l'anno. Le strade dopo, fino al ponte e a Dubrovnik, sono senza pedaggio.",
+      "zagrebToll": "Paghi il pedaggio su un solo tratto: l'autostrada A1 da Lučko, appena fuori Zagabria, a Dugopolje vicino a Spalato. Sono 26,40 € per un'auto, in estate come in inverno.",
+      "zagrebFree": "Si può fare anche senza pedaggi: con la D1, passando per Karlovac, i laghi di Plitvice e Knin. Questa strada è più corta, circa 360 km, ma richiede quasi 6 ore invece di poco più di 4. Risparmi i 26,40 € e passi da Plitvice.",
       "croatia2027": "Dal 1° marzo 2027 la Croazia prevede di passare al pedaggio elettronico senza barriere. Guarda su hac.hr poco prima di partire come si paga con una targa straniera.",
       "neuschwansteinFree": "La Germania non ha pedaggi autostradali né vignetta per auto e camper. Su questo percorso paghi il carburante e il parcheggio.",
       "neuschwansteinWay": "La strada abituale è l'A96 fino a Landsberg e poi la B17 per Schongau, circa 120 km. Va bene anche l'A95. Con il traffico calcola fino a due ore.",

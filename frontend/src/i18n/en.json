@@ -1028,7 +1028,9 @@
     "checked": "Checked on {{date}}.",
     "fact": {
       "peljesac": "Over the Pelješac bridge you stay in Croatia the whole way: no border at Neum. The bridge is free. The old coast road through Neum crosses a strip of Bosnia and Herzegovina, with a border check in and out.",
-      "splitToll": "You pay toll on one part only: the A1 motorway from Dugopolje, just outside Split, to Karamatići near Ploče. That is about €7.30 for a car, some 10% more in summer. The roads after it, to the bridge and on to Dubrovnik, are toll-free.",
+      "splitToll": "You pay toll on one part only: the A1 motorway from Dugopolje, just outside Split, to Karamatići near Ploče. That is about €7.30 for a car, the same all year. The roads after it, to the bridge and on to Dubrovnik, are toll-free.",
+      "zagrebToll": "You pay toll for one stretch: the A1 motorway from Lučko, just outside Zagreb, to Dugopolje near Split. That is €26.40 for a car, the same in summer and winter.",
+      "zagrebFree": "You can do it without tolls: the D1 by Karlovac, Plitvice Lakes and Knin. That road is shorter, about 360 km, but takes close to 6 hours instead of a little over 4. You save the €26.40 and you pass Plitvice.",
       "croatia2027": "From 1 March 2027 Croatia is due to switch to electronic tolls without barriers. Look at hac.hr shortly before you leave to see how to pay with a foreign number plate.",
       "neuschwansteinFree": "Germany has no motorway toll and no vignette for cars and campervans. On this route you pay for fuel and for parking.",
       "neuschwansteinWay": "The usual way is the A96 to Landsberg and then the B17 past Schongau, about 120 km. The A95 also works. Count on up to two hours with traffic.",

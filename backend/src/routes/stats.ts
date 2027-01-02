@@ -10,6 +10,7 @@ import { mapStatus, type MapStatus } from './tripMap';
 import { userBreakdown } from './userBreakdown';
 import { buildChannelStats, type ChannelStats } from './channelStats';
 import { plannerBlock, type PlannerBlock } from '../utils/plannerHealth';
+import { googleBlock, type GoogleBlock } from '../utils/googleUsage';
 import { buildFunnelStats, type FunnelStats } from '../utils/funnel';
 import { readPayments } from '../utils/payments';
 import { buildClickStats, type ClickStats } from './clickStats';
@@ -37,6 +38,8 @@ export interface RoutifyStats {
   channels: ChannelStats;
   /** 24 Dec: is the trip planner working? Failures per reason (credit!), paid visitors hit, the planner's Claude spend. */
   planner: PlannerBlock;
+  /** 2 Jan: this server's billed Google calls this month and what they cost at list price. */
+  google: GoogleBlock;
   /** 24 Dec: how close people came to buying: paywall seen, offer opened, checkout started, paid; real traffic only. */
   funnel: FunnelStats;
 }
@@ -62,6 +65,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     buildChannelStats(db, now),
   ]);
   const planner = await plannerBlock(db, now);
+  const google = await googleBlock(db, now);
   const funnel = await buildFunnelStats(db, now);
   const env = process.env;
   const set = (v?: string) => Boolean(v && !/YOUR_|^$/.test(v));
@@ -88,6 +92,7 @@ export async function buildStats(db: PrismaClient, now: Date): Promise<RoutifySt
     health: recentErrors(now.getTime()),
     channels,
     planner,
+    google,
     funnel,
   };
 }

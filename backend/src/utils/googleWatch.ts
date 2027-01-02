@@ -40,23 +40,34 @@ export function googleKind(url: string | undefined): string | null {
 }
 
 // How many calls a busy day takes (30 Dec): Google bills per call, and a daily limit in the Cloud console may not stop
-// the planner on an ad day. One log line an hour, and one when the server stops.
+// the planner on an ad day. Every ten minutes one log line and the numbers to the database (googleUsage.ts, 2 Jan);
+// when the server stops only the log line.
 const counts = new Map<string, number>();
 export function countGoogle(url: string | undefined): void {
   const k = googleKind(url);
   if (k) counts.set(k, (counts.get(k) ?? 0) + 1);
 }
-export function takeCounts(): string | null {
-  if (!counts.size) return null;
-  const line = `[google-count] ${[...counts].sort(([a], [b]) => a.localeCompare(b)).map(([k, n]) => `${k}=${n}`).join(' ')}`;
+export function takeCounts(): [string, number][] {
+  const list = [...counts].sort(([a], [b]) => a.localeCompare(b));
   counts.clear();
-  return line;
+  return list;
 }
-const logCounts = () => { const l = takeCounts(); if (l) console.log(l); };
+export const countLine = (list: [string, number][]) => `[google-count] ${list.map(([k, n]) => `${k}=${n}`).join(' ')}`;
 
-export function watchGoogle(): void {
-  setInterval(logCounts, 60 * 60_000).unref();
-  process.once('exit', logCounts);
+/** Logs what was counted and hands it to `store`; numbers that could not be stored are counted again next time. */
+export async function flushCounts(store: (list: [string, number][]) => Promise<void>): Promise<void> {
+  const list = takeCounts();
+  if (!list.length) return;
+  console.log(countLine(list));
+  await store(list).catch((err) => {
+    console.error('[google-count] not stored:', err instanceof Error ? err.message : err);
+    for (const [k, n] of list) counts.set(k, (counts.get(k) ?? 0) + n);
+  });
+}
+
+export function watchGoogle(store: (list: [string, number][]) => Promise<void>): void {
+  setInterval(() => void flushCounts(store), 10 * 60_000).unref();
+  process.once('exit', () => { const l = takeCounts(); if (l.length) console.log(countLine(l)); });
   axios.interceptors.request.use((c) => { countGoogle(c.url); return c; });
   axios.interceptors.response.use(
     (res) => {

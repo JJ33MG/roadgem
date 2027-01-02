@@ -613,3 +613,13 @@ model TripFollowUp {
   @@unique([email, tripId])
   @@index([consentAt])
 }
+
+/// Billed Google calls of this server per day and kind (2 Jan 2027, after a first Google Cloud bill nobody expected).
+/// The day is Google's own (Pacific time), because its free use starts again on the first of the month there.
+model GoogleUsageDay {
+  day   String
+  kind  String
+  calls Int    @default(0)
+
+  @@id([day, kind])
+}

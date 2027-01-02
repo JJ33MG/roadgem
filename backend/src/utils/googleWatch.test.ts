@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { googleProblem, countGoogle, googleKind, takeCounts } from './googleWatch';
+import { googleProblem, countGoogle, countLine, flushCounts, googleKind, takeCounts } from './googleWatch';
 
 describe('googleProblem: why Google refused (26 Nov: photos and stays empty after a new key)', () => {
   it('names the API and Google\'s own reason, never the key', () => {
@@ -42,7 +42,20 @@ describe('counting Google calls (30 Dec: a daily limit needs real numbers first)
     countGoogle('https://places.googleapis.com/v1/places:searchNearby');
     countGoogle('https://routes.googleapis.com/directions/v2:computeRoutes');
     countGoogle('https://example.org/');
-    expect(takeCounts()).toBe('[google-count] computeRoutes=1 searchNearby=2');
-    expect(takeCounts()).toBeNull();
+    const list = takeCounts();
+    expect(list).toEqual([['computeRoutes', 1], ['searchNearby', 2]]);
+    expect(countLine(list)).toBe('[google-count] computeRoutes=1 searchNearby=2');
+    expect(takeCounts()).toEqual([]);
+  });
+
+  it('keeps the numbers for the next time when the database does not answer', async () => {
+    takeCounts();
+    countGoogle('https://places.googleapis.com/v1/places:searchNearby');
+    await flushCounts(async () => { throw new Error('database away'); });
+    countGoogle('https://places.googleapis.com/v1/places:searchNearby');
+    const stored: [string, number][] = [];
+    await flushCounts(async (l) => { stored.push(...l); });
+    expect(stored).toEqual([['searchNearby', 2]]);
+    expect(takeCounts()).toEqual([]);
   });
 });

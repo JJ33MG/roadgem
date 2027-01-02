@@ -26,6 +26,7 @@ function fakePrisma() {
     gemSearch: { count: vi.fn(async () => 210) },
     funnelEvent: { groupBy: vi.fn(async (_a?: any) => [] as any[]), findFirst: vi.fn(async (_a?: any) => null as any) },
     plannerEvent: { findMany: vi.fn(async () => []), findFirst: vi.fn(async () => null) },
+    googleUsageDay: { groupBy: async () => [], findFirst: async () => null },
     claudeUsageDay: { findFirst: vi.fn(async () => null), findMany: vi.fn(async () => []) },
   };
 }
@@ -52,6 +53,7 @@ describe('buildStats', () => {
       setup: { mapsStatic: 'unknown', stripe: false, partners: ['booking', 'tiqets', 'klook', 'localrent', 'getrentacar', 'airalo'], adminEmails: false, metaCapi: false },
       health: { errors24h: 0, lastError: null },
       channels: { model: 'first-touch', last7d: {}, last30d: {}, lastTouch: { last7d: {}, last30d: {} }, campaigns30d: [] },
+      google: { month: expect.any(String), since: null, costUsd: 0, kinds: [] },
       planner: expect.objectContaining({ creditExhausted: false, failed24h: 0, lastOkAt: null }),
     });
     expect(p.trip.count.mock.calls[1][0].where.createdAt.gte.toISOString()).toBe('2026-11-12T12:00:00.000Z');

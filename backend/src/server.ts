@@ -42,7 +42,8 @@ import { parseAdAssets, type PublicTrip } from './seo/adLanding';
 dotenv.config();
 
 import { watchGoogle } from './utils/googleWatch';
-watchGoogle();
+import { storeCounts } from './utils/googleUsage';
+watchGoogle((list) => storeCounts(prisma, list));
 const app: Express = express();
 // Railway puts one proxy in front: req.ip is then the visitor's address.
 app.set('trust proxy', 1);
